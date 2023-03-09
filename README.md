@@ -5,6 +5,104 @@ Laravel 10
 Laravel-Admin 1.*
 openai-php/laravel
 
+## Laravel 操作
+
+<details>
+<summary>Controllers：</summary>
+<pre><code>
+
+#### Controllers：指令
+```bash
+# 建立controller
+php artisan make:controller "Folder/NewController"
+```
+
+#### Controllers：範例
+```php
+```
+
+</code></pre>
+</details>
+
+<details>
+<summary>Migrations：</summary>
+<pre><code>
+
+#### Migrations：指令
+```bash
+# 建立migration
+php artisan make:migration create_name_table
+
+php artisan make:migration create_artists_table
+php artisan make:migration create_fans_table
+# 運行migration
+php artisan migrate
+# 回滾migration
+php artisan migrate:rollback
+```
+
+#### Migrations：範例
+```php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateNameTable extends Migration
+{
+    public function up()
+    {
+        // 檢查table是否存在
+        if(!Schema::hasTable('names'))
+        {
+            // 品牌發布文章
+            Schema::create('names', function (Blueprint $table) {
+                $table->id();
+                $table->string('title')->nullable()->comment('標題');
+                $table->text('desc')->nullable()->comment('描述');
+                $table->timestamps();
+                $table->softDeletes();
+                // 索引
+                $table->index(['title'], 'query_index');
+                $table->index(['deleted_at'], 'del_index');
+            });
+            DB::statement("ALTER TABLE `names` comment '文章'");
+        }
+    }
+
+    public function down()
+    {
+        // 檢查table是否存在
+        if(Schema::hasTable('names'))
+        {
+            Schema::dropIfExists('names');
+        }
+    }
+}
+```
+
+</code></pre>
+</details>
+
+<details>
+<summary>Controllers：</summary>
+<pre><code>
+
+#### Controllers：指令
+```bash
+# 建立controller
+php artisan make:controller "Folder/NewController"
+```
+
+#### Controllers：範例
+```php
+```
+
+</code></pre>
+</details>
+
+
 ## Laravel Admin 操作
 
 <details>

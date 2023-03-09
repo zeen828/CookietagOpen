@@ -9,6 +9,8 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
+     * 
+     * php artisan db:seed
      */
     public function run(): void
     {
@@ -18,5 +20,12 @@ class DatabaseSeeder extends Seeder
         //     'name' => 'Test User',
         //     'email' => 'test@example.com',
         // ]);
+
+        // 後台資料
+        $this->call(LaravelAdmin01UserSeeder::class);
+        $this->call(LaravelAdmin02RoleSeeder::class);
+        $this->call(LaravelAdmin03PermissionsSeeder::class);
+        $this->call(LaravelAdmin04MenuSeeder::class);
+
     }
 }
