@@ -29,7 +29,7 @@ class WebsiteSeeder extends Seeder
         // 參考資料
         // https://gist.github.com/abc873693/2804e64324eaaf26515281710e1792df
 
-        // 國家
+        // 城市
         DB::table('website_city')->truncate();
         DB::table('website_city')->insert([
             // 臺灣
