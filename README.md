@@ -8,13 +8,15 @@ openai-php/laravel
 ## Laravel 操作
 
 <details>
-<summary>Controllers：</summary>
+<summary>Controllers：程式控制</summary>
 <pre><code>
 
 #### Controllers：指令
 ```bash
 # 建立controller
 php artisan make:controller "Folder/NewController"
+# 專案使用的controller
+php artisan make:controller "Tests/TestController"
 ```
 
 #### Controllers：範例
@@ -25,13 +27,15 @@ php artisan make:controller "Folder/NewController"
 </details>
 
 <details>
-<summary>Migrations：</summary>
+<summary>Migrations：遷移資料庫</summary>
 <pre><code>
 
 #### Migrations：指令
 ```bash
 # 建立migration
-php artisan make:migration create_name_table
+php artisan make:migration create_names_table
+# 專案使用的migration
+php artisan make:migration create_websites_table
 
 php artisan make:migration create_artists_table
 php artisan make:migration create_fans_table
@@ -49,7 +53,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateNameTable extends Migration
+class CreateNamesTable extends Migration
 {
     public function up()
     {
@@ -85,17 +89,128 @@ class CreateNameTable extends Migration
 </code></pre>
 </details>
 
+
 <details>
-<summary>Controllers：</summary>
+<summary>Model：資料庫模型</summary>
 <pre><code>
 
-#### Controllers：指令
+#### Model：指令
 ```bash
-# 建立controller
-php artisan make:controller "Folder/NewController"
+# 建立model
+php artisan make:model Names
+# 專案使用的model
+php artisan make:model "Website/WebsiteCountry"
+php artisan make:model "Website/WebsiteCity"
+php artisan make:model "Website/WebsiteArea"
 ```
 
-#### Controllers：範例
+#### Model：範例
+```php
+<?php
+
+namespace App\Models\Website;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+// 軟刪除
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class WebsiteCity extends Model
+{
+    use HasFactory;
+    use SoftDeletes;
+
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'website_city';
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'country_id',
+        'city',
+        'sort',
+        'status',
+    ];
+
+    /**
+     * 給定預設值
+     */
+    protected $attributes = [
+        'sort' => 1,
+        'status' => false,
+    ];
+
+    /**
+     * The attributes that should be hidden for arrays.
+     *
+     * @var array
+     */
+    protected $hidden = [
+        'deleted_at',
+    ];
+
+    /**
+     * The attributes that should be cast to native types.
+     *
+     * @var array
+     */
+    protected $casts = [];
+
+    /**
+     * The other attributes that should be mutated to dates.
+     *
+     * @var array
+     */
+    protected $dates = [
+        'created_at',
+        'updated_at',
+        'deleted_at',
+    ];
+
+    /**
+     * 關係
+     */
+    // 關係 - 區域
+    public function rArea()
+    {
+        return $this->hasMany('App\Models\Website\WebsiteArea', 'city_id', 'id');
+    }
+
+    /**
+     * 反向關係
+     */
+    // 反向關係 - 國家
+    public function rbCountry()
+    {
+        return $this->belongsTo('App\Models\Website\WebsiteCountry', 'country_id', 'id');
+    }
+}
+```
+
+</code></pre>
+</details>
+
+
+<details>
+<summary>Seeding：測試/預設資料建構</summary>
+<pre><code>
+
+#### Seeding：指令
+```bash
+# 建立seeder
+php artisan make:seeder NamesSeeder
+# 專案使用的seeder
+php artisan make:seeder WebsiteSeeder
+```
+
+#### Seeding：範例
 ```php
 ```
 
@@ -106,7 +221,7 @@ php artisan make:controller "Folder/NewController"
 ## Laravel Admin 操作
 
 <details>
-<summary>Admin Controller：</summary>
+<summary>Admin Controller：後台程式控制</summary>
 <pre><code>
 
 ```bash
@@ -121,7 +236,7 @@ php artisan make:controller "Folder/NewController"
 ## OpenAI 函式庫
 
 <details>
-<summary>openai-php/laravel 提供的方法包括：</summary>
+<summary>openai-php/laravel：提供的方法包括</summary>
 <pre><code>
 
 1. OpenAI::completions()->create():
@@ -169,7 +284,7 @@ php artisan make:controller "Folder/NewController"
 ### Completions範例
 
 <details>
-<summary>OpenAI::completions()->create():</summary>
+<summary>OpenAI::completions()->create():聊天</summary>
 <pre><code>
 
 ```php
@@ -182,7 +297,7 @@ php artisan make:controller "Folder/NewController"
 ### Images範例
 
 <details>
-<summary>OpenAI::images()->create():</summary>
+<summary>OpenAI::images()->create():圖片</summary>
 <pre><code>
 
 ```php
