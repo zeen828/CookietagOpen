@@ -14,7 +14,7 @@ return new class extends Migration
         // 檢查table是否存在
         if(!Schema::hasTable('website_country'))
         {
-            // 品牌發布文章
+            // 網站-國家
             Schema::create('website_country', function (Blueprint $table) {
                 $table->id();
                 $table->string('country')->comment('國家');
@@ -31,7 +31,7 @@ return new class extends Migration
         // 檢查table是否存在
         if(!Schema::hasTable('website_city'))
         {
-            // 品牌發布文章
+            // 網站-城市
             Schema::create('website_city', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedInteger('country_id')->comment('國家ID');
@@ -49,7 +49,7 @@ return new class extends Migration
         // 檢查table是否存在
         if(!Schema::hasTable('website_area'))
         {
-            // 品牌發布文章
+            // 網站-區域
             Schema::create('website_area', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedInteger('country_id')->comment('國家ID');
