@@ -34,6 +34,18 @@ class WebsiteCountryController extends AdminController
     {
         $grid = new Grid(new WebsiteCountry());
 
+        // $grid->disableCreateButton();// 隱藏新增按鈕
+        $grid->disableBatchActions();// 隱藏批量操作
+        $grid->disableFilter();// 隱藏選擇器
+        $grid->disableColumnSelector();// 隱藏欄位選擇
+        $grid->disableExport();// 隱藏匯出
+        // $grid->disableActions();// 隱藏動作
+        $grid->actions(function (Grid\Displayers\Actions $actions) {
+            $actions->disableView();
+            // $actions->disableEdit();
+            $actions->disableDelete();
+        });
+
         $grid->column('id', __('field.id'));
         $grid->column('country', __('field.website.country'));
         $grid->column('sort', __('field.sort'));
