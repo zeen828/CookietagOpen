@@ -233,6 +233,19 @@ php artisan make:seeder SpellSeeder
 <pre><code>
 
 ```bash
+# 建立admin controller
+php artisan admin:make Names\\NameController --model=App\\Models\\Names
+# 專案使用的admin controller
+php artisan admin:make Website\\WebsiteCountryController --model=App\\Models\\Website\\WebsiteCountry
+php artisan admin:make Website\\WebsiteCityController --model=App\\Models\\Website\\WebsiteCity
+php artisan admin:make Website\\WebsiteAreaController --model=App\\Models\\Website\\WebsiteArea
+#
+php artisan admin:make Spell\\SpellAppearanceController --model=App\\Models\\Spell\\SpellAppearance
+php artisan admin:make Spell\\SpellGenderController --model=App\\Models\\Spell\\SpellGender
+php artisan admin:make Spell\\SpellHairController --model=App\\Models\\Spell\\SpellHair
+php artisan admin:make Spell\\SpellRaceController --model=App\\Models\\Spell\\SpellRace
+#
+php artisan admin:make Users\\ArtistsController --model=App\\Models\\Users\\Artists
 ```
 
 ```php

@@ -13,4 +13,17 @@ Route::group([
 
     $router->get('/', 'HomeController@index')->name('home');
 
+    // 用戶
+    $router->resource('users/artists', Users\ArtistsController::class);
+
+    // 咒語管理
+    $router->resource('spell/appearance', Spell\SpellAppearanceController::class);
+    $router->resource('spell/gender', Spell\SpellGenderController::class);
+    $router->resource('spell/hair', Spell\SpellHairController::class);
+    $router->resource('spell/race', Spell\SpellRaceController::class);
+
+    // 網站管理
+    $router->resource('website/country', Website\WebsiteCountryController::class);
+    $router->resource('website/city', Website\WebsiteCityController::class);
+    $router->resource('website/area', Website\WebsiteAreaController::class);
 });
