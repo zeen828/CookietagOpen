@@ -254,6 +254,24 @@ php artisan admin:make Users\\ArtistsController --model=App\\Models\\Users\\Arti
 </code></pre>
 </details>
 
+## Laravel Admin Helpers 套件
+
+<details>
+<summary>Admin Helpers：安裝</summary>
+<pre><code>
+
+```bash
+# For laravel-admin 1.x
+composer require "laravel-admin-ext/helpers:1.*"
+# For laravel-admin 2.x
+composer require "laravel-admin-ext/helpers:2.*"
+# 建立目錄結構
+php artisan admin:import helpers
+```
+
+</code></pre>
+</details>
+
 ## OpenAI 函式庫
 
 <details>
