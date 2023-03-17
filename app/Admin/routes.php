@@ -12,6 +12,7 @@ Route::group([
 ], function (Router $router) {
 
     $router->get('/', 'HomeController@index')->name('home');
+    // $router->get('/', Pages\WidgetsController::class . '@description')->name('description');
 
     // 用戶
     $router->resource('users/artists', Users\ArtistsController::class);

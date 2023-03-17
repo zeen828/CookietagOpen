@@ -37,6 +37,9 @@ class LaravelAdmin04MenuSeeder extends Seeder
                 ['id' => '10', 'parent_id' => '8', 'order' => '852', 'title' => 'Database terminal', 'icon' => 'fa-database', 'uri' => 'helpers/terminal/database', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '11', 'parent_id' => '8', 'order' => '853', 'title' => 'Laravel artisan', 'icon' => 'fa-terminal', 'uri' => 'helpers/terminal/artisan', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '12', 'parent_id' => '8', 'order' => '854', 'title' => 'Routes', 'icon' => 'fa-list-alt', 'uri' => 'helpers/routes', 'created_at' => $now_date, 'updated_at' => $now_date],
+                // 
+                ['id' => '13', 'parent_id' => '8', 'order' => '855', 'title' => 'Api-Tests', 'icon' => 'fa-sliders', 'uri' => 'api-tester', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '14', 'parent_id' => '8', 'order' => '856', 'title' => 'Redis-Manager', 'icon' => 'fa-sellsy', 'uri' => 'redis', 'created_at' => $now_date, 'updated_at' => $now_date],
 
             // 用戶
             ['id' => '100', 'parent_id' => '0', 'order' => '100', 'title' => '用戶管理', 'icon' => 'fa-graduation-cap', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
@@ -53,8 +56,8 @@ class LaravelAdmin04MenuSeeder extends Seeder
             // 網站管理
             ['id' => '300', 'parent_id' => '0', 'order' => '300', 'title' => '網站管理', 'icon' => 'fa-cogs', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '301', 'parent_id' => '300', 'order' => '301', 'title' => '國家管理', 'icon' => 'fa-fa', 'uri' => 'website/country', 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '302', 'parent_id' => '300', 'order' => '302', 'title' => '城市管理', 'icon' => 'fa-university', 'uri' => 'website/city', 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '303', 'parent_id' => '300', 'order' => '303', 'title' => '區域管理', 'icon' => 'fa-map-marker', 'uri' => 'website/area', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '302', 'parent_id' => '300', 'order' => '302', 'title' => '城市管理', 'icon' => 'fa-map-marker', 'uri' => 'website/city', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '303', 'parent_id' => '300', 'order' => '303', 'title' => '區域管理', 'icon' => 'fa-map-pin', 'uri' => 'website/area', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '304', 'parent_id' => '300', 'order' => '304', 'title' => '城市區域', 'icon' => 'fa-map-o', 'uri' => 'website/city_area', 'created_at' => $now_date, 'updated_at' => $now_date],
 
         ]);

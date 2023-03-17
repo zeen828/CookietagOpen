@@ -5,6 +5,24 @@ Laravel 10
 Laravel-Admin 1.*
 openai-php/laravel
 
+## Laravel 安裝
+<details>
+<summary>安裝紀錄</summary>
+<pre><code>
+
+#### Controllers：指令
+```bash
+# 使用Redis需要安裝
+composer require predis/predis
+```
+
+```env
+REDIS_CLIENT=predis
+```
+
+</code></pre>
+</details>
+
 ## Laravel 操作
 
 <details>
@@ -228,6 +246,11 @@ php artisan make:seeder SpellSeeder
 </code></pre>
 </details>
 
+## Laravel Admin
+
+[Admin Deom](https://demo.laravel-admin.org/)
+
+[Demo Code](https://github.com/z-song/demo.laravel-admin.org)
 
 ## Laravel Admin 操作
 
@@ -277,9 +300,22 @@ php artisan admin:import helpers
 </code></pre>
 </details>
 
-[Admin Deom](https://demo.laravel-admin.org/)
+## Laravel Admin api-tester 套件
 
-[Demo Code](https://github.com/z-song/demo.laravel-admin.org)
+<details>
+<summary>Admin api-tester：安裝</summary>
+<pre><code>
+
+```bash
+# For laravel-admin 1.x
+composer require laravel-admin-ext/api-tester -vvv
+# 建立目錄結構
+php artisan vendor:publish --tag=api-tester
+```
+
+</code></pre>
+</details>
+
 
 ## OpenAI 函式庫
 
