@@ -37,9 +37,16 @@ class LaravelAdmin04MenuSeeder extends Seeder
                 ['id' => '10', 'parent_id' => '8', 'order' => '852', 'title' => 'Database terminal', 'icon' => 'fa-database', 'uri' => 'helpers/terminal/database', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '11', 'parent_id' => '8', 'order' => '853', 'title' => 'Laravel artisan', 'icon' => 'fa-terminal', 'uri' => 'helpers/terminal/artisan', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '12', 'parent_id' => '8', 'order' => '854', 'title' => 'Routes', 'icon' => 'fa-list-alt', 'uri' => 'helpers/routes', 'created_at' => $now_date, 'updated_at' => $now_date],
-                // 
-                ['id' => '13', 'parent_id' => '8', 'order' => '855', 'title' => 'Api-Tests', 'icon' => 'fa-sliders', 'uri' => 'api-tester', 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '14', 'parent_id' => '8', 'order' => '856', 'title' => 'Redis-Manager', 'icon' => 'fa-sellsy', 'uri' => 'redis', 'created_at' => $now_date, 'updated_at' => $now_date],
+            // Laravel-Admin 額外安裝套件
+            ['id' => '13', 'parent_id' => '0', 'order' => '860', 'title' => 'Helpers-2', 'icon' => 'fa-gears', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
+            //     ['id' => '14', 'parent_id' => '13', 'order' => '861', 'title' => 'Log viewer', 'icon' => 'fa-database', 'uri' => 'logs', 'created_at' => $now_date, 'updated_at' => $now_date],
+            //     ['id' => '15', 'parent_id' => '13', 'order' => '862', 'title' => 'Backup', 'icon' => 'fa-copy', 'uri' => 'backup', 'created_at' => $now_date, 'updated_at' => $now_date],
+            //     ['id' => '16', 'parent_id' => '13', 'order' => '863', 'title' => '', 'icon' => '', 'uri' => '', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '17', 'parent_id' => '13', 'order' => '864', 'title' => 'Api-Tests', 'icon' => 'fa-sliders', 'uri' => 'api-tester', 'created_at' => $now_date, 'updated_at' => $now_date],
+            //     ['id' => '18', 'parent_id' => '13', 'order' => '865', 'title' => '', 'icon' => '', 'uri' => '', 'created_at' => $now_date, 'updated_at' => $now_date],
+            //     ['id' => '19', 'parent_id' => '13', 'order' => '866', 'title' => '', 'icon' => '', 'uri' => '', 'created_at' => $now_date, 'updated_at' => $now_date],
+            //     ['id' => '20', 'parent_id' => '13', 'order' => '867', 'title' => '', 'icon' => '', 'uri' => '', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '21', 'parent_id' => '13', 'order' => '868', 'title' => 'Redis-Manager', 'icon' => 'fa-sellsy', 'uri' => 'redis', 'created_at' => $now_date, 'updated_at' => $now_date],
 
             // 用戶
             ['id' => '100', 'parent_id' => '0', 'order' => '100', 'title' => '用戶管理', 'icon' => 'fa-graduation-cap', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
