@@ -21,9 +21,11 @@ Route::group([
     $router->resource('spell/gender', Spell\SpellGenderController::class);
     $router->resource('spell/hair', Spell\SpellHairController::class);
     $router->resource('spell/race', Spell\SpellRaceController::class);
+    $router->resource('spell/eye', Spell\SpellEyeController::class);
 
     // 網站管理
     $router->resource('website/country', Website\WebsiteCountryController::class);
     $router->resource('website/city', Website\WebsiteCityController::class);
     $router->resource('website/area', Website\WebsiteAreaController::class);
+    $router->resource('website/city_area', Website\CityAreaController::class);
 });

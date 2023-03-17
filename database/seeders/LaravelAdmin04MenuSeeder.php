@@ -30,7 +30,7 @@ class LaravelAdmin04MenuSeeder extends Seeder
                 ['id' => '4', 'parent_id' => '2', 'order' => '802', 'title' => '角色管理', 'icon' => 'fa-user', 'uri' => 'auth/roles', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '5', 'parent_id' => '2', 'order' => '803', 'title' => '權限管理', 'icon' => 'fa-ban', 'uri' => 'auth/permissions', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '6', 'parent_id' => '2', 'order' => '804', 'title' => '選單管理', 'icon' => 'fa-bars', 'uri' => 'auth/menu', 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '7', 'parent_id' => '2', 'order' => '805', 'title' => '操作記錄', 'icon' => 'fa-history', 'uri' => 'auth/logs', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '7', 'parent_id' => '2', 'order' => '805', 'title' => '操作日誌', 'icon' => 'fa-history', 'uri' => 'auth/logs', 'created_at' => $now_date, 'updated_at' => $now_date],
             // Helpers
             ['id' => '8', 'parent_id' => '0', 'order' => '850', 'title' => 'Helpers', 'icon' => 'fa-gears', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '9', 'parent_id' => '8', 'order' => '851', 'title' => 'Scaffold', 'icon' => 'fa-keyboard-o', 'uri' => 'helpers/scaffold', 'created_at' => $now_date, 'updated_at' => $now_date],
@@ -47,13 +47,15 @@ class LaravelAdmin04MenuSeeder extends Seeder
                 ['id' => '201', 'parent_id' => '200', 'order' => '201', 'title' => '外貌咒語', 'icon' => 'fa-tripadvisor', 'uri' => 'spell/appearance', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '202', 'parent_id' => '200', 'order' => '202', 'title' => '性別咒語', 'icon' => 'fa-venus-mars', 'uri' => 'spell/gender', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '203', 'parent_id' => '200', 'order' => '203', 'title' => '頭髮咒語', 'icon' => 'fa-scissors', 'uri' => 'spell/hair', 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '204', 'parent_id' => '200', 'order' => '204', 'title' => '人種咒語', 'icon' => 'fa-universal-access', 'uri' => 'spell/race', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '204', 'parent_id' => '200', 'order' => '204', 'title' => '眼睛咒語', 'icon' => 'fa-eye', 'uri' => 'spell/eye', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '205', 'parent_id' => '200', 'order' => '205', 'title' => '人種咒語', 'icon' => 'fa-universal-access', 'uri' => 'spell/race', 'created_at' => $now_date, 'updated_at' => $now_date],
 
             // 網站管理
             ['id' => '300', 'parent_id' => '0', 'order' => '300', 'title' => '網站管理', 'icon' => 'fa-cogs', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '301', 'parent_id' => '300', 'order' => '301', 'title' => '國家管理', 'icon' => 'fa-joomla', 'uri' => 'website/country', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '301', 'parent_id' => '300', 'order' => '301', 'title' => '國家管理', 'icon' => 'fa-fa', 'uri' => 'website/country', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '302', 'parent_id' => '300', 'order' => '302', 'title' => '城市管理', 'icon' => 'fa-university', 'uri' => 'website/city', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '303', 'parent_id' => '300', 'order' => '303', 'title' => '區域管理', 'icon' => 'fa-map-marker', 'uri' => 'website/area', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '304', 'parent_id' => '300', 'order' => '304', 'title' => '城市區域', 'icon' => 'fa-map-o', 'uri' => 'website/city_area', 'created_at' => $now_date, 'updated_at' => $now_date],
 
         ]);
     }

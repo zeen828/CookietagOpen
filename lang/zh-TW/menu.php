@@ -24,6 +24,9 @@ return [
         'hair' => [
             'title' => '頭髮咒語',
         ],
+        'eye' => [
+            'title' => '眼睛咒語',
+        ],
         'race' => [
             'title' => '人種咒語',
         ],
@@ -57,11 +60,11 @@ return [
             'title' => '選單管理',
         ],
         'logs' => [
-            'title' => 'Operation log',
+            'title' => '操作日誌',
         ],
     ],
     // Helper
     'helpers' => [
-        'title' => 'Helpers',
+        'title' => '協助工具',
     ],
 ];

@@ -7,54 +7,57 @@ return [
     ],
     // 用戶管理
     'users' => [
-        'title' => '用戶管理',
+        'title' => 'Users',
         'artists' => [
-            'title' => '藝術家管理',
+            'title' => 'Artists',
         ],
     ],
     // 咒語管理
     'spell' => [
-        'title' => '咒語管理',
+        'title' => 'Spell',
         'appearance' => [
-            'title' => '外貌咒語',
+            'title' => 'Appearance',
         ],
         'gender' => [
-            'title' => '性別咒語',
+            'title' => 'Gender',
         ],
         'hair' => [
-            'title' => '頭髮咒語',
+            'title' => 'Hair',
+        ],
+        'eye' => [
+            'title' => 'Eye',
         ],
         'race' => [
-            'title' => '人種咒語',
+            'title' => 'Race',
         ],
     ],
     // 網站管理
     'website' => [
-        'title' => '網站管理',
+        'title' => 'Website',
         'country' => [
-            'title' => '國家管理',
+            'title' => 'Country',
         ],
         'city' => [
-            'title' => '城市管理',
+            'title' => 'City',
         ],
         'area' => [
-            'title' => '區域管理',
+            'title' => 'Area',
         ],
     ],
     // 系統管理
     'auth' => [
-        'title' => '系統管理',
+        'title' => 'Admin',
         'users' => [
-            'title' => '用戶管理',
+            'title' => 'Users',
         ],
         'roles' => [
-            'title' => '角色管理',
+            'title' => 'Roles',
         ],
         'permissions' => [
-            'title' => '權限管理',
+            'title' => 'Permission',
         ],
         'menu' => [
-            'title' => '選單管理',
+            'title' => 'Menu',
         ],
         'logs' => [
             'title' => 'Operation log',

@@ -41,7 +41,9 @@ class OpenAiController extends Controller
             // 'prompt' => 'blonde hair, blue eyes, white little boy, wearing a white shirt and blue shorts, black sandals, sitting at the dining table having breakfast, looking upwards with a curious expression, by studio Ghibli',
             // 'prompt' => 'most beautifull girl in beach dress, shot on Kodak Gold 200 ',
             // 'prompt' => 'Blonde hair, blue eyes, long hair to the hips, beautiful European girl, photographed with a sony a77 camera, beach photo',
-            'prompt' => 'A true international female star is dancing hot in her own backyard. She has long hair, brown eyes, a small mouth, and phoenix eyes, 4K',
+            // 'prompt' => 'A true international female star is dancing hot in her own backyard. She has long hair, brown eyes, a small mouth, and phoenix eyes, 4K',
+            'prompt' => 'Delicate Jewish Female Athlete in street style photos. : 18 year old with gold short hair Silver-eyed. : height 160 cm weight 54 kg. : realistic photo, 4k full body, the camera settings are ISO 200 f/8 1/250s',
+
             // 'n' => 1,
             // 'size' => '256x256',
             'response_format' => 'url',

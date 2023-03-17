@@ -106,9 +106,12 @@ php artisan make:model "Website/WebsiteArea"
 php artisan make:model "Spell/SpellAppearance"
 php artisan make:model "Spell/SpellGender"
 php artisan make:model "Spell/SpellHair"
+php artisan make:model "Spell/SpellEye"
 php artisan make:model "Spell/SpellRace"
 #
 php artisan make:model "Users/Artists"
+#
+php artisan make:model "Users/Fans"
 ```
 
 #### Model：範例
@@ -239,10 +242,12 @@ php artisan admin:make Names\\NameController --model=App\\Models\\Names
 php artisan admin:make Website\\WebsiteCountryController --model=App\\Models\\Website\\WebsiteCountry
 php artisan admin:make Website\\WebsiteCityController --model=App\\Models\\Website\\WebsiteCity
 php artisan admin:make Website\\WebsiteAreaController --model=App\\Models\\Website\\WebsiteArea
+php artisan admin:make Website\\CityAreaController --model=App\\Models\\Website\\WebsiteCity
 #
 php artisan admin:make Spell\\SpellAppearanceController --model=App\\Models\\Spell\\SpellAppearance
 php artisan admin:make Spell\\SpellGenderController --model=App\\Models\\Spell\\SpellGender
 php artisan admin:make Spell\\SpellHairController --model=App\\Models\\Spell\\SpellHair
+php artisan admin:make Spell\\SpellEyeController --model=App\\Models\\Spell\\SpellEye
 php artisan admin:make Spell\\SpellRaceController --model=App\\Models\\Spell\\SpellRace
 #
 php artisan admin:make Users\\ArtistsController --model=App\\Models\\Users\\Artists
@@ -271,6 +276,10 @@ php artisan admin:import helpers
 
 </code></pre>
 </details>
+
+[Admin Deom](https://demo.laravel-admin.org/)
+
+[Demo Code](https://github.com/z-song/demo.laravel-admin.org)
 
 ## OpenAI 函式庫
 

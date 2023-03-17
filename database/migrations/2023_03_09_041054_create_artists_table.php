@@ -66,6 +66,24 @@ return new class extends Migration
         }
 
         // 檢查table是否存在
+        if(!Schema::hasTable('spell_eye'))
+        {
+            // 法咒-人種
+            Schema::create('spell_eye', function (Blueprint $table) {
+                $table->id();
+                $table->string('title')->comment('標題');
+                $table->string('spell')->comment('法咒');
+                $table->unsignedInteger('sort')->default(1)->comment('排序');
+                $table->boolean('status')->default(true)->comment('狀態');
+                $table->timestamps();
+                $table->softDeletes();
+                // 索引
+                $table->index(['sort', 'status', 'deleted_at'], 'query_index');
+            });
+            DB::statement("ALTER TABLE `spell_eye` comment '法咒-眼睛'");
+        }
+
+        // 檢查table是否存在
         if(!Schema::hasTable('spell_race'))
         {
             // 法咒-人種
@@ -92,6 +110,7 @@ return new class extends Migration
                 $table->string('last_name')->nullable()->comment('姓氏');
                 $table->string('name')->comment('姓名');
                 $table->string('appearance')->nullable()->comment('外貿');
+                $table->date('birthday')->nullable()->comment('生日');
                 $table->unsignedTinyInteger('age')->default(18)->comment('年齡');
                 $table->string('gender')->nullable()->comment('性別');
                 $table->string('hair_color')->nullable()->comment('髮色');
@@ -131,6 +150,12 @@ return new class extends Migration
         if(Schema::hasTable('spell_hair'))
         {
             Schema::dropIfExists('spell_hair');
+        }
+
+        // 檢查table是否存在
+        if(Schema::hasTable('spell_eye'))
+        {
+            Schema::dropIfExists('spell_eye');
         }
 
         // 檢查table是否存在

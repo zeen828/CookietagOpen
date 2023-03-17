@@ -13,6 +13,7 @@ return [
         'last_name' => '姓氏',
         'name' => '姓名',
         'appearance' => '外貿',
+        'birthday' => '生日',
         'age' => '年齡',
         'gender' => '性別',
         'hair_color' => '髮色',

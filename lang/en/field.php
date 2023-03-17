@@ -13,6 +13,7 @@ return [
         'last_name' => 'Last name',
         'name' => 'Name',
         'appearance' => 'Appearance',
+        'birthday' => 'Birthday',
         'age' => 'Age',
         'gender' => 'Gender',
         'hair_color' => 'Hair color',
