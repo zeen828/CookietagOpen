@@ -54,7 +54,29 @@ class ArtistsController extends AdminController
         });
 
         $grid->column('id', __('field.id'));
-        $grid->column('last_name', __('field.artists.last_name'));
+        $grid->column('last_name', __('field.artists.last_name'))->modal('AI咒語', function ($model) {
+            $tt = 'Realistic photograph. : 4k full body, the camera settings are ISO 200 f/8 1/250s --ar 4:3';
+
+            $tt = 'magazine cover, natural light, hyper realistic, rich details';
+
+            $str = sprintf(
+                '%s %s %s in street style photos. : %s year old with %s %s %s. : height %s cm weight %s kg. : %s', 
+                $model->appearance, // 外貿
+                $model->race,       // 人種
+                $model->gender,     // 性別
+                
+                $model->age,        // 年紀
+                $model->hair_color, // 髮色
+                $model->hair_style, // 髮型
+                $model->eye_ball,   // 眼珠
+                
+                $model->height,     // 身高
+                $model->weight,     // 體重
+                $tt,
+            );
+
+            return $str;
+        });
         // $grid->column('name', __('field.artists.name'));
         // 印度女性企業家的街頭風格照片
         // Street Style Photos of Indian Female Entrepreneurs
@@ -64,6 +86,8 @@ class ArtistsController extends AdminController
             // $tt = 'ultra realistic, depth of field, movie camera shot, photorealistic lens flare, cinematic footage, natural skin, unreal engine, ';
 
             $tt = 'Realistic photograph. : 4k full body, the camera settings are ISO 200 f/8 1/250s --ar 4:3';
+
+            $tt = 'magazine cover, natural light, hyper realistic, rich details';
 
             $str = sprintf(
                 '%s %s %s in street style photos. : %s year old with %s %s %s. : height %s cm weight %s kg. : %s', 

@@ -54,6 +54,8 @@ php artisan make:controller "Tests/TestController"
 php artisan make:migration create_names_table
 # 專案使用的migration
 php artisan make:migration create_websites_table
+php artisan make:migration create_openai_table
+php artisan make:migration create_spell_table
 php artisan make:migration create_artists_table
 
 php artisan make:migration create_fans_table
@@ -120,6 +122,8 @@ php artisan make:model Names
 php artisan make:model "Website/WebsiteCountry"
 php artisan make:model "Website/WebsiteCity"
 php artisan make:model "Website/WebsiteArea"
+#
+php artisan make:model "AI/OpenAI"
 #
 php artisan make:model "Spell/SpellAppearance"
 php artisan make:model "Spell/SpellGender"
