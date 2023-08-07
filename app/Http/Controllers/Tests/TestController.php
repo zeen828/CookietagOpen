@@ -14,9 +14,6 @@ use Illuminate\Support\Facades\Http;
 // 通知
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Notifications\Notifiable;
-// 通知
-use App\Notifications\TelegramText;
-use App\Notifications\TelegramSendPoll;
 // 紙飛機
 use NotificationChannels\Telegram\TelegramUpdates;
 use NotificationChannels\Telegram\TelegramMessage;
