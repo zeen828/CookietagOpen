@@ -5,11 +5,25 @@ namespace App\Http\Controllers\Tests;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 // Model
+use App\Models\User;
 use App\Models\Website\WebsiteCountry;
 use App\Models\Website\WebsiteCity;
 use App\Models\Website\WebsiteArea;
 // 打外部API用
 use Illuminate\Support\Facades\Http;
+// 通知
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Notifications\Notifiable;
+// 通知
+use App\Notifications\TelegramText;
+use App\Notifications\TelegramSendPoll;
+// 紙飛機
+use NotificationChannels\Telegram\TelegramUpdates;
+use NotificationChannels\Telegram\TelegramMessage;
+use NotificationChannels\Telegram\TelegramPoll;
+use NotificationChannels\Telegram\TelegramContact;
+use NotificationChannels\Telegram\TelegramFile;
+use NotificationChannels\Telegram\TelegramLocation;
 
 class TestController extends Controller
 {
@@ -69,21 +83,216 @@ class TestController extends Controller
     public function TestTelegramSend(Request $request)
     {
         $data = [];
+        // Get變數處理
+        $no = $request->input('no', 0);
 
-        // https://api.telegram.org/6239680824:AAFLy4SlzswGrJjQvO7ThD8tfgAQf87LQEs/sendMessage?chat_id=6239680824&text=Hello+World
-        // AI教學
-        $telegramBotToken = env('TELEGRAM_BOT_TOKEN');
-        $chatId = '6239680824'; // 將 chat_id 替換為你希望發送訊息的聊天 ID
-        $message = 'Hello, this is a message from my Laravel app!';
-    
-        $response = Http::post("https://api.telegram.org/bot$telegramBotToken/sendMessage", [
-            'chat_id' => $chatId,
-            'text' => $message,
-        ]);
-        // 在這裡處理 API 回應
-        // 例如，你可以檢查回應中的 status code 或處理響應的內容
-        $data['status'] = $response->status();
-        $data['json'] = $response->json();
+        // 通知
+        // php artisan make:notification TelegramUpdates
+        // php artisan make:notification TelegramText
+        // php artisan make:notification TelegramSendPoll
+        // php artisan make:notification Telegram
+        $BotChatId = '';
+        $UserChatId = '6661171587';// Iron Man
+        $UserChatId = '848351109';// Lu Will
+
+        switch ($no) {
+            case 0:
+                $title = '發送訊息給User';
+
+                // 機器人Token
+                $telegramBotToken = env('TELEGRAM_BOT_TOKEN');
+                // 呼叫API
+                $response = Http::post("https://api.telegram.org/bot$telegramBotToken/sendMessage", [
+                    'chat_id' => $UserChatId,
+                    'text' => '測試機器人發送對話給指定user!',
+                ]);
+
+                // 輸出
+                $data['title'] = $title;
+                $data['status'] = $response->status();
+                $data['json'] = $response->json();
+                break;
+            case 1:
+                $title = '[Retrieving Chat ID]獲取聊天室資訊';
+
+                $updates = TelegramUpdates::create()
+                    // (Optional). Get's the latest update. NOTE: All previous updates will be forgotten using this method.
+                    // ->latest()
+                    // (Optional). Limit to 2 updates (By default, updates starting with the earliest unconfirmed update are returned).
+                    ->limit(2)
+                    // (Optional). Add more params to the request.
+                    ->options([
+                        'timeout' => 0,
+                    ])
+                    ->get();
+
+                if($updates['ok']) {
+                    // Chat ID
+                    $chatId = $updates['result'][0]['message']['chat']['id'];
+                }
+                // 輸出
+                $data['title'] = $title;
+                $data['chatId'] = $chatId;
+                $data['updates'] = $updates;
+                break;
+
+            case 2:
+                $title = '[Text Notification]發送訊息給User';
+                
+                $url = url('/invoice/' . $UserChatId);
+                $telegram = TelegramMessage::create()
+                    // Optional recipient user id.
+                    ->to($UserChatId)
+                    // Markdown supported.
+                    ->content('發送訊息給User!')
+                    ->line('延伸')
+                    ->line('Thank you!')
+                    // (Optional) Blade template for the content.
+                    // ->view('notification', ['url' => $url])
+                    // (Optional) Inline Buttons
+                    ->button('View Invoice', $url)
+                    ->button('Download Invoice', $url)
+                    // (Optional) Inline Button with callback. You can handle callback in your bot instance
+                    ->buttonWithCallback('Confirm', 'confirm_invoice ' . $UserChatId)
+                    ->send();
+
+                // 輸出
+                $data['title'] = $title;
+                $data['telegram'] = $telegram;
+                break;
+            case 3:
+                $title = '[Send a Poll]發送選項給User';
+
+                $telegram = TelegramPoll::create()
+                    ->to($UserChatId)
+                    ->question('這是機器人嗎？')
+                    ->choices(['Yes', 'No'])
+                    ->send();
+
+                // 輸出
+                $data['title'] = $title;
+                $data['telegram'] = $telegram;
+                break;
+            case 4:
+                $title = '[Attach a Contact]發送名片給User';
+
+                $telegram = TelegramContact::create()
+                    ->to($UserChatId)
+                    ->firstName('莊')
+                    ->lastName('笑威')
+                    ->phoneNumber('0800092092')
+                    ->send();
+
+                // 輸出
+                $data['title'] = $title;
+                $data['telegram'] = $telegram;
+                break;
+            case 5:
+                $title = '[Attach an Audio]發送音檔給User';
+
+                $data['filePath'] = public_path('demo/audio.mp3');
+                $telegram = TelegramFile::create()
+                    ->to($UserChatId) // Optional
+                    ->content('Audio') // Optional Caption
+                    // ->audio('demo/audio.mp3')// 檔案位置,public/demo/audio.mp3
+                    ->audio($data['filePath'])// 檔案位置,public/demo/audio.mp3
+                    ->send();
+
+                // 輸出
+                $data['title'] = $title;
+                $data['telegram'] = $telegram;
+                break;
+            case 6:
+                $title = '[Attach a Photo]發送圖片給User';
+
+                $data['filePath'] = public_path('demo/pu.jpeg');
+                $telegram = TelegramFile::create()
+                    ->to($UserChatId) // Optional
+                    ->content('Awesome *bold* text and [inline URL](http://www.example.com/)')
+                    // ->file('storage/demo/pu.jepg', 'photo') // local photo
+                    ->file($data['filePath'], 'photo') // local photo
+                    // OR using a helper method with or without a remote file.
+                    // ->photo('https://file-examples-com.github.io/uploads/2017/10/file_example_JPG_1MB.jpg')
+                    ->send();
+        
+                // 輸出
+                $data['title'] = $title;
+                $data['telegram'] = $telegram;
+                break;
+            case 7:
+                $title = '[Attach a Document]發送PDF給User';
+
+                $data['filePath'] = public_path('demo/sample.pdf');
+                $telegram = TelegramFile::create()
+                    ->to($UserChatId) // Optional
+                    ->content('Did you know we can set a custom filename too?')
+                    // ->document('https://file-examples-com.github.io/uploads/2017/10/file-sample_150kB.pdf', 'sample.pdf')
+                    ->document($data['filePath'], 'sample.pdf')
+                    ->send();
+
+                // 輸出
+                $data['title'] = $title;
+                $data['telegram'] = $telegram;
+                break;
+            case 8:
+                $title = '[Attach a Location]發送座標給User';
+
+                $telegram = TelegramLocation::create()
+                    ->to($UserChatId) // Optional
+                    ->latitude('40.6892494')
+                    ->longitude('-74.0466891')
+                    ->send();
+
+                // 輸出
+                $data['title'] = $title;
+                $data['telegram'] = $telegram;
+                break;
+            case 9:
+                $title = '[Attach a Video]發送影音給User';
+
+                $telegram = TelegramFile::create()
+                    ->to($UserChatId) // Optional
+                    ->content('Sample *video* notification!')
+                    ->video('https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_480_1_5MG.mp4')
+                    ->send();
+
+                // 輸出
+                $data['title'] = $title;
+                $data['telegram'] = $telegram;
+                break;
+            case 10:
+                $title = '[Attach a GIF File]發送圖片給User';
+
+                $data['filePath'] = public_path('demo/SampleGIFImage_40kbmb.gif');
+                $telegram = TelegramFile::create()
+                    ->to($UserChatId) // Optional
+                    ->content('Woot! We can send animated gif notifications too!')
+                    // ->animation('https://sample-videos.com/gif/2.gif')
+                    // Or local file
+                    // ->animation('/path/to/some/animated.gif')
+                    ->animation($data['filePath'])
+                    ->send();
+
+                // 輸出
+                $data['title'] = $title;
+                $data['telegram'] = $telegram;
+                break;
+            case 11:
+                $title = '[]發送訊息給User';
+
+                $test = [];
+                Notification::send($test, new TelegramText());
+
+                // 輸出
+                $data['title'] = $title;
+                break;
+            default:
+                $title = '[]標題';
+
+                // 輸出
+                $data['title'] = $title;
+                break;
+        }
 
         return response()->json($data);
     }
