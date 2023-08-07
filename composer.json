@@ -7,7 +7,7 @@
     "require": {
         "php": "^8.1",
         "encore/laravel-admin": "1.*",
-        "guzzlehttp/guzzle": "^7.2",
+        "guzzlehttp/guzzle": "^7.5",
         "laravel-admin-ext/api-tester": "^1.0",
         "laravel-admin-ext/helpers": "1.*",
         "laravel-admin-ext/redis-manager": "^1.3",

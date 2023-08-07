@@ -38,4 +38,5 @@ Route::group([
     Route::get('email', [TestController::class, 'TestEmail'])->name('Email');
     Route::get('sms', [TestController::class, 'TestSms'])->name('Sms');
     Route::post('gcs', [TestController::class, 'TestGcs'])->name('Gcs');
+    Route::get('tgsend', [TestController::class, 'TestTelegramSend'])->name('TgSend');
 });
