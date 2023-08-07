@@ -70,7 +70,7 @@ class TestController extends Controller
     {
         $data = [];
 
-        https://api.telegram.org/6239680824:AAFLy4SlzswGrJjQvO7ThD8tfgAQf87LQEs/sendMessage?chat_id=6239680824&text=Hello+World
+        // https://api.telegram.org/6239680824:AAFLy4SlzswGrJjQvO7ThD8tfgAQf87LQEs/sendMessage?chat_id=6239680824&text=Hello+World
         // AI教學
         $telegramBotToken = env('TELEGRAM_BOT_TOKEN');
         $chatId = '6239680824'; // 將 chat_id 替換為你希望發送訊息的聊天 ID
