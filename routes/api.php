@@ -7,6 +7,7 @@ use App\Http\Controllers\OpenAi\OpenAiController;
 use App\Http\Controllers\Tests\TestController;
 use App\Http\Controllers\Telegram\GuzzleController;
 use App\Http\Controllers\Telegram\IrazasyedController;
+use App\Http\Controllers\Telegram\TelegramController;
 
 /*
 |--------------------------------------------------------------------------
@@ -46,6 +47,9 @@ Route::group([
         Route::post('test/handle', [IrazasyedController::class, 'handle'])->name('Test.Handle');
     });
 });
+
+Route::get('/telegram/webhook', [TelegramController::class, 'webhook'])->name('Telegram.Webhook');
+Route::post('/telegram/webhook', [TelegramController::class, 'webhook'])->name('Telegram.Webhook');
 
 // 98.Test，測試功能
 Route::group([
