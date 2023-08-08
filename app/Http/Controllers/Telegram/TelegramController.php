@@ -12,7 +12,8 @@ class TelegramController extends Controller
     //
     public function webhook(Request $request)
     {
-        $update = $request->input('message');
+        $update = $request->all();
+        // $update = $request->input('message');
         $tmp = json_encode($update);
         Log::info("Webhook : $tmp");
         // $chatId = $update['chat']['id']; // Extract Chat ID
