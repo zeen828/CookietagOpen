@@ -38,7 +38,7 @@ class TelegramController extends Controller
                 $messageText = $update['message']['text'];
         
                 if ($messageText == '/start') {
-                    $proces = TelegramBotProcess::where('type', '=', 'message')->where('command', '=', '/start')->where('status', '=', true)->find();
+                    $proces = TelegramBotProcess::where('type', '=', 'message')->where('command', '=', '/start')->where('status', '=', true)->first();
                     // 處理 /start 指令
                     $url = 'https://google.com';
                     $telegram = TelegramMessage::create()
