@@ -19,4 +19,5 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/telegram/webhook', [IrazasyedController::class, 'handle'])->name('Telegram.Webhook');
 Route::post('/telegram/webhook', [IrazasyedController::class, 'handle'])->name('Telegram.Webhook');
