@@ -38,6 +38,7 @@ php artisan make:controller "Tests/TestController"
 
 php artisan make:controller "Telegram/GuzzleController"
 php artisan make:controller "Telegram/IrazasyedController"
+php artisan make:controller "Telegram/TelegramController"
 ```
 
 #### Controllers：範例
