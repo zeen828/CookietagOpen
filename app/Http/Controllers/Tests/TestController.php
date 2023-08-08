@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Http;
 // 通知
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Notifications\Notifiable;
+use App\Notifications\TelegramNotification;
 // 紙飛機
 use NotificationChannels\Telegram\TelegramUpdates;
 use NotificationChannels\Telegram\TelegramMessage;
@@ -84,10 +85,12 @@ class TestController extends Controller
         $no = $request->input('no', 0);
 
         // 通知
+        // php artisan make:notification TelegramNotification
         // php artisan make:notification TelegramUpdates
         // php artisan make:notification TelegramText
         // php artisan make:notification TelegramSendPoll
         // php artisan make:notification Telegram
+
         $BotChatId = '';
         $UserChatId = '6661171587';// Iron Man
         $UserChatId = '848351109';// Lu Will
@@ -277,11 +280,15 @@ class TestController extends Controller
             case 11:
                 $title = '[]發送訊息給User';
 
-                $test = [];
-                Notification::send($test, new TelegramText());
+                $user = User::find(1);
+                $tmp = Notification::send($user, new TelegramNotification());
+                // https://api.telegram.org/bot6239680824:AAFLy4SlzswGrJjQvO7ThD8tfgAQf87LQEs/getUpdates
+
+
 
                 // 輸出
                 $data['title'] = $title;
+                $data['tmp'] = $tmp;
                 break;
             default:
                 $title = '[]標題';

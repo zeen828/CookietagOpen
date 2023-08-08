@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+// Controller
+use App\Http\Controllers\Telegram\IrazasyedController;
 
 /*
 |--------------------------------------------------------------------------
@@ -16,3 +18,5 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::post('/telegram/webhook', [IrazasyedController::class, 'handle'])->name('Telegram.Webhook');

@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 // Controller
 use App\Http\Controllers\OpenAi\OpenAiController;
 use App\Http\Controllers\Tests\TestController;
+use App\Http\Controllers\Telegram\GuzzleController;
+use App\Http\Controllers\Telegram\IrazasyedController;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,6 +27,25 @@ Route::get('chatgpt', [OpenAiController::class, 'ChatGPT'])->name('ChatGPT');
 Route::get('image', [OpenAiController::class, 'Image'])->name('Image');
 
 Route::get('testmodel', [OpenAiController::class, 'TestModel'])->name('TestModel');
+
+// Telegram 紙飛機
+Route::group([
+    'prefix' => 'telegram',
+    'as' => 'Telegram.',
+], function ($router) {
+    Route::group([
+        'prefix' => 'guzzle',
+        'as' => 'Guzzle.',
+    ], function ($router) {
+        Route::get('test/send/message', [GuzzleController::class, 'SendMessage'])->name('Test.Send.Message');
+    });
+    Route::group([
+        'prefix' => 'irazasyed',
+        'as' => 'Irazasyed.',
+    ], function ($router) {
+        Route::post('test/handle', [IrazasyedController::class, 'handle'])->name('Test.Handle');
+    });
+});
 
 // 98.Test，測試功能
 Route::group([

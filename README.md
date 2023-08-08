@@ -35,6 +35,9 @@ REDIS_CLIENT=predis
 php artisan make:controller "Folder/NewController"
 # 專案使用的controller
 php artisan make:controller "Tests/TestController"
+
+php artisan make:controller "Telegram/GuzzleController"
+php artisan make:controller "Telegram/IrazasyedController"
 ```
 
 #### Controllers：範例
