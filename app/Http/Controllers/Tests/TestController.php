@@ -141,22 +141,25 @@ class TestController extends Controller
 
             case 2:
                 $title = '[Text Notification]發送訊息給User';
+
+                $proces = TelegramBotProcess::where('type', '=', 'message')->where('command', '=', '/start')->where('status', '=', true)->first();
                 
                 $url = url('/invoice/' . $UserChatId);
                 $telegram = TelegramMessage::create()
                     // Optional recipient user id.
                     ->to($UserChatId)
                     // Markdown supported.
-                    ->content('發送訊息給User!')
-                    ->line('延伸')
-                    ->line('Thank you!')
+                    // ->content('發送訊息給User!')
+                    ->content($proces->desc)
+                    // ->line('延伸')
+                    // ->line('Thank you!')
                     // (Optional) Blade template for the content.
                     // ->view('notification', ['url' => $url])
                     // (Optional) Inline Buttons
-                    ->button('View Invoice', $url)
-                    ->button('Download Invoice', $url)
+                    // ->button('View Invoice', $url)
+                    // ->button('Download Invoice', $url)
                     // (Optional) Inline Button with callback. You can handle callback in your bot instance
-                    ->buttonWithCallback('Confirm', 'confirm_invoice ' . $UserChatId)
+                    // ->buttonWithCallback('Confirm', 'confirm_invoice ' . $UserChatId)
                     ->send();
 
                 // 輸出
