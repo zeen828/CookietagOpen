@@ -34,6 +34,8 @@ Route::group([
     'prefix' => 'telegram',
     'as' => 'Telegram.',
 ], function ($router) {
+    Route::get('webhook', [TelegramController::class, 'webhook'])->name('Webhook');
+    Route::post('webhook', [TelegramController::class, 'webhook'])->name('Webhook');
     Route::group([
         'prefix' => 'guzzle',
         'as' => 'Guzzle.',
@@ -47,9 +49,6 @@ Route::group([
         Route::post('test/handle', [IrazasyedController::class, 'handle'])->name('Test.Handle');
     });
 });
-
-Route::get('/telegram/webhook', [TelegramController::class, 'webhook'])->name('Telegram.Webhook');
-Route::post('/telegram/webhook', [TelegramController::class, 'webhook'])->name('Telegram.Webhook');
 
 // 98.Test，測試功能
 Route::group([

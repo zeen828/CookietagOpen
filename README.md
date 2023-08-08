@@ -35,7 +35,7 @@ REDIS_CLIENT=predis
 php artisan make:controller "Folder/NewController"
 # 專案使用的controller
 php artisan make:controller "Tests/TestController"
-
+# 紙飛機
 php artisan make:controller "Telegram/GuzzleController"
 php artisan make:controller "Telegram/IrazasyedController"
 php artisan make:controller "Telegram/TelegramController"
@@ -61,6 +61,10 @@ php artisan make:migration create_websites_table
 php artisan make:migration create_openai_table
 php artisan make:migration create_spell_table
 php artisan make:migration create_artists_table
+# 紙飛機
+php artisan make:migration create_telegram_bot_table
+php artisan make:migration create_telegram_bot_process_table
+php artisan make:migration create_telegram_bot_message_table
 
 php artisan make:migration create_fans_table
 # 運行migration
@@ -138,6 +142,10 @@ php artisan make:model "Spell/SpellRace"
 php artisan make:model "Users/Artists"
 #
 php artisan make:model "Users/Fans"
+# 紙飛機
+php artisan make:model "Telegram/TelegramBot"
+php artisan make:model "Telegram/TelegramBotProcess"
+php artisan make:model "Telegram/TelegramBotMessage"
 ```
 
 #### Model：範例
@@ -245,6 +253,8 @@ php artisan make:seeder NamesSeeder
 # 專案使用的seeder
 php artisan make:seeder WebsiteSeeder
 php artisan make:seeder SpellSeeder
+# 紙飛機
+php artisan make:seeder TelegramBotSeeder
 ```
 
 #### Seeding：範例
