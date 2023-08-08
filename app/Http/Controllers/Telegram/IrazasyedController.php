@@ -12,14 +12,21 @@ class IrazasyedController extends Controller
     //
     public function handle(Request $request)
     {
+        $data = [];
+
         $update = Telegram::commandsHandler(true);
 
         $message = $update->getMessage();
-        $chat_id = $message->getChat()->getId();
+        
+        // $chat_id = $message->getChat()->getId();
 
-        Telegram::sendMessage([
-            'chat_id' => $chat_id,
-            'text' => 'Hello!'
-        ]);
+        // Telegram::sendMessage([
+            // 'chat_id' => $chat_id,
+            // 'text' => 'Hello!'
+        // ]);
+
+        $data['update'] = $update;
+        $data['message'] = $message;
+        return response()->json($data);
     }
 }
