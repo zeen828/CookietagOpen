@@ -32,15 +32,24 @@ class TelegramController extends Controller
                 if (isset($update['message']['chat']['id'])) {
                     $UserChatId = $update['message']['chat']['id'];
                 } else {
+                    // 沒ID中斷報錯
                     return response()->json(['status' => 'error: not telegram chat id']);
                 }
+
                 // 訊息
                 $messageText = $update['message']['text'];
-        
-                if ($messageText == '/start') {
-                    $proces = TelegramBotProcess::where('type', '=', 'message')->where('command', '=', '/start')->where('status', '=', true)->first();
-                    // 處理 /start 指令
-                    $url = 'https://google.com';
+
+                // 指令緩存
+                $key = sprintf('Telegram:Command:%s', $messageText);
+                $minutes = '60';// 緩存分鐘
+                // Cache::forget($key);// 清除緩存
+                $proces = Cache::remember($key, $minutes, function () {
+                    // echo '查詢';
+                    return TelegramBotProcess::where('type', '=', 'message')->where('command', '=', $messageText)->where('status', '=', true)->first();
+                });
+
+                // 有指令資料
+                if (!empty($proces)) {
                     $telegram = TelegramMessage::create()
                         // Optional recipient user id.
                         ->to($UserChatId)
@@ -57,13 +66,6 @@ class TelegramController extends Controller
                         // (Optional) Inline Button with callback. You can handle callback in your bot instance
                         // ->buttonWithCallback('Confirm', 'confirm_invoice ' . $UserChatId)
                         ->send();
-                    
-                } elseif ($messageText == '/help') {
-                    // 處理 /help 指令
-                    
-                } else {
-                    // 處理其他訊息
-                    
                 }
             }
         } elseif (isset($update['callback_query'])) {
