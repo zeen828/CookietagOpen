@@ -293,12 +293,45 @@ class TestController extends Controller
                 // https://api.telegram.org/bot6239680824:AAFLy4SlzswGrJjQvO7ThD8tfgAQf87LQEs/getWebhookInfo
 
                 // $proces = TelegramBotProcess::where('type', '=', 'message')->where('command', '=', '/start')->where('status', '=', true)->find(1);
-                $proces = TelegramBotProcess::where('type', '=', 'message')->where('command', '=', '/start')->where('status', '=', true)->first();
+                // $proces = TelegramBotProcess::where('type', '=', 'message')->where('command', '=', '/start')->where('status', '=', true)->first();
 
+                $a = [
+                    'line' => [
+                        [
+                            'title' => '連結',
+                        ]
+                    ],
+                    'button' => [
+                        [
+                            'title' => 'ZORRO',
+                            'url' => 'https://www.zorrogrid.com/',
+                        ],
+                        [
+                            'title' => 'About',
+                            'url' => 'https://www.zorrogrid.com/about',
+                        ],
+                        [
+                            'title' => 'Features',
+                            'url' => 'https://www.zorrogrid.com/services-7',
+                        ],
+                        [
+                            'title' => 'Bot',
+                            'url' => 'https://www.zorrogrid.com/bot',
+                        ],
+                        [
+                            'title' => 'Feedback',
+                            'url' => 'https://www.zorrogrid.com/feedback',
+                        ],
+                        [
+                            'title' => 'Plans & Pricing',
+                            'url' => 'https://www.zorrogrid.com/general-4',
+                        ],
+                    ],
+                ];
+                echo json_encode($a);
 
                 // 輸出
                 $data['title'] = $title;
-                $data['proces'] = $proces;
                 break;
             default:
                 $title = '[]標題';

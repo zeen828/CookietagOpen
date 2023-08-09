@@ -56,9 +56,21 @@ class TelegramController extends Controller
                     $telegram = TelegramMessage::create()->to($UserChatId);
                     // 訊息
                     $telegram->content($proces->message);
+                    // $telegram->content("我們提供的幫助有\n/start\n/help");
+                    $slave = json_decode($proces->slave, true);
+                    if (isset($slave['line']) && count($slave['line']) >= 1) {
+                        echo '有Line';
+                    }
+                    if (isset($slave['button']) && count($slave['button']) >= 1) {
+                        foreach ($slave['button'] as $key=>$button) {
+                            if (!empty($button['title']) && !empty($button['url'])) {
+                                $telegram->button($button['title'], $button['url']);
+                            }
+                        }
+                    }
                     // $telegram->line('要做啥1');
                     // $telegram->view('notification', ['url' => $url]);
-                    // $telegram->button('按鈕動作1', $url);
+                    // $telegram->button('ZORRO', 'https://www.zorrogrid.com/');
                     // $telegram->buttonWithCallback('Confirm', 'confirm_invoice ' . $UserChatId);
                     $telegram->send();
                 }
