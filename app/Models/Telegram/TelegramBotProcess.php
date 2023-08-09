@@ -28,7 +28,8 @@ class TelegramBotProcess extends Model
         'type',
         'command',
         'title',
-        'desc',
+        'message',
+        'slave',
         'status',
     ];
 

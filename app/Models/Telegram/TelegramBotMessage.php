@@ -27,8 +27,8 @@ class TelegramBotMessage extends Model
     protected $fillable = [
         'type',
         'title',
-        'desc',
-        'url',
+        'message',
+        'slave',
         'status',
     ];
 

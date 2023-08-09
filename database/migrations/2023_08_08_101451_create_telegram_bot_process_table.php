@@ -19,7 +19,8 @@ return new class extends Migration
                 $table->enum('type', ['message', 'callback_query', 'left_chat_member', 'other'])->default('other')->comment('類型,message訊息,callback_query回調,left_chat_member離開頻道,other其他');
                 $table->string('command', 10)->nullable()->comment('指令');
                 $table->string('title', 30)->comment('標題');
-                $table->text('desc')->nullable()->comment('描述');
+                $table->string('message')->nullable()->comment('訊息');
+                $table->text('slave')->nullable()->comment('附件');
                 $table->boolean('status')->default(false)->comment('狀態');
                 $table->timestamps();
                 $table->softDeletes();

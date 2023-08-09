@@ -44,30 +44,23 @@ class TelegramController extends Controller
                 // 指令緩存
                 $key = sprintf('Telegram:Command:%s', $messageText);
                 $minutes = '60';// 緩存分鐘
-                // Cache::forget($key);// 清除緩存
-                $proces = Cache::remember($key, $minutes, function () {
+                Cache::forget($key);// 清除緩存
+                $proces = Cache::remember($key, $minutes, function () use ($messageText) {
                     // echo '查詢';
                     return TelegramBotProcess::where('type', '=', 'message')->where('command', '=', $messageText)->where('status', '=', true)->first();
                 });
 
                 // 有指令資料
                 if (!empty($proces)) {
-                    $telegram = TelegramMessage::create()
-                        // Optional recipient user id.
-                        ->to($UserChatId)
-                        // Markdown supported.
-                        // ->content('點了開始!')
-                        ->content($proces->desc)
-                        // ->line('要做啥1')
-                        // ->line('要做啥2!')
-                        // (Optional) Blade template for the content.
-                        // ->view('notification', ['url' => $url])
-                        // (Optional) Inline Buttons
-                        // ->button('按鈕動作1', $url)
-                        // ->button('按鈕動作2', $url)
-                        // (Optional) Inline Button with callback. You can handle callback in your bot instance
-                        // ->buttonWithCallback('Confirm', 'confirm_invoice ' . $UserChatId)
-                        ->send();
+                    // 發送訊息
+                    $telegram = TelegramMessage::create()->to($UserChatId);
+                    // 訊息
+                    $telegram->content($proces->message);
+                    // $telegram->line('要做啥1');
+                    // $telegram->view('notification', ['url' => $url]);
+                    // $telegram->button('按鈕動作1', $url);
+                    // $telegram->buttonWithCallback('Confirm', 'confirm_invoice ' . $UserChatId);
+                    $telegram->send();
                 }
             }
         } elseif (isset($update['callback_query'])) {

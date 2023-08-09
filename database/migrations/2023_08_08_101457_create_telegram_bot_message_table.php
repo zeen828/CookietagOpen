@@ -18,8 +18,8 @@ return new class extends Migration
                 $table->id();
                 $table->enum('type', ['user', 'time', 'other'])->default('other')->comment('類型,user會員,time時間,other其他');
                 $table->string('title', 30)->comment('標題');
-                $table->text('desc')->nullable()->comment('描述');
-                $table->string('url')->nullable()->comment('連結');
+                $table->string('message')->nullable()->comment('訊息');
+                $table->text('slave')->nullable()->comment('附件');
                 $table->boolean('status')->default(false)->comment('狀態');
                 $table->timestamps();
                 $table->softDeletes();
