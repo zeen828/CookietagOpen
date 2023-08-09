@@ -10,6 +10,8 @@ use NotificationChannels\Telegram\TelegramMessage;
 use App\Models\Telegram\TelegramBot;
 use App\Models\Telegram\TelegramBotProcess;
 use App\Models\Telegram\TelegramBotMessage;
+// 打外部API用
+use Illuminate\Support\Facades\Http;
 // Cache
 use Illuminate\Support\Facades\Cache;
 // Log
@@ -80,7 +82,16 @@ class TelegramController extends Controller
                     // print_r($bot);
                     $message = TelegramBotMessage::where('type', '=', 'user')->where('status', '=', true)->inRandomOrder()->first();
                     // print_r($message);
-                    $telegram = TelegramMessage::create()->token($bot->token)->to($UserChatId)->content($message->message)->send();
+                    // $telegram = TelegramMessage::create()->token($bot->token)->to($UserChatId)->content($message->message)->send();
+
+                    $telegramBotToken = $bot->token;
+                    $chatId = $UserChatId; // 將 chat_id 替換為你希望發送訊息的聊天 ID
+                    $message = $message->message;
+                    $response = Http::post("https://api.telegram.org/bot$telegramBotToken/sendMessage", [
+                        'chat_id' => $chatId,
+                        'text' => $message,
+                    ]);
+                
                 }
             }
         } elseif (isset($update['callback_query'])) {
