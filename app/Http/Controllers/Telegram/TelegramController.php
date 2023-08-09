@@ -10,6 +10,8 @@ use NotificationChannels\Telegram\TelegramMessage;
 use App\Models\Telegram\TelegramBot;
 use App\Models\Telegram\TelegramBotProcess;
 use App\Models\Telegram\TelegramBotMessage;
+// Cache
+use Illuminate\Support\Facades\Cache;
 // Log
 use Illuminate\Support\Facades\Log;
 
