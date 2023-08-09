@@ -22,7 +22,8 @@ class TelegramController extends Controller
     // tail -f storage/logs/laravel.log
     public function webhook(Request $request)
     {
-        $UserChatId = '';
+        $FromId = '';// 發送者ID
+        $ChatId = '';// 聊天ID
         $update = $request->all();
         $tmp = json_encode($update);
         Log::info("Webhook : Val : $tmp");
@@ -34,7 +35,7 @@ class TelegramController extends Controller
             if (isset($update['message']['text'])) {
                 // telegram_chat_id
                 if (isset($update['message']['chat']['id'])) {
-                    $UserChatId = $update['message']['chat']['id'];
+                    $ChatId = $update['message']['chat']['id'];
                 } else {
                     // 沒ID中斷報錯
                     return response()->json(['status' => 'error: not telegram chat id']);
@@ -56,7 +57,7 @@ class TelegramController extends Controller
                 if (!empty($proces)) {
                     // 屬於指令
                     // 發送訊息
-                    $telegram = TelegramMessage::create()->to($UserChatId);
+                    $telegram = TelegramMessage::create()->to($ChatId);
                     // 訊息
                     $telegram->content($proces->message);
                     // $telegram->content("我們提供的幫助有\n/start\n/help");
@@ -74,7 +75,7 @@ class TelegramController extends Controller
                     // $telegram->line('要做啥1');
                     // $telegram->view('notification', ['url' => $url]);
                     // $telegram->button('ZORRO', 'https://www.zorrogrid.com/');
-                    // $telegram->buttonWithCallback('Confirm', 'confirm_invoice ' . $UserChatId);
+                    // $telegram->buttonWithCallback('Confirm', 'confirm_invoice ' . $ChatId);
                     $telegram->send();
                 } else {
                     // 非指令的
@@ -82,15 +83,21 @@ class TelegramController extends Controller
                     // print_r($bot);
                     $message = TelegramBotMessage::where('type', '=', 'user')->where('status', '=', true)->inRandomOrder()->first();
                     // print_r($message);
-                    // $telegram = TelegramMessage::create()->token($bot->token)->to($UserChatId)->content($message->message)->send();
 
-                    $telegramBotToken = $bot->token;
-                    $chatId = $UserChatId; // 將 chat_id 替換為你希望發送訊息的聊天 ID
-                    $message = $message->message;
-                    $response = Http::post("https://api.telegram.org/bot$telegramBotToken/sendMessage", [
-                        'chat_id' => $chatId,
-                        'text' => $message,
-                    ]);
+                    $telegram = TelegramMessage::create();
+                    $telegram->telegram->setToken($bot->token);
+                    $telegram->to($ChatId)->content($message->message)->send();
+                    // print_r($telegram->telegram->getToken());
+                    // $telegram->telegram->setToken('7997979779:ssssss');
+                    // print_r($telegram->telegram->getToken());
+
+                    // $telegramBotToken = $bot->token;
+                    // $chatId = $ChatId; // 將 chat_id 替換為你希望發送訊息的聊天 ID
+                    // $message = $message->message;
+                    // $response = Http::post("https://api.telegram.org/bot$telegramBotToken/sendMessage", [
+                    //     'chat_id' => $chatId,
+                    //     'text' => $message,
+                    // ]);
                 
                 }
             }
