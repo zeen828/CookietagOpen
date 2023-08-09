@@ -28,6 +28,8 @@ class LaravelAdmin01UserSeeder extends Seeder
             ['id' => '2', 'username' => 'webadmin', 'password' => '$2y$10$NHdn7yiXOcp04Cyit82loOU8qICFYrOTx8qhyuVw5hlq3/lNkb7Qe', 'name' => '網站管理員', 'created_at' => $now_date, 'updated_at' => $now_date],
             // product / product
             ['id' => '3', 'username' => 'product', 'password' => '$2y$10$0gjLF5AhfER/ag.rubbWueAfMVxk7vOenSRT2.QEomfAwxRbbGJya', 'name' => '產品管理員', 'created_at' => $now_date, 'updated_at' => $now_date],
+            // zorro / zorro
+            ['id' => '4', 'username' => 'zorro', 'password' => '$2y$10$GFgqvvmrr/yN3ODzfjUJKeYV6W2a6TRqTh1QF94PVrycJB2h0hf/e', 'name' => 'ZORRO管理員', 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
 
         // 管理員權限

@@ -25,6 +25,7 @@ class LaravelAdmin02RoleSeeder extends Seeder
             ['id' => '1', 'name' => '系統管理員', 'slug' => 'administrator', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '2', 'name' => '網站管理員', 'slug' => 'webadmin', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '3', 'name' => '產品管理員', 'slug' => 'product', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '4', 'name' => 'ZORRO管理員', 'slug' => 'zorro', 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
 
         // 角色菜單
@@ -33,12 +34,27 @@ class LaravelAdmin02RoleSeeder extends Seeder
             // admin
             ['role_id' => '1', 'menu_id' => '1', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '1', 'menu_id' => '2', 'created_at' => $now_date, 'updated_at' => $now_date],
-            // ['role_id' => '1', 'menu_id' => '8', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '1', 'menu_id' => '8', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '1', 'menu_id' => '13', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '1', 'menu_id' => '100', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '1', 'menu_id' => '150', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '1', 'menu_id' => '200', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '1', 'menu_id' => '300', 'created_at' => $now_date, 'updated_at' => $now_date],
             // webadmin
             ['role_id' => '2', 'menu_id' => '1', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '2', 'menu_id' => '2', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '2', 'menu_id' => '100', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '2', 'menu_id' => '150', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '2', 'menu_id' => '200', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '2', 'menu_id' => '300', 'created_at' => $now_date, 'updated_at' => $now_date],
             // product
             ['role_id' => '3', 'menu_id' => '1', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '3', 'menu_id' => '150', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '3', 'menu_id' => '200', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '3', 'menu_id' => '300', 'created_at' => $now_date, 'updated_at' => $now_date],
+            // zorro
+            ['role_id' => '4', 'menu_id' => '1', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '4', 'menu_id' => '100', 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
 
         // 角色權限
@@ -55,6 +71,13 @@ class LaravelAdmin02RoleSeeder extends Seeder
             ['role_id' => '3', 'permission_id' => '2', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '3', 'permission_id' => '3', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '3', 'permission_id' => '4', 'created_at' => $now_date, 'updated_at' => $now_date],
+            // zorro
+            ['role_id' => '4', 'permission_id' => '2', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '4', 'permission_id' => '3', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '4', 'permission_id' => '4', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '4', 'permission_id' => '101', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '4', 'permission_id' => '102', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '4', 'permission_id' => '103', 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
 
         // 角色管理員
@@ -66,6 +89,8 @@ class LaravelAdmin02RoleSeeder extends Seeder
             ['role_id' => '2', 'user_id' => '2', 'created_at' => $now_date, 'updated_at' => $now_date],
             // product
             ['role_id' => '3', 'user_id' => '3', 'created_at' => $now_date, 'updated_at' => $now_date],
+            // zorro
+            ['role_id' => '4', 'user_id' => '4', 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
     }
 }

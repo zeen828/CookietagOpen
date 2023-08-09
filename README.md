@@ -292,6 +292,10 @@ php artisan admin:make Spell\\SpellEyeController --model=App\\Models\\Spell\\Spe
 php artisan admin:make Spell\\SpellRaceController --model=App\\Models\\Spell\\SpellRace
 #
 php artisan admin:make Users\\ArtistsController --model=App\\Models\\Users\\Artists
+# 紙飛機
+php artisan admin:make Telegram\\TelegramBotController --model=App\\Models\\Telegram\\TelegramBot
+php artisan admin:make Telegram\\TelegramBotProcessController --model=App\\Models\\Telegram\\TelegramBotProcess
+php artisan admin:make Telegram\\TelegramBotMessageController --model=App\\Models\\Telegram\\TelegramBotMessage
 ```
 
 ```php

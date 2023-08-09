@@ -29,4 +29,9 @@ Route::group([
     $router->resource('website/city', Website\WebsiteCityController::class);
     $router->resource('website/area', Website\WebsiteAreaController::class);
     $router->resource('website/city_area', Website\CityAreaController::class);
+
+    // 紙飛機
+    $router->resource('telegram/bot-bot', Telegram\TelegramBotController::class);
+    $router->resource('telegram/bot-processes', Telegram\TelegramBotProcessController::class);
+    $router->resource('telegram/bot-messages', Telegram\TelegramBotMessageController::class);
 });
