@@ -63,7 +63,7 @@ class TelegramController extends Controller
                     // $telegram->content("我們提供的幫助有\n/start\n/help");
                     $slave = json_decode($proces->slave, true);
                     if (isset($slave['line']) && count($slave['line']) >= 1) {
-                        echo '有Line';
+                        // echo '有Line';
                     }
                     if (isset($slave['button']) && count($slave['button']) >= 1) {
                         foreach ($slave['button'] as $key=>$button) {
