@@ -50,8 +50,9 @@ class TelegramController extends Controller
                     return TelegramBotProcess::where('type', '=', 'message')->where('command', '=', $messageText)->where('status', '=', true)->first();
                 });
 
-                // 有指令資料
+                // 是否指令資料
                 if (!empty($proces)) {
+                    // 屬於指令
                     // 發送訊息
                     $telegram = TelegramMessage::create()->to($UserChatId);
                     // 訊息
@@ -73,6 +74,13 @@ class TelegramController extends Controller
                     // $telegram->button('ZORRO', 'https://www.zorrogrid.com/');
                     // $telegram->buttonWithCallback('Confirm', 'confirm_invoice ' . $UserChatId);
                     $telegram->send();
+                } else {
+                    // 非指令的
+                    $bot = TelegramBot::where('actor', '=', true)->where('status', '=', true)->inRandomOrder()->first();
+                    // print_r($bot);
+                    $message = TelegramBotMessage::where('type', '=', 'user')->where('status', '=', true)->inRandomOrder()->first();
+                    // print_r($message);
+                    $telegram = TelegramMessage::create()->token($bot->token)->to($UserChatId)->content($message->message)->send();
                 }
             }
         } elseif (isset($update['callback_query'])) {
