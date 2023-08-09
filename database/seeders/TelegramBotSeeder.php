@@ -45,6 +45,12 @@ class TelegramBotSeeder extends Seeder
         DB::table('telegram_bot_message')->truncate();
         DB::table('telegram_bot_message')->insert([
             ['id' => '1', 'type' => 'user', 'title' => '按讚', 'message' => "👍", 'slave' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '2', 'type' => 'user', 'title' => '按讚', 'message' => "群組的活躍度真是令人驚訝！我有種這裡會是我能夠學習、分享和交流的好地方。", 'slave' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '3', 'type' => 'user', 'title' => '按讚', 'message' => "我對於這個群組的期待一點也不低於大家對我們的熱情。我迫不及待想要參與討論。", 'slave' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '4', 'type' => 'user', 'title' => '按讚', 'message' => "真是太棒了，我剛加入這個群組，準備開始一段有意義的互動之旅！", 'slave' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '5', 'type' => 'user', 'title' => '按讚', 'message' => "看著這麼多活躍的成員，我充滿了好奇和興奮。這會是一個很棒的經驗！", 'slave' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '6', 'type' => 'user', 'title' => '按讚', 'message' => "看到大家的熱情，我知道我來對地方了！我期待能夠貢獻一些內容。", 'slave' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '7', 'type' => 'user', 'title' => '按讚', 'message' => "這個群組的氛圍真的很鼓舞人心。我迫不及待地想參與其中，和大家一起學習和成長。", 'slave' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
     }
 }
