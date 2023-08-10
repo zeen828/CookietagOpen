@@ -36,7 +36,13 @@ class TelegramBotSeeder extends Seeder
         DB::table('telegram_bot_process')->insert([
             [
                 'id' => '1', 'input' => 'message', 'command' => '/start', 'output' => 'message', 'title' => '開始',
-                'message' => "TRADE WITH CONFIDENCE USING ZORRO GRID TRADE",
+                'message' => "TRADE WITH CONFIDENCE USING ZORRO GRID TRADE\nFor creating a stable and profitable contract grid trading bot.\n\nOUR VISION\nWe're revolutionizing the way people trade cryptocurrencies\nAt Zorro Grid Trade, we believe that everyone should have access to automated trading bots that are both stable and profitable. Our mission is to create an AI bot that makes it easy for anyone to trade with confidence and achieve financial freedom.\n\n
+                /trading - CONTRACT GRID TRADING...<<Learn More>>\n
+                /data - REAL-TIME MARKET DATA...<<Learn More>>\n
+                /tools - ADVANCED TRADING TOOLS...<<Learn More>>\n
+                /role - The best role for contract grid trading...<<Learn More>>\n
+                /website - ZORRO Website\n
+                /help - Help command",
                 'poll' => null,
                 'line' => null,
                 'button' => null,
@@ -44,11 +50,63 @@ class TelegramBotSeeder extends Seeder
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
             [
-                'id' => '2', 'input' => 'message', 'command' => '/help', 'output' => 'message', 'title' => '幫助',
-                'message' => "我們提供的幫助有\n/start\n/help",
+                'id' => '2', 'input' => 'message', 'command' => '/trading', 'output' => 'message', 'title' => '我們的服務',
+                'message' => "CONTRACT GRID TRADING\nOur AI bot allows you to easily create and customize your own contract/futures grid trading. You can backtest your strategies, monitor your performance in real-time, and adjust your bot's parameters as needed.",
                 'poll' => null,
                 'line' => null,
-                'button' => '[{"title":"\u95dc\u65bc\u6211","val":"https://google.com"},{"title":"\u95dc\u65bc\u6211","val":"https://google.com"}]',
+                'button' => null,
+                'image' => null,
+                'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            [
+                'id' => '3', 'input' => 'message', 'command' => '/data', 'output' => 'message', 'title' => '我們的服務',
+                'message' => "REAL-TIME MARKET DATA\nStay up-to-date with the latest market trends and make informed trading decisions with our real-time market data. Our platform provides you with all the information you need to stay ahead of the game.",
+                'poll' => null,
+                'line' => null,
+                'button' => null,
+                'image' => null,
+                'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            [
+                'id' => '4', 'input' => 'message', 'command' => '/tools', 'output' => 'message', 'title' => '我們的服務',
+                'message' => "ADVANCED TRADING TOOLS\nWe offer a range of advanced trading tools to help you optimize your trading strategy. From stop-loss orders to trailing stops and more, our platform has everything you need to trade like a pro.",
+                'poll' => null,
+                'line' => null,
+                'button' => null,
+                'image' => null,
+                'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            [
+                'id' => '5', 'input' => 'message', 'command' => '/role', 'output' => 'message', 'title' => '我們的服務',
+                'message' => "WHY CHOOSE US\nThe best role for contract grid trading\nAt Zorro Grid Trade, we're passionate about helping people trade with confidence. We believe that our platform is the best in the industry, thanks to our advanced features, intuitive interface, and exceptional customer support.",
+                'poll' => null,
+                'line' => null,
+                'button' => null,
+                'image' => null,
+                'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            [
+                'id' => '6', 'input' => 'message', 'command' => '/website', 'output' => 'message', 'title' => '我們的服務',
+                'message' => "ZORRO Website",
+                'poll' => null,
+                'line' => null,
+                'button' => json_encode([
+                    ['title' => 'Index', 'val' => 'https://www.zorrogrid.com/'],
+                    ['title' => 'About', 'val' => 'https://www.zorrogrid.com/about'],
+                    ['title' => 'Features', 'val' => 'https://www.zorrogrid.com/services-7'],
+                    ['title' => 'Bot', 'val' => 'https://www.zorrogrid.com/bot'],
+                    ['title' => 'Feedback', 'val' => 'https://www.zorrogrid.com/feedback'],
+                    ['title' => 'Plans & Pricing', 'val' => 'https://www.zorrogrid.com/general-4'],
+                ]),
+                'image' => null,
+                'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            [
+                'id' => '99', 'input' => 'message', 'command' => '/help', 'output' => 'message', 'title' => '幫助',
+                'message' => "I can help you use *ZORRO Channel*.\nIf you're new to the *ZORRO Channel*, please see the manual.\n\nYou can control me by sending these commands:\n\n*Info:*\n/trading - CONTRACT GRID TRADING...<<Learn More>>\n/data - REAL-TIME MARKET DATA...<<Learn More>>\n/tools - ADVANCED TRADING TOOLS...<<Learn More>>\n/role - The best role for contract grid trading...<<Learn More>>\n\n*System:*\n/website - ZORRO Website\n/help - Help command",
+                'poll' => null,
+                'line' => null,
+                'button' => null,
                 'image' => null,
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],

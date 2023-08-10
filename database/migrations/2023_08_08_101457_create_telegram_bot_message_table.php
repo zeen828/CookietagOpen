@@ -18,11 +18,11 @@ return new class extends Migration
                 $table->id();
                 $table->enum('trigger', ['user', 'time', 'other'])->default('other')->comment('觸發類型,user會員,time時間,other其他');
                 $table->string('title', 30)->comment('標題');
-                $table->string('message')->nullable()->comment('訊息');
-                $table->string('poll')->nullable()->comment('投票');
-                $table->string('line')->nullable()->comment('線');
-                $table->string('button')->nullable()->comment('按鈕');
-                $table->string('image')->nullable()->comment('圖片');
+                $table->text('message')->nullable()->comment('訊息');
+                $table->text('poll')->nullable()->comment('投票');
+                $table->text('line')->nullable()->comment('線');
+                $table->text('button')->nullable()->comment('按鈕');
+                $table->text('image')->nullable()->comment('圖片');
                 $table->boolean('status')->default(false)->comment('狀態');
                 $table->timestamps();
                 $table->softDeletes();
