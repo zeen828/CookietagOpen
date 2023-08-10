@@ -60,9 +60,13 @@ class TelegramController extends Controller
                     $telegram = TelegramMessage::create()->to($ChatId);
                     // 訊息
                     $telegram->content($proces->message);
-                    // $telegram->content("我們提供的幫助有\n/start\n/help");
 
                     // print_r($proces);
+                    if (count($proces->poll) >= 1) {
+                        foreach ($proces->poll as $key=>$poll) {
+                        }
+                    }
+
                     if (count($proces->line) >= 1) {
                         foreach ($proces->line as $key=>$line) {
                             if (!empty($line['title'])) {
@@ -78,10 +82,12 @@ class TelegramController extends Controller
                             }
                         }
                     }
-                    // $telegram->line('要做啥1');
-                    // $telegram->view('notification', ['url' => $url]);
-                    // $telegram->button('ZORRO', 'https://www.zorrogrid.com/');
-                    // $telegram->buttonWithCallback('Confirm', 'confirm_invoice ' . $ChatId);
+
+                    if (count($proces->image) >= 1) {
+                        foreach ($proces->image as $key=>$image) {
+                        }
+                    }
+
                     $telegram->send();
                 }
             }
@@ -138,8 +144,40 @@ class TelegramController extends Controller
                     // print_r($message);
 
                     $telegram = TelegramMessage::create();
-                    $telegram->telegram->setToken($bot->token);
-                    $telegram->to($ChatId)->content($message->message)->send();
+                    $telegram->telegram->setToken($bot->token);// 切換Token
+                    $telegram->to($ChatId);
+                    // 訊息
+                    $telegram->content($proces->message);
+
+                    // print_r($proces);
+                    if (count($proces->poll) >= 1) {
+                        foreach ($proces->poll as $key=>$poll) {
+                        }
+                    }
+
+                    if (count($proces->line) >= 1) {
+                        foreach ($proces->line as $key=>$line) {
+                            if (!empty($line['title'])) {
+                                    $telegram->line($line['title']);
+                            }
+                        }
+                    }
+
+                    if (count($proces->button) >= 1) {
+                        foreach ($proces->button as $key=>$button) {
+                            if (!empty($button['title']) && !empty($button['val'])) {
+                                $telegram->button($button['title'], $button['val']);
+                            }
+                        }
+                    }
+
+                    if (count($proces->image) >= 1) {
+                        foreach ($proces->image as $key=>$image) {
+                        }
+                    }
+
+                    $telegram->send();
+
                     // print_r($telegram->telegram->getToken());
                     // $telegram->telegram->setToken('7997979779:ssssss');
                     // print_r($telegram->telegram->getToken());
@@ -151,7 +189,6 @@ class TelegramController extends Controller
                     //     'chat_id' => $chatId,
                     //     'text' => $message,
                     // ]);
-                
                 }
             }
         } elseif (isset($update['callback_query'])) {
