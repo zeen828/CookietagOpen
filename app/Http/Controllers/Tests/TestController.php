@@ -289,10 +289,11 @@ class TestController extends Controller
                 // $user = User::find(1);
                 // $tmp = Notification::send($user, new TelegramNotification());
                 // https://api.telegram.org/bot6239680824:AAFLy4SlzswGrJjQvO7ThD8tfgAQf87LQEs/getUpdates
-                // https://api.telegram.org/bot6239680824:AAFLy4SlzswGrJjQvO7ThD8tfgAQf87LQEs/setWebhook?url=https://ts-openai.ddiudiu.com/api/telegram/webhook
+                // https://api.telegram.org/bot6239680824:AAFLy4SlzswGrJjQvO7ThD8tfgAQf87LQEs/setWebhook?url=https://ts-openai.ddiudiu.com/api/telegram/webhook/test
                 // https://api.telegram.org/bot6239680824:AAFLy4SlzswGrJjQvO7ThD8tfgAQf87LQEs/getWebhookInfo
 
                 // https://api.telegram.org/bot6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU/setWebhook?url=https://ts-openai.ddiudiu.com/api/telegram/webhook
+                // https://api.telegram.org/bot6583717041:AAHf5b_5yqVBbMHqyd2ovTAaBh9yu4xLc0g/setWebhook?url=https://ts-openai.ddiudiu.com/api/telegram/group/webhook
 
                 // $proces = TelegramBotProcess::where('type', '=', 'message')->where('command', '=', '/start')->where('status', '=', true)->find(1);
                 // $proces = TelegramBotProcess::where('type', '=', 'message')->where('command', '=', '/start')->where('status', '=', true)->first();

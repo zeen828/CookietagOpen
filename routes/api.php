@@ -34,8 +34,12 @@ Route::group([
     'prefix' => 'telegram',
     'as' => 'Telegram.',
 ], function ($router) {
-    Route::get('webhook', [TelegramController::class, 'webhook'])->name('Webhook');
-    Route::post('webhook', [TelegramController::class, 'webhook'])->name('Webhook');
+    Route::get('webhook', [TelegramController::class, 'Webhook'])->name('Webhook');
+    Route::post('webhook', [TelegramController::class, 'Webhook'])->name('Webhook');
+
+    Route::get('group/webhook', [TelegramController::class, 'GroupWebhook'])->name('Group.Webhook');
+    Route::post('group/webhook', [TelegramController::class, 'GroupWebhook'])->name('Group.Webhook');
+
     Route::group([
         'prefix' => 'guzzle',
         'as' => 'Guzzle.',

@@ -25,10 +25,13 @@ class TelegramBotMessage extends Model
      * @var array
      */
     protected $fillable = [
-        'type',
+        'trigger',
         'title',
         'message',
-        'slave',
+        'poll',
+        'line',
+        'button',
+        'image',
         'status',
     ];
 
@@ -36,7 +39,7 @@ class TelegramBotMessage extends Model
      * 給定預設值
      */
     protected $attributes = [
-        'type' => 'other',
+        'trigger' => 'other',
         'status' => false,
     ];
 
@@ -54,7 +57,12 @@ class TelegramBotMessage extends Model
      *
      * @var array
      */
-    protected $casts = [];
+    protected $casts = [
+        'poll' => 'json',
+        'line' => 'json',
+        'button' => 'json',
+        'image' => 'json',
+    ];
 
     /**
      * The other attributes that should be mutated to dates.
@@ -66,6 +74,50 @@ class TelegramBotMessage extends Model
         'updated_at',
         'deleted_at',
     ];
+
+    // poll - 投票
+    public function getPollAttribute($value)
+    {
+        return array_values(json_decode($value, true) ?: []);
+    }
+
+    public function setPollAttribute($value)
+    {
+        $this->attributes['poll'] = json_encode(array_values($value));
+    }
+
+    // line - 線
+    public function getLineAttribute($value)
+    {
+        return array_values(json_decode($value, true) ?: []);
+    }
+
+    public function setLineAttribute($value)
+    {
+        $this->attributes['line'] = json_encode(array_values($value));
+    }
+
+    // button - 按鈕
+    public function getButtonAttribute($value)
+    {
+        return array_values(json_decode($value, true) ?: []);
+    }
+
+    public function setButtonAttribute($value)
+    {
+        $this->attributes['button'] = json_encode(array_values($value));
+    }
+
+    // image - 圖片
+    public function getImageAttribute($value)
+    {
+        return array_values(json_decode($value, true) ?: []);
+    }
+
+    public function setImageAttribute($value)
+    {
+        $this->attributes['image'] = json_encode(array_values($value));
+    }
 
     /**
      * 關係
