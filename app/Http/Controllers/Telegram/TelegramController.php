@@ -133,7 +133,7 @@ class TelegramController extends Controller
                     // 非指令的
                     $bot = TelegramBot::where('actor', '=', true)->where('status', '=', true)->inRandomOrder()->first();
                     // print_r($bot);
-                    $message = TelegramBotMessage::where('type', '=', 'user')->where('status', '=', true)->inRandomOrder()->first();
+                    $message = TelegramBotMessage::where('trigger', '=', 'user')->where('status', '=', true)->inRandomOrder()->first();
                     // print_r($message);
 
                     $telegram = TelegramMessage::create();
