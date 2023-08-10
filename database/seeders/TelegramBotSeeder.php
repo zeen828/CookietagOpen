@@ -48,7 +48,9 @@ class TelegramBotSeeder extends Seeder
                 'message' => "CONTRACT GRID TRADING\nOur AI bot allows you to easily create and customize your own contract/futures grid trading. You can backtest your strategies, monitor your performance in real-time, and adjust your bot's parameters as needed.",
                 'poll' => null,
                 'line' => null,
-                'button' => null,
+                'button' => json_encode([
+                    ['title' => 'Learn More', 'val' => 'https://www.zorrogrid.com/bot'],
+                ]),
                 'image' => null,
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
@@ -57,7 +59,9 @@ class TelegramBotSeeder extends Seeder
                 'message' => "REAL-TIME MARKET DATA\nStay up-to-date with the latest market trends and make informed trading decisions with our real-time market data. Our platform provides you with all the information you need to stay ahead of the game.",
                 'poll' => null,
                 'line' => null,
-                'button' => null,
+                'button' => json_encode([
+                    ['title' => 'Learn More', 'val' => 'https://www.zorrogrid.com/bot'],
+                ]),
                 'image' => null,
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
@@ -66,7 +70,9 @@ class TelegramBotSeeder extends Seeder
                 'message' => "ADVANCED TRADING TOOLS\nWe offer a range of advanced trading tools to help you optimize your trading strategy. From stop-loss orders to trailing stops and more, our platform has everything you need to trade like a pro.",
                 'poll' => null,
                 'line' => null,
-                'button' => null,
+                'button' => json_encode([
+                    ['title' => 'Learn More', 'val' => 'https://www.zorrogrid.com/bot'],
+                ]),
                 'image' => null,
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
@@ -75,7 +81,9 @@ class TelegramBotSeeder extends Seeder
                 'message' => "WHY CHOOSE US\nThe best role for contract grid trading\nAt Zorro Grid Trade, we're passionate about helping people trade with confidence. We believe that our platform is the best in the industry, thanks to our advanced features, intuitive interface, and exceptional customer support.",
                 'poll' => null,
                 'line' => null,
-                'button' => null,
+                'button' => json_encode([
+                    ['title' => 'Learn More', 'val' => 'https://www.zorrogrid.com/about'],
+                ]),
                 'image' => null,
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
