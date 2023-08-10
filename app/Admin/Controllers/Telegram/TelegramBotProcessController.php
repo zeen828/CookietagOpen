@@ -107,25 +107,25 @@ class TelegramBotProcessController extends AdminController
     {
         $form = new Form(new TelegramBotProcess());
 
-        $form->select('input', __('Input'))->options($this->parameter_arr['input'])->default('other');
-        $form->text('command', __('Command'));
-        $form->select('output', __('Output'))->options($this->parameter_arr['output'])->default('other');
-        $form->text('title', __('Title'));
-        $form->textarea('message', __('Message'));
-        $form->table('poll', function ($table) {
-            $table->text('title');
+        $form->select('input', __('Input'))->options($this->parameter_arr['input'])->default('other')->help('觸發指令來源');
+        $form->text('command', __('Command'))->help('指定指令');
+        $form->select('output', __('Output'))->options($this->parameter_arr['output'])->default('other')->help('輸出方式');
+        $form->text('title', __('Title'))->help('用途說明，不會出現在Telegram');
+        $form->textarea('message', __('Message'))->help('粗體 *B*');
+        $form->table('poll', __('Poll'), function ($table) {
+            $table->text('title')->help('標題');
             $table->text('val');
         });
-        $form->table('line', function ($table) {
-            $table->text('title');
+        $form->table('line', __('Line'), function ($table) {
+            $table->text('title')->help('標題');
             $table->text('val');
         });
-        $form->table('button', function ($table) {
-            $table->text('title');
-            $table->text('val');
-        });
-        $form->table('image', function ($table) {
-            $table->text('title');
+        $form->table('button', __('Button'), function ($table) {
+            $table->text('title')->help('標題');
+            $table->text('val')->help('連結網址');
+        })->help('按鈕連結網址');
+        $form->table('image', __('Image'), function ($table) {
+            $table->text('title')->help('標題');
             $table->text('val');
         });
         $form->switch('status', __('Status'));
