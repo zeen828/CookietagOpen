@@ -147,32 +147,32 @@ class TelegramController extends Controller
                     $telegram->telegram->setToken($bot->token);// 切換Token
                     $telegram->to($ChatId);
                     // 訊息
-                    $telegram->content($proces->message);
+                    $telegram->content($message->message);
 
                     // print_r($proces);
-                    if (count($proces->poll) >= 1) {
-                        foreach ($proces->poll as $key=>$poll) {
+                    if (count($message->poll) >= 1) {
+                        foreach ($message->poll as $key=>$poll) {
                         }
                     }
 
-                    if (count($proces->line) >= 1) {
-                        foreach ($proces->line as $key=>$line) {
+                    if (count($message->line) >= 1) {
+                        foreach ($message->line as $key=>$line) {
                             if (!empty($line['title'])) {
                                     $telegram->line($line['title']);
                             }
                         }
                     }
 
-                    if (count($proces->button) >= 1) {
-                        foreach ($proces->button as $key=>$button) {
+                    if (count($message->button) >= 1) {
+                        foreach ($message->button as $key=>$button) {
                             if (!empty($button['title']) && !empty($button['val'])) {
                                 $telegram->button($button['title'], $button['val']);
                             }
                         }
                     }
 
-                    if (count($proces->image) >= 1) {
-                        foreach ($proces->image as $key=>$image) {
+                    if (count($message->image) >= 1) {
+                        foreach ($message->image as $key=>$image) {
                         }
                     }
 
