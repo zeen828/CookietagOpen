@@ -17,6 +17,14 @@ class TelegramBotMessageController extends AdminController
      */
     protected $title = 'TelegramBotMessage';
 
+    private $parameter_arr = [
+        'type' => [
+            'user' => '會員觸發',
+            'time' => '時間觸發',
+            'other' => '其他',
+        ],
+    ];
+
     /**
      * Make a grid builder.
      *
@@ -27,14 +35,14 @@ class TelegramBotMessageController extends AdminController
         $grid = new Grid(new TelegramBotMessage());
 
         $grid->column('id', __('Id'));
-        $grid->column('type', __('Type'));
+        $grid->column('type', __('Type'))->using($this->parameter_arr['type']);
         $grid->column('title', __('Title'));
         $grid->column('message', __('Message'));
-        $grid->column('slave', __('Slave'));
-        $grid->column('status', __('Status'));
+        // $grid->column('slave', __('Slave'));
+        $grid->column('status', __('Status'))->bool();
         $grid->column('created_at', __('Created at'));
-        $grid->column('updated_at', __('Updated at'));
-        $grid->column('deleted_at', __('Deleted at'));
+        // $grid->column('updated_at', __('Updated at'));
+        // $grid->column('deleted_at', __('Deleted at'));
 
         return $grid;
     }
@@ -71,9 +79,9 @@ class TelegramBotMessageController extends AdminController
     {
         $form = new Form(new TelegramBotMessage());
 
-        $form->text('type', __('Type'))->default('other');
+        $form->select('type', __('Type'))->options($this->parameter_arr['type'])->default('other');
         $form->text('title', __('Title'));
-        $form->text('message', __('Message'));
+        $form->textarea('message', __('Message'));
         $form->textarea('slave', __('Slave'));
         $form->switch('status', __('Status'));
 

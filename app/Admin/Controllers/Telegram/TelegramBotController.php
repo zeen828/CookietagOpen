@@ -29,12 +29,12 @@ class TelegramBotController extends AdminController
         $grid->column('id', __('Id'));
         $grid->column('nick', __('Nick'));
         $grid->column('name', __('Name'));
-        $grid->column('token', __('Token'));
-        $grid->column('actor', __('Actor'));
-        $grid->column('status', __('Status'));
+        // $grid->column('token', __('Token'));
+        $grid->column('actor', __('Actor'))->bool();
+        $grid->column('status', __('Status'))->bool();
         $grid->column('created_at', __('Created at'));
-        $grid->column('updated_at', __('Updated at'));
-        $grid->column('deleted_at', __('Deleted at'));
+        // $grid->column('updated_at', __('Updated at'));
+        // $grid->column('deleted_at', __('Deleted at'));
 
         return $grid;
     }

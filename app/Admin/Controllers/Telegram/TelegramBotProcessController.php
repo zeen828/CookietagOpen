@@ -17,6 +17,15 @@ class TelegramBotProcessController extends AdminController
      */
     protected $title = 'TelegramBotProcess';
 
+    private $parameter_arr = [
+        'type' => [
+            'message' => '發送訊息',
+            'callback_query' => '回調',
+            'left_chat_member' => '離開頻道',
+            'other' => '其他',
+        ],
+    ];
+
     /**
      * Make a grid builder.
      *
@@ -27,15 +36,15 @@ class TelegramBotProcessController extends AdminController
         $grid = new Grid(new TelegramBotProcess());
 
         $grid->column('id', __('Id'));
-        $grid->column('type', __('Type'));
+        $grid->column('type', __('Type'))->using($this->parameter_arr['type']);
         $grid->column('command', __('Command'));
         $grid->column('title', __('Title'));
         $grid->column('message', __('Message'));
-        $grid->column('slave', __('Slave'));
-        $grid->column('status', __('Status'));
+        // $grid->column('slave', __('Slave'));
+        $grid->column('status', __('Status'))->bool();
         $grid->column('created_at', __('Created at'));
-        $grid->column('updated_at', __('Updated at'));
-        $grid->column('deleted_at', __('Deleted at'));
+        // $grid->column('updated_at', __('Updated at'));
+        // $grid->column('deleted_at', __('Deleted at'));
 
         return $grid;
     }
@@ -73,10 +82,10 @@ class TelegramBotProcessController extends AdminController
     {
         $form = new Form(new TelegramBotProcess());
 
-        $form->text('type', __('Type'))->default('other');
+        $form->select('type', __('Type'))->options($this->parameter_arr['type'])->default('other');
         $form->text('command', __('Command'));
         $form->text('title', __('Title'));
-        $form->text('message', __('Message'));
+        $form->textarea('message', __('Message'));
         $form->textarea('slave', __('Slave'));
         $form->switch('status', __('Status'));
 
