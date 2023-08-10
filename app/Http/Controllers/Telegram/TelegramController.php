@@ -101,7 +101,7 @@ class TelegramController extends Controller
         $ChatId = '';// 聊天ID
         $update = $request->all();
         $tmp = json_encode($update);
-        Log::info("Webhook : Val : $tmp");
+        Log::info("GroupWebhook : Val : $tmp");
 
         if (isset($update['message'])) {
             // 用戶發送訊息的處理邏輯
