@@ -26,11 +26,11 @@ class TelegramController extends Controller
         $ChatId = '';// 聊天ID
         $update = $request->all();
         $tmp = json_encode($update);
-        Log::info("Webhook : Val : $tmp");
+        Log::info(get_class() . ' > ' . __FUNCTION__ . ' > Val : ' . $tmp);
 
         if (isset($update['message'])) {
             // 用戶發送訊息的處理邏輯
-            Log::info("Webhook : 發訊息");
+            Log::info(get_class() . ' > ' . __FUNCTION__ . ' : 訊息');
 
             if (isset($update['message']['text'])) {
                 // telegram_chat_id
@@ -86,10 +86,10 @@ class TelegramController extends Controller
             }
         } elseif (isset($update['callback_query'])) {
             // 按鈕回調的處理邏輯
-            Log::info("Webhook : 回調");
+            Log::info(get_class() . ' > ' . __FUNCTION__ . ' : 回調');
         } elseif (isset($update['left_chat_member'])) {
             // 用戶離開聊天的處理邏輯
-            Log::info("Webhook : 離開");
+            Log::info(get_class() . ' > ' . __FUNCTION__ . ' : 離開');
         }
 
         return response()->json(['status' => 'success']);
@@ -101,11 +101,11 @@ class TelegramController extends Controller
         $ChatId = '';// 聊天ID
         $update = $request->all();
         $tmp = json_encode($update);
-        Log::info("GroupWebhook : Val : $tmp");
+        Log::info(get_class() . ' > ' . __FUNCTION__ . ' > Val : ' . $tmp);
 
         if (isset($update['message'])) {
             // 用戶發送訊息的處理邏輯
-            Log::info("Webhook : 發訊息");
+            Log::info(get_class() . ' > ' . __FUNCTION__ . ' : 訊息');
 
             if (isset($update['message']['text'])) {
                 // telegram_chat_id
@@ -155,10 +155,10 @@ class TelegramController extends Controller
             }
         } elseif (isset($update['callback_query'])) {
             // 按鈕回調的處理邏輯
-            Log::info("Webhook : 回調");
+            Log::info(get_class() . ' > ' . __FUNCTION__ . ' : 回調');
         } elseif (isset($update['left_chat_member'])) {
             // 用戶離開聊天的處理邏輯
-            Log::info("Webhook : 離開");
+            Log::info(get_class() . ' > ' . __FUNCTION__ . ' : 離開');
         }
 
         return response()->json(['status' => 'success']);
