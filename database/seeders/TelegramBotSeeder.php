@@ -36,13 +36,7 @@ class TelegramBotSeeder extends Seeder
         DB::table('telegram_bot_process')->insert([
             [
                 'id' => '1', 'input' => 'message', 'command' => '/start', 'output' => 'message', 'title' => '開始',
-                'message' => "TRADE WITH CONFIDENCE USING ZORRO GRID TRADE\nFor creating a stable and profitable contract grid trading bot.\n\nOUR VISION\nWe're revolutionizing the way people trade cryptocurrencies\nAt Zorro Grid Trade, we believe that everyone should have access to automated trading bots that are both stable and profitable. Our mission is to create an AI bot that makes it easy for anyone to trade with confidence and achieve financial freedom.\n\n
-                /trading - CONTRACT GRID TRADING...<<Learn More>>\n
-                /data - REAL-TIME MARKET DATA...<<Learn More>>\n
-                /tools - ADVANCED TRADING TOOLS...<<Learn More>>\n
-                /role - The best role for contract grid trading...<<Learn More>>\n
-                /website - ZORRO Website\n
-                /help - Help command",
+                'message' => "TRADE WITH CONFIDENCE USING *ZORRO* GRID TRADE\nFor creating a stable and profitable contract grid trading bot.\n\nOUR VISION\nWe're revolutionizing the way people trade cryptocurrencies\nAt Zorro Grid Trade, we believe that everyone should have access to automated trading bots that are both stable and profitable. Our mission is to create an AI bot that makes it easy for anyone to trade with confidence and achieve financial freedom.\n\n/trading - CONTRACT GRID TRADING...<<Learn More>>\n/data - REAL-TIME MARKET DATA...<<Learn More>>\n/tools - ADVANCED TRADING TOOLS...<<Learn More>>\n/role - The best role for contract grid trading...<<Learn More>>\n/website - ZORRO Website\n/help - Help command",
                 'poll' => null,
                 'line' => null,
                 'button' => null,
