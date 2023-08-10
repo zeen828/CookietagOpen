@@ -91,6 +91,69 @@ class TelegramController extends Controller
                     $telegram->send();
                 }
             }
+        } elseif (isset($update['channel_post'])) {
+            // 頻道PO文
+            Log::info(get_class() . ' > ' . __FUNCTION__ . ' : 回調');
+
+            if (isset($update['channel_post']['text'])) {
+                // telegram_chat_id
+                if (isset($update['channel_post']['chat']['id'])) {
+                    $ChatId = $update['channel_post']['chat']['id'];
+                } else {
+                    // 沒ID中斷報錯
+                    return response()->json(['status' => 'error: not telegram chat id']);
+                }
+
+                // 訊息
+                $messageText = $update['channel_post']['text'];
+
+                // 指令緩存
+                $key = sprintf('Telegram:Command:%s', $messageText);
+                $minutes = '60';// 緩存分鐘
+                Cache::forget($key);// 清除緩存
+                $proces = Cache::remember($key, $minutes, function () use ($messageText) {
+                    // echo '查詢';
+                    return TelegramBotProcess::where('input', '=', 'message')->where('command', '=', $messageText)->where('status', '=', true)->first();
+                });
+
+                // 是否指令資料
+                if (!empty($proces)) {
+                    // $ChatId = '-1001958844970';// 頻道
+                    // 屬於指令
+                    $telegram = TelegramMessage::create()->to($ChatId);
+                    // 訊息
+                    $telegram->content($proces->message);
+
+                    // print_r($proces);
+                    if (count($proces->poll) >= 1) {
+                        foreach ($proces->poll as $key=>$poll) {
+                        }
+                    }
+
+                    if (count($proces->line) >= 1) {
+                        foreach ($proces->line as $key=>$line) {
+                            if (!empty($line['title'])) {
+                                    $telegram->line($line['title']);
+                            }
+                        }
+                    }
+
+                    if (count($proces->button) >= 1) {
+                        foreach ($proces->button as $key=>$button) {
+                            if (!empty($button['title']) && !empty($button['val'])) {
+                                $telegram->button($button['title'], $button['val']);
+                            }
+                        }
+                    }
+
+                    if (count($proces->image) >= 1) {
+                        foreach ($proces->image as $key=>$image) {
+                        }
+                    }
+
+                    $telegram->send();
+                }
+            }
         } elseif (isset($update['callback_query'])) {
             // 按鈕回調的處理邏輯
             Log::info(get_class() . ' > ' . __FUNCTION__ . ' : 回調');
