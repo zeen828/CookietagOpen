@@ -55,7 +55,7 @@ class TelegramController extends Controller
 
                 // 是否指令資料
                 if (!empty($proces)) {
-                    $ChatId = '-1001958844970';
+                    // $ChatId = '-1001958844970';// 頻道
                     // 屬於指令
                     $telegram = TelegramMessage::create()->to($ChatId);
                     // 訊息
