@@ -83,16 +83,16 @@ class TelegramController extends Controller
                         }
                     }
 
-                    if (count($proces->image) >= 1) {
-                        foreach ($proces->image as $key=>$image) {
-                            if ($image['title'] == 'video' && !empty($image['val'])) {
-                                $telegram->video($image['val']);
-                            }
-                            if ($image['title'] == 'photo' && !empty($image['val'])) {
-                                $telegram->photo($image['val']);
-                            }
-                        }
-                    }
+                    // if (count($proces->image) >= 1) {
+                    //     foreach ($proces->image as $key=>$image) {
+                    //         if ($image['title'] == 'video' && !empty($image['val'])) {
+                    //             $telegram->video($image['val']);
+                    //         }
+                    //         if ($image['title'] == 'photo' && !empty($image['val'])) {
+                    //             $telegram->photo($image['val']);
+                    //         }
+                    //     }
+                    // }
 
                     $telegram->send();
                 }
@@ -152,16 +152,16 @@ class TelegramController extends Controller
                         }
                     }
 
-                    if (count($proces->image) >= 1) {
-                        foreach ($proces->image as $key=>$image) {
-                            if ($image['title'] == 'video' && !empty($image['val'])) {
-                                $telegram->video($image['val']);
-                            }
-                            if ($image['title'] == 'photo' && !empty($image['val'])) {
-                                $telegram->photo($image['val']);
-                            }
-                        }
-                    }
+                    // if (count($proces->image) >= 1) {
+                    //     foreach ($proces->image as $key=>$image) {
+                    //         if ($image['title'] == 'video' && !empty($image['val'])) {
+                    //             $telegram->video($image['val']);
+                    //         }
+                    //         if ($image['title'] == 'photo' && !empty($image['val'])) {
+                    //             $telegram->photo($image['val']);
+                    //         }
+                    //     }
+                    // }
 
                     $telegram->send();
                 }
@@ -246,16 +246,16 @@ class TelegramController extends Controller
                         }
                     }
 
-                    if (count($message->image) >= 1) {
-                        foreach ($message->image as $key=>$image) {
-                            if ($image['title'] == 'video' && !empty($image['val'])) {
-                                $telegram->video($image['val']);
-                            }
-                            if ($image['title'] == 'photo' && !empty($image['val'])) {
-                                $telegram->photo($image['val']);
-                            }
-                        }
-                    }
+                    // if (count($message->image) >= 1) {
+                    //     foreach ($message->image as $key=>$image) {
+                    //         if ($image['title'] == 'video' && !empty($image['val'])) {
+                    //             $telegram->video($image['val']);
+                    //         }
+                    //         if ($image['title'] == 'photo' && !empty($image['val'])) {
+                    //             $telegram->photo($image['val']);
+                    //         }
+                    //     }
+                    // }
 
                     $telegram->send();
 
