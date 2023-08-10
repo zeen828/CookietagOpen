@@ -44,7 +44,7 @@ class TelegramBotSeeder extends Seeder
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
             [
-                'id' => '2', 'input' => 'message', 'command' => '/trading', 'output' => 'message', 'title' => '我們的服務',
+                'id' => '2', 'input' => 'message', 'command' => '/trading', 'output' => 'message', 'title' => '合約網格交易',
                 'message' => "CONTRACT GRID TRADING\nOur AI bot allows you to easily create and customize your own contract/futures grid trading. You can backtest your strategies, monitor your performance in real-time, and adjust your bot's parameters as needed.",
                 'poll' => null,
                 'line' => null,
@@ -53,7 +53,7 @@ class TelegramBotSeeder extends Seeder
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
             [
-                'id' => '3', 'input' => 'message', 'command' => '/data', 'output' => 'message', 'title' => '我們的服務',
+                'id' => '3', 'input' => 'message', 'command' => '/data', 'output' => 'message', 'title' => '實時市場數據',
                 'message' => "REAL-TIME MARKET DATA\nStay up-to-date with the latest market trends and make informed trading decisions with our real-time market data. Our platform provides you with all the information you need to stay ahead of the game.",
                 'poll' => null,
                 'line' => null,
@@ -62,7 +62,7 @@ class TelegramBotSeeder extends Seeder
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
             [
-                'id' => '4', 'input' => 'message', 'command' => '/tools', 'output' => 'message', 'title' => '我們的服務',
+                'id' => '4', 'input' => 'message', 'command' => '/tools', 'output' => 'message', 'title' => '先進的交易工具',
                 'message' => "ADVANCED TRADING TOOLS\nWe offer a range of advanced trading tools to help you optimize your trading strategy. From stop-loss orders to trailing stops and more, our platform has everything you need to trade like a pro.",
                 'poll' => null,
                 'line' => null,
@@ -71,7 +71,7 @@ class TelegramBotSeeder extends Seeder
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
             [
-                'id' => '5', 'input' => 'message', 'command' => '/role', 'output' => 'message', 'title' => '我們的服務',
+                'id' => '5', 'input' => 'message', 'command' => '/role', 'output' => 'message', 'title' => '合約網格交易的最佳角色',
                 'message' => "WHY CHOOSE US\nThe best role for contract grid trading\nAt Zorro Grid Trade, we're passionate about helping people trade with confidence. We believe that our platform is the best in the industry, thanks to our advanced features, intuitive interface, and exceptional customer support.",
                 'poll' => null,
                 'line' => null,
@@ -80,8 +80,8 @@ class TelegramBotSeeder extends Seeder
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
             [
-                'id' => '6', 'input' => 'message', 'command' => '/website', 'output' => 'message', 'title' => '我們的服務',
-                'message' => "ZORRO Website",
+                'id' => '6', 'input' => 'message', 'command' => '/website', 'output' => 'message', 'title' => '網站連結',
+                'message' => "*ZORRO* website link",
                 'poll' => null,
                 'line' => null,
                 'button' => json_encode([
