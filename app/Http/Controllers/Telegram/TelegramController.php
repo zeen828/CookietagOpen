@@ -5,7 +5,12 @@ namespace App\Http\Controllers\Telegram;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 // 紙飛機
+use NotificationChannels\Telegram\TelegramUpdates;
 use NotificationChannels\Telegram\TelegramMessage;
+use NotificationChannels\Telegram\TelegramPoll;
+use NotificationChannels\Telegram\TelegramContact;
+use NotificationChannels\Telegram\TelegramFile;
+use NotificationChannels\Telegram\TelegramLocation;
 // Model
 use App\Models\Telegram\TelegramBot;
 use App\Models\Telegram\TelegramBotProcess;
@@ -56,45 +61,8 @@ class TelegramController extends Controller
                 // 是否指令資料
                 if (!empty($proces)) {
                     // $ChatId = '-1001958844970';// 頻道
-                    // 屬於指令
-                    $telegram = TelegramMessage::create()->to($ChatId);
-                    // 訊息
-                    $telegram->content($proces->message);
-
-                    // print_r($proces);
-                    if (count($proces->poll) >= 1) {
-                        foreach ($proces->poll as $key=>$poll) {
-                        }
-                    }
-
-                    if (count($proces->line) >= 1) {
-                        foreach ($proces->line as $key=>$line) {
-                            if (!empty($line['title'])) {
-                                    $telegram->line($line['title']);
-                            }
-                        }
-                    }
-
-                    if (count($proces->button) >= 1) {
-                        foreach ($proces->button as $key=>$button) {
-                            if (!empty($button['title']) && !empty($button['val'])) {
-                                $telegram->button($button['title'], $button['val']);
-                            }
-                        }
-                    }
-
-                    // if (count($proces->image) >= 1) {
-                    //     foreach ($proces->image as $key=>$image) {
-                    //         if ($image['title'] == 'video' && !empty($image['val'])) {
-                    //             $telegram->video($image['val']);
-                    //         }
-                    //         if ($image['title'] == 'photo' && !empty($image['val'])) {
-                    //             $telegram->photo($image['val']);
-                    //         }
-                    //     }
-                    // }
-
-                    $telegram->send();
+                    // 呼叫 __TelegramSend 做發送
+                    $this->__TelegramSend($Token = '', $proces->output, $ChatId, $proces);
                 }
             }
         } elseif (isset($update['channel_post'])) {
@@ -125,45 +93,8 @@ class TelegramController extends Controller
                 // 是否指令資料
                 if (!empty($proces)) {
                     // $ChatId = '-1001958844970';// 頻道
-                    // 屬於指令
-                    $telegram = TelegramMessage::create()->to($ChatId);
-                    // 訊息
-                    $telegram->content($proces->message);
-
-                    // print_r($proces);
-                    if (count($proces->poll) >= 1) {
-                        foreach ($proces->poll as $key=>$poll) {
-                        }
-                    }
-
-                    if (count($proces->line) >= 1) {
-                        foreach ($proces->line as $key=>$line) {
-                            if (!empty($line['title'])) {
-                                    $telegram->line($line['title']);
-                            }
-                        }
-                    }
-
-                    if (count($proces->button) >= 1) {
-                        foreach ($proces->button as $key=>$button) {
-                            if (!empty($button['title']) && !empty($button['val'])) {
-                                $telegram->button($button['title'], $button['val']);
-                            }
-                        }
-                    }
-
-                    // if (count($proces->image) >= 1) {
-                    //     foreach ($proces->image as $key=>$image) {
-                    //         if ($image['title'] == 'video' && !empty($image['val'])) {
-                    //             $telegram->video($image['val']);
-                    //         }
-                    //         if ($image['title'] == 'photo' && !empty($image['val'])) {
-                    //             $telegram->photo($image['val']);
-                    //         }
-                    //     }
-                    // }
-
-                    $telegram->send();
+                    // 呼叫 __TelegramSend 做發送
+                    $this->__TelegramSend($Token = '', $proces->output, $ChatId, $proces);
                 }
             }
         } elseif (isset($update['callback_query'])) {
@@ -218,58 +149,12 @@ class TelegramController extends Controller
                     $message = TelegramBotMessage::where('trigger', '=', 'user')->where('status', '=', true)->inRandomOrder()->first();
                     // print_r($message);
 
-                    $telegram = TelegramMessage::create();
-                    $telegram->telegram->setToken($bot->token);// 切換Token
-                    $telegram->to($ChatId);
-                    // 訊息
-                    $telegram->content($message->message);
-
-                    // print_r($proces);
-                    if (count($message->poll) >= 1) {
-                        foreach ($message->poll as $key=>$poll) {
-                        }
+                    // 是否指令資料
+                    if (!empty($message)) {
+                        // $ChatId = '-1001958844970';// 頻道
+                        // 呼叫 __TelegramSend 做發送
+                        $this->__TelegramSend($bot->token, $message->output, $ChatId, $message);
                     }
-
-                    if (count($message->line) >= 1) {
-                        foreach ($message->line as $key=>$line) {
-                            if (!empty($line['title'])) {
-                                    $telegram->line($line['title']);
-                            }
-                        }
-                    }
-
-                    if (count($message->button) >= 1) {
-                        foreach ($message->button as $key=>$button) {
-                            if (!empty($button['title']) && !empty($button['val'])) {
-                                $telegram->button($button['title'], $button['val']);
-                            }
-                        }
-                    }
-
-                    // if (count($message->image) >= 1) {
-                    //     foreach ($message->image as $key=>$image) {
-                    //         if ($image['title'] == 'video' && !empty($image['val'])) {
-                    //             $telegram->video($image['val']);
-                    //         }
-                    //         if ($image['title'] == 'photo' && !empty($image['val'])) {
-                    //             $telegram->photo($image['val']);
-                    //         }
-                    //     }
-                    // }
-
-                    $telegram->send();
-
-                    // print_r($telegram->telegram->getToken());
-                    // $telegram->telegram->setToken('7997979779:ssssss');
-                    // print_r($telegram->telegram->getToken());
-
-                    // $telegramBotToken = $bot->token;
-                    // $chatId = $ChatId; // 將 chat_id 替換為你希望發送訊息的聊天 ID
-                    // $message = $message->message;
-                    // $response = Http::post("https://api.telegram.org/bot$telegramBotToken/sendMessage", [
-                    //     'chat_id' => $chatId,
-                    //     'text' => $message,
-                    // ]);
                 }
             }
         } elseif (isset($update['callback_query'])) {
@@ -281,5 +166,90 @@ class TelegramController extends Controller
         }
 
         return response()->json(['status' => 'success']);
+    }
+
+    public function __TelegramSend($Token = '', $Type = 'message', $ChatId, $Data)
+    {
+        switch ($Type) {
+            default:
+            case 'message':
+                $telegram = TelegramMessage::create();
+                $telegram->content($Data->message);
+                if (count($Data->line) >= 1) {
+                    foreach ($Data->line as $key=>$line) {
+                        if (!empty($line['title'])) {
+                                $telegram->line($line['title']);
+                        }
+                    }
+                }
+                if (count($Data->button) >= 1) {
+                    foreach ($Data->button as $key=>$button) {
+                        if (!empty($button['title']) && !empty($button['val'])) {
+                            $telegram->button($button['title'], $button['val']);
+                        }
+                    }
+                }
+                break;
+            case 'poll':
+                $telegram = TelegramPoll::create();
+                $telegram->question($Data->message);
+                // if (count($Data->poll) >= 1) {
+                //     foreach ($Data->poll as $key=>$poll) {
+                //         if (!empty($poll['title']) && !empty($poll['val'])) {
+                //             $telegram->choices(['Yes', 'No']);
+                //         }
+                //     }
+                // }
+                break;
+            case 'contact':
+                $telegram = TelegramContact::create();
+                $telegram->firstName($Data->message);
+                $telegram->lastName('笑威');
+                $telegram->phoneNumber('0800092092');
+                break;
+            case 'file':
+                $telegram = TelegramFile::create();
+                $telegram->content($Data->message);
+                if (count($Data->file) >= 1) {
+                    foreach ($Data->file as $key=>$file) {
+                        if (empty($file['val']))
+                            continue;// 跳出當次迴圈
+                        switch ($file['type']) {
+                            case 'photo':
+                                $telegram->photo($file['val']);
+                                break;
+                            case 'gif':// O
+                                $telegram->animation($file['val']);
+                                break;
+                            case 'video':// O
+                                $telegram->video($file['val']);
+                                break;
+                            case 'pdf':
+                                $telegram->document($file['val'], 'sample.pdf');
+                                break;
+                            case 'mp3':
+                                $telegram->audio($file['val']);
+                                break;
+                            default:
+                            $telegram->file($file['val'], $file['type']);
+                                break;
+                        }                        
+                    }
+                }
+                break;
+            case 'location':
+                $telegram = TelegramLocation::create();
+                $telegram->latitude('40.6892494');
+                $telegram->longitude('-74.0466891');
+                break;
+        }
+        if (!empty($Token)) {
+            $telegram->telegram->setToken($Token);// 切換Token
+        }
+        $telegram->to($ChatId);
+        $telegram->send();
+        unset($telegram);
+
+        return true;
     }
 }

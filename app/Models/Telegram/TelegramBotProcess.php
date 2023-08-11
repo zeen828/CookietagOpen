@@ -33,7 +33,7 @@ class TelegramBotProcess extends Model
         'poll',
         'line',
         'button',
-        'image',
+        'file',
         'status',
     ];
 
@@ -64,7 +64,7 @@ class TelegramBotProcess extends Model
         'poll' => 'json',
         'line' => 'json',
         'button' => 'json',
-        'image' => 'json',
+        'file' => 'json',
     ];
 
     /**
@@ -111,15 +111,15 @@ class TelegramBotProcess extends Model
         $this->attributes['button'] = json_encode(array_values($value));
     }
 
-    // image - 圖片
-    public function getImageAttribute($value)
+    // file - 檔案
+    public function getFileAttribute($value)
     {
         return array_values(json_decode($value, true) ?: []);
     }
 
-    public function setImageAttribute($value)
+    public function setFileAttribute($value)
     {
-        $this->attributes['image'] = json_encode(array_values($value));
+        $this->attributes['file'] = json_encode(array_values($value));
     }
 
     /**

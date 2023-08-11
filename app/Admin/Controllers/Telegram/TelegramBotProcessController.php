@@ -29,6 +29,10 @@ class TelegramBotProcessController extends AdminController
             'poll' => '投票',
             'other' => '其他',
         ],
+        'file' => [
+            'photo' => '圖片',
+            'video' => '影片',
+        ],
     ];
 
     /**
@@ -61,7 +65,7 @@ class TelegramBotProcessController extends AdminController
         // $grid->column('poll', __('Poll'));
         // $grid->column('line', __('Line'));
         // $grid->column('button', __('Button'));
-        // $grid->column('image', __('Image'));
+        // $grid->column('file', __('File'));
         $grid->column('status', __('Status'))->bool();
         $grid->column('created_at', __('Created at'));
         // $grid->column('updated_at', __('Updated at'));
@@ -89,7 +93,7 @@ class TelegramBotProcessController extends AdminController
         $show->field('poll', __('Poll'));
         $show->field('line', __('Line'));
         $show->field('button', __('Button'));
-        $show->field('image', __('Image'));
+        $show->field('file', __('File'));
         $show->field('status', __('Status'));
         $show->field('created_at', __('Created at'));
         $show->field('updated_at', __('Updated at'));
@@ -124,8 +128,8 @@ class TelegramBotProcessController extends AdminController
             $table->text('title')->help('標題');
             $table->text('val')->help('連結網址');
         })->help('按鈕連結網址');
-        $form->table('image', __('Image'), function ($table) {
-            $table->text('title')->help('標題');
+        $form->table('file', __('File'), function ($table) {
+            $table->select('type')->options($this->parameter_arr['file'])->default('photo')->help('檔案類型');
             $table->text('val');
         });
         $form->switch('status', __('Status'));

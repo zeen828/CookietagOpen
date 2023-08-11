@@ -96,7 +96,7 @@ class TestController extends Controller
 
         $BotChatId = '';
         $UserChatId = '6661171587';// Iron Man
-        $UserChatId = '848351109';// Lu Will
+        // $UserChatId = '848351109';// Lu Will
 
         switch ($no) {
             case 0:
@@ -212,13 +212,15 @@ class TestController extends Controller
                 $title = '[Attach a Photo]發送圖片給User';
 
                 $data['filePath'] = public_path('demo/pu.jpeg');
+                $img = 'https://static.wixstatic.com/media/8dda40_0e2630176df24d18871ecc96079ff6a1~mv2.jpg/v1/fill/w_1078,h_1059,al_c,q_85,usm_0.66_1.00_0.01,enc_auto/8dda40_0e2630176df24d18871ecc96079ff6a1~mv2.jpg';
                 $telegram = TelegramFile::create()
                     ->to($UserChatId) // Optional
                     ->content('Awesome *bold* text and [inline URL](http://www.example.com/)')
                     // ->file('storage/demo/pu.jepg', 'photo') // local photo
-                    ->file($data['filePath'], 'photo') // local photo
+                    // ->file($data['filePath'], 'photo') // local photo
                     // OR using a helper method with or without a remote file.
-                    // ->photo('https://file-examples-com.github.io/uploads/2017/10/file_example_JPG_1MB.jpg')
+                    ->photo('https://file-examples-com.github.io/uploads/2017/10/file_example_JPG_1MB.jpg')
+                    // ->photo($img)
                     ->send();
         
                 // 輸出

@@ -17,12 +17,13 @@ return new class extends Migration
             Schema::create('telegram_bot_message', function (Blueprint $table) {
                 $table->id();
                 $table->enum('trigger', ['user', 'time', 'other'])->default('other')->comment('觸發類型,user會員,time時間,other其他');
+                $table->enum('output', ['message', 'poll', 'contact', 'file', 'location', 'other'])->default('message')->comment('輸出類型,message訊息,poll投票,contact名片,file檔案,location座標,other其他');
                 $table->string('title', 30)->comment('標題');
                 $table->text('message')->nullable()->comment('訊息');
                 $table->text('poll')->nullable()->comment('投票');
                 $table->text('line')->nullable()->comment('線');
                 $table->text('button')->nullable()->comment('按鈕');
-                $table->text('image')->nullable()->comment('圖片');
+                $table->text('file')->nullable()->comment('檔案');
                 $table->boolean('status')->default(false)->comment('狀態');
                 $table->timestamps();
                 $table->softDeletes();

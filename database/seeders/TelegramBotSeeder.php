@@ -40,7 +40,7 @@ class TelegramBotSeeder extends Seeder
                 'poll' => null,
                 'line' => null,
                 'button' => null,
-                'image' => null,
+                'file' => null,
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
             [
@@ -51,7 +51,7 @@ class TelegramBotSeeder extends Seeder
                 'button' => json_encode([
                     ['title' => 'Learn More', 'val' => 'https://www.zorrogrid.com/bot'],
                 ]),
-                'image' => null,
+                'file' => null,
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
             [
@@ -62,7 +62,7 @@ class TelegramBotSeeder extends Seeder
                 'button' => json_encode([
                     ['title' => 'Learn More', 'val' => 'https://www.zorrogrid.com/bot'],
                 ]),
-                'image' => null,
+                'file' => null,
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
             [
@@ -73,7 +73,7 @@ class TelegramBotSeeder extends Seeder
                 'button' => json_encode([
                     ['title' => 'Learn More', 'val' => 'https://www.zorrogrid.com/bot'],
                 ]),
-                'image' => null,
+                'file' => null,
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
             [
@@ -84,7 +84,7 @@ class TelegramBotSeeder extends Seeder
                 'button' => json_encode([
                     ['title' => 'Learn More', 'val' => 'https://www.zorrogrid.com/about'],
                 ]),
-                'image' => null,
+                'file' => null,
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
             [
@@ -100,7 +100,73 @@ class TelegramBotSeeder extends Seeder
                     ['title' => 'Feedback', 'val' => 'https://www.zorrogrid.com/feedback'],
                     ['title' => 'Plans & Pricing', 'val' => 'https://www.zorrogrid.com/general-4'],
                 ]),
-                'image' => null,
+                'file' => null,
+                'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            [
+                'id' => '93', 'input' => 'message', 'command' => '/testphoto', 'output' => 'file', 'title' => '測試網址圖片',
+                'message' => "",
+                'poll' => null,
+                'line' => null,
+                'button' => null,
+                'file' => json_encode([
+                    ['type' => 'photo', 'val' => 'https://static.wixstatic.com/media/8dda40_0e2630176df24d18871ecc96079ff6a1~mv2.jpg/v1/fill/w_1078,h_1059,al_c,q_85,usm_0.66_1.00_0.01,enc_auto/8dda40_0e2630176df24d18871ecc96079ff6a1~mv2.jpg'],
+                ]),
+                'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            [
+                'id' => '94', 'input' => 'message', 'command' => '/testgif', 'output' => 'file', 'title' => '測試網址Gif圖片',
+                'message' => "",
+                'poll' => null,
+                'line' => null,
+                'button' => null,
+                'file' => json_encode([
+                    ['type' => 'gif', 'val' => 'https://sample-videos.com/gif/2.gif'],
+                ]),
+                'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            [
+                'id' => '95', 'input' => 'message', 'command' => '/testvideo', 'output' => 'file', 'title' => '測試網址影片',
+                'message' => "",
+                'poll' => null,
+                'line' => null,
+                'button' => null,
+                'file' => json_encode([
+                    ['type' => 'video', 'val' => 'https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_480_1_5MG.mp4'],
+                ]),
+                'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            [
+                'id' => '96', 'input' => 'message', 'command' => '/testpdf', 'output' => 'file', 'title' => '測試網址文件',
+                'message' => "",
+                'poll' => null,
+                'line' => null,
+                'button' => null,
+                'file' => json_encode([
+                    ['type' => 'pdf', 'val' => 'https://ts-openai.ddiudiu.com/demo/sample.pdf'],
+                ]),
+                'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            [
+                'id' => '97', 'input' => 'message', 'command' => '/testmp3', 'output' => 'file', 'title' => '測試網址音檔',
+                'message' => "",
+                'poll' => null,
+                'line' => null,
+                'button' => null,
+                'file' => json_encode([
+                    ['type' => 'mp3', 'val' => 'https://ts-openai.ddiudiu.com/demo/audio.mp3'],
+                ]),
+                'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            [
+                'id' => '98', 'input' => 'message', 'command' => '/testfile', 'output' => 'file', 'title' => '測試網址檔案',
+                'message' => "",
+                'poll' => null,
+                'line' => null,
+                'button' => null,
+                'file' => json_encode([
+                    ['type' => 'file', 'val' => ''],
+                ]),
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
             [
@@ -109,20 +175,20 @@ class TelegramBotSeeder extends Seeder
                 'poll' => null,
                 'line' => null,
                 'button' => null,
-                'image' => null,
+                'file' => null,
                 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
             ],
         ]);
 
         DB::table('telegram_bot_message')->truncate();
         DB::table('telegram_bot_message')->insert([
-            ['id' => '1', 'trigger' => 'user', 'title' => '按讚', 'message' => "👍", 'poll' => null, 'line' => null, 'button' => null, 'image' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '2', 'trigger' => 'user', 'title' => '按讚', 'message' => "群組的活躍度真是令人驚訝！我有種這裡會是我能夠學習、分享和交流的好地方。", 'poll' => null, 'line' => null, 'button' => null, 'image' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '3', 'trigger' => 'user', 'title' => '按讚', 'message' => "我對於這個群組的期待一點也不低於大家對我們的熱情。我迫不及待想要參與討論。", 'poll' => null, 'line' => null, 'button' => null, 'image' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '4', 'trigger' => 'user', 'title' => '按讚', 'message' => "真是太棒了，我剛加入這個群組，準備開始一段有意義的互動之旅！", 'poll' => null, 'line' => null, 'button' => null, 'image' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '5', 'trigger' => 'user', 'title' => '按讚', 'message' => "看著這麼多活躍的成員，我充滿了好奇和興奮。這會是一個很棒的經驗！", 'poll' => null, 'line' => null, 'button' => null, 'image' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '6', 'trigger' => 'user', 'title' => '按讚', 'message' => "看到大家的熱情，我知道我來對地方了！我期待能夠貢獻一些內容。", 'poll' => null, 'line' => null, 'button' => null, 'image' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '7', 'trigger' => 'user', 'title' => '按讚', 'message' => "這個群組的氛圍真的很鼓舞人心。我迫不及待地想參與其中，和大家一起學習和成長。", 'poll' => null, 'line' => null, 'button' => null, 'image' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '1', 'trigger' => 'user', 'output' => 'message', 'title' => '按讚', 'message' => "👍", 'poll' => null, 'line' => null, 'button' => null, 'file' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '2', 'trigger' => 'user', 'output' => 'message', 'title' => '按讚', 'message' => "群組的活躍度真是令人驚訝！我有種這裡會是我能夠學習、分享和交流的好地方。", 'poll' => null, 'line' => null, 'button' => null, 'file' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '3', 'trigger' => 'user', 'output' => 'message', 'title' => '按讚', 'message' => "我對於這個群組的期待一點也不低於大家對我們的熱情。我迫不及待想要參與討論。", 'poll' => null, 'line' => null, 'button' => null, 'file' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '4', 'trigger' => 'user', 'output' => 'message', 'title' => '按讚', 'message' => "真是太棒了，我剛加入這個群組，準備開始一段有意義的互動之旅！", 'poll' => null, 'line' => null, 'button' => null, 'file' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '5', 'trigger' => 'user', 'output' => 'message', 'title' => '按讚', 'message' => "看著這麼多活躍的成員，我充滿了好奇和興奮。這會是一個很棒的經驗！", 'poll' => null, 'line' => null, 'button' => null, 'file' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '6', 'trigger' => 'user', 'output' => 'message', 'title' => '按讚', 'message' => "看到大家的熱情，我知道我來對地方了！我期待能夠貢獻一些內容。", 'poll' => null, 'line' => null, 'button' => null, 'file' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '7', 'trigger' => 'user', 'output' => 'message', 'title' => '按讚', 'message' => "這個群組的氛圍真的很鼓舞人心。我迫不及待地想參與其中，和大家一起學習和成長。", 'poll' => null, 'line' => null, 'button' => null, 'file' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
     }
 }
