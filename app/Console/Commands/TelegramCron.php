@@ -3,6 +3,16 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+// 紙飛機
+use App\Libraries\Telegram\TelegramCustom;
+// Model
+use App\Models\Telegram\TelegramBot;
+use App\Models\Telegram\TelegramBotProcess;
+use App\Models\Telegram\TelegramBotMessage;
+use App\Models\Telegram\TelegramChannel;
+use App\Models\Telegram\TelegramChannelCron;
+// Cache
+use Illuminate\Support\Facades\Cache;
 // Log
 use Illuminate\Support\Facades\Log;
 
@@ -30,5 +40,22 @@ class TelegramCron extends Command
     {
         //
         Log::info($this->description);
+        $NowDate = date('Y-m-d');
+        $NowTime = date('H-i-s');
+        // echo $NowDate, $NowTime;
+        $cron = TelegramChannelCron::where('cron_date', '<=', $NowDate)->where('cron_time', '<=', $NowTime)->where('cron', '=', true)->where('send', '=', false)->where('status', '=', true)->find(1);
+        // print_r($cron);
+        // print_r($cron->rChannel);
+
+        // 是否指令資料
+        if (!empty($cron)) {
+            // 使用自創lib，紙非幾自訂規則
+            $libTCR = new TelegramCustom();
+            $ChatId = $cron->rChannel->chat_id;
+            // 呼叫 Telegram Lib 做發送
+            $libTCR->SendRouter($Token = '', $cron->output, $ChatId, $cron);
+            $cron->send = true;
+            $cron->save();    
+        }
     }
 }

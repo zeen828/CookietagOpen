@@ -98,6 +98,7 @@ class TelegramCustom
         }
         $telegram->to($ChatId);
         $telegram->send();
+        // print_r($telegram);
         unset($telegram);
 
         return true;

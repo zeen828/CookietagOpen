@@ -67,9 +67,9 @@ class TelegramChannelCronController extends AdminController
         // $grid->column('line', __('Line'));
         // $grid->column('button', __('Button'));
         // $grid->column('file', __('File'));
-        $grid->column('cron', __('Cron'));
-        $grid->column('send', __('Send'));
-        $grid->column('status', __('Status'));
+        $grid->column('cron', __('Cron'))->bool();
+        $grid->column('send', __('Send'))->bool();
+        $grid->column('status', __('Status'))->bool();
         $grid->column('created_at', __('Created at'));
         // $grid->column('updated_at', __('Updated at'));
         // $grid->column('deleted_at', __('Deleted at'));
@@ -117,8 +117,8 @@ class TelegramChannelCronController extends AdminController
     {
         $form = new Form(new TelegramChannelCron());
 
-        $form->date('cron_date', __('Cron date'))->default(date('Y-m-d'));
-        $form->time('cron_time', __('Cron time'))->default(date('H:i:s'));
+        $form->date('cron_date', __('Cron date'))->default(date('Y-m-d'))->help('UTC時間');
+        $form->time('cron_time', __('Cron time'))->default(date('H:i:s'))->help('UTC時間');
         // $form->number('channel_id', __('Channel id'));
         $form->select('channel_id', __('Channel'))->options(function ($id) {
             return TelegramChannel::orderby('id', 'desc')->get()->pluck('name', 'id');
@@ -143,9 +143,9 @@ class TelegramChannelCronController extends AdminController
             $table->select('type')->options($this->parameter_arr['file'])->default('photo')->help('檔案類型');
             $table->text('val')->help('檔案網址');
         });
-        $form->switch('cron', __('Cron'));
-        $form->switch('send', __('Send'));
-        $form->switch('status', __('Status'));
+        $form->switch('cron', __('Cron'))->help('開啟排程');
+        $form->switch('send', __('Send'))->help('已發送');
+        $form->switch('status', __('Status'))->help('上線');
 
         return $form;
     }
