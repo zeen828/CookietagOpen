@@ -65,7 +65,8 @@ php artisan make:migration create_artists_table
 php artisan make:migration create_telegram_bot_table
 php artisan make:migration create_telegram_bot_process_table
 php artisan make:migration create_telegram_bot_message_table
-
+php artisan make:migration create_telegram_channel_table
+php artisan make:migration create_telegram_bot_cron_table
 php artisan make:migration create_fans_table
 # 運行migration
 php artisan migrate
