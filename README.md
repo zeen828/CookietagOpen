@@ -10,6 +10,12 @@ openai-php/laravel
 <summary>安裝紀錄</summary>
 <pre><code>
 
+### LaraDock
+```bash
+docker-compose exec workspace-82 bash
+tail -f storage/logs/laravel.log
+```
+
 #### Controllers：指令
 ```bash
 # 使用Redis需要安裝
