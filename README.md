@@ -262,6 +262,12 @@ php artisan make:seeder TelegramBotSeeder
 ```php
 ```
 
+### Command：範例
+```bash
+php artisan make:command TelegramCron
+```
+
+
 </code></pre>
 </details>
 
@@ -270,6 +276,7 @@ php artisan make:seeder TelegramBotSeeder
 [Admin Deom](https://demo.laravel-admin.org/)
 
 [Demo Code](https://github.com/z-song/demo.laravel-admin.org)
+
 
 ## Laravel Admin 操作
 
