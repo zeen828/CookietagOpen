@@ -27,6 +27,9 @@ class TelegramBotProcessController extends AdminController
         'output' => [
             'message' => '發送訊息',
             'poll' => '投票',
+            'contact' => '名片',
+            'file' => '檔案',
+            'location' => '座標',
             'other' => '其他',
         ],
         'file' => [
@@ -111,9 +114,9 @@ class TelegramBotProcessController extends AdminController
     {
         $form = new Form(new TelegramBotProcess());
 
-        $form->select('input', __('Input'))->options($this->parameter_arr['input'])->default('other')->help('觸發指令來源');
+        $form->select('input', __('Input'))->options($this->parameter_arr['input'])->default('message')->help('觸發指令來源');
         $form->text('command', __('Command'))->help('指定指令');
-        $form->select('output', __('Output'))->options($this->parameter_arr['output'])->default('other')->help('輸出方式');
+        $form->select('output', __('Output'))->options($this->parameter_arr['output'])->default('message')->help('輸出方式');
         $form->text('title', __('Title'))->help('用途說明，不會出現在Telegram');
         $form->textarea('message', __('Message'))->help('粗體 *B*');
         $form->table('poll', __('Poll'), function ($table) {

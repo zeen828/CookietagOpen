@@ -50,9 +50,11 @@ class LaravelAdmin04MenuSeeder extends Seeder
 
             // 紙飛機
             ['id' => '100', 'parent_id' => '0', 'order' => '100', 'title' => '紙飛機', 'icon' => 'fa-send-o', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '101', 'parent_id' => '100', 'order' => '101', 'title' => '機器人', 'icon' => 'fa-pinterest', 'uri' => 'telegram/bot-bot', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '101', 'parent_id' => '100', 'order' => '101', 'title' => '機器人', 'icon' => 'fa-pinterest', 'uri' => 'telegram/bots', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '102', 'parent_id' => '100', 'order' => '102', 'title' => '指令', 'icon' => 'fa-user-secret', 'uri' => 'telegram/bot-processes', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '103', 'parent_id' => '100', 'order' => '103', 'title' => '互動訊息', 'icon' => 'fa-weixin', 'uri' => 'telegram/bot-messages', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '104', 'parent_id' => '100', 'order' => '104', 'title' => '頻道', 'icon' => 'fa-feed', 'uri' => 'telegram/channels', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '105', 'parent_id' => '100', 'order' => '105', 'title' => '頻道排程', 'icon' => 'fa-codepen', 'uri' => 'telegram/channel-crons', 'created_at' => $now_date, 'updated_at' => $now_date],
 
             // 用戶
             ['id' => '150', 'parent_id' => '0', 'order' => '150', 'title' => '用戶管理', 'icon' => 'fa-graduation-cap', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],

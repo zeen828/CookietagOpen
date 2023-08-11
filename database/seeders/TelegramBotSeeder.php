@@ -190,5 +190,25 @@ class TelegramBotSeeder extends Seeder
             ['id' => '6', 'trigger' => 'user', 'output' => 'message', 'title' => '按讚', 'message' => "看到大家的熱情，我知道我來對地方了！我期待能夠貢獻一些內容。", 'poll' => null, 'line' => null, 'button' => null, 'file' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '7', 'trigger' => 'user', 'output' => 'message', 'title' => '按讚', 'message' => "這個群組的氛圍真的很鼓舞人心。我迫不及待地想參與其中，和大家一起學習和成長。", 'poll' => null, 'line' => null, 'button' => null, 'file' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
+
+        DB::table('telegram_channel')->truncate();
+        DB::table('telegram_channel')->insert([
+            ['id' => '1', 'chat_id' => '-1001958844970', 'name' => 'ZORROR SERVICE CHANNEL', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+        ]);
+
+        DB::table('telegram_channel_cron')->truncate();
+        DB::table('telegram_channel_cron')->insert([
+            [
+                'id' => '1', 'cron_date' => '2022-04-05', 'cron_time' => '', 'channel_id' => 1, 'output' => 'file', 'title' => '排程測試網址圖片',
+                'message' => "排程測試網址圖片",
+                'poll' => null,
+                'line' => null,
+                'button' => null,
+                'file' => json_encode([
+                    ['type' => 'photo', 'val' => 'https://static.wixstatic.com/media/8dda40_0e2630176df24d18871ecc96079ff6a1~mv2.jpg/v1/fill/w_1078,h_1059,al_c,q_85,usm_0.66_1.00_0.01,enc_auto/8dda40_0e2630176df24d18871ecc96079ff6a1~mv2.jpg'],
+                ]),
+                'cron' => true, 'send' => false, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+        ]);
     }
 }

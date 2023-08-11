@@ -23,6 +23,14 @@ class TelegramBotMessageController extends AdminController
             'time' => '時間觸發',
             'other' => '其他',
         ],
+        'output' => [
+            'message' => '發送訊息',
+            'poll' => '投票',
+            'contact' => '名片',
+            'file' => '檔案',
+            'location' => '座標',
+            'other' => '其他',
+        ],
         'file' => [
             'photo' => '圖片',
             'video' => '影片',
@@ -52,6 +60,7 @@ class TelegramBotMessageController extends AdminController
 
         $grid->column('id', __('Id'));
         $grid->column('trigger', __('Trigger'))->using($this->parameter_arr['trigger']);
+        $grid->column('output', __('Output'))->using($this->parameter_arr['output']);
         $grid->column('title', __('Title'));
         $grid->column('message', __('Message'));
         // $grid->column('poll', __('Poll'));
@@ -78,6 +87,7 @@ class TelegramBotMessageController extends AdminController
 
         $show->field('id', __('Id'));
         $show->field('trigger', __('Trigger'));
+        $show->field('output', __('Output'));
         $show->field('title', __('Title'));
         $show->field('message', __('Message'));
         $show->field('poll', __('Poll'));
@@ -101,7 +111,8 @@ class TelegramBotMessageController extends AdminController
     {
         $form = new Form(new TelegramBotMessage());
 
-        $form->select('trigger', __('Trigger'))->options($this->parameter_arr['trigger'])->default('other')->help('觸發時機，user：有用戶在group裡發言會觸發，time：時間隨機PO文用');
+        $form->select('trigger', __('Trigger'))->options($this->parameter_arr['trigger'])->default('user')->help('觸發時機，user：有用戶在group裡發言會觸發，time：時間隨機PO文用');
+        $form->select('output', __('Output'))->options($this->parameter_arr['output'])->default('message')->help('輸出方式');
         $form->text('title', __('Title'))->help('用途說明，不會出現在Telegram');
         $form->textarea('message', __('Message'))->help('粗體 *B*');
         // 參考：https://www.laravel-admin.org/docs/zh/1.x/model-form-json-fields

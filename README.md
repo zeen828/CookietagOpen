@@ -14,6 +14,8 @@ openai-php/laravel
 ```bash
 docker-compose exec workspace-82 bash
 tail -f storage/logs/laravel.log
+crontab -e
+* * * * * php /var/www/openai-admin/artisan schedule:run >> /dev/null 2>&1
 ```
 
 #### Controllers：指令
@@ -72,7 +74,7 @@ php artisan make:migration create_telegram_bot_table
 php artisan make:migration create_telegram_bot_process_table
 php artisan make:migration create_telegram_bot_message_table
 php artisan make:migration create_telegram_channel_table
-php artisan make:migration create_telegram_bot_cron_table
+php artisan make:migration create_telegram_channel_cron_table
 php artisan make:migration create_fans_table
 # 運行migration
 php artisan migrate
@@ -153,6 +155,8 @@ php artisan make:model "Users/Fans"
 php artisan make:model "Telegram/TelegramBot"
 php artisan make:model "Telegram/TelegramBotProcess"
 php artisan make:model "Telegram/TelegramBotMessage"
+php artisan make:model "Telegram/TelegramChannel"
+php artisan make:model "Telegram/TelegramChannelCron"
 ```
 
 #### Model：範例
@@ -310,6 +314,8 @@ php artisan admin:make Users\\ArtistsController --model=App\\Models\\Users\\Arti
 php artisan admin:make Telegram\\TelegramBotController --model=App\\Models\\Telegram\\TelegramBot
 php artisan admin:make Telegram\\TelegramBotProcessController --model=App\\Models\\Telegram\\TelegramBotProcess
 php artisan admin:make Telegram\\TelegramBotMessageController --model=App\\Models\\Telegram\\TelegramBotMessage
+php artisan admin:make Telegram\\TelegramChannelController --model=App\\Models\\Telegram\\TelegramChannel
+php artisan admin:make Telegram\\TelegramChannelCronController --model=App\\Models\\Telegram\\TelegramChannelCron
 ```
 
 ```php
