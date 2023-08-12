@@ -56,8 +56,8 @@ class TelegramChannelCronController extends AdminController
         });
 
         $grid->column('id', __('Id'));
-        $grid->column('cron_date', __('Cron date'));
-        $grid->column('cron_time', __('Cron time'));
+        $grid->column('cron_date', __('Cron date'))->help('使用UTC+0');
+        $grid->column('cron_time', __('Cron time'))->help('使用UTC+0');
         // $grid->column('channel_id', __('Channel id'));
         $grid->column('rChannel.name', __('Channel'));
         $grid->column('output', __('Output'))->using($this->parameter_arr['output']);
@@ -142,7 +142,7 @@ class TelegramChannelCronController extends AdminController
         $form->table('file', __('File'), function ($table) {
             $table->select('type')->options($this->parameter_arr['file'])->default('photo')->help('檔案類型');
             $table->text('val')->help('檔案網址，請傳道WIX');
-        });
+        })->help('設定一組');
         $form->switch('cron', __('Cron'))->help('開啟排程');
         $form->switch('send', __('Send'))->help('系統記錄已發送，要發送設定off');
         $form->switch('status', __('Status'))->help('上線');
