@@ -43,8 +43,9 @@ class TelegramCron extends Command
         $NowDate = date('Y-m-d');
         $NowTime = date('H-i-s');
         // echo $NowDate, $NowTime;
-        $cron = TelegramChannelCron::where('cron_date', '<=', $NowDate)->where('cron_time', '<=', $NowTime)->where('cron', '=', true)->where('send', '=', false)->where('status', '=', true)->find(1);
+        $cron = TelegramChannelCron::where('cron_date', '<=', $NowDate)->where('cron_time', '<=', $NowTime)->where('cron', '=', true)->where('send', '=', false)->where('status', '=', true)->first();
         // print_r($cron);
+        // exit();
         // print_r($cron->rChannel);
 
         // 是否指令資料
@@ -55,7 +56,7 @@ class TelegramCron extends Command
             // 呼叫 Telegram Lib 做發送
             $libTCR->SendRouter($Token = '', $cron->output, $ChatId, $cron);
             $cron->send = true;
-            $cron->save();    
+            $cron->save();
         }
     }
 }
