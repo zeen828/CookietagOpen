@@ -22,10 +22,10 @@ class TelegramChannelCronController extends AdminController
     private $parameter_arr = [
         'output' => [
             'message' => '發送訊息',
-            'poll' => '投票',
-            'contact' => '名片',
-            'file' => '檔案',
-            'location' => '座標',
+            'poll' => '投票(開發中)',
+            'contact' => '名片(開發中)',
+            'file' => '檔案-帶圖片使用',
+            'location' => '座標(開發中)',
             'other' => '其他',
         ],
         'file' => [
@@ -141,10 +141,10 @@ class TelegramChannelCronController extends AdminController
         })->help('按鈕連結網址');
         $form->table('file', __('File'), function ($table) {
             $table->select('type')->options($this->parameter_arr['file'])->default('photo')->help('檔案類型');
-            $table->text('val')->help('檔案網址');
+            $table->text('val')->help('檔案網址，請傳道WIX');
         });
         $form->switch('cron', __('Cron'))->help('開啟排程');
-        $form->switch('send', __('Send'))->help('已發送');
+        $form->switch('send', __('Send'))->help('系統記錄已發送，要發送設定off');
         $form->switch('status', __('Status'))->help('上線');
 
         return $form;
