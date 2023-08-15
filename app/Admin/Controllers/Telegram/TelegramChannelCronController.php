@@ -61,6 +61,17 @@ class TelegramChannelCronController extends AdminController
             $actions->add(new SendMessage);
         });
 
+        $grid->header(function ($query) {
+            $header = 'WILL TEST CHANNEL(測試頻道)：<a href="https://t.me/will_test_channel">https://t.me/will_test_channel</a><p/>';
+            $header .= '配置教學：<br/>';
+            $header .= '1.先加入測試頻道WILL TEST CHANNEL。<br/>';
+            $header .= '2.如使用圖片請先貼到網頁確定沒錯誤。<br/>';
+            $header .= '3.新增一筆資料Channel先選折WILL TEST CHANNEL，cron & send設置off，。<br/>';
+            $header .= '4.透過操作選擇「發送訊息」，彈出綠色發送成功設定無問題，彈出紅色訊息代表錯誤設置上有問題。<br/>';
+            $header .= '5.透過操作選擇「Edit」，調整Channel到正確目標，cron設置on。<br/>';
+            return $header;
+        });
+
         $grid->column('id', __('Id'));
         $grid->column('cron_at', __('Cron at'))->display(function () {
             // 轉換為台灣時區
