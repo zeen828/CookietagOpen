@@ -7,6 +7,8 @@ use Encore\Admin\Controllers\AdminController;
 use Encore\Admin\Form;
 use Encore\Admin\Grid;
 use Encore\Admin\Show;
+// 自訂功能
+use App\Admin\Actions\Telegram\SendMessage;
 //
 use App\Models\Telegram\TelegramChannel;
 // 時間
@@ -55,6 +57,8 @@ class TelegramChannelCronController extends AdminController
             $actions->disableView();
             // $actions->disableEdit();
             $actions->disableDelete();
+            // 增加自訂功能
+            $actions->add(new SendMessage);
         });
 
         $grid->column('id', __('Id'));

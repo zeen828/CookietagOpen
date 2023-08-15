@@ -319,6 +319,7 @@ php artisan admin:make Telegram\\TelegramChannelCronController --model=App\\Mode
 ```
 
 ```php
+php artisan admin:action Telegram\\SendMessage --grid-row --name="發送訊息"
 ```
 
 </code></pre>

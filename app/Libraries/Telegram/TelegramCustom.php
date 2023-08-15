@@ -43,13 +43,17 @@ class TelegramCustom
             case 'poll':
                 $telegram = TelegramPoll::create();
                 $telegram->question($Data->message);
-                // if (count($Data->poll) >= 1) {
-                //     foreach ($Data->poll as $key=>$poll) {
-                //         if (!empty($poll['title']) && !empty($poll['val'])) {
-                //             $telegram->choices(['Yes', 'No']);
-                //         }
-                //     }
-                // }
+                if (count($Data->poll) >= 1) {
+                    $poll_arr = [];
+                    foreach ($Data->poll as $key=>$poll) {
+                        // if (!empty($poll['title']) && !empty($poll['val'])) {
+                        if (!empty($poll['title'])) {
+                            // $telegram->choices(['Yes', 'No']);
+                            $poll_arr[] = $poll['title'];
+                        }
+                    }
+                    $telegram->choices($poll_arr);
+                }
                 break;
             case 'contact':
                 $telegram = TelegramContact::create();
