@@ -9,6 +9,8 @@ use Encore\Admin\Grid;
 use Encore\Admin\Show;
 //
 use App\Models\Telegram\TelegramChannel;
+// 時間
+use Carbon\Carbon;
 
 class TelegramChannelCronController extends AdminController
 {
@@ -56,7 +58,15 @@ class TelegramChannelCronController extends AdminController
         });
 
         $grid->column('id', __('Id'));
-        $grid->column('cron_at', __('Cron at'));
+        $grid->column('cron_at', __('Cron at'))->display(function () {
+            // 轉換為台灣時區
+            $taipeiTime = Carbon::createFromFormat('Y-m-d H:i:s', $this->cron_at, 'UTC')->tz('Asia/Taipei');
+            // 轉換為杜拜時區
+            $dubaiTime = Carbon::createFromFormat('Y-m-d H:i:s', $this->cron_at, 'UTC')->tz('Asia/Dubai');
+
+            $output = sprintf('UTC：%s<br/>台灣：%s<br/>杜拜：%s', $this->cron_at, $taipeiTime->format('Y-m-d H:i:s'), $dubaiTime->format('Y-m-d H:i:s'));
+            return $output;
+        });
         // $grid->column('channel_id', __('Channel id'));
         $grid->column('rChannel.name', __('Channel'));
         $grid->column('output', __('Output'))->using($this->parameter_arr['output']);
@@ -115,7 +125,7 @@ class TelegramChannelCronController extends AdminController
     {
         $form = new Form(new TelegramChannelCron());
 
-        $form->datetime('cron_at', __('Cron at'))->format('YYYY-MM-DD HH:mm:ss')->default(date('Y-m-d H:i:s'))->help('UTC時間');
+        $form->datetime('cron_at', __('Cron at'))->format('YYYY-MM-DD HH:mm:ss')->default(date('Y-m-d H:i:s'))->help('UTC時間，當下UTC時間：' . date('Y-m-d H:i:s'));
         // $form->number('channel_id', __('Channel id'));
         $form->select('channel_id', __('Channel'))->options(function ($id) {
             return TelegramChannel::orderby('id', 'desc')->get()->pluck('name', 'id');
