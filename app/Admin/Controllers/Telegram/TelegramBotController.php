@@ -25,6 +25,7 @@ class TelegramBotController extends AdminController
     protected function grid()
     {
         $grid = new Grid(new TelegramBot());
+        $grid->model()->orderBy('id', 'desc');
 
         // $grid->disableCreateButton();// 隱藏新增按鈕
         $grid->disableBatchActions();// 隱藏批量操作
@@ -56,15 +57,15 @@ class TelegramBotController extends AdminController
             return $header;
         });
 
-        $grid->column('id', __('Id'));
-        $grid->column('nick', __('Nick'));
-        $grid->column('name', __('Name'));
-        // $grid->column('token', __('Token'));
-        $grid->column('actor', __('Actor'))->bool();
-        $grid->column('status', __('Status'))->bool();
-        $grid->column('created_at', __('Created at'));
-        // $grid->column('updated_at', __('Updated at'));
-        // $grid->column('deleted_at', __('Deleted at'));
+        $grid->column('id', __('field.id'));
+        $grid->column('nick', __('telegram.bot.field.nick'));
+        $grid->column('name', __('telegram.bot.field.name'));
+        // $grid->column('token', __('telegram.bot.field.token'));
+        $grid->column('actor', __('telegram.bot.field.actor'))->bool();
+        $grid->column('status', __('field.status'))->bool();
+        $grid->column('created_at', __('field.created_at'));
+        // $grid->column('updated_at', __('field.updated_at'));
+        // $grid->column('deleted_at', __('field.deleted_at'));
 
         return $grid;
     }
@@ -79,15 +80,15 @@ class TelegramBotController extends AdminController
     {
         $show = new Show(TelegramBot::findOrFail($id));
 
-        $show->field('id', __('Id'));
-        $show->field('nick', __('Nick'));
-        $show->field('name', __('Name'));
-        $show->field('token', __('Token'));
-        $show->field('actor', __('Actor'));
-        $show->field('status', __('Status'));
-        $show->field('created_at', __('Created at'));
-        $show->field('updated_at', __('Updated at'));
-        $show->field('deleted_at', __('Deleted at'));
+        $show->field('id', __('field.id'));
+        $show->field('nick', __('telegram.bot.field.nick'));
+        $show->field('name', __('telegram.bot.field.name'));
+        $show->field('token', __('telegram.bot.field.token'));
+        $show->field('actor', __('telegram.bot.field.actor'));
+        $show->field('status', __('field.status'));
+        $show->field('created_at', __('field.created_at'));
+        $show->field('updated_at', __('field.updated_at'));
+        $show->field('deleted_at', __('field.deleted_at'));
 
         return $show;
     }
@@ -101,11 +102,11 @@ class TelegramBotController extends AdminController
     {
         $form = new Form(new TelegramBot());
 
-        $form->text('nick', __('Nick'));
-        $form->text('name', __('Name'));
-        $form->text('token', __('Token'));
-        $form->switch('actor', __('Actor'));
-        $form->switch('status', __('Status'));
+        $form->text('nick', __('telegram.bot.field.nick'));
+        $form->text('name', __('telegram.bot.field.name'));
+        $form->text('token', __('telegram.bot.field.token'));
+        $form->switch('actor', __('telegram.bot.field.actor'));
+        $form->switch('status', __('field.status'));
 
         return $form;
     }

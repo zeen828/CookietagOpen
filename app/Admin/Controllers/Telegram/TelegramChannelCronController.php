@@ -46,6 +46,7 @@ class TelegramChannelCronController extends AdminController
     protected function grid()
     {
         $grid = new Grid(new TelegramChannelCron());
+        $grid->model()->orderBy('id', 'desc');
 
         // $grid->disableCreateButton();// 隱藏新增按鈕
         $grid->disableBatchActions();// 隱藏批量操作
@@ -80,7 +81,7 @@ class TelegramChannelCronController extends AdminController
             return $header;
         });
 
-        $grid->column('id', __('Id'));
+        $grid->column('id', __('field.id'));
         $grid->column('cron_at', __('Cron at'))->display(function () {
             // 轉換為台灣時區
             $taipeiTime = Carbon::createFromFormat('Y-m-d H:i:s', $this->cron_at, 'UTC')->tz('Asia/Taipei');
@@ -101,10 +102,10 @@ class TelegramChannelCronController extends AdminController
         // $grid->column('file', __('File'));
         $grid->column('cron', __('Cron'))->bool();
         $grid->column('send', __('Send'))->bool()->help('已發送');
-        $grid->column('status', __('Status'))->bool();
-        $grid->column('created_at', __('Created at'));
-        // $grid->column('updated_at', __('Updated at'));
-        // $grid->column('deleted_at', __('Deleted at'));
+        $grid->column('status', __('field.status'))->bool();
+        $grid->column('created_at', __('field.created_at'));
+        // $grid->column('updated_at', __('field.updated_at'));
+        // $grid->column('deleted_at', __('field.deleted_at'));
 
         return $grid;
     }
@@ -119,7 +120,7 @@ class TelegramChannelCronController extends AdminController
     {
         $show = new Show(TelegramChannelCron::findOrFail($id));
 
-        $show->field('id', __('Id'));
+        $show->field('id', __('field.id'));
         $show->field('cron_at', __('Cron at'));
         $show->field('channel_id', __('Channel id'));
         $show->field('output', __('Output'));
@@ -131,10 +132,10 @@ class TelegramChannelCronController extends AdminController
         $show->field('file', __('File'));
         $show->field('cron', __('Cron'));
         $show->field('send', __('Send'));
-        $show->field('status', __('Status'));
-        $show->field('created_at', __('Created at'));
-        $show->field('updated_at', __('Updated at'));
-        $show->field('deleted_at', __('Deleted at'));
+        $show->field('status', __('field.status'));
+        $show->field('created_at', __('field.created_at'));
+        $show->field('updated_at', __('field.updated_at'));
+        $show->field('deleted_at', __('field.deleted_at'));
 
         return $show;
     }
@@ -176,7 +177,7 @@ class TelegramChannelCronController extends AdminController
         })->help('設定一組');
         $form->switch('cron', __('Cron'))->help('開啟排程');
         $form->switch('send', __('Send'))->help('系統記錄已發送，要發送設定off');
-        $form->switch('status', __('Status'))->help('上線');
+        $form->switch('status', __('field.status'))->help('上線');
 
         return $form;
     }

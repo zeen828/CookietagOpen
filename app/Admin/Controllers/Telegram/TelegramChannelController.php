@@ -25,6 +25,7 @@ class TelegramChannelController extends AdminController
     protected function grid()
     {
         $grid = new Grid(new TelegramChannel());
+        $grid->model()->orderBy('id', 'desc');
 
         // $grid->disableCreateButton();// 隱藏新增按鈕
         $grid->disableBatchActions();// 隱藏批量操作
@@ -58,13 +59,13 @@ class TelegramChannelController extends AdminController
             return $header;
         });
 
-        $grid->column('id', __('Id'));
+        $grid->column('id', __('field.id'));
         $grid->column('chat_id', __('Chat id'));
         $grid->column('name', __('Name'));
-        $grid->column('status', __('Status'))->bool();
-        $grid->column('created_at', __('Created at'));
-        // $grid->column('updated_at', __('Updated at'));
-        // $grid->column('deleted_at', __('Deleted at'));
+        $grid->column('status', __('field.status'))->bool();
+        $grid->column('created_at', __('field.created_at'));
+        // $grid->column('updated_at', __('field.updated_at'));
+        // $grid->column('deleted_at', __('field.deleted_at'));
 
         return $grid;
     }
@@ -79,13 +80,13 @@ class TelegramChannelController extends AdminController
     {
         $show = new Show(TelegramChannel::findOrFail($id));
 
-        $show->field('id', __('Id'));
+        $show->field('id', __('field.id'));
         $show->field('chat_id', __('Chat id'));
         $show->field('name', __('Name'));
-        $show->field('status', __('Status'));
-        $show->field('created_at', __('Created at'));
-        $show->field('updated_at', __('Updated at'));
-        $show->field('deleted_at', __('Deleted at'));
+        $show->field('status', __('field.status'));
+        $show->field('created_at', __('field.created_at'));
+        $show->field('updated_at', __('field.updated_at'));
+        $show->field('deleted_at', __('field.deleted_at'));
 
         return $show;
     }
@@ -101,7 +102,7 @@ class TelegramChannelController extends AdminController
 
         $form->text('chat_id', __('Chat id'));
         $form->text('name', __('Name'));
-        $form->switch('status', __('Status'));
+        $form->switch('status', __('field.status'));
 
         return $form;
     }

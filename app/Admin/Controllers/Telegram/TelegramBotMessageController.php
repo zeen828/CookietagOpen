@@ -45,6 +45,7 @@ class TelegramBotMessageController extends AdminController
     protected function grid()
     {
         $grid = new Grid(new TelegramBotMessage());
+        $grid->model()->orderBy('id', 'desc');
 
         // $grid->disableCreateButton();// 隱藏新增按鈕
         $grid->disableBatchActions();// 隱藏批量操作
@@ -76,7 +77,7 @@ class TelegramBotMessageController extends AdminController
             return $header;
         });
 
-        $grid->column('id', __('Id'));
+        $grid->column('id', __('field.id'));
         $grid->column('trigger', __('Trigger'))->using($this->parameter_arr['trigger']);
         $grid->column('output', __('Output'))->using($this->parameter_arr['output']);
         $grid->column('title', __('Title'))->limit(10);
@@ -85,10 +86,10 @@ class TelegramBotMessageController extends AdminController
         // $grid->column('line', __('Line'));
         // $grid->column('button', __('Button'));
         // $grid->column('file', __('File'));
-        $grid->column('status', __('Status'))->bool();
-        $grid->column('created_at', __('Created at'));
-        // $grid->column('updated_at', __('Updated at'));
-        // $grid->column('deleted_at', __('Deleted at'));
+        $grid->column('status', __('field.status'))->bool();
+        $grid->column('created_at', __('field.created_at'));
+        // $grid->column('updated_at', __('field.updated_at'));
+        // $grid->column('deleted_at', __('field.deleted_at'));
 
         return $grid;
     }
@@ -103,7 +104,7 @@ class TelegramBotMessageController extends AdminController
     {
         $show = new Show(TelegramBotMessage::findOrFail($id));
 
-        $show->field('id', __('Id'));
+        $show->field('id', __('field.id'));
         $show->field('trigger', __('Trigger'));
         $show->field('output', __('Output'));
         $show->field('title', __('Title'));
@@ -112,10 +113,10 @@ class TelegramBotMessageController extends AdminController
         $show->field('line', __('Line'));
         $show->field('button', __('Button'));
         $show->field('file', __('File'));
-        $show->field('status', __('Status'));
-        $show->field('created_at', __('Created at'));
-        $show->field('updated_at', __('Updated at'));
-        $show->field('deleted_at', __('Deleted at'));
+        $show->field('status', __('field.status'));
+        $show->field('created_at', __('field.created_at'));
+        $show->field('updated_at', __('field.updated_at'));
+        $show->field('deleted_at', __('field.deleted_at'));
 
         return $show;
     }
@@ -150,7 +151,7 @@ class TelegramBotMessageController extends AdminController
             $table->select('type')->options($this->parameter_arr['file'])->default('photo')->help('檔案類型');
             $table->text('val')->help('檔案網址');
         });
-        $form->switch('status', __('Status'));
+        $form->switch('status', __('field.status'));
 
         return $form;
     }
