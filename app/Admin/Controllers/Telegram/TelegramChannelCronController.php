@@ -125,7 +125,8 @@ class TelegramChannelCronController extends AdminController
     {
         $form = new Form(new TelegramChannelCron());
 
-        $form->datetime('cron_at', __('Cron at'))->format('YYYY-MM-DD HH:mm:ss')->default(date('Y-m-d H:i:s'))->help('UTC時間，當下UTC時間：' . date('Y-m-d H:i:s'));
+        $form->datetime('cron_at', __('Cron at'))->format('YYYY-MM-DD HH:mm:ss')->default(date('Y-m-d H:i:s'))
+            ->help('UTC時間，當下UTC時間：' . date('Y-m-d H:i:s') . '，<br/>台灣UTC+8：設定往前扣8小時，杜拜UTC+4：設定往前扣4小時');
         // $form->number('channel_id', __('Channel id'));
         $form->select('channel_id', __('Channel'))->options(function ($id) {
             return TelegramChannel::orderby('id', 'desc')->get()->pluck('name', 'id');
