@@ -199,7 +199,7 @@ class TelegramBotSeeder extends Seeder
         DB::table('telegram_channel_cron')->truncate();
         DB::table('telegram_channel_cron')->insert([
             [
-                'id' => '1', 'cron_date' => '2022-04-05', 'cron_time' => '', 'channel_id' => 1, 'output' => 'file', 'title' => '排程測試網址圖片',
+                'id' => '1', 'cron_at' => '2022-04-05 17:30:00', 'channel_id' => 1, 'output' => 'file', 'title' => '排程測試網址圖片',
                 'message' => "排程測試網址圖片",
                 'poll' => null,
                 'line' => null,

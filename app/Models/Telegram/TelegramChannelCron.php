@@ -25,8 +25,6 @@ class TelegramChannelCron extends Model
      * @var array
      */
     protected $fillable = [
-        'cron_date',
-        'cron_time',
         'channel_id',
         'output',
         'title',
@@ -77,6 +75,7 @@ class TelegramChannelCron extends Model
      * @var array
      */
     protected $dates = [
+        'cron_at',
         'created_at',
         'updated_at',
         'deleted_at',

@@ -56,8 +56,7 @@ class TelegramChannelCronController extends AdminController
         });
 
         $grid->column('id', __('Id'));
-        $grid->column('cron_date', __('Cron date'))->help('使用UTC+0');
-        $grid->column('cron_time', __('Cron time'))->help('使用UTC+0');
+        $grid->column('cron_at', __('Cron at'));
         // $grid->column('channel_id', __('Channel id'));
         $grid->column('rChannel.name', __('Channel'));
         $grid->column('output', __('Output'))->using($this->parameter_arr['output']);
@@ -68,7 +67,7 @@ class TelegramChannelCronController extends AdminController
         // $grid->column('button', __('Button'));
         // $grid->column('file', __('File'));
         $grid->column('cron', __('Cron'))->bool();
-        $grid->column('send', __('Send'))->bool();
+        $grid->column('send', __('Send'))->bool()->help('已發送');
         $grid->column('status', __('Status'))->bool();
         $grid->column('created_at', __('Created at'));
         // $grid->column('updated_at', __('Updated at'));
@@ -88,8 +87,7 @@ class TelegramChannelCronController extends AdminController
         $show = new Show(TelegramChannelCron::findOrFail($id));
 
         $show->field('id', __('Id'));
-        $show->field('cron_date', __('Cron date'));
-        $show->field('cron_time', __('Cron time'));
+        $show->field('cron_at', __('Cron at'));
         $show->field('channel_id', __('Channel id'));
         $show->field('output', __('Output'));
         $show->field('title', __('Title'));
@@ -117,8 +115,7 @@ class TelegramChannelCronController extends AdminController
     {
         $form = new Form(new TelegramChannelCron());
 
-        $form->date('cron_date', __('Cron date'))->default(date('Y-m-d'))->help('UTC時間');
-        $form->time('cron_time', __('Cron time'))->default(date('H:i:s'))->help('UTC時間');
+        $form->datetime('cron_at', __('Cron at'))->format('YYYY-MM-DD HH:mm:ss')->default(date('Y-m-d H:i:s'))->help('UTC時間');
         // $form->number('channel_id', __('Channel id'));
         $form->select('channel_id', __('Channel'))->options(function ($id) {
             return TelegramChannel::orderby('id', 'desc')->get()->pluck('name', 'id');

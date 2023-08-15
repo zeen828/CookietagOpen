@@ -14,10 +14,10 @@ return new class extends Migration
         // 檢查table是否存在
         if(!Schema::hasTable('telegram_channel_cron'))
         {
+            // UPDATE `telegram_channel_cron` SET `cron_at`=' concat(`cron_date`, ' ', `cron_time`);
             Schema::create('telegram_channel_cron', function (Blueprint $table) {
                 $table->id();
-                $table->date('cron_date'); // Cron 用時間欄位
-                $table->time('cron_time'); // Cron 用時間欄位
+                $table->timestamp('cron_at')->nullable()->comment('排程時間');// Cron 用時間欄位
                 $table->unsignedBigInteger('channel_id')->comment('頻道');
                 $table->enum('output', ['message', 'poll', 'contact', 'file', 'location', 'other'])->default('message')->comment('輸出類型,message訊息,poll投票,contact名片,file檔案,location座標,other其他');
                 $table->string('title', 30)->comment('標題');
@@ -32,7 +32,7 @@ return new class extends Migration
                 $table->timestamps();
                 $table->softDeletes();
                 // 索引
-                $table->index(['cron_date', 'cron_time', 'cron', 'send', 'status', 'deleted_at'], 'query_index');
+                $table->index(['cron_at', 'cron', 'send', 'status', 'deleted_at'], 'query_index');
             });
             DB::statement("ALTER TABLE `telegram_channel_cron` comment '紙飛機Channel排程'");
         }
