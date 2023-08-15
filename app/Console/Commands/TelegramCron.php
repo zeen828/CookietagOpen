@@ -42,8 +42,9 @@ class TelegramCron extends Command
         Log::info($this->description);
         $NowDate = date('Y-m-d');
         $NowTime = date('H-i-s');
+        $NowDateTime = date('Y-m-d H-i-s');
         // echo $NowDate, $NowTime;
-        $cron = TelegramChannelCron::where('cron_date', '<=', $NowDate)->where('cron_time', '<=', $NowTime)->where('cron', '=', true)->where('send', '=', false)->where('status', '=', true)->first();
+        $cron = TelegramChannelCron::where('cron_at', '<=', $NowDateTime)->where('cron', '=', true)->where('send', '=', false)->where('status', '=', true)->first();
         // print_r($cron);
         // exit();
         // print_r($cron->rChannel);
