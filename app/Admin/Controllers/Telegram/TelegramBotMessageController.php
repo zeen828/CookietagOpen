@@ -58,6 +58,24 @@ class TelegramBotMessageController extends AdminController
             $actions->disableDelete();
         });
 
+        $grid->header(function ($query) {
+            $header = '';
+            // $header .= '<div class="row">';
+            // $header .= '<div class="col-md-6">';
+            $header .= '設定Bot Webhook：<br/>';
+            $header .= '1.加入BotFather。<br/>';
+            $header .= '2.在BotFather使用指令/setjoingroups，選擇Bot，選Enable。<br/>';
+            $header .= '3.在BotFather使用指令/setprivacy，選擇Bot，選Disable。<br/>';
+            $header .= '4.設定Bot的Webhook，透過網頁直接執行，https://api.telegram.org/bot[Bot的Token]/setWebhook?url=' . url('/api/telegram/group/webhook') . '。<br/>';
+            $header .= '5.查看Bot的Webhook狀態，透過網頁直接執行，https://api.telegram.org/bot[Bot的Token]/getWebhookInfo。<br/>';
+            // $header .= '</div>';
+            // $header .= '<div class="col-md-6">';
+            // $header .= '頻道建立教學：<br/>';
+            // $header .= '</div>';
+            // $header .= '</div>';
+            return $header;
+        });
+
         $grid->column('id', __('Id'));
         $grid->column('trigger', __('Trigger'))->using($this->parameter_arr['trigger']);
         $grid->column('output', __('Output'))->using($this->parameter_arr['output']);

@@ -38,6 +38,24 @@ class TelegramBotController extends AdminController
             $actions->disableDelete();
         });
 
+        $grid->header(function ($query) {
+            $header = '';
+            // $header .= '<div class="row">';
+            // $header .= '<div class="col-md-6">';
+            $header .= '建立Bot：<br/>';
+            $header .= '1.加入BotFather。<br/>';
+            $header .= '2.使用指令/newbot。<br/>';
+            $header .= '3.對話輸入Bot名稱，顯示的名稱。<br/>';
+            $header .= '4.對話輸入Bot系統名稱，需要_bot或Bot結尾。<br/>';
+            $header .= '5.把token紀錄下來。<br/>';
+            // $header .= '</div>';
+            // $header .= '<div class="col-md-6">';
+            // $header .= '頻道建立教學：<br/>';
+            // $header .= '</div>';
+            // $header .= '</div>';
+            return $header;
+        });
+
         $grid->column('id', __('Id'));
         $grid->column('nick', __('Nick'));
         $grid->column('name', __('Name'));
