@@ -63,8 +63,8 @@ class TelegramBotProcessController extends AdminController
         $grid->column('input', __('Input'))->using($this->parameter_arr['input']);
         $grid->column('command', __('Command'));
         $grid->column('output', __('Output'))->using($this->parameter_arr['output']);
-        $grid->column('title', __('Title'));
-        $grid->column('message', __('Message'));
+        $grid->column('title', __('Title'))->limit(10);
+        $grid->column('message', __('Message'))->limit(20);
         // $grid->column('poll', __('Poll'));
         // $grid->column('line', __('Line'));
         // $grid->column('button', __('Button'));
