@@ -68,10 +68,10 @@ class TelegramChannelCronController extends AdminController
             return $output;
         });
         // $grid->column('channel_id', __('Channel id'));
-        $grid->column('rChannel.name', __('Channel'));
+        $grid->column('rChannel.name', __('Channel'))->limit(10);
         $grid->column('output', __('Output'))->using($this->parameter_arr['output']);
-        $grid->column('title', __('Title'));
-        $grid->column('message', __('Message'));
+        $grid->column('title', __('Title'))->limit(10);
+        $grid->column('message', __('Message'))->limit(20);
         // $grid->column('poll', __('Poll'));
         // $grid->column('line', __('Line'));
         // $grid->column('button', __('Button'));
