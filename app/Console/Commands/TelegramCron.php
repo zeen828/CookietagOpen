@@ -51,11 +51,16 @@ class TelegramCron extends Command
 
         // 是否指令資料
         if (!empty($cron)) {
+            // 避免卡住排程任務，取出來的就先標記排除排程外
+            $cron->cron = false;
+            $cron->save();
             // 使用自創lib，紙非幾自訂規則
             $libTCR = new TelegramCustom();
             $ChatId = $cron->rChannel->chat_id;
             // 呼叫 Telegram Lib 做發送
             $libTCR->SendRouter($Token = '', $cron->output, $ChatId, $cron);
+            // 完成後標記
+            $cron->cron = true;
             $cron->send = true;
             $cron->save();
         }
