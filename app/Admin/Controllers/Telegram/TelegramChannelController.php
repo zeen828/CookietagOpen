@@ -38,6 +38,26 @@ class TelegramChannelController extends AdminController
             $actions->disableDelete();
         });
 
+        $grid->header(function ($query) {
+            $header = '';
+            // $header .= '<div class="row">';
+            // $header .= '<div class="col-md-6">';
+            $header .= '#只能用創建Bot的帳號去創建Channel，無法跨帳號邀請Bot進Channel<br/>';
+            $header .= '建立Channel：<br/>';
+            $header .= '1.點 New Channel。<br/>';
+            $header .= '2.點 Create Channel。<br/>';
+            $header .= '3.配置圖片、名稱、描述，點 Next。<br/>';
+            $header .= '4.選Public、設置一個連結t.me/ooxx，點Next。<br/>';
+            $header .= '5.選要邀請的使用者，點Next。<br/>';
+            $header .= '6.添加Bot管理員@zorro_service_bot & @ParcatBot。<br/>';
+            // $header .= '</div>';
+            // $header .= '<div class="col-md-6">';
+            // $header .= '頻道建立教學：<br/>';
+            // $header .= '</div>';
+            // $header .= '</div>';
+            return $header;
+        });
+
         $grid->column('id', __('Id'));
         $grid->column('chat_id', __('Chat id'));
         $grid->column('name', __('Name'));
