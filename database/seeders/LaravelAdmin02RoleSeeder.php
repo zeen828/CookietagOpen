@@ -55,6 +55,7 @@ class LaravelAdmin02RoleSeeder extends Seeder
             // zorro
             ['role_id' => '4', 'menu_id' => '1', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'menu_id' => '100', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '4', 'menu_id' => '700', 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
 
         // 角色權限
@@ -80,6 +81,7 @@ class LaravelAdmin02RoleSeeder extends Seeder
             ['role_id' => '4', 'permission_id' => '103', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'permission_id' => '104', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'permission_id' => '105', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '4', 'permission_id' => '701', 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
 
         // 角色管理員

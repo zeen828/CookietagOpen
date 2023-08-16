@@ -36,6 +36,8 @@ class LaravelAdmin03PermissionsSeeder extends Seeder
             ['id' => '103', 'name' => '紙飛機-訊息', 'slug' => 'telegram.bot.messages', 'http_method' => '', 'http_path' => "/telegram/bot-messages\r\n/telegram/bot-messages/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '104', 'name' => '紙飛機-頻道', 'slug' => 'telegram.channels', 'http_method' => '', 'http_path' => "/telegram/channels\r\n/telegram/channels/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '105', 'name' => '紙飛機-頻道排程', 'slug' => 'telegram.channel.crons', 'http_method' => '', 'http_path' => "/telegram/channel-crons\r\n/telegram/channel-crons/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            // GCS檔案
+            ['id' => '701', 'name' => 'GoogleCloud-GCS-檔案', 'slug' => 'google.cloud.gcs.files', 'http_method' => '', 'http_path' => "/google/gcs/files\r\n/google/gcs/files/*", 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
     }
 }

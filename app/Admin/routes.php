@@ -36,4 +36,7 @@ Route::group([
     $router->resource('telegram/bot-messages', Telegram\TelegramBotMessageController::class);
     $router->resource('telegram/channels', Telegram\TelegramChannelController::class);
     $router->resource('telegram/channel-crons', Telegram\TelegramChannelCronController::class);
+
+    // GCS檔案
+    $router->resource('google/gcs/files', GoogleCloud\GcsFilesController::class);
 });

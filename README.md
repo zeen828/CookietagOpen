@@ -75,7 +75,8 @@ php artisan make:migration create_telegram_bot_process_table
 php artisan make:migration create_telegram_bot_message_table
 php artisan make:migration create_telegram_channel_table
 php artisan make:migration create_telegram_channel_cron_table
-php artisan make:migration create_fans_table
+# GCP
+php artisan make:migration create_gcs_files_table
 # 運行migration
 php artisan migrate
 # 回滾migration
@@ -157,6 +158,8 @@ php artisan make:model "Telegram/TelegramBotProcess"
 php artisan make:model "Telegram/TelegramBotMessage"
 php artisan make:model "Telegram/TelegramChannel"
 php artisan make:model "Telegram/TelegramChannelCron"
+# GCP
+php artisan make:model "GoogleCloud/GcsFiles"
 ```
 
 #### Model：範例
@@ -316,6 +319,8 @@ php artisan admin:make Telegram\\TelegramBotProcessController --model=App\\Model
 php artisan admin:make Telegram\\TelegramBotMessageController --model=App\\Models\\Telegram\\TelegramBotMessage
 php artisan admin:make Telegram\\TelegramChannelController --model=App\\Models\\Telegram\\TelegramChannel
 php artisan admin:make Telegram\\TelegramChannelCronController --model=App\\Models\\Telegram\\TelegramChannelCron
+# GCP
+php artisan admin:make GoogleCloud\\GcsFilesController --model=App\\Models\\GoogleCloud\\GcsFiles
 ```
 
 ```php

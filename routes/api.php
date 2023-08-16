@@ -24,8 +24,14 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::get('chatgpt', [OpenAiController::class, 'ChatGPT'])->name('ChatGPT');
-Route::get('image', [OpenAiController::class, 'Image'])->name('Image');
+// 智能 AI
+Route::group([
+    'prefix' => 'ai',
+    'as' => 'Ai.',
+], function ($router) {
+    Route::get('chatgpt', [OpenAiController::class, 'ChatGPT'])->name('ChatGPT');
+    Route::get('image', [OpenAiController::class, 'Image'])->name('Image');
+});
 
 Route::get('testmodel', [OpenAiController::class, 'TestModel'])->name('TestModel');
 
