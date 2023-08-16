@@ -25,6 +25,8 @@ use NotificationChannels\Telegram\TelegramPoll;
 use NotificationChannels\Telegram\TelegramContact;
 use NotificationChannels\Telegram\TelegramFile;
 use NotificationChannels\Telegram\TelegramLocation;
+//
+use Illuminate\Support\Facades\Storage;
 
 class TestController extends Controller
 {
@@ -219,8 +221,8 @@ class TestController extends Controller
                     // ->file('storage/demo/pu.jepg', 'photo') // local photo
                     // ->file($data['filePath'], 'photo') // local photo
                     // OR using a helper method with or without a remote file.
-                    ->photo('https://file-examples-com.github.io/uploads/2017/10/file_example_JPG_1MB.jpg')
-                    // ->photo($img)
+                    // ->photo('https://file-examples-com.github.io/uploads/2017/10/file_example_JPG_1MB.jpg')
+                    ->photo($img)
                     ->send();
         
                 // 輸出
@@ -287,6 +289,9 @@ class TestController extends Controller
                 break;
             case 11:
                 $title = '[]發送訊息給User';
+
+                $filename = 'pu.jpg';
+                echo $url = Storage::disk('gcs')->url('uploads/' . $filename);
 
                 // $user = User::find(1);
                 // $tmp = Notification::send($user, new TelegramNotification());

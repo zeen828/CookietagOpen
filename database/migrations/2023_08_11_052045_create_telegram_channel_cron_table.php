@@ -24,8 +24,8 @@ return new class extends Migration
                 $table->text('message')->nullable()->comment('訊息');
                 $table->text('poll')->nullable()->comment('投票');
                 $table->text('line')->nullable()->comment('線');
-                $table->text('button')->nullable()->comment('按鈕');
                 $table->text('file')->nullable()->comment('檔案');
+                $table->text('button')->nullable()->comment('按鈕');
                 $table->boolean('cron')->default(false)->comment('排程');
                 $table->boolean('send')->default(false)->comment('發送');
                 $table->boolean('status')->default(false)->comment('狀態');

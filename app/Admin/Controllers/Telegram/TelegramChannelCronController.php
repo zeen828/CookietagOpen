@@ -173,14 +173,14 @@ class TelegramChannelCronController extends AdminController
             $table->text('title');
             $table->text('val');
         });
-        $form->table('button', __('Button'), function ($table) {
-            $table->text('title')->help('按鈕標題');
-            $table->text('val')->help('連結網址');
-        })->help('按鈕連結網址');
         $form->table('file', __('File'), function ($table) {
             $table->select('type')->options($this->parameter_arr['file'])->default('photo')->help('檔案類型');
             $table->text('val')->help('檔案網址，請傳道WIX');
         })->help('設定一組');
+        $form->table('button', __('Button'), function ($table) {
+            $table->text('title')->help('按鈕標題');
+            $table->text('val')->help('連結網址');
+        })->help('按鈕連結網址');
         $form->switch('cron', __('Cron'))->help('開啟排程');
         $form->switch('send', __('Send'))->help('系統記錄已發送，要發送設定off');
         $form->switch('status', __('field.status'))->help('上線');
