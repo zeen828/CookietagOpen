@@ -12,11 +12,14 @@ use Illuminate\Queue\SerializesModels;
 class TestGoogleMail extends Mailable
 {
     use Queueable, SerializesModels;
+    // public $Data;
 
     /**
      * Create a new message instance.
      */
-    public function __construct()
+    public function __construct(
+        public $Data// 變數傳遞
+    )
     {
         //
     }
@@ -39,6 +42,10 @@ class TestGoogleMail extends Mailable
         return new Content(
             // view: 'view.name',
             view: 'emails.sample',
+            with: [
+                'testValue' => '測試用資料',
+                'testMessage' => $this->Data['message'],
+            ],
         );
     }
 

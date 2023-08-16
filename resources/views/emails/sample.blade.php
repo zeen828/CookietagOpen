@@ -5,6 +5,7 @@
 </head>
 <body>
     <h1>Sample Email</h1>
-    <p></p>
+    <p>{{ $testValue }}</p>
+    <p>{{ $testMessage }}</p>
 </body>
 </html>
