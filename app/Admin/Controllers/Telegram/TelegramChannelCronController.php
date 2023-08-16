@@ -155,9 +155,9 @@ class TelegramChannelCronController extends AdminController
         $form->select('channel_id', __('Channel'))->options(function ($id) {
             return TelegramChannel::orderby('id', 'desc')->get()->pluck('name', 'id');
         });
-        $form->select('output', __('Output'))->options($this->parameter_arr['output'])->default('message')->help('輸出方式');
-        $form->text('title', __('Title'))->help('用途說明，不會出現在Telegram');
-        $form->textarea('message', __('Message'))->help(sprintf('粗體 *B*，使用「%s」時此欄代表「電話號碼」<br/>', $this->parameter_arr['output']['contact']));
+        $form->select('output', __('Output'))->options($this->parameter_arr['output'])->default('message')->rules('required')->help('輸出方式');
+        $form->text('title', __('Title'))->rules('required')->help('用途說明，不會出現在Telegram');
+        $form->textarea('message', __('Message'))->rules('required')->help(sprintf('粗體 *B*，使用「%s」時此欄代表「電話號碼」<br/>', $this->parameter_arr['output']['contact']));
         // Pool說明
         $html = sprintf('使用「%s」時，Poll的title代表「投票項目」<br/>', $this->parameter_arr['output']['poll']);
         $html .= sprintf('使用「%s」時，Poll的title代表「姓」val代表「名」<br/>', $this->parameter_arr['output']['contact']);
