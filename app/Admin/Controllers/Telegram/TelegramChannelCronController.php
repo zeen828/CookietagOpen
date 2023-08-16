@@ -26,10 +26,10 @@ class TelegramChannelCronController extends AdminController
     private $parameter_arr = [
         'output' => [
             'message' => '發送訊息',
-            'poll' => '投票(開發中)',
-            'contact' => '名片(開發中)',
+            'poll' => '投票',
+            'contact' => '名片',
             'file' => '檔案-帶圖片使用',
-            'location' => '座標(開發中)',
+            'location' => '座標',
             'other' => '其他',
         ],
         'file' => [

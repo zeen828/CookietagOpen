@@ -28,7 +28,7 @@ class TelegramBotProcessController extends AdminController
             'message' => '發送訊息',
             'poll' => '投票',
             'contact' => '名片',
-            'file' => '檔案',
+            'file' => '檔案-帶圖片使用',
             'location' => '座標',
             'other' => '其他',
         ],
