@@ -268,6 +268,7 @@ php artisan make:seeder NamesSeeder
 php artisan make:seeder WebsiteSeeder
 php artisan make:seeder SpellSeeder
 # 紙飛機
+php artisan make:seeder TelegramBotSetSeeder
 php artisan make:seeder TelegramBotSeeder
 ```
 
@@ -283,6 +284,22 @@ php artisan make:command TelegramCron
 
 </code></pre>
 </details>
+
+
+<details>
+<summary>Mail：</summary>
+<pre><code>
+
+#### Email：指令
+```bash
+# 建立
+php artisan make:mail TestMail
+```
+
+
+</code></pre>
+</details>
+
 
 ## Laravel Admin
 

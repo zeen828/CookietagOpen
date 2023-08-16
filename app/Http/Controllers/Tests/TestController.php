@@ -25,8 +25,11 @@ use NotificationChannels\Telegram\TelegramPoll;
 use NotificationChannels\Telegram\TelegramContact;
 use NotificationChannels\Telegram\TelegramFile;
 use NotificationChannels\Telegram\TelegramLocation;
-//
-use Illuminate\Support\Facades\Storage;
+// Email
+use App\Mail\TestGoogleMail;
+// Support
+use Illuminate\Support\Facades\Storage;// 檔案
+use Illuminate\Support\Facades\Mail;// 信箱
 
 class TestController extends Controller
 {
@@ -34,6 +37,8 @@ class TestController extends Controller
     public function TestController(Request $request)
     {
         $data = [];
+        // Get變數處理
+        $no = $request->input('no', 0);
 
         return response()->json($data);
     }
@@ -41,6 +46,9 @@ class TestController extends Controller
     public function TestModel(Request $request)
     {
         $data = [];
+        // Get變數處理
+        $no = $request->input('no', 0);
+
         $data['country'] = WebsiteCountry::with('rCity', 'rArea')->find(1);
         $data['city'] = WebsiteCity::with('rbCountry', 'rArea')->find(1);
         $data['area'] = WebsiteArea::with('rbCountry', 'rbCity')->find(1);
@@ -51,6 +59,8 @@ class TestController extends Controller
     public function TestRedis(Request $request)
     {
         $data = [];
+        // Get變數處理
+        $no = $request->input('no', 0);
 
         return response()->json($data);
     }
@@ -58,6 +68,8 @@ class TestController extends Controller
     public function TestView(Request $request)
     {
         $data = [];
+        // Get變數處理
+        $no = $request->input('no', 0);
 
         return response()->json($data);
     }
@@ -65,6 +77,19 @@ class TestController extends Controller
     public function TestEmail(Request $request)
     {
         $data = [];
+        // Get變數處理
+        $no = $request->input('no', 0);
+
+        $userEmail = 'will@cookietag.com';
+        $data = ['message' => 'This is a sample email message.'];
+
+        switch ($no) {
+            case 0:
+                Mail::to($userEmail)->send(new TestGoogleMail($data));
+                break;
+            default:
+                break;
+        }
 
         return response()->json($data);
     }
@@ -72,6 +97,8 @@ class TestController extends Controller
     public function TestSms(Request $request)
     {
         $data = [];
+        // Get變數處理
+        $no = $request->input('no', 0);
 
         return response()->json($data);
     }
@@ -79,6 +106,8 @@ class TestController extends Controller
     public function TestGcs(Request $request)
     {
         $data = [];
+        // Get變數處理
+        $no = $request->input('no', 0);
 
         return response()->json($data);
     }
