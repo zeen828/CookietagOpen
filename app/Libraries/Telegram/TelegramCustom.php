@@ -32,13 +32,6 @@ class TelegramCustom
                         }
                     }
                 }
-                if (count($Data->button) >= 1) {
-                    foreach ($Data->button as $key=>$button) {
-                        if (!empty($button['title']) && !empty($button['val'])) {
-                            $telegram->button($button['title'], $button['val']);
-                        }
-                    }
-                }
                 break;
             case 'poll':
                 $telegram = TelegramPoll::create();
@@ -100,6 +93,15 @@ class TelegramCustom
         if (!empty($Token)) {
             $telegram->telegram->setToken($Token);// 切換Token
         }
+
+        if (count($Data->button) >= 1) {
+            foreach ($Data->button as $key=>$button) {
+                if (!empty($button['title']) && !empty($button['val'])) {
+                    $telegram->button($button['title'], $button['val']);
+                }
+            }
+        }
+
         $telegram->to($ChatId);
         $telegram->send();
         // print_r($telegram);
