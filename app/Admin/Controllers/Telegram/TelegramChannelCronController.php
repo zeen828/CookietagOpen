@@ -157,18 +157,24 @@ class TelegramChannelCronController extends AdminController
         });
         $form->select('output', __('Output'))->options($this->parameter_arr['output'])->default('message')->help('輸出方式');
         $form->text('title', __('Title'))->help('用途說明，不會出現在Telegram');
-        $form->textarea('message', __('Message'))->help('粗體 *B*');
+        $form->textarea('message', __('Message'))->help(sprintf('粗體 *B*，使用「%s」時此欄代表「電話號碼」<br/>', $this->parameter_arr['output']['contact']));
+        // Pool說明
+        $html = sprintf('使用「%s」時，Poll的title代表「投票項目」<br/>', $this->parameter_arr['output']['poll']);
+        $html .= sprintf('使用「%s」時，Poll的title代表「姓」val代表「名」<br/>', $this->parameter_arr['output']['contact']);
+        $html .= sprintf('使用「%s」時，Poll的title代表「latitude」val代表「longitude」<br/>', $this->parameter_arr['output']['location']);
+        $form->html($html, __('Poll Help'));
+
         // 參考：https://www.laravel-admin.org/docs/zh/1.x/model-form-json-fields
         $form->table('poll', __('Poll'), function ($table) {
-            $table->text('title')->help('標題');
+            $table->text('title');
             $table->text('val');
         });
         $form->table('line', __('Line'), function ($table) {
-            $table->text('title')->help('標題');
+            $table->text('title');
             $table->text('val');
         });
         $form->table('button', __('Button'), function ($table) {
-            $table->text('title')->help('標題');
+            $table->text('title')->help('按鈕標題');
             $table->text('val')->help('連結網址');
         })->help('按鈕連結網址');
         $form->table('file', __('File'), function ($table) {

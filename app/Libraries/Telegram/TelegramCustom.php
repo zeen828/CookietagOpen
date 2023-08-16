@@ -20,11 +20,16 @@ class TelegramCustom
 
     public function SendRouter($Token = '', $Type = 'message', $ChatId, $Data)
     {
+        // 防呆沒資料
+        if (empty($Data))
+            return false;
+        // 分類啟用不同的Class
         switch ($Type) {
             default:
-            case 'message':
+            case 'message':// 訊息
                 $telegram = TelegramMessage::create();
                 $telegram->content($Data->message);
+                // 訊息特有Line
                 if (count($Data->line) >= 1) {
                     foreach ($Data->line as $key=>$line) {
                         if (!empty($line['title'])) {
@@ -33,9 +38,10 @@ class TelegramCustom
                     }
                 }
                 break;
-            case 'poll':
+            case 'poll':// 投票
                 $telegram = TelegramPoll::create();
                 $telegram->question($Data->message);
+                // 投票特有
                 if (count($Data->poll) >= 1) {
                     $poll_arr = [];
                     foreach ($Data->poll as $key=>$poll) {
@@ -48,13 +54,22 @@ class TelegramCustom
                     $telegram->choices($poll_arr);
                 }
                 break;
-            case 'contact':
+            case 'contact':// 名片
                 $telegram = TelegramContact::create();
-                $telegram->firstName($Data->message);
-                $telegram->lastName('笑威');
-                $telegram->phoneNumber('0800092092');
+                $telegram->phoneNumber($Data->message);
+                // 挪用來使用
+                if (count($Data->poll) >= 1) {
+                    $poll_arr = [];
+                    foreach ($Data->poll as $key=>$poll) {
+                        if (!empty($poll['title']) && !empty($poll['val'])) {
+                            $telegram->firstName($poll['title']);
+                            $telegram->lastName($poll['val']);
+                        }
+                    }
+                    $telegram->choices($poll_arr);
+                }
                 break;
-            case 'file':
+            case 'file':// 檔案
                 $telegram = TelegramFile::create();
                 $telegram->content($Data->message);
                 if (count($Data->file) >= 1) {
@@ -84,16 +99,22 @@ class TelegramCustom
                     }
                 }
                 break;
-            case 'location':
+            case 'location':// 座標
                 $telegram = TelegramLocation::create();
-                $telegram->latitude('40.6892494');
-                $telegram->longitude('-74.0466891');
+                // 挪用來使用
+                if (count($Data->poll) >= 1) {
+                    $poll_arr = [];
+                    foreach ($Data->poll as $key=>$poll) {
+                        if (!empty($poll['title']) && !empty($poll['val'])) {
+                            $telegram->latitude($poll['title']);
+                            $telegram->longitude($poll['val']);
+                        }
+                    }
+                    $telegram->choices($poll_arr);
+                }
                 break;
         }
-        if (!empty($Token)) {
-            $telegram->telegram->setToken($Token);// 切換Token
-        }
-
+        // 共用按鈕
         if (count($Data->button) >= 1) {
             foreach ($Data->button as $key=>$button) {
                 if (!empty($button['title']) && !empty($button['val'])) {
@@ -101,7 +122,10 @@ class TelegramCustom
                 }
             }
         }
-
+        // 如果有指定Token做替換
+        if (!empty($Token)) {
+            $telegram->telegram->setToken($Token);// 切換Token
+        }
         $telegram->to($ChatId);
         $telegram->send();
         // print_r($telegram);
