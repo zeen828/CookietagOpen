@@ -290,8 +290,14 @@ class TestController extends Controller
             case 11:
                 $title = '[]發送訊息給User';
 
-                $filename = 'pu.jpg';
-                echo $url = Storage::disk('gcs')->url('uploads/' . $filename);
+                $filePath = 'zorro_file/tw-l/20230816/f8c0328fa589571822cc2c27c7f2b1f8.jpeg';
+                // $filePath = 'images/74a940162b9cd45b92178d74668db4f4.jpe';
+                // $filePath = 'throwthrow-test/images/74a940162b9cd45b92178d74668db4f4.jpeg';
+                $exists = Storage::disk('gcs')->url($filePath);
+                // $exists = Storage::disk('gcs')->delete($filePath);
+                // $exists = Storage::disk('gcs')->exists($filePath);
+
+                return response()->json($exists);
 
                 // $user = User::find(1);
                 // $tmp = Notification::send($user, new TelegramNotification());

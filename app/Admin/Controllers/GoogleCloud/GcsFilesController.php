@@ -87,10 +87,23 @@ class GcsFilesController extends AdminController
 
         // 上傳圖片目錄，blocks/tw-l/20220828/xxxx.jpg
         $folderSub = sprintf('%s/%s', env('APP_AREA', 'tw-l'), date('Ymd'));
-        $folder = sprintf(config('custom.items.block.image.folder'), $folderSub);
+        $folder = sprintf('zorro_file/%s', $folderSub);
+        // var_dump($folder);
 
-        $form->text('title', __('Title'));
+        $form->text('title', __('Title'))->rules('required');
         $form->image('file', __('File'))->move($folder)->uniqueName()->rules('required');
+
+        // 刪除前
+        $form->deleting(function () use ($form) {
+            $modelData = $form->model();
+            Storage::disk('gcs')->delete($modelData->file);
+            // Storage::disk('gcs')->delete('images/74a940162b9cd45b92178d74668db4f4.jpe');
+        });
+        $form->deleted(function () use ($form) {
+            $modelData = $form->model();
+            Storage::disk('gcs')->delete($modelData->file);
+            // Storage::disk('gcs')->delete('images/74a940162b9cd45b92178d74668db4f4.jpe');
+        });
 
         return $form;
     }
