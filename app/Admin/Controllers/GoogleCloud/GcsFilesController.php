@@ -37,7 +37,7 @@ class GcsFilesController extends AdminController
         // $grid->disableActions();// 隱藏動作
         $grid->actions(function (Grid\Displayers\Actions $actions) {
             $actions->disableView();
-            // $actions->disableEdit();
+            $actions->disableEdit();
             $actions->disableDelete();
         });
 
