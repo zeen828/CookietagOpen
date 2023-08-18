@@ -153,7 +153,7 @@ class TelegramChannelCronController extends AdminController
             ->help('UTC時間，當下UTC時間：' . date('Y-m-d H:i:s') . '，<br/>台灣UTC+8：設定往前扣8小時，杜拜UTC+4：設定往前扣4小時');
         // $form->number('channel_id', __('Channel id'));
         $form->select('channel_id', __('Channel'))->options(function ($id) {
-            return TelegramChannel::orderby('id', 'desc')->get()->pluck('name', 'id');
+            return TelegramChannel::where('genre', '=', 'channel')->orderby('id', 'desc')->get()->pluck('name', 'id');
         });
         $form->select('output', __('Output'))->options($this->parameter_arr['output'])->default('message')->rules('required')->help('輸出方式');
         $form->text('title', __('Title'))->rules('required')->help('用途說明，不會出現在Telegram');

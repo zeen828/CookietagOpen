@@ -185,17 +185,76 @@ class TelegramBotSeeder extends Seeder
         DB::table('telegram_drama')->truncate();
         DB::table('telegram_drama')->insert([
             ['id' => '1', 'trigger' => 'user', 'title' => '會員閒聊', 'actor_count' => '3', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '2', 'trigger' => 'time', 'title' => 'AI模擬會員討論', 'actor_count' => '3', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
 
         DB::table('telegram_drama_message')->truncate();
         DB::table('telegram_drama_message')->insert([
-            ['id' => '1', 'drama_id' => 1, 'output' => 'message', 'title' => '臺詞', 'message' => "👍", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '2', 'drama_id' => 1, 'output' => 'message', 'title' => '臺詞', 'message' => "群組的活躍度真是令人驚訝！我有種這裡會是我能夠學習、分享和交流的好地方。", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '3', 'drama_id' => 1, 'output' => 'message', 'title' => '臺詞', 'message' => "我對於這個群組的期待一點也不低於大家對我們的熱情。我迫不及待想要參與討論。", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '4', 'drama_id' => 1, 'output' => 'message', 'title' => '臺詞', 'message' => "真是太棒了，我剛加入這個群組，準備開始一段有意義的互動之旅！", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '5', 'drama_id' => 1, 'output' => 'message', 'title' => '臺詞', 'message' => "看著這麼多活躍的成員，我充滿了好奇和興奮。這會是一個很棒的經驗！", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '6', 'drama_id' => 1, 'output' => 'message', 'title' => '臺詞', 'message' => "看到大家的熱情，我知道我來對地方了！我期待能夠貢獻一些內容。", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '7', 'drama_id' => 1, 'output' => 'message', 'title' => '臺詞', 'message' => "這個群組的氛圍真的很鼓舞人心。我迫不及待地想參與其中，和大家一起學習和成長。", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '1', 'drama_id' => 1, 'output' => 'message', 'title' => '按讚', 'message' => "👍", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '2', 'drama_id' => 1, 'output' => 'message', 'title' => '問候語', 'message' => "群組的活躍度真是令人驚訝！我有種這裡會是我能夠學習、分享和交流的好地方。", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '3', 'drama_id' => 1, 'output' => 'message', 'title' => '問候語', 'message' => "我對於這個群組的期待一點也不低於大家對我們的熱情。我迫不及待想要參與討論。", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '4', 'drama_id' => 1, 'output' => 'message', 'title' => '問候語', 'message' => "真是太棒了，我剛加入這個群組，準備開始一段有意義的互動之旅！", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '5', 'drama_id' => 1, 'output' => 'message', 'title' => '問候語', 'message' => "看著這麼多活躍的成員，我充滿了好奇和興奮。這會是一個很棒的經驗！", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '6', 'drama_id' => 1, 'output' => 'message', 'title' => '問候語', 'message' => "看到大家的熱情，我知道我來對地方了！我期待能夠貢獻一些內容。", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '7', 'drama_id' => 1, 'output' => 'message', 'title' => '問候語', 'message' => "這個群組的氛圍真的很鼓舞人心。我迫不及待地想參與其中，和大家一起學習和成長。", 'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+
+            ['id' => '8', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "Hey, anyone here familiar with grid trading? I've been reading about it lately and wondering if anyone has tried it.",
+                'actor' => '1', 'sort' => '1', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '9', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "Grid trading? Yeah, I've heard a bit. It involves placing multiple buy and sell orders, right?",
+                'actor' => '2', 'sort' => '2', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '10', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "That's the idea, You create a grid of orders at predetermined intervals, aiming to profit from price fluctuations.",
+                'actor' => '3', 'sort' => '3', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '11', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "Exactly, I've been doing some research, and it seems like a strategy worth exploring. But how do you set it up effectively?",
+                'actor' => '1', 'sort' => '4', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '12', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "Good question, I think the spacing between the orders and the size of the grid are crucial factors.",
+                'actor' => '2', 'sort' => '5', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '13', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "Hey, have you guys heard of https://www.zorrogrid.com/? It's a website that provides a step-by-step guide to grid trading and even has a calculator to help you optimize your grid parameters.",
+                'actor' => '3', 'sort' => '6', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '14', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "Thanks for the tip, I'll definitely check that out. So, is grid trading suitable for all market conditions?",
+                'actor' => '1', 'sort' => '7', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '15', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "Well, it seems like grid trading works best in ranging markets where prices move within a specific range. But it might not be as effective during strong trends.",
+                'actor' => '2', 'sort' => '8', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '16', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "Agreed, Risk management is also crucial with grid trading. You need to set stop-loss orders and manage your position sizes carefully.",
+                'actor' => '3', 'sort' => '9', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '17', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "Got it. I'll keep that in mind. I'm on the ZorroGrid website now. It looks pretty informative!",
+                'actor' => '1', 'sort' => '10', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '18', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "Great to hear, They have examples, case studies, and practical tips that can help you understand the strategy better.",
+                'actor' => '3', 'sort' => '11', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '19', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "I'm intrigued too. do they talk about how to adjust the grid as market conditions change?",
+                'actor' => '2', 'sort' => '12', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '20', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞詞',
+                'message' => "Absolutely, They discuss adapting your grid strategy to different assets and market situations. Flexibility is key.",
+                'actor' => '3', 'sort' => '13', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+            ['id' => '21', 'drama_id' => 2, 'output' => 'message', 'title' => 'AI臺詞',
+                'message' => "Thanks so much, I really appreciate you sharing this resource. I'm excited to dive deeper into grid trading and explore the possibilities.",
+                'actor' => '1', 'sort' => '14', 'poll' => null, 'line' => null, 'file' => null, 'button' => null, 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date
+            ],
+
         ]);
     }
 }

@@ -25,6 +25,7 @@ class TelegramChannel extends Model
      * @var array
      */
     protected $fillable = [
+        'genre',
         'chat_id',
         'name',
         'status',
@@ -34,6 +35,7 @@ class TelegramChannel extends Model
      * 給定預設值
      */
     protected $attributes = [
+        'genre' => 'group',
         'status' => false,
     ];
 

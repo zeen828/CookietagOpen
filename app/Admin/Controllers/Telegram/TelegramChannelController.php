@@ -17,6 +17,15 @@ class TelegramChannelController extends AdminController
      */
     protected $title = 'TelegramChannel';
 
+    private $parameter_arr = [
+        'genre' => [
+            'channel' => '頻道',
+            'group' => '討論群',
+            'bot' => '機器人',
+            'other' => '其他',
+        ],
+    ];
+
     /**
      * Make a grid builder.
      *
@@ -60,6 +69,7 @@ class TelegramChannelController extends AdminController
         });
 
         $grid->column('id', __('field.id'));
+        $grid->column('genre', __('Genre'))->using($this->parameter_arr['genre']);
         $grid->column('chat_id', __('Chat id'));
         $grid->column('name', __('Name'));
         $grid->column('status', __('field.status'))->bool();
@@ -81,6 +91,7 @@ class TelegramChannelController extends AdminController
         $show = new Show(TelegramChannel::findOrFail($id));
 
         $show->field('id', __('field.id'));
+        $show->field('genre', __('Genre'));
         $show->field('chat_id', __('Chat id'));
         $show->field('name', __('Name'));
         $show->field('status', __('field.status'));
@@ -100,6 +111,7 @@ class TelegramChannelController extends AdminController
     {
         $form = new Form(new TelegramChannel());
 
+        $form->radio('genre', __('Genre'))->options($this->parameter_arr['genre'])->default('group');
         $form->text('chat_id', __('Chat id'));
         $form->text('name', __('Name'));
         $form->switch('status', __('field.status'));

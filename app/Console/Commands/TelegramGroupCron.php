@@ -9,11 +9,13 @@ use OpenAI\Laravel\Facades\OpenAI;
 use App\Libraries\Telegram\TelegramCustom;
 // Model
 use App\Models\Telegram\TelegramBot;
-use App\Models\Telegram\TelegramBotProcess;
-use App\Models\Telegram\TelegramChannel;
-use App\Models\Telegram\TelegramChannelCron;
+// use App\Models\Telegram\TelegramBotProcess;
+// use App\Models\Telegram\TelegramChannel;
+// use App\Models\Telegram\TelegramChannelCron;
+use App\Models\Telegram\TelegramDrama;
+use App\Models\Telegram\TelegramDramaMessage;
 // Cache
-use Illuminate\Support\Facades\Cache;
+// use Illuminate\Support\Facades\Cache;
 // Log
 use Illuminate\Support\Facades\Log;
 
@@ -40,47 +42,42 @@ class TelegramGroupCron extends Command
     public function handle(): void
     {
         //
-        $r = random_int(0, 5);
-        $Bots = TelegramBot::inRandomOrder()->where('actor', true)->where('status', true)->limit($r)->get();
-        // $Messages = TelegramBotMessage::inRandomOrder()->limit($r)->get();
-        if ($Bots->count() > 0) {
-            foreach ($Bots as $key=>$bot) {
-                echo $bot->nick;
-                echo $key;
-                
-                // print_r($Messages[$key]);
-
-                // $result = OpenAI::completions()->create([
-                //     'model' => 'text-davinci-003',
-                //     'prompt' => '用正體中文回應我:網格交易的介紹',
-                //     'stop' => ['Human:', 'AI:'],
-        
-                //     //     "model": "text-davinci-003",
-                //     //     "prompt": "用正體中文回應我:$r->text",
-                //     //     "temperature": 0.9,
-                //     //     "max_tokens": 150,
-                //     //     "top_p": 1,
-                //     //     "frequency_penalty": 0.0,
-                //     //     "presence_penalty": 0.6,
-                //     //     "stop": [" Human:", " AI:"]
-                // ]);
-                // print_r($result);
-
-                // if (!empty($Messages[$key])) {
-                //     $cron = $Messages[$key];
-                //     // 使用自創lib，紙非幾自訂規則
-                //     $libTCR = new TelegramCustom();
-                //     $ChatId = '-930240671';
-                //     $Token = $bot->token;
-                //     // 呼叫 Telegram Lib 做發送
-                //     $libTCR->SendRouter($Token, $cron->output, $ChatId, $cron);
-                //     // 完成後標記
-                // }
-            }
-        } else {
-            echo "此次排程不安排內線講話。";
+        Log::info($this->description);
+        $ChatId = '-930240671';// Zorro群ID
+        $ChatId = '-984830424';// will群ID
+        // 隨機抓劇本
+        $drama = TelegramDrama::where('trigger', '=', 'time')->where('status', true)->inRandomOrder()->first();
+        // print_r($drama);
+        if (empty($drama)) {
+            Log::info('沒適合劇本，無法演出！');
+            exit();
         }
 
-
+        // 依據劇本需求隨機抓演員
+        $bots = TelegramBot::where('actor', '=', true)->where('status', '=', true)->inRandomOrder()->limit($drama->actor_count)->get();//->toArray();
+        // print_r($bots);
+        // print_r($bots->count());
+        // if (count($bots) < $drama->actor_count) {
+        if ($bots->count() < $drama->actor_count) {
+            Log::info('演員數量不足，無法演出！');
+            exit();
+        }
+        $messages = TelegramDramaMessage::where('drama_id', '=', $drama->id)->where('status', '=', true)->orderBy('sort', 'asc')->get();
+        // print_r($messages);
+        if ($messages->count() == 0) {
+            Log::info('不存在臺詞，無法演出！');
+            exit();
+        }
+        $libTCR = new TelegramCustom();
+        foreach ($messages as $key=>$message) {
+            $randomSeconds = rand(1, 5); // 隨機生成1到10之間的秒數
+            sleep($randomSeconds);
+            $actor = $message->actor - 1;
+            $bot = $bots[$actor];
+            // print_r($bot);
+            $Token = $bot->token;
+            // 呼叫 Telegram Lib 做發送
+            $libTCR->SendRouter($Token, $message->output, $ChatId, $message);
+        }
     }
 }

@@ -337,7 +337,6 @@ php artisan admin:make Telegram\\TelegramBotController --model=App\\Models\\Tele
 php artisan admin:make Telegram\\TelegramBotProcessController --model=App\\Models\\Telegram\\TelegramBotProcess
 php artisan admin:make Telegram\\TelegramChannelController --model=App\\Models\\Telegram\\TelegramChannel
 php artisan admin:make Telegram\\TelegramChannelCronController --model=App\\Models\\Telegram\\TelegramChannelCron
-
 php artisan admin:make Telegram\\TelegramDramaController --model=App\\Models\\Telegram\\TelegramDrama
 php artisan admin:make Telegram\\TelegramDramaMessageController --model=App\\Models\\Telegram\\TelegramDramaMessage
 # GCP
