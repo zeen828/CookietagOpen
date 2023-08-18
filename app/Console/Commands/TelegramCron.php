@@ -6,13 +6,12 @@ use Illuminate\Console\Command;
 // 紙飛機
 use App\Libraries\Telegram\TelegramCustom;
 // Model
-use App\Models\Telegram\TelegramBot;
-use App\Models\Telegram\TelegramBotProcess;
-use App\Models\Telegram\TelegramBotMessage;
-use App\Models\Telegram\TelegramChannel;
+// use App\Models\Telegram\TelegramBot;
+// use App\Models\Telegram\TelegramBotProcess;
+// use App\Models\Telegram\TelegramChannel;
 use App\Models\Telegram\TelegramChannelCron;
 // Cache
-use Illuminate\Support\Facades\Cache;
+// use Illuminate\Support\Facades\Cache;
 // Log
 use Illuminate\Support\Facades\Log;
 

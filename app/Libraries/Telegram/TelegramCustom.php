@@ -133,4 +133,78 @@ class TelegramCustom
 
         return true;
     }
+
+    // 直接發送訊息
+    public function SendMessage($Token = '', $ChatId, $message, $lines = [], $buttons = [])
+    {
+        // 防呆如果沒訊息一切白搭
+        if (empty($message))
+            return true;
+        $telegram = TelegramMessage::create();
+        // 如果有指定Token做替換
+        if (!empty($Token)) {
+            $telegram->telegram->setToken($Token);// 切換Token，不同發送者使用
+        }
+        $telegram->to($ChatId);
+        $telegram->content($message);
+        // 訊息特有Line
+        if (count($lines) >= 1) {
+            foreach ($lines as $key=>$line) {
+                if (!empty($line['title'])) {
+                        $telegram->line($line['title']);
+                }
+            }
+        }
+        // 共用按鈕
+        if (count($buttons) >= 1) {
+            foreach ($buttons as $key=>$button) {
+                if (!empty($button['title']) && !empty($button['val'])) {
+                    $telegram->button($button['title'], $button['val']);
+                }
+            }
+        }
+        $telegram->send();
+        // print_r($telegram);
+        unset($telegram);
+
+        return true;
+    }
+
+    public function SendFileMessage($Token = '', $ChatId, $message, $lines = [], $buttons = [])
+    {
+        // 防呆如果沒訊息一切白搭
+        if (empty($message))
+            return true;
+            $telegram = TelegramFile::create();
+            $telegram->content($Data->message);
+
+        $telegram = TelegramMessage::create();
+        // 如果有指定Token做替換
+        if (!empty($Token)) {
+            $telegram->telegram->setToken($Token);// 切換Token，不同發送者使用
+        }
+        $telegram->to($ChatId);
+        $telegram->content($message);
+        // 訊息特有Line
+        if (count($lines) >= 1) {
+            foreach ($lines as $key=>$line) {
+                if (!empty($line['title'])) {
+                        $telegram->line($line['title']);
+                }
+            }
+        }
+        // 共用按鈕
+        if (count($buttons) >= 1) {
+            foreach ($buttons as $key=>$button) {
+                if (!empty($button['title']) && !empty($button['val'])) {
+                    $telegram->button($button['title'], $button['val']);
+                }
+            }
+        }
+        $telegram->send();
+        // print_r($telegram);
+        unset($telegram);
+
+        return true;
+    }
 }

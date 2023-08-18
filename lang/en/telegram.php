@@ -25,13 +25,6 @@ return [
 
         ],
     ],
-    // 聊天訊息
-    'message' => [
-        'title' => 'Message',
-        'field' => [
-
-        ],
-    ],
     // 頻道
     'channel' => [
         'title' => 'Channel',

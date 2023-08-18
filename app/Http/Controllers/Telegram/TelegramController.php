@@ -9,7 +9,8 @@ use App\Libraries\Telegram\TelegramCustom;
 // Model
 use App\Models\Telegram\TelegramBot;
 use App\Models\Telegram\TelegramBotProcess;
-use App\Models\Telegram\TelegramBotMessage;
+use App\Models\Telegram\TelegramDrama;
+use App\Models\Telegram\TelegramDramaMessage;
 // Cache
 use Illuminate\Support\Facades\Cache;
 // Log
@@ -146,7 +147,9 @@ class TelegramController extends Controller
                     // 非指令的
                     $bot = TelegramBot::where('actor', '=', true)->where('status', '=', true)->inRandomOrder()->first();
                     // print_r($bot);
-                    $message = TelegramBotMessage::where('trigger', '=', 'user')->where('status', '=', true)->inRandomOrder()->first();
+                    $drama = TelegramDrama::where('trigger', '=', 'user')->where('status', '=', true)->inRandomOrder()->first();
+                    // print_r($drama);
+                    $message = TelegramDramaMessage::where('trigger', '=', $drama->id)->where('status', '=', true)->inRandomOrder()->first();
                     // print_r($message);
 
                     // 是否指令資料

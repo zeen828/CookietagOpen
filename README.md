@@ -72,9 +72,9 @@ php artisan make:migration create_artists_table
 # 紙飛機
 php artisan make:migration create_telegram_bot_table
 php artisan make:migration create_telegram_bot_process_table
-php artisan make:migration create_telegram_bot_message_table
 php artisan make:migration create_telegram_channel_table
 php artisan make:migration create_telegram_channel_cron_table
+php artisan make:migration create_telegram_drama_table
 # GCP
 php artisan make:migration create_gcs_files_table
 # 運行migration
@@ -155,9 +155,10 @@ php artisan make:model "Users/Fans"
 # 紙飛機
 php artisan make:model "Telegram/TelegramBot"
 php artisan make:model "Telegram/TelegramBotProcess"
-php artisan make:model "Telegram/TelegramBotMessage"
 php artisan make:model "Telegram/TelegramChannel"
 php artisan make:model "Telegram/TelegramChannelCron"
+php artisan make:model "Telegram/TelegramDrama"
+php artisan make:model "Telegram/TelegramDramaMessage"
 # GCP
 php artisan make:model "GoogleCloud/GcsFiles"
 ```
@@ -279,6 +280,7 @@ php artisan make:seeder TelegramBotSeeder
 ### Command：範例
 ```bash
 php artisan make:command TelegramCron
+php artisan make:command TelegramGroupCron
 ```
 
 
@@ -293,7 +295,7 @@ php artisan make:command TelegramCron
 #### Email：指令
 ```bash
 # 建立
-php artisan make:mail TestMail
+php artisan make:mail TestGoogleMail
 ```
 
 
@@ -333,9 +335,11 @@ php artisan admin:make Users\\ArtistsController --model=App\\Models\\Users\\Arti
 # 紙飛機
 php artisan admin:make Telegram\\TelegramBotController --model=App\\Models\\Telegram\\TelegramBot
 php artisan admin:make Telegram\\TelegramBotProcessController --model=App\\Models\\Telegram\\TelegramBotProcess
-php artisan admin:make Telegram\\TelegramBotMessageController --model=App\\Models\\Telegram\\TelegramBotMessage
 php artisan admin:make Telegram\\TelegramChannelController --model=App\\Models\\Telegram\\TelegramChannel
 php artisan admin:make Telegram\\TelegramChannelCronController --model=App\\Models\\Telegram\\TelegramChannelCron
+
+php artisan admin:make Telegram\\TelegramDramaController --model=App\\Models\\Telegram\\TelegramDrama
+php artisan admin:make Telegram\\TelegramDramaMessageController --model=App\\Models\\Telegram\\TelegramDramaMessage
 # GCP
 php artisan admin:make GoogleCloud\\GcsFilesController --model=App\\Models\\GoogleCloud\\GcsFiles
 ```

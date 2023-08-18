@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Models\Telegram;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+// 軟刪除
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class TelegramDrama extends Model
+{
+    use HasFactory;
+    use SoftDeletes;
+
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'telegram_drama';
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+    protected $fillable = [
+        'trigger',
+        'title',
+        'actor_count',
+        'status',
+    ];
+
+    /**
+     * 給定預設值
+     */
+    protected $attributes = [
+        'trigger' => 'other',
+        'actor_count' => '1',
+        'status' => false,
+    ];
+
+    /**
+     * The attributes that should be hidden for arrays.
+     *
+     * @var array
+     */
+    protected $hidden = [
+        'deleted_at',
+    ];
+
+    /**
+     * The attributes that should be cast to native types.
+     *
+     * @var array
+     */
+    protected $casts = [];
+
+    /**
+     * The other attributes that should be mutated to dates.
+     *
+     * @var array
+     */
+    protected $dates = [
+        'created_at',
+        'updated_at',
+        'deleted_at',
+    ];
+
+    /**
+     * 關係
+     */
+    public function rMessages()
+    {
+        return $this->hasMany('App\Models\Telegram\TelegramDramaMessage', 'drama_id', 'id')->orderBy('sort', 'desc');
+    }
+
+    /**
+     * 反向關係
+     */
+}

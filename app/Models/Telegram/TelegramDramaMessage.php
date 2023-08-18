@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 // 軟刪除
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class TelegramBotMessage extends Model
+class TelegramDramaMessage extends Model
 {
     use HasFactory;
     use SoftDeletes;
@@ -17,7 +17,7 @@ class TelegramBotMessage extends Model
      *
      * @var string
      */
-    protected $table = 'telegram_bot_message';
+    protected $table = 'telegram_drama_message';
 
     /**
      * The attributes that are mass assignable.
@@ -25,9 +25,12 @@ class TelegramBotMessage extends Model
      * @var array
      */
     protected $fillable = [
-        'trigger',
+        'drama_id',
+        'output',
         'title',
         'message',
+        'actor',
+        'sort',
         'poll',
         'line',
         'file',
@@ -39,7 +42,7 @@ class TelegramBotMessage extends Model
      * 給定預設值
      */
     protected $attributes = [
-        'trigger' => 'other',
+        'sort' => '1',
         'status' => false,
     ];
 
@@ -126,4 +129,11 @@ class TelegramBotMessage extends Model
     /**
      * 反向關係
      */
+    public function rbDrama()
+    {
+        return $this->belongsTo('App\Models\Telegram\TelegramDrama', 'drama_id', 'id')
+            ->withDefault([
+                'title' => '不存在！',
+            ]);
+    }
 }

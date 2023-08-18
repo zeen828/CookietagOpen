@@ -10,6 +10,7 @@ class TelegramBotSetSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     * 紙飛機Bot資料
      * 
      * 指令:: php artisan db:seed --class=TelegramBotSetSeeder
      */

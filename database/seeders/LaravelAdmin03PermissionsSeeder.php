@@ -32,10 +32,11 @@ class LaravelAdmin03PermissionsSeeder extends Seeder
             ['id' => '6', 'name' => 'Admin helpers', 'slug' => 'ext.helpers', 'http_method' => '', 'http_path' => "/helpers/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             // 紙飛機
             ['id' => '101', 'name' => '紙飛機-機器人', 'slug' => 'telegram.bots', 'http_method' => '', 'http_path' => "/telegram/bots\r\n/telegram/bots/*", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '102', 'name' => '紙飛機-指令流程', 'slug' => 'telegram.bot.processes', 'http_method' => '', 'http_path' => "/telegram/bot-processes\r\n/telegram/bot-processes/*", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '103', 'name' => '紙飛機-訊息', 'slug' => 'telegram.bot.messages', 'http_method' => '', 'http_path' => "/telegram/bot-messages\r\n/telegram/bot-messages/*", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '104', 'name' => '紙飛機-頻道', 'slug' => 'telegram.channels', 'http_method' => '', 'http_path' => "/telegram/channels\r\n/telegram/channels/*", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '105', 'name' => '紙飛機-頻道排程', 'slug' => 'telegram.channel.crons', 'http_method' => '', 'http_path' => "/telegram/channel-crons\r\n/telegram/channel-crons/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '102', 'name' => '紙飛機-指令流程', 'slug' => 'telegram.bot.processes', 'http_method' => '', 'http_path' => "/telegram/bot/processes\r\n/telegram/bot/processes/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '103', 'name' => '紙飛機-頻道', 'slug' => 'telegram.channels', 'http_method' => '', 'http_path' => "/telegram/channels\r\n/telegram/channels/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '104', 'name' => '紙飛機-頻道排程', 'slug' => 'telegram.channel.crons', 'http_method' => '', 'http_path' => "/telegram/channel/crons\r\n/telegram/channel/crons/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '105', 'name' => '紙飛機-劇本', 'slug' => 'telegram.dramas', 'http_method' => '', 'http_path' => "/telegram/dramas\r\n/telegram/dramas/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '106', 'name' => '紙飛機-劇本台詞', 'slug' => 'telegram.drama.messages', 'http_method' => '', 'http_path' => "/telegram/drama/messages\r\n/telegram/drama/messages/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             // GCS檔案
             ['id' => '701', 'name' => 'GoogleCloud-GCS-檔案', 'slug' => 'google.cloud.gcs.files', 'http_method' => '', 'http_path' => "/google/gcs/files\r\n/google/gcs/files/*", 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
