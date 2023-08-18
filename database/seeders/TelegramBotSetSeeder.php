@@ -49,7 +49,7 @@ class TelegramBotSetSeeder extends Seeder
 
             ['id' => '11', 'genre' => 'group', 'chat_id' => '-1001177565160', 'name' => 'TFI AUTOTRADING DISCUSSION', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '12', 'genre' => 'group', 'chat_id' => '-1001350986464', 'name' => 'ARA HUNTER stock', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '12', 'genre' => 'group', 'chat_id' => '-1001246140350', 'name' => 'INTRADAY BTST CASH F&O', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '13', 'genre' => 'group', 'chat_id' => '-1001246140350', 'name' => 'INTRADAY BTST CASH F&O', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
     }
 }
