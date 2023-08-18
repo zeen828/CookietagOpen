@@ -149,7 +149,7 @@ class TelegramController extends Controller
                     // print_r($bot);
                     $drama = TelegramDrama::where('trigger', '=', 'user')->where('status', '=', true)->inRandomOrder()->first();
                     // print_r($drama);
-                    $message = TelegramDramaMessage::where('trigger', '=', $drama->id)->where('status', '=', true)->inRandomOrder()->first();
+                    $message = TelegramDramaMessage::where('drama_id', '=', $drama->id)->where('status', '=', true)->inRandomOrder()->first();
                     // print_r($message);
 
                     // 是否指令資料

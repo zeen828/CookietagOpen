@@ -117,6 +117,7 @@ class TestController extends Controller
         // Get變數處理
         $no = $request->input('no', 0);
 
+        // tail -f storage/logs/laravel.log
         // 通知
         // php artisan make:notification TelegramNotification
         // php artisan make:notification TelegramUpdates
