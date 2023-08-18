@@ -44,9 +44,12 @@ class TelegramBotSetSeeder extends Seeder
             ['id' => '1', 'genre' => 'channel', 'chat_id' => '-1001958844970', 'name' => 'ZORROR SERVICE CHANNEL', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '2', 'genre' => 'channel', 'chat_id' => '-1001802047699', 'name' => 'WILL TEST CHANNEL', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
 
-            ['id' => '3', 'genre' => 'group', 'chat_id' => '-1001177565160', 'name' => 'TFI AUTOTRADING DISCUSSION', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '4', 'genre' => 'group', 'chat_id' => '-1001350986464', 'name' => 'ARA HUNTER stock', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '5', 'genre' => 'group', 'chat_id' => '-1001246140350', 'name' => 'INTRADAY BTST CASH F&O', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '3', 'genre' => 'group', 'chat_id' => '-930240671', 'name' => 'ZORRO SERVICE GROUP', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '4', 'genre' => 'group', 'chat_id' => '-984830424', 'name' => 'WLL TEST GROUP', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+
+            ['id' => '11', 'genre' => 'group', 'chat_id' => '-1001177565160', 'name' => 'TFI AUTOTRADING DISCUSSION', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '12', 'genre' => 'group', 'chat_id' => '-1001350986464', 'name' => 'ARA HUNTER stock', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '12', 'genre' => 'group', 'chat_id' => '-1001246140350', 'name' => 'INTRADAY BTST CASH F&O', 'status' => true, 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
     }
 }
