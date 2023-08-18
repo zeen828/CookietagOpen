@@ -7,6 +7,8 @@ use Encore\Admin\Controllers\AdminController;
 use Encore\Admin\Form;
 use Encore\Admin\Grid;
 use Encore\Admin\Show;
+// Model
+use App\Models\Telegram\TelegramDrama;
 
 class TelegramDramaMessageController extends AdminController
 {
@@ -16,6 +18,21 @@ class TelegramDramaMessageController extends AdminController
      * @var string
      */
     protected $title = 'TelegramDramaMessage';
+
+    private $parameter_arr = [
+        'output' => [
+            'message' => '發送訊息',
+            'poll' => '投票',
+            'contact' => '名片',
+            'file' => '檔案-帶圖片使用',
+            'location' => '座標',
+            'other' => '其他',
+        ],
+        'file' => [
+            'photo' => '圖片',
+            'video' => '影片',
+        ],
+    ];
 
     /**
      * Make a grid builder.
@@ -39,19 +56,20 @@ class TelegramDramaMessageController extends AdminController
         });
 
         $grid->column('id', __('field.id'));
-        $grid->column('drama_id', __('Drama id'));
-        $grid->column('output', __('Output'));
-        $grid->column('title', __('Title'));
-        $grid->column('message', __('Message'));
+        // $grid->column('drama_id', __('Drama id'));
+        $grid->column('rbDrama.title', __('Drama'));
+        $grid->column('output', __('Output'))->using($this->parameter_arr['output']);
+        $grid->column('title', __('Title'))->limit(10);
+        $grid->column('message', __('Message'))->limit(20);
         $grid->column('actor', __('Actor'));
         $grid->column('sort', __('Sort'));
-        $grid->column('poll', __('Poll'));
-        $grid->column('line', __('Line'));
-        $grid->column('file', __('File'));
-        $grid->column('button', __('Button'));
-        $grid->column('status', __('field.status'));
-        $grid->column('created_at', __('Created at'));
-        // $grid->column('updated_at', __('Updated at'));
+        // $grid->column('poll', __('Poll'));
+        // $grid->column('line', __('Line'));
+        // $grid->column('file', __('File'));
+        // $grid->column('button', __('Button'));
+        $grid->column('status', __('field.status'))->bool();
+        $grid->column('created_at', __('field.created_at'));
+        // $grid->column('updated_at', __('field.updated_at'));
         // $grid->column('deleted_at', __('Deleted at'));
 
         return $grid;
@@ -79,8 +97,8 @@ class TelegramDramaMessageController extends AdminController
         $show->field('file', __('File'));
         $show->field('button', __('Button'));
         $show->field('status', __('field.status'));
-        $show->field('created_at', __('Created at'));
-        $show->field('updated_at', __('Updated at'));
+        $show->field('created_at', __('field.created_at'));
+        $show->field('updated_at', __('field.updated_at'));
         $show->field('deleted_at', __('Deleted at'));
 
         return $show;
@@ -95,16 +113,38 @@ class TelegramDramaMessageController extends AdminController
     {
         $form = new Form(new TelegramDramaMessage());
 
-        $form->number('drama_id', __('Drama id'));
-        $form->text('output', __('Output'))->default('message');
-        $form->text('title', __('Title'));
-        $form->textarea('message', __('Message'));
-        $form->switch('actor', __('Actor'))->default(1);
-        $form->switch('sort', __('Sort'))->default(1);
-        $form->textarea('poll', __('Poll'));
-        $form->textarea('line', __('Line'));
-        $form->textarea('file', __('File'));
-        $form->textarea('button', __('Button'));
+        // $form->number('drama_id', __('Drama id'));
+        $form->select('drama_id', __('Drama'))->options(function ($id) {
+            return TelegramDrama::orderby('id', 'desc')->get()->pluck('title', 'id');
+        });
+        $form->select('output', __('Output'))->options($this->parameter_arr['output'])->default('message')->rules('required')->help('輸出方式');
+        $form->text('title', __('Title'))->rules('required')->help('用途說明，不會出現在Telegram');
+        $form->textarea('message', __('Message'))->rules('required')->help(sprintf('粗體 *B*，使用「%s」時此欄代表「電話號碼」<br/>', $this->parameter_arr['output']['contact']));
+        $form->number('actor', __('Actor'))->default(1);
+        $form->number('sort', __('Sort'))->default(1);
+        // Pool說明
+        $html = sprintf('使用「%s」時，Poll的title代表「投票項目」<br/>', $this->parameter_arr['output']['poll']);
+        $html .= sprintf('使用「%s」時，Poll的title代表「姓」val代表「名」<br/>', $this->parameter_arr['output']['contact']);
+        $html .= sprintf('使用「%s」時，Poll的title代表「latitude」val代表「longitude」<br/>', $this->parameter_arr['output']['location']);
+        $form->html($html, __('Poll Help'));
+
+        // 參考：https://www.laravel-admin.org/docs/zh/1.x/model-form-json-fields
+        $form->table('poll', __('Poll'), function ($table) {
+            $table->text('title');
+            $table->text('val');
+        });
+        $form->table('line', __('Line'), function ($table) {
+            $table->text('title');
+            $table->text('val');
+        });
+        $form->table('file', __('File'), function ($table) {
+            $table->select('type')->options($this->parameter_arr['file'])->default('photo')->help('檔案類型');
+            $table->text('val')->help('檔案網址，請傳道WIX');
+        })->help('設定一組');
+        $form->table('button', __('Button'), function ($table) {
+            $table->text('title')->help('按鈕標題');
+            $table->text('val')->help('連結網址');
+        })->help('按鈕連結網址');
         $form->switch('status', __('field.status'));
 
         return $form;

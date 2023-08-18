@@ -9,7 +9,7 @@ use Encore\Admin\Grid;
 use Encore\Admin\Show;
 // 自訂功能
 use App\Admin\Actions\Telegram\SendMessage;
-//
+// Model
 use App\Models\Telegram\TelegramChannel;
 // 時間
 use Carbon\Carbon;
