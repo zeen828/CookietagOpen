@@ -77,6 +77,11 @@ php artisan make:migration create_telegram_channel_cron_table
 php artisan make:migration create_telegram_drama_table
 # GCP
 php artisan make:migration create_gcs_files_table
+# 部落格內容
+php artisan make:migration create_blogs_table
+# 網格交易
+php artisan make:migration create_members_table
+php artisan make:migration create_grid_trading_parameters_table
 # 運行migration
 php artisan migrate
 # 回滾migration

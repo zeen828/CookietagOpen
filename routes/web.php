@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 // Controller
+use App\Http\Controllers\OpenAi\OpenAiController;
+use App\Http\Controllers\Btcs\BtcsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -16,4 +18,32 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
+});
+
+// 智能 AI
+Route::group([
+    'prefix' => 'ai',
+    'as' => 'Ai.',
+], function ($router) {
+    Route::get('list', [OpenAiController::class, 'ListView'])->name('List');
+    // Guzzle
+    Route::group([
+        'prefix' => 'guzzle',
+        'as' => 'Guzzle.',
+    ], function ($router) {
+        Route::get('chatgpt', [OpenAiController::class, 'Guzzle_ChatGPT'])->name('ChatGPT');
+    });
+    //
+    Route::get('chatgpt', [OpenAiController::class, 'ChatGPT'])->name('ChatGPT');
+    Route::get('image', [OpenAiController::class, 'Image'])->name('Image');
+});
+
+// 智能 AI
+Route::group([
+    'prefix' => 'btc',
+    'as' => 'Btc.',
+], function ($router) {
+    Route::get('/', [BtcsController::class, 'Home'])->name('Home');
+    // 屎爹保本流
+    Route::get('sd', [BtcsController::class, 'Sd'])->name('Sd');
 });

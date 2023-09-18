@@ -3,7 +3,6 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 // Controller
-use App\Http\Controllers\OpenAi\OpenAiController;
 use App\Http\Controllers\Tests\TestController;
 use App\Http\Controllers\Telegram\GuzzleController;
 use App\Http\Controllers\Telegram\IrazasyedController;
@@ -22,15 +21,6 @@ use App\Http\Controllers\Telegram\TelegramController;
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
-});
-
-// 智能 AI
-Route::group([
-    'prefix' => 'ai',
-    'as' => 'Ai.',
-], function ($router) {
-    Route::get('chatgpt', [OpenAiController::class, 'ChatGPT'])->name('ChatGPT');
-    Route::get('image', [OpenAiController::class, 'Image'])->name('Image');
 });
 
 Route::get('testmodel', [OpenAiController::class, 'TestModel'])->name('TestModel');

@@ -44,7 +44,7 @@ class TelegramGroupCron extends Command
         //
         Log::info($this->description);
         $ChatId = '-930240671';// Zorro群ID
-        $ChatId = '-984830424';// will群ID
+        // $ChatId = '-984830424';// will群ID
         // 隨機抓劇本
         $drama = TelegramDrama::where('trigger', '=', 'time')->where('status', true)->inRandomOrder()->first();
         // print_r($drama);
