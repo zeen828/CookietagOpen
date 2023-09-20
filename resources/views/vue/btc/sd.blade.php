@@ -34,13 +34,13 @@
                                 <div class="col">
                                     <div class="mb-3">
                                         <label for="total" class="form-label">投資總額</label>
-                                        <input type="text" class="form-control" id="total" placeholder="第一倉買入的價格" v-model="total">
+                                        <input type="text" class="form-control" id="total" placeholder="投資總額" v-model="total">
                                     </div>
                                 </div>
                                 <div class="col">
                                     <div class="mb-3">
                                         <label for="bet" class="form-label">開單</label>
-                                        <input type="text" class="form-control" id="bet" placeholder="倉傴倉的距離" v-model="bet">
+                                        <input type="text" class="form-control" id="bet" placeholder="投資單價" v-model="bet">
                                     </div>
                                 </div>
                             </div>
@@ -54,21 +54,27 @@
                                 </div>
                                 <div class="col">
                                     <div class="mb-3">
+                                        <label for="greedy" class="form-label">頭倉止盈</label>
+                                        <input type="text" class="form-control" id="greedy" placeholder="期望止盈" v-model="greedy">
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="mb-3">
                                         <label for="distance" class="form-label">距離大小</label>
-                                        <input type="text" class="form-control" id="distance" placeholder="倉傴倉的距離" v-model="distance">
+                                        <input type="text" class="form-control" id="distance" placeholder="距離" v-model="distance">
                                     </div>
                                 </div>
                             </div>
 
                             <div class="container">
                                 <div class="row">
-                                    <div class="col">頭倉 @{{ bet * 0.3 }}U</div><div class="col">市價：@{{ onePrice }}</div><div class="col">Ｘ 20</div><div class="col">止損：@{{ twoPrice }}</div><div class="col">止盈：</div>
+                                    <div class="col">頭倉 @{{ bet * 0.3 }}U</div><div class="col">市價：@{{ onePrice }}</div><div class="col">Ｘ 20</div><div class="col">止損：@{{ twoPrice }}</div><div class="col">止盈：@{{ greedy }}</div>
                                 </div>
                                 <div class="row">
-                                    <div class="col">二倉 @{{ bet * 0.3 }}U</div><div class="col">市價：@{{ twoPrice }}</div><div class="col">Ｘ 40</div><div class="col">止損：@{{ threePrice }}</div><div class="col">止盈：@{{ onePrice }}</div>
+                                    <div class="col">二倉 @{{ bet * 0.3 }}U</div><div class="col">限價：@{{ twoPrice }}</div><div class="col">Ｘ 40</div><div class="col">止損：@{{ threePrice }}</div><div class="col">止盈：@{{ onePrice }}</div>
                                 </div>
                                 <div class="row">
-                                    <div class="col">三倉 @{{ bet * 0.4 }}U</div><div class="col">市價：@{{ threePrice }}</div><div class="col">Ｘ 50</div><div class="col">止損：</div><div class="col">止盈：@{{ twoPrice }}</div>
+                                    <div class="col">三倉 @{{ bet * 0.4 }}U</div><div class="col">限價：@{{ threePrice }}</div><div class="col">Ｘ 50</div><div class="col">止損：</div><div class="col">止盈：@{{ twoPrice }}</div>
                                 </div>
                             </div>
                         </div>
@@ -93,6 +99,7 @@
             const buySell = ref('buy');
             const total = ref(300);
             const distance = ref(20);
+            const greedy = ref(0);
             const onePrice = ref(1630);
             // 使用 computed 計算
             // 投注
@@ -145,6 +152,7 @@
                 total,
                 bet,
                 distance,
+                greedy,
                 onePrice,
                 oneOver,
                 twoPrice,
