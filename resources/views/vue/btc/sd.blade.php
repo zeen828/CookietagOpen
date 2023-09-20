@@ -30,24 +30,45 @@
                                 <label class="form-check-label text-light" for="BuySellRadio2">賣出/做空</label>
                             </div>
 
-                            <div class="mb-3">
-                                <label for="onePrice" class="form-label">第一倉點位</label>
-                                <input type="text" class="form-control" id="onePrice" placeholder="第一倉買入的價格" v-model="onePrice">
+                            <div class="row">
+                                <div class="col">
+                                    <div class="mb-3">
+                                        <label for="total" class="form-label">投資總額</label>
+                                        <input type="text" class="form-control" id="total" placeholder="第一倉買入的價格" v-model="total">
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="mb-3">
+                                        <label for="bet" class="form-label">開單</label>
+                                        <input type="text" class="form-control" id="bet" placeholder="倉傴倉的距離" v-model="bet">
+                                    </div>
+                                </div>
                             </div>
-                            <div class="mb-3">
-                                <label for="distance" class="form-label">距離大小</label>
-                                <input type="text" class="form-control" id="distance" placeholder="倉傴倉的距離" v-model="distance">
+
+                            <div class="row">
+                                <div class="col">
+                                    <div class="mb-3">
+                                        <label for="onePrice" class="form-label">第一倉點位</label>
+                                        <input type="text" class="form-control" id="onePrice" placeholder="第一倉買入的價格" v-model="onePrice">
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="mb-3">
+                                        <label for="distance" class="form-label">距離大小</label>
+                                        <input type="text" class="form-control" id="distance" placeholder="倉傴倉的距離" v-model="distance">
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="container">
                                 <div class="row">
-                                    <div class="col">頭倉市價</div><div class="col">市價：@{{ onePrice }} Ｘ 20</div><div class="col">止損：@{{ twoPrice }}</div><div class="col">止盈：</div>
+                                    <div class="col">頭倉 @{{ bet * 0.3 }}U</div><div class="col">市價：@{{ onePrice }}</div><div class="col">Ｘ 20</div><div class="col">止損：@{{ twoPrice }}</div><div class="col">止盈：</div>
                                 </div>
                                 <div class="row">
-                                    <div class="col">二倉限價</div><div class="col">市價：@{{ twoPrice }} Ｘ 40</div><div class="col">止損：@{{ threePrice }}</div><div class="col">止盈：@{{ onePrice }}</div>
+                                    <div class="col">二倉 @{{ bet * 0.3 }}U</div><div class="col">市價：@{{ twoPrice }}</div><div class="col">Ｘ 40</div><div class="col">止損：@{{ threePrice }}</div><div class="col">止盈：@{{ onePrice }}</div>
                                 </div>
                                 <div class="row">
-                                    <div class="col">三倉限價</div><div class="col">市價：@{{ threePrice }} Ｘ 50</div><div class="col">止損：</div><div class="col">止盈：@{{ twoPrice }}</div>
+                                    <div class="col">三倉 @{{ bet * 0.4 }}U</div><div class="col">市價：@{{ threePrice }}</div><div class="col">Ｘ 50</div><div class="col">止損：</div><div class="col">止盈：@{{ twoPrice }}</div>
                                 </div>
                             </div>
                         </div>
@@ -70,9 +91,15 @@
     const App = {
         setup() {
             const buySell = ref('buy');
+            const total = ref(300);
             const distance = ref(20);
             const onePrice = ref(1630);
             // 使用 computed 計算
+            // 投注
+            const bet = computed(() => {
+                return parseFloat(total.value) * 0.05;
+            });
+            // 開倉止盈
             const oneOver = computed(() => {
                 if(buySell.value == 'buy') {
                     return parseFloat(onePrice.value) + parseFloat(distance.value);
@@ -80,6 +107,7 @@
                     return parseFloat(onePrice.value) - parseFloat(distance.value);
                 }
             });
+            // 二倉
             const twoPrice = computed(() => {
                 if(buySell.value == 'buy') {
                     return parseFloat(onePrice.value) - parseFloat(distance.value);
@@ -87,6 +115,7 @@
                     return parseFloat(onePrice.value) + parseFloat(distance.value);
                 }
             });
+            // 二倉止盈
             const twoOver = computed(() => {
                 if(buySell.value == 'buy') {
                     return parseFloat(onePrice.value) + parseFloat(distance.value);
@@ -94,6 +123,7 @@
                     return parseFloat(onePrice.value) - parseFloat(distance.value);
                 }
             });
+            // 三倉
             const threePrice = computed(() => {
                 if(buySell.value == 'buy') {
                     return parseFloat(twoPrice.value) - parseFloat(distance.value);
@@ -101,6 +131,7 @@
                     return parseFloat(twoPrice.value) + parseFloat(distance.value);
                 }
             });
+            // 三倉止盈
             const threeOver = computed(() => {
                 if(buySell.value == 'buy') {
                     return parseFloat(onePrice.value) + parseFloat(distance.value);
@@ -111,6 +142,8 @@
 
             return {
                 buySell,
+                total,
+                bet,
                 distance,
                 onePrice,
                 oneOver,
