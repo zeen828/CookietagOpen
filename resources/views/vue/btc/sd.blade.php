@@ -68,8 +68,8 @@
                                 <div class="row">
                                     <div class="col-12 col-sm-6">
                                         <div class="mb-3">
-                                            <label for="total" class="form-label">投資總額</label>
-                                            <input type="text" class="form-control" id="total" placeholder="投資總額" v-model="total">
+                                            <label for="total" class="form-label">交易帳戶總額</label>
+                                            <input type="text" class="form-control" id="total" placeholder="交易帳戶總額" v-model="total">
                                         </div>
                                     </div>
                                     <div class="col-12 col-sm-6">
