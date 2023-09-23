@@ -17,7 +17,7 @@
 
                 <div class="col-12 order-2">
                     <div class="row">
-                        <div class="col-12 col-sm-8">
+                        <div class="col-12">
                             <h1>ETH以太坊 屎爹保本流</h1>
                             <div id="app">
 
