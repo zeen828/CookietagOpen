@@ -18,6 +18,7 @@ class LoginController extends Controller
     public function handleProviderCallback($provider)
     {
         $user = Socialite::driver($provider)->user();
+        dd($user);
     
         // 使用 $user->token 取得 token
         // 使用 $user->getId() 取得 user ID
