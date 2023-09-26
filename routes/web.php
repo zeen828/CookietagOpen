@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 // Controller
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\OpenAi\OpenAiController;
 use App\Http\Controllers\Btcs\BtcsController;
 
@@ -18,6 +19,15 @@ use App\Http\Controllers\Btcs\BtcsController;
 
 Route::get('/', function () {
     return view('welcome');
+});
+
+// Auth 2.0
+Route::group([
+    'prefix' => 'auth',
+    'as' => 'Auth.',
+], function ($router) {
+    Route::get('login/{provider}', 'Auth\LoginController@redirectToProvider');
+    Route::get('login/{provider}/callback', 'Auth\LoginController@handleProviderCallback');
 });
 
 // 智能 AI
@@ -38,7 +48,7 @@ Route::group([
     Route::get('image', [OpenAiController::class, 'Image'])->name('Image');
 });
 
-// 智能 AI
+// 加密貨幣
 Route::group([
     'prefix' => 'btc',
     'as' => 'Btc.',
@@ -46,4 +56,6 @@ Route::group([
     Route::get('/', [BtcsController::class, 'Home'])->name('Home');
     // 屎爹保本流
     Route::get('sd', [BtcsController::class, 'Sd'])->name('Sd');
+    // 娛樂卡片
+    Route::get('kine/card', [BtcsController::class, 'KineCard'])->name('Kine.Card');
 });
