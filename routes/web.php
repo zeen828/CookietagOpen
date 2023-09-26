@@ -26,8 +26,8 @@ Route::group([
     'prefix' => 'auth',
     'as' => 'Auth.',
 ], function ($router) {
-    Route::get('login/{provider}', 'Auth\LoginController@redirectToProvider');
-    Route::get('login/{provider}/callback', 'Auth\LoginController@handleProviderCallback');
+    Route::get('login/{provider}', [LoginController::class, 'redirectToProvider'])->name('Provider'););
+    Route::get('login/{provider}/callback', [LoginController::class, 'handleProviderCallback'])->name('Callback'););
 });
 
 // 智能 AI
