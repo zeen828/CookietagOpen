@@ -57,6 +57,7 @@
                                             <thead>
                                                 <tr>
                                                     <th>時間</th>
+                                                    <th>開盤<br/>收盤</th>
                                                     <th>最高<br/>最低</th>
                                                     <th>價差</th>
                                                     <th>漲跌</th>
@@ -66,7 +67,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="price in prices" :key="price.date" :class="{ 'text-success': price.close > price.open, 'text-danger': price.close <= price.open }">
+                                                <tr v-for="price in prices" :key="price.date" :class="{ 'text-success': price.close > price.open, 'text-danger': price.close <= price.open, 'bg-warning': price.signal }">
                                                     <td>@{{ formatToDateTime(price.date) }}</td>
                                                     <td>@{{ formatToTwoDecimals(price.open) }}<br/>@{{ formatToTwoDecimals(price.close) }}</td>
                                                     <td>@{{ formatToTwoDecimals(price.high) }}<br/>@{{ formatToTwoDecimals(price.low) }}</td>
@@ -74,7 +75,7 @@
                                                     <td>@{{ formatToTwoDecimals(price.quotes) }}</td>
                                                     <td>@{{ formatToPercentage(price.amplitude) }}</td>
                                                     <td>@{{ formatToPercentage(price.k_amplitude) }}</td>
-                                                    <td>@{{ price.signal }}</td>
+                                                    <td :class="{ 'text-light': !price.signal }">@{{ price.signal }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
