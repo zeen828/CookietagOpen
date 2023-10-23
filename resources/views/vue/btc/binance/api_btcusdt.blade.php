@@ -6,7 +6,7 @@
             <!-- 工作區 -->
             <div class="row">
                 <!-- 麵包屑 -->
-                <div class="col-12 order-2 order-sm-1">
+                <div class="col-12 order-1">
                     <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="#">加密貨幣</a></li>
@@ -15,32 +15,73 @@
                     </nav>
                 </div>
 
-                <div class="col-12 order-2 row">
-                    <div class="col-2">
-                    </div>
-                    <div class="col-8">
-                        <div id="app">
-                            <table border="1">
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>High Price</th>
-                                        <th>Low Price</th>
-                                        <th>Difference</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="price in prices" :key="price.date">
-                                        <td>@{{ price.date }}</td>
-                                        <td>@{{ price.high }}</td>
-                                        <td>@{{ price.low }}</td>
-                                        <td>@{{ price.difference }}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                <div class="col-12 order-2">
+                    <div class="row">
+                        <div class="col-12">
+                            <h1>幣安-Api查詢策略方案</h1>
+                            <div id="app">
+
+                                <div class="row">
+                                    <div class="col-6 col-sm-3 text-start text-sm-end">
+                                        <select class="form-select" aria-label="Default select example" v-model="selectedCoin">
+                                            <option value="BTCUSDT">Bitcoin</option>
+                                            <option value="ETHUSDT">Ethereum</option>
+                                            <option value="SOLUSDT">Sol</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6 col-sm-3 text-end text-sm-start">
+                                        <select class="form-select" aria-label="Default select example" v-model="selectedInterval">
+                                            <option value="1m">1 分鐘</option>
+                                            <option value="3m">3 分鐘</option>
+                                            <option value="5m">5 分鐘</option>
+                                            <option value="15m">15 分鐘</option>
+                                            <option value="30m">30 分鐘</option>
+                                            <option value="1h">1 小時</option>
+                                            <option value="2h">2 小時</option>
+                                            <option value="4h">4 小時</option>
+                                            <option value="1d">1 日</option>
+                                            <option value="1w">1 週</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6 col-sm-3">
+                                        <input type="text" class="form-control" placeholder="資料筆數" v-model="inputLimit">
+                                    </div>
+                                    <div class="col-6 col-sm-3 text-end text-sm-start">
+                                        <button type="button" class="btn btn-success" @click="clickButton">查看</button>
+                                    </div>
+                                </div>
+
+                                <div class="row" v-if="prices">
+                                    <div class="col-12 text-center">
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>時間</th>
+                                                    <th>最高<br/>最低</th>
+                                                    <th>價差</th>
+                                                    <th>漲跌</th>
+                                                    <th>高低振幅</th>
+                                                    <th>Ｋ棒振幅</th>
+                                                    <th>十字星</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="price in prices" :key="price.date" :class="{ 'text-success': price.close > price.open, 'text-danger': price.close <= price.open }">
+                                                    <td>@{{ formatToDateTime(price.date) }}</td>
+                                                    <td>@{{ formatToTwoDecimals(price.open) }}<br/>@{{ formatToTwoDecimals(price.close) }}</td>
+                                                    <td>@{{ formatToTwoDecimals(price.high) }}<br/>@{{ formatToTwoDecimals(price.low) }}</td>
+                                                    <td>@{{ formatToTwoDecimals(price.difference) }}</td>
+                                                    <td>@{{ formatToTwoDecimals(price.quotes) }}</td>
+                                                    <td>@{{ formatToPercentage(price.amplitude) }}</td>
+                                                    <td>@{{ formatToPercentage(price.k_amplitude) }}</td>
+                                                    <td>@{{ price.signal }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-2">
                     </div>
                 </div>
             </div>
@@ -53,38 +94,113 @@
             });
             // Vue.js Composition API
             const { ref, onMounted } = Vue;
-
-const app = Vue.createApp({
-    setup() {
-        const prices = ref([]);
-
-        onMounted(async () => {
-            try {
-                // Fetch daily candlestick data for BTCUSDT for the last 30 days
-                const response = await axios.get('https://api.binance.com/api/v3/klines', {
-                    params: {
-                        symbol: 'BTCUSDT',
-                        interval: '1d',
-                        limit: 30
+            const app = Vue.createApp({
+                setup() {
+                    // 過濾方法：不同級別不同時間格式
+                    function formatToDateTime(value) {
+                        let options = {};
+                        switch (selectedInterval.value) {
+                            case "1w":
+                            case "1d":
+                                return new Date(value).toLocaleDateString();
+                                break;
+                            case "1h":
+                            case "2h":
+                            case "4h":
+                                options = {
+                                    hour: '2-digit',
+                                };
+                                return new Date(value).toLocaleString(options);
+                                break;
+                            default:
+                                options = {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                };
+                                // return new Date(value).toLocaleTimeString(options);
+                                return new Date(value).toLocaleString(options);
+                        }
                     }
-                });
-                prices.value = response.data.map(data => ({
-                    date: new Date(data[0]).toDateString(),
-                    high: data[2],
-                    low: data[3],
-                    difference: data[2] - data[3]
-                }));
-            } catch (error) {
-                console.error('Error fetching BTCUSDT data:', error);
-            }
-        });
-
-        return {
-            prices
-        };
-    }
-});
-
-app.mount('#app');
+                    // 過濾方法：轉換數值到小數點後兩位
+                    function formatToTwoDecimals(value) {
+                        if (typeof value === 'number') {
+                            return parseFloat(value.toFixed(2));
+                        }
+                        return value;
+                    }
+                    // 過濾方法：轉換小數點為百分比
+                    function formatToPercentage(decimal) {
+                        if (typeof decimal === 'number') {
+                            return (decimal * 100).toFixed(2) + '%';
+                        }
+                        return decimal;
+                    }
+                    // 畫面元素
+                    const selectedCoin = ref('BTCUSDT');
+                    const selectedInterval = ref('1d');
+                    const inputLimit = ref(30);
+                    // 計算值
+                    const prices = ref(null);
+                    // 函式：
+                    function clickButton(){
+                        fetchBinanceData();
+                    }
+                    // 函式：取得幣安資料
+                    async function fetchBinanceData(){
+                        try {
+                            // Fetch daily candlestick data for BTCUSDT for the last 30 days
+                            const response = await axios.get('https://api.binance.com/api/v3/klines', {
+                                params: {
+                                    // symbol: 'BTCUSDT',
+                                    symbol: selectedCoin.value,
+                                    // interval: '1d',
+                                    interval: selectedInterval.value,
+                                    // limit: 30
+                                    limit: inputLimit.value
+                                }
+                            });
+                            // 回傳
+                            prices.value = response.data.map(data => ({
+                                date: data[0],                  // 開盤時間
+                                // time: data[6],                  // 收盤時間
+                                open: parseFloat(data[1]),     // 開盤
+                                high: parseFloat(data[2]),      // 高點
+                                low: parseFloat(data[3]),       // 低點
+                                close: parseFloat(data[4]),       // 收盤
+                                trades: data[8],                    // 交易量
+                                difference: data[2] - data[3],  // 價差 = 
+                                quotes: data[4] - data[1],      // 行情 = 開盤價 - 收盤價
+                                amplitude: ( data[2] - data[3] ) / data[1],// 高低振幅 = (今日高-今日低)/今日開盤
+                                k_amplitude: ( data[4] - data[1] ) / data[1],// 實體K棒振幅 = (今日收盤-今日開盤)/今日開盤
+                                signal: (Math.abs(parseFloat(data[1]) - parseFloat(data[4])) <= 0.001 * (parseFloat(data[2]) + parseFloat(data[3])) / 2)? true : false,// 十字星訊號
+                                over: 0
+                            }));
+                            // 幣安Ｋ線舊到新，做反轉變新到舊
+                            prices.value.reverse();
+                            // console.log(prices);
+                        } catch (error) {
+                            console.error('Error fetching BTCUSDT data:', error);
+                        }
+                    }
+                    // 回傳
+                    return {
+                        // 過濾方法
+                        formatToDateTime,
+                        formatToTwoDecimals,
+                        formatToPercentage,
+                        // 畫面元素
+                        selectedCoin,
+                        selectedInterval,
+                        inputLimit,
+                        // 計算值
+                        prices,
+                        // 函式
+                        clickButton,
+                        // 函式
+                        fetchBinanceData,
+                    };
+                }
+            });
+            app.mount('#app');
         </script>
 @endsection
