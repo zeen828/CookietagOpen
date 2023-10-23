@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\OpenAi\OpenAiController;
 use App\Http\Controllers\Btcs\BtcsController;
+use App\Http\Controllers\Btcs\BinanceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -59,5 +60,8 @@ Route::group([
     // 屎爹保本流
     Route::get('sd', [BtcsController::class, 'Sd'])->name('Sd');
     // 娛樂卡片
-    Route::get('kine/card', [BtcsController::class, 'KineCard'])->name('Kine.Card');
+    //Route::get('kine/card', [BtcsController::class, 'KineCard'])->name('Kine.Card');
+
+    // binance 透過API拉BTCUSDT
+    Route::get('binance/btc', [BinanceController::class, 'ApiBtcUsdt'])->name('Binance.ApiBtcUsdt');
 });

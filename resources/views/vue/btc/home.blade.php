@@ -32,14 +32,14 @@
             $(function() {
                 console.log('目前 jQuery 版本：' + $().jquery);
             });
-            const { createApp, ref } = Vue
-                createApp({
+            const { createApp, ref } = Vue;
+            createApp({
                 setup() {
-                    const message = ref('Hello vue!')
+                    const message = ref('Hello vue!');
                     return {
                     message
                     }
                 }
-                }).mount('#app')
+            }).mount('#app')
         </script>
 @endsection

@@ -13,6 +13,9 @@
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('Btc.Sd') ? 'active' : 'text-primary' }}" href="{{ route('Btc.Sd', ['code' => $code]) }}">屎爹保本流</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('Btc.Binance.ApiBtcUsdt') ? 'active' : 'text-primary' }}" href="{{ route('Btc.Binance.ApiBtcUsdt', ['code' => $code]) }}">幣安-Api表格</a>
+                            </li>
                         </ul>
                         <form class="d-flex">
                             <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">

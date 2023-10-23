@@ -28,8 +28,10 @@
         </div>
         @include('vue.html.footer')
 
-        <!-- Vue.js 3 -->
+        <!-- Vue 3 and Axios CDN links -->
         <script src="https://unpkg.com/vue@next/dist/vue.global.prod.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
         <!-- JQuery 3.6.0 -->
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
         <!-- Option 1: Bootstrap Bundle with Popper -->

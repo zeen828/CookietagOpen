@@ -28,4 +28,15 @@ class BtcsController extends Controller
         return view('vue.btc.sd', $data);
         // return view('openai.list', compact('data'));
     }
+
+    public function KineCard(Request $request)
+    {
+        $data = [];
+        $data['title'] = 'Btc 屎爹保本流';
+        $data['message'] = 'Btc Message';
+        $data['code'] = $request->get('code', env('BANK_CODE', 'will'));
+
+        return view('vue.btc.kine_card', $data);
+        // return view('openai.list', compact('data'));
+    }
 }
