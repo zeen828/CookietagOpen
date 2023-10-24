@@ -26,7 +26,9 @@
                                         <select class="form-select" aria-label="Default select example" v-model="selectedCoin">
                                             <option value="BTCUSDT">Bitcoin</option>
                                             <option value="ETHUSDT">Ethereum</option>
+                                            <option value="LINKUSDT">LINK</option>
                                             <option value="SOLUSDT">Sol</option>
+                                            <option value="FILUSDT">FIL</option>
                                         </select>
                                     </div>
                                     <div class="col-6 col-sm-3 text-end text-sm-start">
@@ -64,6 +66,7 @@
                                                     <th>高低振幅</th>
                                                     <th>Ｋ棒振幅</th>
                                                     <th>十字星</th>
+                                                    <th>突破十字</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -74,8 +77,9 @@
                                                     <td>@{{ formatToTwoDecimals(price.difference) }}</td>
                                                     <td>@{{ formatToTwoDecimals(price.quotes) }}</td>
                                                     <td>@{{ formatToPercentage(price.amplitude) }}</td>
-                                                    <td>@{{ formatToPercentage(price.k_amplitude) }}</td>
+                                                    <td>@{{ formatToPercentage(price.amplitudeK) }}</td>
                                                     <td :class="{ 'text-light': !price.signal }">@{{ price.signal }}</td>
+                                                    <td :class="{ 'text-light': !price.breakthrough }">@{{ price.breakthrough }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -139,7 +143,7 @@
                     // 畫面元素
                     const selectedCoin = ref('BTCUSDT');
                     const selectedInterval = ref('1d');
-                    const inputLimit = ref(30);
+                    const inputLimit = ref(60);
                     // 計算值
                     const prices = ref(null);
                     // 函式：
@@ -149,6 +153,10 @@
                     // 函式：取得幣安資料
                     async function fetchBinanceData(){
                         try {
+                            // 十字星用
+                            let lastCrossStarHigh = null;
+                            let lastCrossStarLow = null;
+
                             // Fetch daily candlestick data for BTCUSDT for the last 30 days
                             const response = await axios.get('https://api.binance.com/api/v3/klines', {
                                 params: {
@@ -160,22 +168,56 @@
                                     limit: inputLimit.value
                                 }
                             });
+
                             // 回傳
-                            prices.value = response.data.map(data => ({
-                                date: data[0],                  // 開盤時間
-                                // time: data[6],                  // 收盤時間
-                                open: parseFloat(data[1]),     // 開盤
-                                high: parseFloat(data[2]),      // 高點
-                                low: parseFloat(data[3]),       // 低點
-                                close: parseFloat(data[4]),       // 收盤
-                                trades: data[8],                    // 交易量
-                                difference: data[2] - data[3],  // 價差 = 
-                                quotes: data[4] - data[1],      // 行情 = 開盤價 - 收盤價
-                                amplitude: ( data[2] - data[3] ) / data[1],// 高低振幅 = (今日高-今日低)/今日開盤
-                                k_amplitude: ( data[4] - data[1] ) / data[1],// 實體K棒振幅 = (今日收盤-今日開盤)/今日開盤
-                                signal: (Math.abs(parseFloat(data[1]) - parseFloat(data[4])) <= 0.001 * (parseFloat(data[2]) + parseFloat(data[3])) / 2)? true : false,// 十字星訊號
-                                over: 0
-                            }));
+                            prices.value = response.data.map((data, index) => {
+                                // 運算可以放這邊
+                                const openPrice = data[1];
+                                const highPrice = data[2];
+                                const lowPrice = data[3];
+                                const closePrice = data[4];
+                                // JC公式
+                                const amplitude = ( highPrice - lowPrice ) / openPrice;// 高低振幅 = (今日高-今日低)/今日開盤
+                                const amplitudeK = ( closePrice - openPrice ) / openPrice;// 實體K棒振幅 = (今日收盤-今日開盤)/今日開盤
+                                // 十字星
+                                const isCrossStar = Math.abs(parseFloat(openPrice) - parseFloat(closePrice)) <= 0.001 * (parseFloat(highPrice) + parseFloat(lowPrice)) / 2;
+                                // 如果當前是十字星，則更新最高和最低點。
+                                if (isCrossStar) {
+                                    lastCrossStarHigh = highPrice;
+                                    lastCrossStarLow = lowPrice;
+                                }
+                                // 檢查是否有突破
+                                let isBreakout = false;
+                                if (lastCrossStarHigh && highPrice > lastCrossStarHigh) {
+                                    isBreakout = true;
+                                    lastCrossStarHigh = null;
+                                    lastCrossStarLow = null;
+                                } else if (lastCrossStarLow && lowPrice < lastCrossStarLow) {
+                                    isBreakout = true;
+                                    lastCrossStarHigh = null;
+                                    lastCrossStarLow = null;
+                                }
+
+                                const result = {
+                                    date: data[0],                  // 開盤時間
+                                    // time: data[6],                  // 收盤時間
+                                    open: parseFloat(openPrice),    // 開盤
+                                    high: parseFloat(highPrice),    // 高點
+                                    low: parseFloat(lowPrice),      // 低點
+                                    close: parseFloat(closePrice),  // 收盤
+                                    trades: data[8],                // 交易量
+                                    difference: data[2] - data[3],  // 價差 = 
+                                    quotes: data[4] - data[1],      // 行情 = 開盤價 - 收盤價
+                                    amplitude: amplitude,           // 高低振幅
+                                    amplitudeK: amplitudeK,         // 實體K棒振幅
+                                    // 十字星
+                                    signal: isCrossStar,            // 十字星訊號
+                                    // 突破
+                                    breakthrough: isBreakout,
+                                    over: 0
+                                };
+                                return result;
+                            });
                             // 幣安Ｋ線舊到新，做反轉變新到舊
                             prices.value.reverse();
                             // console.log(prices);
