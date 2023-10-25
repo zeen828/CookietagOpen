@@ -60,11 +60,12 @@
                                                 <tr>
                                                     <th>時間</th>
                                                     <th>開盤<br/>收盤</th>
-                                                    <th>最高<br/>最低</th>
-                                                    <th>價差</th>
-                                                    <th>漲跌</th>
-                                                    <th>高低振幅</th>
-                                                    <th>Ｋ棒振幅</th>
+                                                    <th class="d-none d-md-table-cell">最高<br/>最低</th>
+                                                    <th class="d-none d-md-table-cell">均價</th>
+                                                    <th class="d-none d-md-table-cell">價差</th>
+                                                    <th class="d-none d-md-table-cell">漲跌</th>
+                                                    <th class="d-none d-md-table-cell">高低振幅</th>
+                                                    <th class="d-none d-md-table-cell">Ｋ棒振幅</th>
                                                     <th>十字星</th>
                                                     <th>突破十字</th>
                                                 </tr>
@@ -73,13 +74,14 @@
                                                 <tr v-for="price in prices" :key="price.date" :class="{ 'text-success': price.close > price.open, 'text-danger': price.close <= price.open, 'bg-warning': price.signal }">
                                                     <td>@{{ formatToDateTime(price.date) }}</td>
                                                     <td>@{{ formatToTwoDecimals(price.open) }}<br/>@{{ formatToTwoDecimals(price.close) }}</td>
-                                                    <td>@{{ formatToTwoDecimals(price.high) }}<br/>@{{ formatToTwoDecimals(price.low) }}</td>
-                                                    <td>@{{ formatToTwoDecimals(price.difference) }}</td>
-                                                    <td>@{{ formatToTwoDecimals(price.quotes) }}</td>
-                                                    <td>@{{ formatToPercentage(price.amplitude) }}</td>
-                                                    <td>@{{ formatToPercentage(price.amplitudeK) }}</td>
+                                                    <td class="d-none d-md-table-cell">@{{ formatToTwoDecimals(price.high) }}<br/>@{{ formatToTwoDecimals(price.low) }}</td>
+                                                    <td class="d-none d-md-table-cell">@{{ formatToTwoDecimals(price.average) }}</td>
+                                                    <td class="d-none d-md-table-cell">@{{ formatToTwoDecimals(price.difference) }}</td>
+                                                    <td class="d-none d-md-table-cell">@{{ formatToTwoDecimals(price.quotes) }}</td>
+                                                    <td class="d-none d-md-table-cell">@{{ formatToPercentage(price.amplitude) }}</td>
+                                                    <td class="d-none d-md-table-cell">@{{ formatToPercentage(price.amplitudeK) }}</td>
                                                     <td :class="{ 'text-light': !price.signal }">@{{ price.signal }}</td>
-                                                    <td :class="{ 'text-light': !price.breakthrough }">@{{ price.breakthrough }}</td>
+                                                    <td :class="{ 'text-light': !price.breakthrough, 'text-light bg-success': price.breakoutHigh, 'text-light bg-danger': price.breakoutLow }">@{{ price.breakout }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -172,10 +174,10 @@
                             // 回傳
                             prices.value = response.data.map((data, index) => {
                                 // 運算可以放這邊
-                                const openPrice = data[1];
-                                const highPrice = data[2];
-                                const lowPrice = data[3];
-                                const closePrice = data[4];
+                                const openPrice = parseFloat(data[1]);
+                                const highPrice = parseFloat(data[2]);
+                                const lowPrice = parseFloat(data[3]);
+                                const closePrice = parseFloat(data[4]);
                                 // JC公式
                                 const amplitude = ( highPrice - lowPrice ) / openPrice;// 高低振幅 = (今日高-今日低)/今日開盤
                                 const amplitudeK = ( closePrice - openPrice ) / openPrice;// 實體K棒振幅 = (今日收盤-今日開盤)/今日開盤
@@ -188,12 +190,18 @@
                                 }
                                 // 檢查是否有突破
                                 let isBreakout = false;
+                                let isBreakoutHigh = false;
+                                let isBreakoutLow = false;
                                 if (lastCrossStarHigh && highPrice > lastCrossStarHigh) {
                                     isBreakout = true;
+                                    isBreakoutHigh = true;
+                                    isBreakoutLow = false;
                                     lastCrossStarHigh = null;
                                     lastCrossStarLow = null;
                                 } else if (lastCrossStarLow && lowPrice < lastCrossStarLow) {
                                     isBreakout = true;
+                                    isBreakoutHigh = false;
+                                    isBreakoutLow = true;
                                     lastCrossStarHigh = null;
                                     lastCrossStarLow = null;
                                 }
@@ -201,11 +209,12 @@
                                 const result = {
                                     date: data[0],                  // 開盤時間
                                     // time: data[6],                  // 收盤時間
-                                    open: parseFloat(openPrice),    // 開盤
-                                    high: parseFloat(highPrice),    // 高點
-                                    low: parseFloat(lowPrice),      // 低點
-                                    close: parseFloat(closePrice),  // 收盤
+                                    open: openPrice,                // 開盤
+                                    high: highPrice,                // 高點
+                                    low: lowPrice,                  // 低點
+                                    close: closePrice,              // 收盤
                                     trades: data[8],                // 交易量
+                                    average: (openPrice + highPrice + lowPrice + closePrice) / 4,
                                     difference: data[2] - data[3],  // 價差 = 
                                     quotes: data[4] - data[1],      // 行情 = 開盤價 - 收盤價
                                     amplitude: amplitude,           // 高低振幅
@@ -213,7 +222,9 @@
                                     // 十字星
                                     signal: isCrossStar,            // 十字星訊號
                                     // 突破
-                                    breakthrough: isBreakout,
+                                    breakout: isBreakout,
+                                    breakoutHigh: isBreakoutHigh,
+                                    breakoutLow: isBreakoutLow,
                                     over: 0
                                 };
                                 return result;
