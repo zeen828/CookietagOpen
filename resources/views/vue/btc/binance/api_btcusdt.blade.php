@@ -182,7 +182,8 @@
                                 const amplitude = ( highPrice - lowPrice ) / openPrice;// 高低振幅 = (今日高-今日低)/今日開盤
                                 const amplitudeK = ( closePrice - openPrice ) / openPrice;// 實體K棒振幅 = (今日收盤-今日開盤)/今日開盤
                                 // 十字星
-                                const isCrossStar = Math.abs(parseFloat(openPrice) - parseFloat(closePrice)) <= 0.001 * (parseFloat(highPrice) + parseFloat(lowPrice)) / 2;
+                                const isCrossStar = Math.abs(openPrice - closePrice) <= 0.001 * (highPrice + lowPrice) / 2;
+                                // const isCrossStar = Math.abs(openPrice - closePrice) <= 0.01 * Math.max(highPrice, closePrice) && (highPrice - closePrice) >= 0.01 * (highPrice - openPrice) && (openPrice - lowPrice) >= 0.01 * (highPrice - openPrice);
                                 // 如果當前是十字星，則更新最高和最低點。
                                 if (isCrossStar) {
                                     lastCrossStarHigh = highPrice;
