@@ -5,6 +5,48 @@ Laravel 10
 Laravel-Admin 1.*
 openai-php/laravel
 
+## Laradock 安裝
+<details>
+<summary>安裝紀錄</summary>
+<pre><code>
+
+```bash
+# mac上使用建議env設定Nginx網站8801、44301
+
+# 啟動服務器
+docker-compose up -d nginx mysql redis workspace phpmyadmin
+# 進入工作區，並到達bash命令互動介面
+docker-compose exec nginx bash
+# 重啟Nginx服務
+docker-compose restart nginx
+# 查看Nginx紀錄
+docker-compose logs nginx
+# 查看Nginx即時紀錄
+docker-compose logs -f nginx
+
+# 刪除所有容器
+docker rm `docker ps -a -q`
+# 刪除所有映象
+docker rmi `docker images -q`
+```
+
+```bash
+# 安裝套件
+composer install
+# 產生Laravel金鑰
+php artisan key:generate
+# 產生JWT金鑰
+php artisan jwt:secret
+# 遷移
+php artisan migrate
+# 返回遷移
+php artisan migrate:rollback
+```
+
+</code></pre>
+</details>
+
+
 ## Laravel 安裝
 <details>
 <summary>安裝紀錄</summary>
