@@ -14,6 +14,9 @@
                                 <a class="nav-link {{ request()->routeIs('Btc.Sd') ? 'active' : 'text-primary' }}" href="{{ route('Btc.Sd', ['code' => $code]) }}">屎爹保本流</a>
                             </li>
                             <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('Btc.Get.Prices') ? 'active' : 'text-primary' }}" href="{{ route('Btc.Get.Prices', ['code' => $code]) }}">交易所Api現貨比較</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('Btc.Binance.ApiBtcUsdt') ? 'active' : 'text-primary' }}" href="{{ route('Btc.Binance.ApiBtcUsdt', ['code' => $code]) }}">幣安-Api表格</a>
                             </li>
                         </ul>

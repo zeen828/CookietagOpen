@@ -39,4 +39,14 @@ class BtcsController extends Controller
         return view('vue.btc.kine_card', $data);
         // return view('openai.list', compact('data'));
     }
+
+    public function getPrices(Request $request)
+    {
+        $data = [];
+        $data['title'] = '交易所Api現貨比較';
+        $data['message'] = 'Api現貨比較';
+        $data['code'] = $request->get('code', env('BANK_CODE', 'will'));
+
+        return view('vue.btc.get_prices', $data);
+    }
 }

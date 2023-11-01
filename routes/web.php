@@ -61,6 +61,8 @@ Route::group([
     Route::get('sd', [BtcsController::class, 'Sd'])->name('Sd');
     // 娛樂卡片
     //Route::get('kine/card', [BtcsController::class, 'KineCard'])->name('Kine.Card');
+    // 透過API拉多家交易所現貨價位
+    Route::get('get/prices', [BtcsController::class, 'GetPrices'])->name('Get.Prices');
 
     // binance 透過API拉BTCUSDT
     Route::get('binance/btc', [BinanceController::class, 'ApiBtcUsdt'])->name('Binance.ApiBtcUsdt');

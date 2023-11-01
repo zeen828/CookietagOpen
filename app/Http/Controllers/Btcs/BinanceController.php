@@ -17,18 +17,18 @@ class BinanceController extends Controller
         $data['message'] = 'Api Btc';
         $data['code'] = $request->get('code', env('BANK_CODE', 'will'));
 
-        $client = new Client(['base_uri' => 'https://api.binance.com']);
+        // $client = new Client(['base_uri' => 'https://api.binance.com']);
 
-        $response = $client->get('/api/v3/klines', [
-            'query' => [
-                'symbol' => 'BTCUSDT',
-                'interval' => '1d',  // 1天的 K 線數據
-                'limit' => 30  // 只取得最近一天的數據
-            ]
-        ]);
+        // $response = $client->get('/api/v3/klines', [
+        //     'query' => [
+        //         'symbol' => 'BTCUSDT',
+        //         'interval' => '1d',  // 1天的 K 線數據
+        //         'limit' => 30  // 只取得最近一天的數據
+        //     ]
+        // ]);
 
 
-        $data['api'] = json_decode($response->getBody(), true);
+        // $data['api'] = json_decode($response->getBody(), true);
 
         // 回傳資料
         // (
