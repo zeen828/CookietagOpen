@@ -41,11 +41,11 @@ class TelegramSolUSDTCron extends Command
     protected $interval = '1h';
     protected $limit = 24;
     
-    protected $intervalArr = [
-        '5m' => ['interval' => '5m', 'limit' => 12, 'expire' => 3600],
-        '1h' => ['interval' => '1h', 'limit' => 5, 'expire' => 18000],
-        '1d' => ['interval' => '1d', 'limit' => 5, 'expire' => 432000],
-        '1w' => ['interval' => '1d', 'limit' => 5, 'expire' => 604800],
+    protected $dataArr = [
+        '5m' => ['interval' => '五分鍾線', 'limit' => 50, 'expire' => 3600],
+        '1h' => ['interval' => '一小時線', 'limit' => 24, 'expire' => 18000],
+        '1d' => ['interval' => '一日線', 'limit' => 15, 'expire' => 432000],
+        '1w' => ['interval' => '一周線', 'limit' => 12, 'expire' => 604800],
     ];
 
     /**
@@ -55,6 +55,8 @@ class TelegramSolUSDTCron extends Command
     {
         $this->info($this->description);
 
+        // 清除Redis
+        // Redis::command('flushall');
         // 讀取幣安趨勢資料
         $this->getKLineData();
 
@@ -95,43 +97,44 @@ class TelegramSolUSDTCron extends Command
 
             // 檢查十字星
             if ($this->isCrossStar($open, $close, $high, $low)) {
+                $this->info('十字星');
                 $crossStarCount++;
                 $lastCrossStarHigh = $high;
                 $lastCrossStarLow = $low;
+                // 發信
+                $sKey = sprintf("%s:%s:%s:s:01", $this->symbol, $this->interval, $kLine[0]);
+                if (!Redis::get($sKey)) {
+                    Redis::set($sKey, 'send');
+                    Redis::expire($sKey, $this->dataArr[$this->interval]['expire']);
+                    $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s A');
+                    $message = sprintf("%s\n[%s-%s]\n注意出現十字⭐️", $twDate, $this->symbol, $this->dataArr[$this->interval]['interval']);
+                    $this->sendTelegramMessage($message);
+                }
             } else {
                 if ($crossStarCount >= 2) {
-                    $key = sprintf("%s:%s:%s:03", $this->symbol, $this->interval, $kLine[0]);
+                    $this->info('二顆星');
+                    $key = sprintf("%s:%s:%s:2s:01", $this->symbol, $this->interval, $kLine[0]);
                     if (!Redis::get($key)) {
-                        Redis::set($key, 'sent');
-                        // 可以選擇為這個鍵設置過期時間
-                        Redis::expire($key, 604800);
+                        Redis::set($key, 'send');
+                        Redis::expire($key, $this->dataArr[$this->interval]['expire']);
 
                         if ($high > $lastCrossStarHigh) {
                             $this->info('Ｋ棒突破十字星高點');
-    
-                            $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s');
-                            $message = sprintf("%s\n[%s-%s]\n連續兩個十字星後突破高點", $twDate, $this->symbol, $this->interval);
-                            // 發現突破的情況
+                            $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s A');
+                            $message = sprintf("%s\n[%s-%s]\n注意雙十字⭐️後📈突破高點📈", $twDate, $this->symbol, $this->dataArr[$this->interval]['interval']);
                             $this->sendTelegramMessage($message);
-                            // return sprintf("%s:連續兩個十字星後偵測到突破", $twDate);
-                            // return "Breakout detected after two consecutive cross stars";
                         } else if ($low < $lastCrossStarLow) {
                             $this->info('Ｋ棒突破十字星低點');
-    
-                            $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s');
-                            $message = sprintf("%s\n[%s-%s]\n連續兩個十字星後突破低點", $twDate, $this->symbol, $this->interval);
-                            // 發現突破的情況
+                            $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s A');
+                            $message = sprintf("%s\n[%s-%s]\n注意雙十字⭐️後📉突破低點📉", $twDate, $this->symbol, $this->dataArr[$this->interval]['interval']);
                             $this->sendTelegramMessage($message);
-                            // return sprintf("%s:連續兩個十字星後偵測到突破", $twDate);
-                            // return "Breakout detected after two consecutive cross stars";
                         }
-    
                     }
                 }
                 $crossStarCount = 0;
             }
         }
-    
+
         return "未偵測到突破形態";
         // return "No breakout pattern detected";
     }
