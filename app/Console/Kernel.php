@@ -15,6 +15,8 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
 
         $schedule->command('telegram:cron')->everyMinute();
+
+        $schedule->command('telegram:sol-usdt-1h')->everyMinute();
     }
 
     /**

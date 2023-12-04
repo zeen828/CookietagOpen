@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Illuminate\Console\Command;
+// 紙飛機
+use App\Libraries\Telegram\TelegramCustom;
+// 紙飛機
+use NotificationChannels\Telegram\TelegramUpdates;
+use NotificationChannels\Telegram\TelegramMessage;
+use NotificationChannels\Telegram\TelegramPoll;
+use NotificationChannels\Telegram\TelegramContact;
+use NotificationChannels\Telegram\TelegramFile;
+use NotificationChannels\Telegram\TelegramLocation;
+// http
+use GuzzleHttp\Client;
+// 時間
+use Carbon\Carbon;
+// Redis
+use Illuminate\Support\Facades\Redis;
+
+class TelegramSolUSDTCron extends Command
+{
+    /**
+     * The name and signature of the console command.
+     * php artisan telegram:sol-usdt
+     *
+     * @var string
+     */
+    protected $signature = 'telegram:sol-usdt-1h';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = '紙飛機：SOLUSDT檢查雙子星警報';
+
+    // protected $symbol = 'ETHUSDT';
+    protected $symbol = 'SOLUSDT';
+    protected $interval = '1h';
+    protected $limit = 24;
+    
+    protected $intervalArr = [
+        '5m' => ['interval' => '5m', 'limit' => 12, 'expire' => 3600],
+        '1h' => ['interval' => '1h', 'limit' => 5, 'expire' => 18000],
+        '1d' => ['interval' => '1d', 'limit' => 5, 'expire' => 432000],
+        '1w' => ['interval' => '1d', 'limit' => 5, 'expire' => 604800],
+    ];
+
+    /**
+     * Execute the console command.
+     */
+    public function handle(): void
+    {
+        $this->info($this->description);
+
+        // 讀取幣安趨勢資料
+        $this->getKLineData();
+
+        $this->info('結束.');
+    }
+
+    // 抓幣安Ｋ棒資料
+    public function getKLineData() {
+        $client = new Client();
+        $response = $client->request('GET', "https://api.binance.com/api/v3/klines", [
+            'query' => [
+                'symbol' => $this->symbol,
+                'interval' => $this->interval,
+                'limit' => $this->limit
+            ]
+        ]);
+        $data = json_decode($response->getBody()->getContents(), true);
+
+        // 接下來是資料處理和分析的部分
+        return $this->analyzeKLineData($data);
+    }
+
+    // 解析幣安Ｋ棒資料
+    protected function analyzeKLineData($data) {
+        $crossStarCount = 0;
+        $lastCrossStarHigh = null;
+        $lastCrossStarLow = null;
+    
+        foreach ($data as $kLine) {
+            // $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s');
+            // $this->info($twDate);
+            $open = $kLine[1];// 開盤
+            $high = $kLine[2];// 高點
+            $low = $kLine[3];// 低點
+            $close = $kLine[4];// 收盤
+    
+            $this->info($crossStarCount);
+
+            // 檢查十字星
+            if ($this->isCrossStar($open, $close, $high, $low)) {
+                $crossStarCount++;
+                $lastCrossStarHigh = $high;
+                $lastCrossStarLow = $low;
+            } else {
+                if ($crossStarCount >= 2) {
+                    $key = sprintf("%s:%s:%s-1", $this->symbol, $this->interval, $kLine[0]);
+                    if (!Redis::get($key)) {
+                        Redis::set($key, 'sent');
+                        // 可以選擇為這個鍵設置過期時間
+                        Redis::expire($key, 604800);
+
+                        if ($high > $lastCrossStarHigh) {
+                            $this->info('Ｋ棒突破十字星高點');
+    
+                            $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s');
+                            $message = sprintf("%s:%s:%s:連續兩個十字星後突破高點", $twDate, $this->symbol, $this->interval);
+                            // 發現突破的情況
+                            $this->sendTelegramMessage($message);
+                            // return sprintf("%s:連續兩個十字星後偵測到突破", $twDate);
+                            // return "Breakout detected after two consecutive cross stars";
+                        } else if ($low < $lastCrossStarLow) {
+                            $this->info('Ｋ棒突破十字星低點');
+    
+                            $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s');
+                            $message = sprintf("%s:%s:%s:連續兩個十字星後突破低點", $twDate, $this->symbol, $this->interval);
+                            // 發現突破的情況
+                            $this->sendTelegramMessage($message);
+                            // return sprintf("%s:連續兩個十字星後偵測到突破", $twDate);
+                            // return "Breakout detected after two consecutive cross stars";
+                        }
+    
+                    }
+                }
+                $crossStarCount = 0;
+            }
+        }
+    
+        return "未偵測到突破形態";
+        // return "No breakout pattern detected";
+    }
+
+    // 判斷十字星
+    protected function isCrossStar($open, $close, $high, $low) {
+        // JS公式
+        // const isCrossStar = Math.abs(openPrice - closePrice) <= 0.001 * (highPrice + lowPrice) / 2;
+        // PHP公式
+        $cross = abs($open - $close) <= 0.001 * ($high + $low) / 2;
+        // 判斷是否為十字星的邏輯，可以根據需要進行調整(AI給的公式)
+        // $cross = abs($open - $close) <= (max($open, $close) - min($open, $close)) * 0.005;
+        if ($cross) {
+            $this->comment('出現十字星');
+        }
+
+        return $cross;
+    }
+
+    // 發送訊息到群裡
+    protected function sendTelegramMessage($message = '測試') {
+        $this->error('發送紙飛機訊息');
+        // 準備資料
+        $Token = '6794762154:AAFkwUt30ZoTzT3NB6l2UhJ1lv8S41a2l-Q';
+        // $ChatId = '';
+        $ChatId = '-4006142272';// 測試-Group
+        // $message = '測試';
+        $telegram = TelegramMessage::create();
+        $telegram->telegram->setToken($Token);// 切換Token
+        $telegram->content($message);
+        $telegram->to($ChatId);
+        $telegram->send();
+    }
+}
