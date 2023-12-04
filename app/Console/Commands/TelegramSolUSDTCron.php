@@ -100,7 +100,7 @@ class TelegramSolUSDTCron extends Command
                 $lastCrossStarLow = $low;
             } else {
                 if ($crossStarCount >= 2) {
-                    $key = sprintf("%s:%s:%s-1", $this->symbol, $this->interval, $kLine[0]);
+                    $key = sprintf("%s:%s:%s:03", $this->symbol, $this->interval, $kLine[0]);
                     if (!Redis::get($key)) {
                         Redis::set($key, 'sent');
                         // 可以選擇為這個鍵設置過期時間
@@ -110,7 +110,7 @@ class TelegramSolUSDTCron extends Command
                             $this->info('Ｋ棒突破十字星高點');
     
                             $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s');
-                            $message = sprintf("%s:%s:%s:連續兩個十字星後突破高點", $twDate, $this->symbol, $this->interval);
+                            $message = sprintf("%s\n[%s-%s]\n連續兩個十字星後突破高點", $twDate, $this->symbol, $this->interval);
                             // 發現突破的情況
                             $this->sendTelegramMessage($message);
                             // return sprintf("%s:連續兩個十字星後偵測到突破", $twDate);
@@ -119,7 +119,7 @@ class TelegramSolUSDTCron extends Command
                             $this->info('Ｋ棒突破十字星低點');
     
                             $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s');
-                            $message = sprintf("%s:%s:%s:連續兩個十字星後突破低點", $twDate, $this->symbol, $this->interval);
+                            $message = sprintf("%s\n[%s-%s]\n連續兩個十字星後突破低點", $twDate, $this->symbol, $this->interval);
                             // 發現突破的情況
                             $this->sendTelegramMessage($message);
                             // return sprintf("%s:連續兩個十字星後偵測到突破", $twDate);
