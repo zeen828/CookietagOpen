@@ -42,11 +42,12 @@ class TelegramSolUSDTCron extends Command
     protected $limit = 24;
     
     protected $dataArr = [
-        '5m' => ['interval' => '五分鍾線', 'limit' => 50, 'expire' => 3600],
-        '1h' => ['interval' => '一小時線', 'limit' => 24, 'expire' => 18000],
-        '1d' => ['interval' => '一日線', 'limit' => 15, 'expire' => 432000],
-        '1w' => ['interval' => '一周線', 'limit' => 12, 'expire' => 604800],
+        '5m' => ['des' => '五分鍾線', 'limit' => 50, 'expire' => 3600, 'seconds' => 300],
+        '1h' => ['des' => '一小時線', 'limit' => 24, 'expire' => 18000, 'seconds' => 3600],
+        '1d' => ['des' => '一日線', 'limit' => 15, 'expire' => 432000, 'seconds' => 86400],
+        '1w' => ['des' => '一周線', 'limit' => 12, 'expire' => 604800, 'seconds' => 300],
     ];
+    //des=文字, limit=資料筆數, expire=不重複記錄秒數, seconds=區間秒數
 
     /**
      * Execute the console command.
@@ -64,7 +65,8 @@ class TelegramSolUSDTCron extends Command
     }
 
     // 抓幣安Ｋ棒資料
-    public function getKLineData() {
+    public function getKLineData()
+    {
         $client = new Client();
         $response = $client->request('GET', "https://api.binance.com/api/v3/klines", [
             'query' => [
@@ -80,7 +82,9 @@ class TelegramSolUSDTCron extends Command
     }
 
     // 解析幣安Ｋ棒資料
-    protected function analyzeKLineData($data) {
+    protected function analyzeKLineData($data)
+    {
+        $nowTime = time();
         $crossStarCount = 0;
         $lastCrossStarHigh = null;
         $lastCrossStarLow = null;
@@ -88,12 +92,14 @@ class TelegramSolUSDTCron extends Command
         foreach ($data as $kLine) {
             // $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s');
             // $this->info($twDate);
+            $KlineTime = $kLine[0] / 1000;// K線時間
             $open = $kLine[1];// 開盤
             $high = $kLine[2];// 高點
             $low = $kLine[3];// 低點
             $close = $kLine[4];// 收盤
     
             $this->info($crossStarCount);
+            // 檢查資料夠不夠參考依據
 
             // 檢查十字星
             if ($this->isCrossStar($open, $close, $high, $low)) {
@@ -107,7 +113,7 @@ class TelegramSolUSDTCron extends Command
                     Redis::set($sKey, 'send');
                     Redis::expire($sKey, $this->dataArr[$this->interval]['expire']);
                     $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s A');
-                    $message = sprintf("%s\n[%s-%s]\n注意出現十字⭐️", $twDate, $this->symbol, $this->dataArr[$this->interval]['interval']);
+                    $message = sprintf("%s\n[%s-%s]\n注意出現十字⭐️", $twDate, $this->symbol, $this->dataArr[$this->interval]['des']);
                     $this->sendTelegramMessage($message);
                 }
             } else {
@@ -121,12 +127,12 @@ class TelegramSolUSDTCron extends Command
                         if ($high > $lastCrossStarHigh) {
                             $this->info('Ｋ棒突破十字星高點');
                             $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s A');
-                            $message = sprintf("%s\n[%s-%s]\n注意雙十字⭐️後📈突破高點📈", $twDate, $this->symbol, $this->dataArr[$this->interval]['interval']);
+                            $message = sprintf("%s\n[%s-%s]\n注意雙十字⭐️後📈突破高點📈", $twDate, $this->symbol, $this->dataArr[$this->interval]['des']);
                             $this->sendTelegramMessage($message);
                         } else if ($low < $lastCrossStarLow) {
                             $this->info('Ｋ棒突破十字星低點');
                             $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s A');
-                            $message = sprintf("%s\n[%s-%s]\n注意雙十字⭐️後📉突破低點📉", $twDate, $this->symbol, $this->dataArr[$this->interval]['interval']);
+                            $message = sprintf("%s\n[%s-%s]\n注意雙十字⭐️後📉突破低點📉", $twDate, $this->symbol, $this->dataArr[$this->interval]['des']);
                             $this->sendTelegramMessage($message);
                         }
                     }
@@ -140,7 +146,8 @@ class TelegramSolUSDTCron extends Command
     }
 
     // 判斷十字星
-    protected function isCrossStar($open, $close, $high, $low) {
+    protected function isCrossStar($open, $close, $high, $low)
+    {
         // JS公式
         // const isCrossStar = Math.abs(openPrice - closePrice) <= 0.001 * (highPrice + lowPrice) / 2;
         // PHP公式
@@ -155,7 +162,10 @@ class TelegramSolUSDTCron extends Command
     }
 
     // 發送訊息到群裡
-    protected function sendTelegramMessage($message = '測試') {
+    protected function sendTelegramMessage($message = '測試')
+    {
+        // 查詢bot相關
+        // https://api.telegram.org/bot6794762154:AAFkwUt30ZoTzT3NB6l2UhJ1lv8S41a2l-Q/getUpdates
         $this->error('發送紙飛機訊息');
         // 準備資料
         $Token = '6794762154:AAFkwUt30ZoTzT3NB6l2UhJ1lv8S41a2l-Q';
