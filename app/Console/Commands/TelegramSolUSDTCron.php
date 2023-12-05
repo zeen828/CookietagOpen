@@ -36,11 +36,13 @@ class TelegramSolUSDTCron extends Command
      */
     protected $description = '紙飛機：SOLUSDT檢查雙子星警報';
 
+    protected $telegram ;
     // protected $symbol = 'ETHUSDT';
     protected $symbol = 'SOLUSDT';
     protected $interval = '1h';
     protected $limit = 24;
-    
+    // protected $limit = 48;
+
     protected $dataArr = [
         '5m' => ['des' => '五分鍾線', 'limit' => 50, 'expire' => 3600, 'seconds' => 300],
         '1h' => ['des' => '一小時線', 'limit' => 24, 'expire' => 18000, 'seconds' => 3600],
@@ -54,6 +56,8 @@ class TelegramSolUSDTCron extends Command
      */
     public function handle(): void
     {
+        $this->telegram = TelegramMessage::create();
+
         $this->info($this->description);
 
         // 清除Redis
@@ -88,7 +92,7 @@ class TelegramSolUSDTCron extends Command
         $crossStarCount = 0;
         $lastCrossStarHigh = null;
         $lastCrossStarLow = null;
-    
+
         foreach ($data as $kLine) {
             // $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s');
             // $this->info($twDate);
@@ -97,52 +101,65 @@ class TelegramSolUSDTCron extends Command
             $high = $kLine[2];// 高點
             $low = $kLine[3];// 低點
             $close = $kLine[4];// 收盤
-    
-            $this->info($crossStarCount);
-            // 檢查資料夠不夠參考依據
+
+            // K棒資料是不是可參考
+            if (($nowTime - $KlineTime) < $this->dataArr[$this->interval]['seconds']) {
+                $this->error('K棒資料還不滿足參考價值');
+                continue;
+            }
 
             // 檢查十字星
             if ($this->isCrossStar($open, $close, $high, $low)) {
-                $this->info('十字星');
+                $this->comment('出現十字星');
                 $crossStarCount++;
                 $lastCrossStarHigh = $high;
                 $lastCrossStarLow = $low;
-                // 發信
-                $sKey = sprintf("%s:%s:%s:s:01", $this->symbol, $this->interval, $kLine[0]);
-                if (!Redis::get($sKey)) {
-                    Redis::set($sKey, 'send');
-                    Redis::expire($sKey, $this->dataArr[$this->interval]['expire']);
-                    $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s A');
-                    $message = sprintf("%s\n[%s-%s]\n注意出現十字⭐️", $twDate, $this->symbol, $this->dataArr[$this->interval]['des']);
-                    $this->sendTelegramMessage($message);
-                }
+                // 不重複發信
+                $text = sprintf(" %s\n出現十字⭐️", $this->dataArr[$this->interval]['des']);
+                $this->notRepeatingSend($this->symbol, $this->interval, $KlineTime, 's', $text, $this->dataArr[$this->interval]['expire']);
             } else {
-                if ($crossStarCount >= 2) {
-                    $this->info('二顆星');
-                    $key = sprintf("%s:%s:%s:2s:01", $this->symbol, $this->interval, $kLine[0]);
-                    if (!Redis::get($key)) {
-                        Redis::set($key, 'send');
-                        Redis::expire($key, $this->dataArr[$this->interval]['expire']);
-
-                        if ($high > $lastCrossStarHigh) {
-                            $this->info('Ｋ棒突破十字星高點');
-                            $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s A');
-                            $message = sprintf("%s\n[%s-%s]\n注意雙十字⭐️後📈突破高點📈", $twDate, $this->symbol, $this->dataArr[$this->interval]['des']);
-                            $this->sendTelegramMessage($message);
-                        } else if ($low < $lastCrossStarLow) {
-                            $this->info('Ｋ棒突破十字星低點');
-                            $twDate = Carbon::parse($kLine[0] / 1000)->timezone('Asia/Taipei')->format('Y-m-d H:i:s A');
-                            $message = sprintf("%s\n[%s-%s]\n注意雙十字⭐️後📉突破低點📉", $twDate, $this->symbol, $this->dataArr[$this->interval]['des']);
-                            $this->sendTelegramMessage($message);
-                        }
-                    }
+                if ($crossStarCount == 1) {
+                    if ($high > $lastCrossStarHigh && $low < $lastCrossStarLow) {
+                        $this->info('十字星後K棒突破高低點');
+                        // 不重複發信
+                        $text = sprintf(" %s\n注意!十字⭐️後K棒突破高低點📈📉", $this->dataArr[$this->interval]['des']);
+                        $this->notRepeatingSend($this->symbol, $this->interval, $KlineTime, '1s', $text, $this->dataArr[$this->interval]['expire']);
+                    } else if ($high > $lastCrossStarHigh) {
+                        $this->info('十字星後K棒突破高點');
+                        // 不重複發信
+                        $text = sprintf(" %s\n注意!十字⭐️後K棒突破高點📈", $this->dataArr[$this->interval]['des']);
+                        $this->notRepeatingSend($this->symbol, $this->interval, $KlineTime, '1s', $text, $this->dataArr[$this->interval]['expire']);
+                    } else if ($low < $lastCrossStarLow) {
+                        $this->info('十字星後K棒突破低點');
+                        // 不重複發信
+                        $text = sprintf(" %s\n注意!十字⭐️後K棒突破低點📉", $this->dataArr[$this->interval]['des']);
+                        $this->notRepeatingSend($this->symbol, $this->interval, $KlineTime, '1s', $text, $this->dataArr[$this->interval]['expire']);
+                    }    
+                } else if($crossStarCount >= 2) {
+                    if ($high > $lastCrossStarHigh && $low < $lastCrossStarLow) {
+                        $this->info('雙十字星後K棒突破高低點');
+                        // 不重複發信
+                        $text = sprintf(" %s\n注意!雙十字⭐️⭐️後K棒突破高低點📈📉", $this->dataArr[$this->interval]['des']);
+                        $this->notRepeatingSend($this->symbol, $this->interval, $KlineTime, '1s', $text, $this->dataArr[$this->interval]['expire']);
+                    } else if ($high > $lastCrossStarHigh) {
+                        $this->info('雙十字星後K棒突破高點');
+                        // 不重複發信
+                        $text = sprintf(" %s\n注意!雙十字⭐️⭐️後K棒📈突破高點📈", $this->dataArr[$this->interval]['des']);
+                        $this->notRepeatingSend($this->symbol, $this->interval, $KlineTime, '2s', $text, $this->dataArr[$this->interval]['expire']);
+                    } else if ($low < $lastCrossStarLow) {
+                        $this->info('雙十字星後K棒突破低點');
+                        // 不重複發信
+                        $text = sprintf(" %s\n注意!雙十字⭐️⭐️後K棒📉突破低點📉", $this->dataArr[$this->interval]['des']);
+                        $this->notRepeatingSend($this->symbol, $this->interval, $KlineTime, '2s', $text, $this->dataArr[$this->interval]['expire']);
+                    }    
                 }
                 $crossStarCount = 0;
+                // $lastCrossStarHigh = null;
+                // $lastCrossStarLow = null;            
             }
         }
 
         return "未偵測到突破形態";
-        // return "No breakout pattern detected";
     }
 
     // 判斷十字星
@@ -151,14 +168,30 @@ class TelegramSolUSDTCron extends Command
         // JS公式
         // const isCrossStar = Math.abs(openPrice - closePrice) <= 0.001 * (highPrice + lowPrice) / 2;
         // PHP公式
-        $cross = abs($open - $close) <= 0.001 * ($high + $low) / 2;
+        $cross = abs($open - $close) <= 0.002 * ($high + $low) / 2;
         // 判斷是否為十字星的邏輯，可以根據需要進行調整(AI給的公式)
         // $cross = abs($open - $close) <= (max($open, $close) - min($open, $close)) * 0.005;
-        if ($cross) {
-            $this->comment('出現十字星');
-        }
+        // if ($cross) {
+        //     $this->comment('出現十字星');
+        // }
 
         return $cross;
+    }
+
+    // 不重複發訊息
+    protected function notRepeatingSend($symbol, $interval, $kTime, $tag, $text, $expire=432000)
+    {
+        $key = sprintf("%s:%s:%s:%s:01", $symbol, $interval, $kTime, $tag);
+        if (!Redis::get($key) || true) {
+            Redis::set($key, 'send');
+            Redis::expire($key, $expire);
+            // 通知
+            $twDate = Carbon::parse($kTime)->timezone('Asia/Taipei')->format('Y-m-d H:i:s A');
+            $message = sprintf("%s\n%s%s", $twDate, $symbol, $text);
+            $this->sendTelegramMessage($message);    
+        }
+
+        return true;
     }
 
     // 發送訊息到群裡
@@ -172,10 +205,11 @@ class TelegramSolUSDTCron extends Command
         // $ChatId = '';
         $ChatId = '-4006142272';// 測試-Group
         // $message = '測試';
-        $telegram = TelegramMessage::create();
-        $telegram->telegram->setToken($Token);// 切換Token
-        $telegram->content($message);
-        $telegram->to($ChatId);
-        $telegram->send();
+        $this->telegram->telegram->setToken($Token);// 切換Token
+        $this->telegram->content($message);
+        $this->telegram->to($ChatId);
+        $this->telegram->send();
+
+        return true;
     }
 }
