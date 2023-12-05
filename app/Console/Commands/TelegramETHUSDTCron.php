@@ -209,8 +209,8 @@ class TelegramETHUSDTCron extends Command
         // $Token = '6794762154:AAFkwUt30ZoTzT3NB6l2UhJ1lv8S41a2l-Q';// SOLUSDT
         $Token = '6770419176:AAGx2-hB6ZO11XVKYa2A__iJGjIU0xMFacY';// ETHUSDT
         // $ChatId = '';
-        // $ChatId = '-4006142272';// SOL 測試-Group
-        $ChatId = '-4027599430';// ETH 測試-Group
+        $ChatId = '-4006142272';// SOL 測試-Group
+        // $ChatId = '-4027599430';// ETH 測試-Group
         // $message = '測試';
         $telegram = TelegramMessage::create();
         $telegram->telegram->setToken($Token);// 切換Token
