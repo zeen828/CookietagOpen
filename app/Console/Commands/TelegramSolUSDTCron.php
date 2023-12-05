@@ -44,8 +44,8 @@ class TelegramSolUSDTCron extends Command
     // protected $limit = 48;
 
     protected $dataArr = [
-        '5m' => ['des' => '五分鍾線', 'limit' => 50, 'expire' => 3600, 'seconds' => 300],
-        '1h' => ['des' => '一小時線', 'limit' => 24, 'expire' => 18000, 'seconds' => 3600],
+        '5m' => ['des' => '五分鍾線', 'limit' => 50, 'expire' => 172800, 'seconds' => 300],
+        '1h' => ['des' => '一小時線', 'limit' => 24, 'expire' => 172800, 'seconds' => 3600],
         '1d' => ['des' => '一日線', 'limit' => 15, 'expire' => 432000, 'seconds' => 86400],
         '1w' => ['des' => '一周線', 'limit' => 12, 'expire' => 604800, 'seconds' => 300],
     ];
