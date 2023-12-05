@@ -182,6 +182,7 @@ class TelegramSolUSDTCron extends Command
     protected function notRepeatingSend($symbol, $interval, $kTime, $tag, $text, $expire=432000)
     {
         $key = sprintf("%s:%s:%s:%s:01", $symbol, $interval, $kTime, $tag);
+        $this->info($key);
         if (!Redis::get($key) || true) {
             Redis::set($key, 'send');
             Redis::expire($key, $expire);
