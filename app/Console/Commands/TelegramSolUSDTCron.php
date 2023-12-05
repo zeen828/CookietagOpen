@@ -119,6 +119,10 @@ class TelegramSolUSDTCron extends Command
                 $this->notRepeatingSend($this->symbol, $this->interval, $KlineTime, 's', $text, $this->dataArr[$this->interval]['expire']);
             } else {
                 if ($crossStarCount == 1) {
+                    // $this->info($high);
+                    // $this->info($low);
+                    // $this->info($lastCrossStarHigh);
+                    // $this->info($lastCrossStarLow);
                     if ($high > $lastCrossStarHigh && $low < $lastCrossStarLow) {
                         $this->info('十字星後K棒突破高低點');
                         // 不重複發信
@@ -134,8 +138,12 @@ class TelegramSolUSDTCron extends Command
                         // 不重複發信
                         $text = sprintf(" %s\n注意!十字⭐️後K棒突破低點📉", $this->dataArr[$this->interval]['des']);
                         $this->notRepeatingSend($this->symbol, $this->interval, $KlineTime, '1s', $text, $this->dataArr[$this->interval]['expire']);
-                    }    
+                    }
                 } else if($crossStarCount >= 2) {
+                    // $this->info($high);
+                    // $this->info($low);
+                    // $this->info($lastCrossStarHigh);
+                    // $this->info($lastCrossStarLow);
                     if ($high > $lastCrossStarHigh && $low < $lastCrossStarLow) {
                         $this->info('雙十字星後K棒突破高低點');
                         // 不重複發信
@@ -151,7 +159,7 @@ class TelegramSolUSDTCron extends Command
                         // 不重複發信
                         $text = sprintf(" %s\n注意!雙十字⭐️⭐️後K棒📉突破低點📉", $this->dataArr[$this->interval]['des']);
                         $this->notRepeatingSend($this->symbol, $this->interval, $KlineTime, '2s', $text, $this->dataArr[$this->interval]['expire']);
-                    }    
+                    }
                 }
                 $crossStarCount = 0;
                 // $lastCrossStarHigh = null;
