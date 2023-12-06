@@ -47,6 +47,7 @@ class TelegramEthCron extends Command
      */
     public function handle(): void
     {
+        Log::info($this->description);
         $this->info($this->description);
 
         // 清除Redis
