@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+// Log
+use Illuminate\Support\Facades\Log;
 // 自訂幣安api
 use App\Libraries\USDT\BinanceApi;
 
@@ -28,6 +30,7 @@ class CryptoSolCron extends Command
      */
     public function handle(): void
     {
+        Log::info($this->description);
         $this->info($this->description);
 
         $binance = new BinanceApi();
@@ -37,8 +40,8 @@ class CryptoSolCron extends Command
         // $binance->setTelegramToken('6770419176:AAGx2-hB6ZO11XVKYa2A__iJGjIU0xMFacY');// ETHUSDT BOT
         // $binance->setTelegramToken('6733008320:AAFn9rDLMxMQHr7Iu5XDcGkcAN3hAf3YQkA');// BTCUSDT BOT
 
-        // $binance->setTelegramChatId('-4006142272');// 以太練-測試-Group
-        $binance->setTelegramChatId('-4027599430');// 開發-測試-Group
+        $binance->setTelegramChatId('-4006142272');// 以太練-測試-Group
+        // $binance->setTelegramChatId('-4027599430');// 開發-測試-Group
 
         $binance->setBinanceApiSymbol('SOLUSDT');
 
