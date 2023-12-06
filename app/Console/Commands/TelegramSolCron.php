@@ -7,6 +7,8 @@ use Illuminate\Console\Command;
 use NotificationChannels\Telegram\TelegramMessage;
 // Redis
 use Illuminate\Support\Facades\Redis;
+// Log
+use Illuminate\Support\Facades\Log;
 // http
 use GuzzleHttp\Client;
 // 時間
