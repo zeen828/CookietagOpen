@@ -330,6 +330,10 @@ php artisan make:seeder TelegramBotSeeder
 ```bash
 php artisan make:command TelegramCron
 php artisan make:command TelegramGroupCron
+
+
+php artisan make:command TelegramSolCron
+php artisan make:command TelegramEthCron
 ```
 
 

@@ -4,40 +4,33 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 // 紙飛機
-use App\Libraries\Telegram\TelegramCustom;
-// 紙飛機
-use NotificationChannels\Telegram\TelegramUpdates;
 use NotificationChannels\Telegram\TelegramMessage;
-use NotificationChannels\Telegram\TelegramPoll;
-use NotificationChannels\Telegram\TelegramContact;
-use NotificationChannels\Telegram\TelegramFile;
-use NotificationChannels\Telegram\TelegramLocation;
+// Redis
+use Illuminate\Support\Facades\Redis;
 // http
 use GuzzleHttp\Client;
 // 時間
 use Carbon\Carbon;
-// Redis
-use Illuminate\Support\Facades\Redis;
 
-class TelegramETHUSDTCron extends Command
+class TelegramSolCron extends Command
 {
     /**
      * The name and signature of the console command.
-     * php artisan telegram:eth-usdt-1h
+     * php artisan telegram:sol-1h
      *
      * @var string
      */
-    protected $signature = 'telegram:eth-usdt-1h';
+    protected $signature = 'telegram:sol-1h';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = '紙飛機：ETHUSDT檢查雙子星警報';
+    protected $description = '紙飛機：SOL檢查雙子星警報';
 
-    protected $symbol = 'ETHUSDT';
-    // protected $symbol = 'SOLUSDT';
+    // protected $symbol = 'ETHUSDT';
+    protected $symbol = 'SOLUSDT';
     protected $interval = '1h';
     protected $limit = 24;
     
@@ -192,7 +185,7 @@ class TelegramETHUSDTCron extends Command
             Redis::expire($key, $expire);
             // 通知
             $twDate = Carbon::parse($kTime)->timezone('Asia/Taipei')->format('Y-m-d H:i:s A');
-            $message = sprintf("%s\n%s%s", $twDate, $symbol, $text);
+            $message = sprintf("%s\n%s%s\nDebug:%s", $twDate, $symbol, $text, $key);
             $this->sendTelegramMessage($message);    
         }
 
@@ -206,8 +199,8 @@ class TelegramETHUSDTCron extends Command
         // https://api.telegram.org/bot6770419176:AAGx2-hB6ZO11XVKYa2A__iJGjIU0xMFacY/getUpdates
         $this->error('發送紙飛機訊息');
         // 準備資料
-        // $Token = '6794762154:AAFkwUt30ZoTzT3NB6l2UhJ1lv8S41a2l-Q';// SOLUSDT
-        $Token = '6770419176:AAGx2-hB6ZO11XVKYa2A__iJGjIU0xMFacY';// ETHUSDT
+        $Token = '6794762154:AAFkwUt30ZoTzT3NB6l2UhJ1lv8S41a2l-Q';// SOLUSDT
+        // $Token = '6770419176:AAGx2-hB6ZO11XVKYa2A__iJGjIU0xMFacY';// ETHUSDT
         // $ChatId = '';
         $ChatId = '-4006142272';// SOL 測試-Group
         // $ChatId = '-4027599430';// ETH 測試-Group
