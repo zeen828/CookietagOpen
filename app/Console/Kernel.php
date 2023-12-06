@@ -16,9 +16,11 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('telegram:cron')->everyMinute();
 
-        $schedule->command('telegram:eth-1h')->everyMinute();
+        $schedule->command('crypto:btc-1h-cron')->everyMinute();
 
-        $schedule->command('telegram:sol-1h')->everyMinute();
+        $schedule->command('crypto:eth-1h-cron')->everyMinute();
+
+        $schedule->command('crypto:sol-1h-cron')->everyMinute();
     }
 
     /**
