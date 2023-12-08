@@ -172,7 +172,7 @@ class BinanceApi
                         // $this->info('雙十字星後K棒突破高低點');
                         // 不重複發信
                         $text = sprintf(" %s\n注意!雙十字⭐️⭐️後K棒突破高低點📈📉", $this->conf[$this->interval]['title']);
-                        $this->notRepeatingSend($this->symbol, $this->interval, $KlineTime, '1s', $text, $this->conf[$this->interval]['expire']);
+                        $this->notRepeatingSend($this->symbol, $this->interval, $KlineTime, '2s', $text, $this->conf[$this->interval]['expire']);
                     } else if ($high > $lastCrossStarHigh) {
                         // $this->info('雙十字星後K棒突破高點');
                         // 不重複發信
@@ -216,6 +216,10 @@ class BinanceApi
         $kDate = Carbon::parse($kTime)->timezone('Asia/Taipei')->format('YmdHisA');
         $key = sprintf("%s:%s:%s:%s", $symbol, $interval, $tag, $kDate);
         if (!Redis::get($key)) {
+            if ($tag == '2s') {
+                $key2 = sprintf("%s:%s:%s:%s", $symbol, $interval, '1s', $kDate);
+                Redis::set($key2, 'send');
+            }
             Redis::set($key, 'send');
             Redis::expire($key, $expire);
             // 通知
@@ -245,4 +249,11 @@ class BinanceApi
         $telegram->to($this->chatId);
         $telegram->send();
     }
+
+
+    // 假设 $data 是从 Binance API 获取的原始数据
+    // 示例数据结构：[[时间戳, 开盘价, 最高价, 最低价, 收盘价, ...], [...], ...]
+    $hourlyHighs = array_map(function ($hourData) {
+        return $hourData[2]; // 假设最高价是每个小时数据的第三个元素
+    }, $data);
 }
