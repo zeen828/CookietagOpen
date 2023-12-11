@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\OpenAi\OpenAiController;
 use App\Http\Controllers\Btcs\BtcsController;
 use App\Http\Controllers\Btcs\BinanceController;
+# 交易所
+use App\Http\Controllers\CryptoCoins\CryptoCoinController;
 
 /*
 |--------------------------------------------------------------------------
@@ -67,3 +69,12 @@ Route::group([
     // binance 透過API拉BTCUSDT
     Route::get('binance/btc', [BinanceController::class, 'ApiBtcUsdt'])->name('Binance.ApiBtcUsdt');
 });
+
+// 交易所
+Route::group([
+    'prefix' => 'crypto',
+    'as' => 'Crypto.',
+], function ($router) {
+    Route::get('/index', [CryptoCoinController::class, 'IndexPage'])->name('Index');
+});
+
