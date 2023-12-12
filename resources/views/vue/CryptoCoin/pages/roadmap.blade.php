@@ -36,33 +36,38 @@
             <div class="owl-carousel roadmap-carousel wow fadeInUp" data-wow-delay="0.1s">
                 <div class="roadmap-item">
                     <div class="roadmap-point"><span></span></div>
-                    <h5>January 2045</h5>
-                    <span>Diam dolor ipsum sit amet erat ipsum lorem sit</span>
+                    <h5>2023-</h5>
+                    <span>號招傻子五萬入群</span>
                 </div>
                 <div class="roadmap-item">
                     <div class="roadmap-point"><span></span></div>
-                    <h5>March 2045</h5>
-                    <span>Diam dolor ipsum sit amet erat ipsum lorem sit</span>
+                    <h5>2023</h5>
+                    <span>市場惡鬥</span>
                 </div>
                 <div class="roadmap-item">
                     <div class="roadmap-point"><span></span></div>
-                    <h5>May 2045</h5>
-                    <span>Diam dolor ipsum sit amet erat ipsum lorem sit</span>
+                    <h5>2023</h5>
+                    <span>屎哥單之亂</span>
                 </div>
                 <div class="roadmap-item">
                     <div class="roadmap-point"><span></span></div>
-                    <h5>July 2045</h5>
-                    <span>Diam dolor ipsum sit amet erat ipsum lorem sit</span>
+                    <h5>2023</h5>
+                    <span>搞笑大會</span>
                 </div>
                 <div class="roadmap-item">
                     <div class="roadmap-point"><span></span></div>
-                    <h5>September 2045</h5>
-                    <span>Diam dolor ipsum sit amet erat ipsum lorem sit</span>
+                    <h5>2023</h5>
+                    <span>團隊之亂</span>
                 </div>
                 <div class="roadmap-item">
                     <div class="roadmap-point"><span></span></div>
-                    <h5>November 2045</h5>
-                    <span>Diam dolor ipsum sit amet erat ipsum lorem sit</span>
+                    <h5>2023</h5>
+                    <span>傻人尾牙</span>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-point"><span></span></div>
+                    <h5>2024</h5>
+                    <span>給傻人更美好的未來</span>
                 </div>
             </div>
         </div>

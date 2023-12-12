@@ -36,23 +36,20 @@
                 <div class="col-lg-6 wow fadeInUp" data-wow-delay="0.5s">
                     <div class="h-100">
                         <h1 class="display-6">About Us</h1>
-                        <p class="text-primary fs-5 mb-4">The Most Trusted Cryptocurrency Platform</p>
-                        <p>Tempor erat elitr rebum at clita. Diam dolor diam ipsum sit. Aliqu diam amet diam et eos.
-                            Clita erat ipsum et lorem et sit, sed stet lorem sit clita duo justo magna dolore erat amet
-                        </p>
-                        <p class="mb-4">Tempor erat elitr rebum at clita. Diam dolor diam ipsum sit. Aliqu diam amet
-                            diam et eos. Clita erat ipsum et lorem et sit.</p>
+                        <p class="text-primary fs-5 mb-4">傻人烏托邦：開啟數字貨幣新紀元</p>
+                        <p>我們致力於打造一個安全、可靠的數字貨幣平台，我們的目標是為用戶提供無縫的加密貨幣交易體驗，同時推動財經環境的公平性與包容性。</p>
+                        <p class="mb-4">在傻人烏托邦，我們不僅提供一個交易平台，而是一個完整的數字貨幣生態系統。從頂尖的安全措施到獨特的社群互動，我們的使命是讓每一位用戶都能在這個快速發展的世界中找到自己的位置。</p>
                         <div class="d-flex align-items-center mb-2">
                             <i class="fa fa-check bg-light text-primary btn-sm-square rounded-circle me-3 fw-bold"></i>
-                            <span>Tempor erat elitr rebum at clita</span>
+                            <span>創新引領未來</span>
                         </div>
                         <div class="d-flex align-items-center mb-2">
                             <i class="fa fa-check bg-light text-primary btn-sm-square rounded-circle me-3 fw-bold"></i>
-                            <span>Tempor erat elitr rebum at clita</span>
+                            <span>安全是我們的基石</span>
                         </div>
                         <div class="d-flex align-items-center mb-4">
                             <i class="fa fa-check bg-light text-primary btn-sm-square rounded-circle me-3 fw-bold"></i>
-                            <span>Tempor erat elitr rebum at clita</span>
+                            <span>一起塑造未來</span>
                         </div>
                         <a class="btn btn-primary py-3 px-4" href="">Read More</a>
                     </div>
