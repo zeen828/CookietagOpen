@@ -20,9 +20,11 @@ use App\Http\Controllers\CryptoCoins\CryptoCoinController;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Route::get('/', function () {
+//     return view('welcome');
+// });
+
+Route::redirect('/', 'crypto/index', 301);// 首頁跳轉
 
 // Auth 2.0
 Route::group([
@@ -76,5 +78,10 @@ Route::group([
     'as' => 'Crypto.',
 ], function ($router) {
     Route::get('/index', [CryptoCoinController::class, 'IndexPage'])->name('Index');
+    Route::get('/about', [CryptoCoinController::class, 'AboutPage'])->name('About');
+    Route::get('/service', [CryptoCoinController::class, 'ServicePage'])->name('Service');
+    Route::get('/roadmap', [CryptoCoinController::class, 'RoadmapPage'])->name('Roadmap');
+    Route::get('/faq', [CryptoCoinController::class, 'FaqPage'])->name('FAQ');
+    Route::get('/contact', [CryptoCoinController::class, 'ContactPage'])->name('Contact');
 });
 
