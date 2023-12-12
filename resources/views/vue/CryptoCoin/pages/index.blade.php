@@ -52,7 +52,7 @@
         <div class="container">
             <div class="text-center mx-auto wow fadeInUp" data-wow-delay="0.1s" style="max-width: 500px;">
                 <h1 class="display-6">為什是你！</h1>
-                <p class="text-primary fs-5 mb-5">購買傻幣讓你傻人有福</p>
+                <p class="text-primary fs-5 mb-5">購買傻幣讓你傻人有傻福</p>
             </div>
             <div class="row g-5">
                 <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.1s">

@@ -36,32 +36,52 @@
             <div class="owl-carousel roadmap-carousel wow fadeInUp" data-wow-delay="0.1s">
                 <div class="roadmap-item">
                     <div class="roadmap-point"><span></span></div>
-                    <h5>2023-</h5>
+                    <h5>2023-09</h5>
                     <span>號招傻子五萬入群</span>
                 </div>
                 <div class="roadmap-item">
                     <div class="roadmap-point"><span></span></div>
-                    <h5>2023</h5>
+                    <h5>2023-09</h5>
                     <span>市場惡鬥</span>
                 </div>
                 <div class="roadmap-item">
                     <div class="roadmap-point"><span></span></div>
-                    <h5>2023</h5>
+                    <h5>2023-09</h5>
+                    <span>團隊之亂(一)</span>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-point"><span></span></div>
+                    <h5>2023-09</h5>
                     <span>屎哥單之亂</span>
                 </div>
                 <div class="roadmap-item">
                     <div class="roadmap-point"><span></span></div>
-                    <h5>2023</h5>
+                    <h5>2023-10</h5>
                     <span>搞笑大會</span>
                 </div>
                 <div class="roadmap-item">
                     <div class="roadmap-point"><span></span></div>
-                    <h5>2023</h5>
-                    <span>團隊之亂</span>
+                    <h5>2023-11</h5>
+                    <span>團隊之亂(二)</span>
                 </div>
                 <div class="roadmap-item">
                     <div class="roadmap-point"><span></span></div>
-                    <h5>2023</h5>
+                    <h5>2023-11</h5>
+                    <span>傻人特工</span>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-point"><span></span></div>
+                    <h5>2023-12</h5>
+                    <span>傻人選舉</span>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-point"><span></span></div>
+                    <h5>2023-12</h5>
+                    <span>團隊之亂(三)</span>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-point"><span></span></div>
+                    <h5>2023-12</h5>
                     <span>傻人尾牙</span>
                 </div>
                 <div class="roadmap-item">
