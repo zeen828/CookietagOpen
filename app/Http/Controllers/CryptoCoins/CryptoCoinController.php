@@ -11,7 +11,10 @@ class CryptoCoinController extends Controller
     public function IndexPage(Request $request)
     {
         $data = [];
-        // /Users/cookietag/Code/Tests/openai/resources/views/vue/CryptoCoin/html/layout.blade.php
-        return view('vue.CryptoCoin.html.layout', $data);
+        $data['title'] = 'Binance Api';
+        $data['message'] = 'Api Btc';
+        $data['code'] = $request->get('code', env('BANK_CODE', 'will'));
+
+        return view('vue.CryptoCoin.pages.index', $data);
     }
 }

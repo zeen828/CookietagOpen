@@ -23,8 +23,6 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::get('testmodel', [OpenAiController::class, 'TestModel'])->name('TestModel');
-
 // Telegram 紙飛機
 Route::group([
     'prefix' => 'telegram',
