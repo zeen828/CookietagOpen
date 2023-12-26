@@ -91,6 +91,10 @@ php artisan make:controller "Telegram/IrazasyedController"
 php artisan make:controller "Telegram/TelegramController"
 # Auth 2.0
 php artisan make:controller "Auth/LoginController"
+
+
+php artisan make:controller "CryptoCoins/CryptoCoinController"
+
 ```
 
 #### Controllers：範例
@@ -334,6 +338,12 @@ php artisan make:command TelegramGroupCron
 
 php artisan make:command TelegramSolCron
 php artisan make:command TelegramEthCron
+
+php artisan make:command CryptoSolCron
+php artisan make:command CryptoEthCron
+php artisan make:command CryptoBtcCron
+
+php artisan make:command TestCron
 ```
 
 
@@ -507,6 +517,24 @@ php artisan vendor:publish --tag=api-tester
 
 ```php
 
+```
+
+</code></pre>
+</details>
+
+
+### 排程解釋
+
+<details>
+<summary>lardocker設定排程</summary>
+<pre><code>
+
+```bash
+# 目前是在workspace-82上設置
+crontab -e
+
+# 在排成上設置
+* * * * * php /var/www/pos-system/artisan schedule:run >> /dev/null 2>&1
 ```
 
 </code></pre>
