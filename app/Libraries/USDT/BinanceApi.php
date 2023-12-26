@@ -253,7 +253,7 @@ class BinanceApi
 
     // 假设 $data 是从 Binance API 获取的原始数据
     // 示例数据结构：[[时间戳, 开盘价, 最高价, 最低价, 收盘价, ...], [...], ...]
-    $hourlyHighs = array_map(function ($hourData) {
-        return $hourData[2]; // 假设最高价是每个小时数据的第三个元素
-    }, $data);
+    // $hourlyHighs = array_map(function ($hourData) {
+        // return $hourData[2]; // 假设最高价是每个小时数据的第三个元素
+    // }, $data);
 }
