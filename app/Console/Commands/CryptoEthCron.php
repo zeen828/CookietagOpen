@@ -40,8 +40,15 @@ class CryptoEthCron extends Command
         $binance->setTelegramToken('6770419176:AAGx2-hB6ZO11XVKYa2A__iJGjIU0xMFacY');// ETHUSDT BOT
         // $binance->setTelegramToken('6733008320:AAFn9rDLMxMQHr7Iu5XDcGkcAN3hAf3YQkA');// BTCUSDT BOT
 
-        $binance->setTelegramChatId('-4006142272');// 以太練-測試-Group
-        // $binance->setTelegramChatId('-4027599430');// 開發-測試-Group
+        if (env('APP_CRYPTO_TELEGRAM_GROUP', false)) {
+            Log::info('正式群');
+            $this->info('正式群');
+            $binance->setTelegramChatId('-4006142272');// 以太練-測試-Group
+        } else {
+            Log::info('測試群');
+            $this->info('測試群');
+            $binance->setTelegramChatId('-4027599430');// 開發-測試-Group
+        }
 
         $binance->setBinanceApiSymbol('ETHUSDT');
 
