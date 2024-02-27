@@ -535,6 +535,7 @@ crontab -e
 
 # 在排成上設置
 * * * * * php /var/www/pos-system/artisan schedule:run >> /dev/null 2>&1
+
 ```
 
 </code></pre>
