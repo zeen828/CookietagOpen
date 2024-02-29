@@ -532,10 +532,14 @@ php artisan vendor:publish --tag=api-tester
 ```bash
 # 目前是在workspace-82上設置
 crontab -e
+service cron restart
 
 # 在排成上設置
 * * * * * php /var/www/pos-system/artisan schedule:run >> /dev/null 2>&1
 
+# 看log
+history
+tail -f storage/logs/laravel.log
 ```
 
 </code></pre>
