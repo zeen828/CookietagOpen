@@ -130,6 +130,8 @@ php artisan make:migration create_blogs_table
 # 網格交易
 php artisan make:migration create_members_table
 php artisan make:migration create_grid_trading_parameters_table
+# 加密貨幣（老闆策略）
+php artisan make:migration create_crypto_aa_table
 # 運行migration
 php artisan migrate
 # 回滾migration
