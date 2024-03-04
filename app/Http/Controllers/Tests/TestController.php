@@ -29,6 +29,9 @@ use App\Mail\TestGoogleMail;
 // Support
 use Illuminate\Support\Facades\Storage;// 檔案
 use Illuminate\Support\Facades\Mail;// 信箱
+// 自訂幣安api
+use App\Libraries\USDT\BinanceJustinRoute;
+use App\Libraries\USDT\BinanceApiOrder;
 
 class TestController extends Controller
 {
@@ -385,6 +388,37 @@ class TestController extends Controller
                 $data['title'] = $title;
                 break;
         }
+
+        return response()->json($data);
+    }
+
+
+    /**
+     * 測試加密貨幣幣安合約買賣
+     */
+    public function TestBinanceJustinRoute(Request $request)
+    {
+        $data = [];
+        
+        $justinRoute = new BinanceJustinRoute();
+
+        print_r($justinRoute);
+
+        return response()->json($data);
+    }
+
+    /**
+     * 測試加密貨幣幣安合約買賣
+     */
+    public function TestBinanceApiOrder(Request $request)
+    {
+        $data = [];
+        
+        $binance = new BinanceApiOrder();
+
+        print_r($binance);
+
+        $data = $binance->postOrderTest();
 
         return response()->json($data);
     }

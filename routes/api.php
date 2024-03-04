@@ -61,4 +61,12 @@ Route::group([
     Route::get('sms', [TestController::class, 'TestSms'])->name('Sms');
     Route::post('gcs', [TestController::class, 'TestGcs'])->name('Gcs');
     Route::get('tgsend', [TestController::class, 'TestTelegramSend'])->name('TgSend');
+    // 幣安
+    Route::group([
+        'prefix' => 'binance',
+        'as' => 'Binance.',
+    ], function ($router) {
+        Route::get('justin', [TestController::class, 'TestBinanceJustinRoute'])->name('JustinRoute');
+        Route::get('order', [TestController::class, 'TestBinanceApiOrder'])->name('Order');
+    });
 });
