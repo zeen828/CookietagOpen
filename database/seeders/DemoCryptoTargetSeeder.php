@@ -1,0 +1,87 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+// Model
+use App\Models\Crypto\CryptoTarget;
+
+class DemoCryptoTargetSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     * 展示：老闆時段策略
+     * 指令:: php artisan db:seed --class=DemoCryptoTargetSeeder
+     */
+    public function run(): void
+    {
+        // *杜拜最佳賣出時間 700-730pm(-3hr) 1200-1230pm(x) 1045-1115am(-4hr) 0145-0215pm (-2hr)
+        // ()為買進時間，抓一小時區間
+
+        // 杜拜 7:00 PM -> 台灣 11:00 PM -> UTC+0 3:00 PM
+        // 杜拜 7:30 PM -> 台灣 11:30 PM -> UTC+0 3:30 PM
+        // 杜拜 12:00 PM -> 台灣 4:00 PM -> UTC+0 8:00 AM
+        // 杜拜 12:30 PM -> 台灣 4:30 PM -> UTC+0 8:30 AM
+        // 杜拜 10:45 AM -> 台灣 2:45 PM -> UTC+0 6:45 AM
+        // 杜拜 11:15 AM -> 台灣 3:15 PM -> UTC+0 7:15 AM
+        // 杜拜 1:45 PM -> 台灣 5:45 PM -> UTC+0 9:45 AM
+        // 杜拜 2:15 PM -> 台灣 6:15 PM -> UTC+0 10:15 AM
+
+        // $now_date = date('Y-m-d h:i:s');
+        CryptoTarget::truncate();
+        CryptoTarget::insert([
+            [
+                'title' => 'SOL第一次',
+                'crypto' => 'SOLUSDT',
+                'target_start_time' => '23:00:00',
+                'target_end_time' => '23:30:00',
+                'minutes_before' => '180',
+                'start_time' => '20:00:00',
+                'end_time' => '20:30:00',
+                'status' => true,
+            ],
+            [
+                'title' => 'SOL第二次',
+                'crypto' => 'SOLUSDT',
+                'target_start_time' => '04:00:00',
+                'target_end_time' => '04:30:00',
+                'minutes_before' => '0',
+                'start_time' => '04:00:00',
+                'end_time' => '04:30:00',
+                'status' => true,
+            ],
+            [
+                'title' => 'SOL第三次',
+                'crypto' => 'SOLUSDT',
+                'target_start_time' => '02:45:00',
+                'target_end_time' => '03:15:00',
+                'minutes_before' => '240',
+                'start_time' => '22:45:00',
+                'end_time' => '23:15:00',
+                'status' => true,
+            ],
+            [
+                'title' => 'SOL第四次',
+                'crypto' => 'SOLUSDT',
+                'target_start_time' => '05:45:00',
+                'target_end_time' => '06:15:00',
+                'minutes_before' => '120',
+                'start_time' => '03:45:00',
+                'end_time' => '04:15:00',
+                'status' => true,
+            ],
+
+            [
+                'title' => 'SOL開發用時間比較遠',
+                'crypto' => 'SOLUSDT',
+                'target_start_time' => '08:00:00',
+                'target_end_time' => '21:00:00',
+                'minutes_before' => '0',
+                'start_time' => '08:00:00',
+                'end_time' => '21:00:00',
+                'status' => true,
+            ],
+        ]);
+    }
+}

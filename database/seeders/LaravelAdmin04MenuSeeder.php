@@ -76,6 +76,11 @@ class LaravelAdmin04MenuSeeder extends Seeder
                 ['id' => '303', 'parent_id' => '300', 'order' => '303', 'title' => '區域管理', 'icon' => 'fa-map-pin', 'uri' => 'website/area', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '304', 'parent_id' => '300', 'order' => '304', 'title' => '城市區域', 'icon' => 'fa-map-o', 'uri' => 'website/city_area', 'created_at' => $now_date, 'updated_at' => $now_date],
 
+            // 加密貨幣-幣安
+            ['id' => '350', 'parent_id' => '0', 'order' => '350', 'title' => '加密貨幣-幣安', 'icon' => 'fa-bitcoin', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '351', 'parent_id' => '350', 'order' => '351', 'title' => '目標', 'icon' => 'fa-gg', 'uri' => 'crypto/binance/cron', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '352', 'parent_id' => '350', 'order' => '352', 'title' => '目標紀錄', 'icon' => 'fa-list', 'uri' => 'crypto/binance/cronlog', 'created_at' => $now_date, 'updated_at' => $now_date],
+
             // GCS檔案
             ['id' => '700', 'parent_id' => '0', 'order' => '700', 'title' => 'GoogleCloud', 'icon' => 'fa-google', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '701', 'parent_id' => '700', 'order' => '701', 'title' => 'GCS-檔案', 'icon' => 'fa-cloud-upload', 'uri' => 'google/gcs/files', 'created_at' => $now_date, 'updated_at' => $now_date],

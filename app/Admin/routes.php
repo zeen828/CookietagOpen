@@ -40,4 +40,8 @@ Route::group([
 
     // GCS檔案
     $router->resource('google/gcs/files', GoogleCloud\GcsFilesController::class);
+
+    // 加密貨幣
+    $router->resource('crypto/binance/cron', Crypto\BinanceCryptoTarget::class);
+    $router->resource('crypto/binance/cronlog', Crypto\BinanceCryptoTargetLog::class);
 });

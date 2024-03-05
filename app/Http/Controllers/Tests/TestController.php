@@ -402,7 +402,10 @@ class TestController extends Controller
         
         $justinRoute = new BinanceJustinRoute();
 
-        print_r($justinRoute);
+        $justinRoute->setSymbol('');
+        $justinRoute->runYear();
+        $justinRoute->runDay();
+        $justinRoute->routeJustin();
 
         return response()->json($data);
     }

@@ -11,6 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT
+        // https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=3m&limit=4
+
         // * CDR(現階段漲幅)>40%
         // CDR 现阶段涨幅(%)=( 当前价格−开盘价格 / 开盘价格 )×100
         // 1. DH(24小時最大值)/ DL(24小時最小值)>50%
@@ -19,26 +22,57 @@ return new class extends Migration
 
         // *杜拜最佳賣出時間 700-730pm(-3hr) 1200-1230pm(x) 1045-1115am(-4hr) 0145-0215pm (-2hr)
         // ()為買進時間，抓一小時區間
-        // https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT
-        // https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=3m&limit=4
+
+        // 杜拜 7:00 PM -> 台灣 11:00 PM -> UTC+0 3:00 PM
+        // 杜拜 7:30 PM -> 台灣 11:30 PM -> UTC+0 3:30 PM
+        // 杜拜 12:00 PM -> 台灣 4:00 PM -> UTC+0 8:00 AM
+        // 杜拜 12:30 PM -> 台灣 4:30 PM -> UTC+0 8:30 AM
+        // 杜拜 10:45 AM -> 台灣 2:45 PM -> UTC+0 6:45 AM
+        // 杜拜 11:15 AM -> 台灣 3:15 PM -> UTC+0 7:15 AM
+        // 杜拜 1:45 PM -> 台灣 5:45 PM -> UTC+0 9:45 AM
+        // 杜拜 2:15 PM -> 台灣 6:15 PM -> UTC+0 10:15 AM
+
         // 檢查table是否存在
         if(!Schema::hasTable('crypto_target'))
         {
             Schema::create('crypto_target', function (Blueprint $table) {
                 $table->id();
-                $table->string('crypto', 10)->comment('貨幣');
-                $table->float('cdr', 3, 3)->default(0)->comment('現階段漲幅CDR');
-                $table->float('day_high', 8, 8)->default(0)->comment('日最高');
-                $table->float('day_low', 8, 8)->default(0)->comment('日最低');
-                $table->float('day_r', 8, 8)->default(0)->comment('日率');
-                $table->float('year_high', 8, 8)->default(0)->comment('年最高');
-                $table->float('year_low', 8, 8)->default(0)->comment('年最低');
-                $table->float('year_r', 8, 8)->default(0)->comment('年率');
+                $table->string('title', 255)->comment('標題');
+                $table->string('crypto', 10)->comment('交易對(貨幣代號)');
+                $table->time('target_start_time')->nullable()->comment('目標開始時間');
+                $table->time('target_end_time')->nullable()->comment('目標結束時間');
+                $table->integer('minutes_before')->default(0)->comment('提前執行分鐘');
+                $table->time('start_time')->nullable()->comment('開始時間');
+                $table->time('end_time')->nullable()->comment('結束時間');
                 $table->boolean('status')->default(false)->comment('狀態');
                 $table->timestamps();
                 $table->softDeletes();
             });
-            DB::statement("ALTER TABLE `crypto_target` comment '加密貨幣-目標'");
+            DB::statement("ALTER TABLE `crypto_target` comment '加密貨幣-排程運作目標設定'");
+        }
+
+        if(!Schema::hasTable('crypto_target_log'))
+        {
+            Schema::create('crypto_target_log', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('target_id')->comment('目標ID');
+                $table->string('crypto', 10)->comment('交易對(貨幣代號)');
+                $table->float('cdr', 3, 3)->default(0)->comment('現階段漲幅CDR');
+                $table->float('price', 8, 8)->default(0)->comment('當下價錢');
+                $table->float('day_high', 8, 8)->default(0)->comment('日最高');
+                $table->float('day_low', 8, 8)->default(0)->comment('日最低');
+                $table->float('year_high', 8, 8)->default(0)->comment('年最高');
+                $table->float('year_low', 8, 8)->default(0)->comment('年最低');
+                $table->float('one_val', 8, 8)->default(0)->comment('條件一運算');
+                $table->boolean('one_term')->default(false)->comment('條件一');
+                $table->float('two_val', 8, 8)->default(0)->comment('條件二運算');
+                $table->boolean('two_term')->default(false)->comment('條件二');
+                $table->float('three_val', 8, 8)->default(0)->comment('條件三運算');
+                $table->boolean('three_term')->default(false)->comment('條件三');
+                $table->boolean('contract')->default(false)->comment('購買合約');
+                $table->timestamps();
+            });
+            DB::statement("ALTER TABLE `crypto_target_log` comment '加密貨幣-排程紀錄'");
         }
     }
 
@@ -51,6 +85,12 @@ return new class extends Migration
         if(Schema::hasTable('crypto_target'))
         {
             Schema::dropIfExists('crypto_target');
+        }
+
+        // 檢查table是否存在
+        if(Schema::hasTable('crypto_target_log'))
+        {
+            Schema::dropIfExists('crypto_target_log');
         }
     }
 };

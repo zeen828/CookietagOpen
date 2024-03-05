@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Admin\Controllers\Crypto;
+
+use App\Models\Crypto\CryptoTarget;
+use Encore\Admin\Controllers\AdminController;
+use Encore\Admin\Form;
+use Encore\Admin\Grid;
+use Encore\Admin\Show;
+// 時間
+use Carbon\Carbon;
+
+class BinanceCryptoTarget extends AdminController
+{
+    /**
+     * Title for current resource.
+     *
+     * @var string
+     */
+    protected $title = 'CryptoTarget';
+
+    /**
+     * Make a grid builder.
+     *
+     * @return Grid
+     */
+    protected function grid()
+    {
+        $grid = new Grid(new CryptoTarget());
+
+        $grid->column('id', __('Id'));
+        $grid->column('title', __('Title'));
+        $grid->column('crypto', __('Crypto'));
+        $grid->column('target_start_time', __('Target start time'))->display(function () {
+            $taipeiTime = Carbon::parse($this->target_start_time, 'Asia/Taipei')->tz('Asia/Taipei');
+            $dubaiTime = Carbon::parse($this->target_start_time, 'Asia/Taipei')->tz('Asia/Dubai');
+            $output = sprintf('資料：%s<br/>台灣：%s<br/>杜拜：%s', $this->target_start_time, $taipeiTime->format('H:i:s'), $dubaiTime->format('H:i:s'));
+            return $output;
+        });
+        $grid->column('target_end_time', __('Target end time'))->display(function () {
+            $taipeiTime = Carbon::parse($this->target_end_time, 'Asia/Taipei')->tz('Asia/Taipei');
+            $dubaiTime = Carbon::parse($this->target_end_time, 'Asia/Taipei')->tz('Asia/Dubai');
+            $output = sprintf('資料：%s<br/>台灣：%s<br/>杜拜：%s', $this->target_end_time, $taipeiTime->format('H:i:s'), $dubaiTime->format('H:i:s'));
+            return $output;
+        });
+        $grid->column('minutes_before', __('Minutes before'));
+        $grid->column('start_time', __('Start time'));
+        $grid->column('end_time', __('End time'));
+        $grid->column('status', __('Status'));
+        $grid->column('created_at', __('Created at'));
+        $grid->column('updated_at', __('Updated at'));
+        $grid->column('deleted_at', __('Deleted at'));
+
+        return $grid;
+    }
+
+    /**
+     * Make a show builder.
+     *
+     * @param mixed $id
+     * @return Show
+     */
+    protected function detail($id)
+    {
+        $show = new Show(CryptoTarget::findOrFail($id));
+
+        $show->field('id', __('Id'));
+        $show->field('title', __('Title'));
+        $show->field('crypto', __('Crypto'));
+        $show->field('target_start_time', __('Target start time'));
+        $show->field('target_end_time', __('Target end time'));
+        $show->field('minutes_before', __('Minutes before'));
+        $show->field('start_time', __('Start time'));
+        $show->field('end_time', __('End time'));
+        $show->field('status', __('Status'));
+        $show->field('created_at', __('Created at'));
+        $show->field('updated_at', __('Updated at'));
+        $show->field('deleted_at', __('Deleted at'));
+
+        return $show;
+    }
+
+    /**
+     * Make a form builder.
+     *
+     * @return Form
+     */
+    protected function form()
+    {
+        $form = new Form(new CryptoTarget());
+
+        $form->text('title', __('Title'))->required();
+        $form->select('crypto', __('Crypto'))->options(['BTCUSDT' => 'BTCUSDT', 'ETHUSDT' => 'ETHUSDT', 'SOLUSDT' => 'SOLUSDT'])->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
+        // $form->text('crypto', __('Crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
+        $form->time('target_start_time', __('Target start time'))->default(date('H:i:s'));
+        $form->time('target_end_time', __('Target end time'))->default(date('H:i:s'));
+        $form->number('minutes_before', __('Minutes before'))->default('0')->help('help...');
+        $form->hidden('start_time');
+        // $form->time('start_time', __('Start time'))->default(date('H:i:s'));
+        $form->hidden('end_time');
+        // $form->time('end_time', __('End time'))->default(date('H:i:s'));
+        $form->switch('status', __('Status'));
+
+        // $form->submitted(function (Form $form) {
+        //     var_dump($form->minutes_before);
+        //     echo '提交表單';
+        //     if ( !empty($form->minutes_before) ) {
+        //         print_r($form->minutes_before);
+        //     }
+        //     // exit();
+        // });
+        
+        $form->saving(function (Form $form) {
+            // var_dump($form->minutes_before);
+            if ( !empty($form->minutes_before) ) {
+                $form->start_time = Carbon::parse($form->target_start_time)->subMinutes($form->minutes_before)->format('H:i:s');
+                $form->end_time = Carbon::parse($form->target_end_time)->subMinutes($form->minutes_before)->format('H:i:s');
+            } else {
+                $form->start_time = $form->target_start_time;
+                $form->end_time = $form->target_end_time;
+            }
+            // exit();
+        });
+
+        return $form;
+    }
+}
