@@ -96,7 +96,7 @@ class BinanceCryptoTargetLog extends AdminController
         $form = new Form(new CryptoTargetLog());
 
         $form->number('target_id', __('Target id'))->required();
-        $form->select('crypto', __('Crypto'))->options(['BTCUSDT' => 'BTCUSDT', 'ETHUSDT' => 'ETHUSDT', 'SOLUSDT' => 'SOLUSDT'])->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
+        $form->select('crypto', __('Crypto'))->options(['BTCUSDT' => 'BTCUSDT', 'ETHUSDT' => 'ETHUSDT', 'SOLUSDT' => 'SOLUSDT'])->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
         // $form->text('crypto', __('Crypto'))->required();
         $form->number('quantity', __('Quantity'))->default('1');
         $form->decimal('cdr', __('Cdr'))->default(0.000);
