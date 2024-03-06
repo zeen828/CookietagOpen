@@ -92,7 +92,7 @@ class BinanceCryptoTarget extends AdminController
         $form = new Form(new CryptoTarget());
 
         $form->text('title', __('Title'))->required();
-        $form->select('crypto', __('Crypto'))->options(['BTCUSDT' => 'BTCUSDT', 'ETHUSDT' => 'ETHUSDT', 'SOLUSDT' => 'SOLUSDT'])->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
+        $form->select('crypto', __('Crypto'))->options(['BTCUSDT' => 'BTCUSDT', 'ETHUSDT' => 'ETHUSDT', 'SOLUSDT' => 'SOLUSDT'])->required()->help('先隨便填一個，目前只要時間區段交易對改幣安api抓全部＃這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
         // $form->text('crypto', __('Crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
         $form->number('quantity', __('Quantity'))->default('1')->help('help...');
         $form->time('target_start_time', __('Target start time'))->default(date('H:i:s'));

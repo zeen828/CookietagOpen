@@ -33,34 +33,122 @@ class CryptoBinanceJustinRoute extends Command
      */
     public function handle(): void
     {
-        $this->info($this->description . '：開始');
+        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $this->description . '：開始');
 
         $now = Carbon::now()->tz('Asia/Taipei');
         $time = $now->format('H:i:s');
         $this->info($now);
         $this->info($time);
 
-        // 取得目標貨幣
+        // 取得目標排程任務(原本是這指定貨幣，改api跑全部這邊就忽略貨幣只看時間段)
         $records = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
         // print_r($records);
         if ($records->isNotEmpty()) {
-            echo '有資料';
+            $this->info('[UTC:' . date('Y-m-d H:i:s') . ']TW:' . $time . '時間區是否有任務：有');
             // 老闆策略開始
             $justinRoute = new BinanceJustinRoute();
-            foreach ($records as $key=>$target) {
-                // print_r($target);
-                $justinRoute->setTargetId($target->id);
-                $justinRoute->setSymbol($target->crypto);
-                $year = $justinRoute->runYear();
-                print_r($year);
-                $day = $justinRoute->runDay();
-                print_r($day);
-                // $justinRoute->routeJustin();
-                print_r($justinRoute);
 
+            // 排程資料
+            // foreach ($records as $key=>$target) {
+                
+            //     // print_r($target);
+            //     $justinRoute->setTargetId($target->id);
+            //     $justinRoute->setSymbol($target->crypto);
+            //     $justinRoute->setQuantity($target->quantity);
+
+            //     $day = $justinRoute->runDay();
+            //     print_r($day);
+
+            //     $year = $justinRoute->runYear();
+            //     print_r($year);
+
+            //     $justin = $justinRoute->runJustin();
+            //     var_dump($justin);
+
+            //     $justinRoute->routeJustin();
+            //     var_dump($justinRoute);
+
+            // }
+
+            // 取得目標排程任務第一筆
+            $cron_data = $records->first();
+            // print_r($cron_data);
+            $start_at = Carbon::parse($cron_data->start_time)->copy();
+            // $this->info($start_at);
+            $end_at = Carbon::parse($cron_data->end_time)->copy();
+            // $this->info($end_at);
+
+            // 幣安Api查詢U本位交易對
+            $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始抓幣安U本位交易對資料');
+            $UsdtPairs = $justinRoute->runUSDT();
+            if (count($UsdtPairs) >= 1) {
+                foreach ($UsdtPairs as $key=>$UsdtUsdtPair) {
+                    // print_r($UsdtUsdtPair);
+
+                    // 已有購買查詢
+                    $logExecuted = CryptoTargetLog::where('crypto', '=', $UsdtUsdtPair)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
+                    // $logExecuted = CryptoTargetLog::where('crypto', '=', $UsdtUsdtPair)->whereBetween('created_at', [$start_at, $end_at])->exists();
+                    if ( $logExecuted ) {
+                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $UsdtUsdtPair . '：此幣種已經買入');
+                        continue;
+                    }
+
+                    // 初始化薪資資料
+                    $data = [
+                        'target_id' => $cron_data->id,
+                        'crypto' => $UsdtUsdtPair,
+                        'quantity' => $cron_data->quantity,
+                    ];
+
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $UsdtUsdtPair . '」：24H資料收集');
+                    $justinRoute->setSymbol($UsdtUsdtPair);
+                    $day = $justinRoute->runDay();
+                    // print_r($day);
+                    if (empty($day['cdr']) || $day['cdr'] < 40) {
+                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $UsdtUsdtPair . '」：CDR不符合');
+                        continue;
+                    }
+                    $data['cdr'] = $day['cdr'];
+                    $data['price'] = $day['price'];
+                    $data['day_high'] = $day['day_high'];
+                    $data['day_low'] = $day['day_low'];
+
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $UsdtUsdtPair . '」：近一年資料收集');
+                    $year = $justinRoute->runYear();
+                    // print_r($year);
+                    $data['year_high'] = $year['year_high'];
+                    $data['year_low'] = $year['year_low'];
+
+    
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $UsdtUsdtPair . '」：策略判斷');
+                    $justin = $justinRoute->runJustin();
+                    // var_dump($justin);
+                    $data['one_val'] = $justin['one_val'];
+                    $data['one_term'] = $justin['one_term'];
+                    $data['two_val'] = $justin['two_val'];
+                    $data['two_term'] = $justin['two_term'];
+                    $data['three_val'] = $justin['three_val'];
+                    $data['three_term'] = $justin['three_term'];
+
+                    // 先寫log紀錄，執行裹成後續回寫
+                    $TargetLog = CryptoTargetLog::create($data);
+
+                    // 策略檢查，通過就發送合約
+                    if ($justin['one_term'] && $justin['two_term'] && $justin['three_term']) {
+                        echo '符合';
+                        $api = $justinRoute->tidyOrderApiData();
+                        print_r($api);
+                    } else {
+                        echo '不符合';
+                        $api = $justinRoute->tidyOrderApiData();
+                        print_r($api);
+                    }
+                }
             }
+        } else {
+            $this->info('[UTC:' . date('Y-m-d H:i:s') . ']TW:' . $time . '時間區是否有任務：無');
         }
 
-        $this->info($this->description . '：結束');
+        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $this->description . '：結束');
     }
 }

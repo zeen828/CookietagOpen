@@ -38,7 +38,7 @@ return new class extends Migration
             Schema::create('crypto_target', function (Blueprint $table) {
                 $table->id();
                 $table->string('title', 255)->comment('標題');
-                $table->string('crypto', 10)->comment('交易對(貨幣代號)');
+                $table->string('crypto', 20)->comment('交易對(貨幣代號)');
                 $table->integer('quantity')->default(0)->comment('購買數量');
                 $table->time('target_start_time')->nullable()->comment('目標開始時間');
                 $table->time('target_end_time')->nullable()->comment('目標結束時間');
@@ -59,19 +59,19 @@ return new class extends Migration
             Schema::create('crypto_target_log', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('target_id')->comment('目標ID');
-                $table->string('crypto', 10)->comment('交易對(貨幣代號)');
+                $table->string('crypto', 20)->comment('交易對(貨幣代號)');
                 $table->integer('quantity')->default(0)->comment('購買數量');
-                $table->float('cdr', 3, 3)->default(0)->comment('現階段漲幅CDR');
-                $table->float('price', 8, 8)->default(0)->comment('當下價錢');
-                $table->float('day_high', 8, 8)->default(0)->comment('日最高');
-                $table->float('day_low', 8, 8)->default(0)->comment('日最低');
-                $table->float('year_high', 8, 8)->default(0)->comment('年最高');
-                $table->float('year_low', 8, 8)->default(0)->comment('年最低');
-                $table->float('one_val', 8, 8)->default(0)->comment('條件一運算');
+                $table->float('cdr')->default(0)->comment('現階段漲幅CDR');
+                $table->float('price')->default(0)->comment('當下價錢');
+                $table->float('day_high')->default(0)->comment('日最高');
+                $table->float('day_low')->default(0)->comment('日最低');
+                $table->float('year_high')->default(0)->comment('年最高');
+                $table->float('year_low')->default(0)->comment('年最低');
+                $table->float('one_val')->default(0)->comment('條件一運算');
                 $table->boolean('one_term')->default(false)->comment('條件一');
-                $table->float('two_val', 8, 8)->default(0)->comment('條件二運算');
+                $table->float('two_val')->default(0)->comment('條件二運算');
                 $table->boolean('two_term')->default(false)->comment('條件二');
-                $table->float('three_val', 8, 8)->default(0)->comment('條件三運算');
+                $table->float('three_val')->default(0)->comment('條件三運算');
                 $table->boolean('three_term')->default(false)->comment('條件三');
                 $table->boolean('contract')->default(false)->comment('購買合約');
                 $table->text('api_data')->nullable()->comment('API資料');

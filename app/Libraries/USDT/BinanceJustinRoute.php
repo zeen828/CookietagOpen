@@ -18,7 +18,7 @@ class BinanceJustinRoute
      * 
      * @var array
      */
-    protected $Conf;
+    protected $Conf = [];
 
     /**
      * 幣安Api網址
@@ -30,7 +30,7 @@ class BinanceJustinRoute
     /**
      * 目標ID
      * 
-     * @var string
+     * @var int
      */
     protected $TargetId;
 
@@ -41,6 +41,13 @@ class BinanceJustinRoute
      */
     protected $Symbol = 'BTCUSDT';
 
+    /**
+     * 交易單位
+     * 
+     * @var int
+     */
+    protected $Quantity = 1;
+
     protected $CDR = 0;
     protected $Price = 0;
     protected $DayHigh = 0;
@@ -48,14 +55,28 @@ class BinanceJustinRoute
     protected $YearHigh = 0;
     protected $YearLow = 99999999.9;
 
-    protected $one_val = 0;
-    protected $one_term = false;
-    protected $two_val = 0;
-    protected $two_term = false;
-    protected $three_val = 0;
-    protected $three_term = false;
+    protected $OneVal = 0;
+    protected $OneTerm = false;
+    protected $TwoVal = 0;
+    protected $TwoTerm = false;
+    protected $ThreeVal = 0;
+    protected $ThreeTerm = false;
     
-    protected $contract = false;// 購買合約
+    protected $Contract = false;// 購買合約
+
+    /**
+     * Api傳遞資料
+     * 
+     * @var array
+     */
+    protected $ApiData = [];
+
+    /**
+     * Api回傳資料
+     * 
+     * @var array
+     */
+    protected $ApiResponse = [];
 
     public function __construct()
     {
@@ -77,42 +98,32 @@ class BinanceJustinRoute
         $this->Symbol = $symbol;
     }
 
-    // 1.取得交易對
-    public function getData()
+    public function setQuantity($quantity)
     {
-        return true;
+        $this->Quantity = $quantity;
     }
 
-    // 2.交易對年最高最低
-    public function runYear()
+    /**
+     * 特殊處理，獲取所有交易對做比對
+     */
+    public function runUSDT()
     {
-        // https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=3m&limit=4
+        // https://api.binance.com/api/v3/exchangeInfo
         $client = new Client(['base_uri' => $this->BaseUri]);
-        $response = $client->request('GET', '/api/v3/klines', [
-            'query' => [
-                'symbol' => $this->Symbol,
-                'interval' => '3m',
-                'limit' => 4,
-            ]
-        ]);
-
+        $response = $client->request('GET', '/api/v3/exchangeInfo');
+    
         $data = json_decode($response->getBody()->getContents(), true);
+        // print_r($data);
 
-        foreach ($data as $kLine) {
-            if( $this->YearHigh < $kLine[2] )
-                $this->YearHigh = $kLine[2];// 高點
-            if( $this->YearLow > $kLine[3] )
-                $this->YearLow = $kLine[3];// 低點
-        }
+        $usdtPairs = collect($data['symbols'])->where('quoteAsset', 'USDT')->pluck('symbol')->all();
+        // print_r($usdtPairs);
 
-        // return true;
-        return [
-            'year_high' => $this->YearHigh,
-            'year_low' => $this->YearLow,
-        ];
+        return $usdtPairs;
     }
 
-    // 3.交易對日最高最低
+    /**
+     * 獲取的24H的資料
+     */
     public function runDay()
     {
         // https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT
@@ -140,34 +151,118 @@ class BinanceJustinRoute
         ];
     }
 
-    // 4.條件是否滿足
-    public function routeJustin()
+    /**
+     * 獲取年份資料
+     */
+    public function runYear()
     {
-        // 條件一：CDR(現階段漲幅)>40%
-        if( $this->CDR > 40 )
-            $one = true;
-        else
-            $one = false;
+        // https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=3m&limit=4
+        // *想用1個月的去跑但是1M會被誤會成1分鐘1m，只能用天或周去處理
+        // https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1d&limit=365
+        // https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1w&limit=52
+        $client = new Client(['base_uri' => $this->BaseUri]);
+        $response = $client->request('GET', '/api/v3/klines', [
+            'query' => [
+                'symbol' => $this->Symbol,
+                // 天
+                // 'interval' => '1d',
+                // 'limit' => 365,
+                // 週
+                'interval' => '1w',
+                'limit' => 52,
+                // 月
+                // 'interval' => '1M',
+                // 'limit' => 4,
+            ]
+        ]);
 
-        // 條件二：DH(24小時最大值)/ DL(24小時最小值)>50%
-        if( ($this->DayHigh / $this->DayLow) > 50 )
-            $two = true;
-        else
-            $two = false;
-        
-        // 條件三：YH(一年內最大值)/ CN(現階段數值)> 90%
-        if( ($this->YearHigh / $this->Price) > 90 )
-            $three = true;
-        else
-            $three = false;
-        
-        if( $one == true && $two == true && $three == true )
-            return true;
-        else
-            return false;
+        $data = json_decode($response->getBody()->getContents(), true);
+
+        foreach ($data as $kLine) {
+            if( $this->YearHigh < $kLine[2] )
+                $this->YearHigh = $kLine[2];// 高點
+            if( $this->YearLow > $kLine[3] )
+                $this->YearLow = $kLine[3];// 低點
+        }
+
+        // return true;
+        return [
+            'year_high' => $this->YearHigh,
+            'year_low' => $this->YearLow,
+        ];
     }
 
     /**
-     * 合約購買
+     * Justin策略資料運算
      */
+    public function runJustin()
+    {
+        // 條件一：CDR(現階段漲幅)>40%
+        $this->OneVal = $this->CDR;
+        $this->OneTerm = $this->OneVal > 40;
+
+        // 條件二：DH(24小時最大值)/ DL(24小時最小值)>50%
+        $this->TwoVal = ( ($this->DayHigh / $this->DayLow) -1 ) * 100;
+        $this->TwoTerm = $this->TwoVal > 50;
+
+        // 條件三：YH(一年內最大值)/ CN(現階段數值)> 90%
+        $this->ThreeVal = ( ($this->YearHigh / $this->Price) -1 ) * 100;
+        $this->ThreeTerm = $this->ThreeVal > 90;
+
+        return [
+            'one_val' => $this->OneVal,
+            'one_term' => $this->OneTerm,
+            'two_val' => $this->TwoVal,
+            'two_term' => $this->TwoTerm,
+            'three_val' => $this->ThreeVal,
+            'three_term' => $this->ThreeTerm,
+        ];
+    }
+
+    /**
+     * Justin策略邏輯判定
+     */
+    public function routeJustin()
+    {
+        if ( $this->OneTerm && $this->TwoTerm && $this->ThreeTerm ) {
+            echo '可以購買合約';
+            $this->Contract = true;
+        } else {
+            echo '不用購買合約';
+            $this->Contract = false;
+        }
+
+        return [
+            'contract' => $this->Contract,
+        ];
+    }
+
+    /**
+     * 整理合約api用資料
+     */
+    public function tidyOrderApiData() {
+        $this->ApiData = [
+            'symbol' => $this->Symbol,      // 交易對：幣種
+            'side' => 'SELL',               // BUY：多，SELL：空
+            'type' => 'LIMIT',              // LIMIT：限價，MARKET：市價
+            'timeInForce' => 'GTC',         //
+            'quantity' => $this->Quantity,  // 訂單數
+            'price' => $this->Price,        // 訂單價格
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return [
+            'api_data' => $this->ApiData,
+        ];
+    }
+
+    /**
+     * 發送幣安合約Api
+     */
+    public function sendBinanceOrderApi() {
+
+        return [
+            'api_response' => $this->ApiResponse,
+        ];
+    }
 }
