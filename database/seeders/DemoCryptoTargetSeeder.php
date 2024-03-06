@@ -85,7 +85,7 @@ class DemoCryptoTargetSeeder extends Seeder
                 'minutes_before' => '0',
                 'start_time' => '08:00:00',
                 'end_time' => '21:00:00',
-                'status' => true,
+                'status' => false,
             ],
         ]);
     }
