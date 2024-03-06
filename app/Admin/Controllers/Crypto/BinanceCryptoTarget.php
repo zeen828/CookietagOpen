@@ -31,6 +31,7 @@ class BinanceCryptoTarget extends AdminController
         $grid->column('id', __('Id'));
         $grid->column('title', __('Title'));
         $grid->column('crypto', __('Crypto'));
+        $grid->column('quantity', __('Quantity'));
         $grid->column('target_start_time', __('Target start time'))->display(function () {
             $taipeiTime = Carbon::parse($this->target_start_time, 'Asia/Taipei')->tz('Asia/Taipei');
             $dubaiTime = Carbon::parse($this->target_start_time, 'Asia/Taipei')->tz('Asia/Dubai');
@@ -46,7 +47,7 @@ class BinanceCryptoTarget extends AdminController
         $grid->column('minutes_before', __('Minutes before'));
         $grid->column('start_time', __('Start time'));
         $grid->column('end_time', __('End time'));
-        $grid->column('status', __('Status'));
+        $grid->column('status', __('Status'))->bool();
         $grid->column('created_at', __('Created at'));
         $grid->column('updated_at', __('Updated at'));
         $grid->column('deleted_at', __('Deleted at'));
@@ -67,6 +68,7 @@ class BinanceCryptoTarget extends AdminController
         $show->field('id', __('Id'));
         $show->field('title', __('Title'));
         $show->field('crypto', __('Crypto'));
+        $show->field('quantity', __('Quantity'));
         $show->field('target_start_time', __('Target start time'));
         $show->field('target_end_time', __('Target end time'));
         $show->field('minutes_before', __('Minutes before'));
@@ -92,6 +94,7 @@ class BinanceCryptoTarget extends AdminController
         $form->text('title', __('Title'))->required();
         $form->select('crypto', __('Crypto'))->options(['BTCUSDT' => 'BTCUSDT', 'ETHUSDT' => 'ETHUSDT', 'SOLUSDT' => 'SOLUSDT'])->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
         // $form->text('crypto', __('Crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
+        $form->number('quantity', __('Quantity'))->default('1')->help('help...');
         $form->time('target_start_time', __('Target start time'))->default(date('H:i:s'));
         $form->time('target_end_time', __('Target end time'))->default(date('H:i:s'));
         $form->number('minutes_before', __('Minutes before'))->default('0')->help('help...');

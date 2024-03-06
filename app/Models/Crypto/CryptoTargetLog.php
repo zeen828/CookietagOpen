@@ -24,6 +24,7 @@ class CryptoTargetLog extends Model
     protected $fillable = [
         'target_id',
         'crypto',
+        'quantity',
         'cdr',
         'price',
         'day_high',
@@ -37,6 +38,8 @@ class CryptoTargetLog extends Model
         'three_val',
         'three_term',
         'contract',
+        'api_data',
+        'api_response',
     ];
 
     /**

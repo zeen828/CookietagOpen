@@ -34,6 +34,7 @@ class DemoCryptoTargetSeeder extends Seeder
             [
                 'title' => 'SOL第一次',
                 'crypto' => 'SOLUSDT',
+                'quantity' => 1,
                 'target_start_time' => '23:00:00',
                 'target_end_time' => '23:30:00',
                 'minutes_before' => '180',
@@ -44,6 +45,7 @@ class DemoCryptoTargetSeeder extends Seeder
             [
                 'title' => 'SOL第二次',
                 'crypto' => 'SOLUSDT',
+                'quantity' => 1,
                 'target_start_time' => '04:00:00',
                 'target_end_time' => '04:30:00',
                 'minutes_before' => '0',
@@ -54,6 +56,7 @@ class DemoCryptoTargetSeeder extends Seeder
             [
                 'title' => 'SOL第三次',
                 'crypto' => 'SOLUSDT',
+                'quantity' => 1,
                 'target_start_time' => '02:45:00',
                 'target_end_time' => '03:15:00',
                 'minutes_before' => '240',
@@ -64,6 +67,7 @@ class DemoCryptoTargetSeeder extends Seeder
             [
                 'title' => 'SOL第四次',
                 'crypto' => 'SOLUSDT',
+                'quantity' => 1,
                 'target_start_time' => '05:45:00',
                 'target_end_time' => '06:15:00',
                 'minutes_before' => '120',
@@ -75,6 +79,7 @@ class DemoCryptoTargetSeeder extends Seeder
             [
                 'title' => 'SOL開發用時間比較遠',
                 'crypto' => 'SOLUSDT',
+                'quantity' => 1,
                 'target_start_time' => '08:00:00',
                 'target_end_time' => '21:00:00',
                 'minutes_before' => '0',

@@ -27,6 +27,7 @@ class CryptoTarget extends Model
     protected $fillable = [
         'title',
         'crypto',
+        'quantity',
         'target_start_time',
         'target_end_time',
         'minutes_before',

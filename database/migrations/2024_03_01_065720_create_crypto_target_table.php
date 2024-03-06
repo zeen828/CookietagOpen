@@ -39,6 +39,7 @@ return new class extends Migration
                 $table->id();
                 $table->string('title', 255)->comment('標題');
                 $table->string('crypto', 10)->comment('交易對(貨幣代號)');
+                $table->integer('quantity')->default(0)->comment('購買數量');
                 $table->time('target_start_time')->nullable()->comment('目標開始時間');
                 $table->time('target_end_time')->nullable()->comment('目標結束時間');
                 $table->integer('minutes_before')->default(0)->comment('提前執行分鐘');
@@ -47,6 +48,8 @@ return new class extends Migration
                 $table->boolean('status')->default(false)->comment('狀態');
                 $table->timestamps();
                 $table->softDeletes();
+                // 索引
+                $table->index(['start_time', 'end_time', 'status', 'deleted_at'], 'cron_index');
             });
             DB::statement("ALTER TABLE `crypto_target` comment '加密貨幣-排程運作目標設定'");
         }
@@ -57,6 +60,7 @@ return new class extends Migration
                 $table->id();
                 $table->unsignedBigInteger('target_id')->comment('目標ID');
                 $table->string('crypto', 10)->comment('交易對(貨幣代號)');
+                $table->integer('quantity')->default(0)->comment('購買數量');
                 $table->float('cdr', 3, 3)->default(0)->comment('現階段漲幅CDR');
                 $table->float('price', 8, 8)->default(0)->comment('當下價錢');
                 $table->float('day_high', 8, 8)->default(0)->comment('日最高');
@@ -70,7 +74,11 @@ return new class extends Migration
                 $table->float('three_val', 8, 8)->default(0)->comment('條件三運算');
                 $table->boolean('three_term')->default(false)->comment('條件三');
                 $table->boolean('contract')->default(false)->comment('購買合約');
+                $table->text('api_data')->nullable()->comment('API資料');
+                $table->text('api_response')->nullable()->comment('API回應');
                 $table->timestamps();
+                // 索引
+                $table->index(['one_term', 'two_term', 'three_term', 'contract'], 'query_index');
             });
             DB::statement("ALTER TABLE `crypto_target_log` comment '加密貨幣-排程紀錄'");
         }
