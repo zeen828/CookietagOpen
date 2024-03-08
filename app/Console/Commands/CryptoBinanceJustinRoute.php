@@ -10,6 +10,7 @@ use App\Models\Crypto\CryptoTargetLog;
 use Carbon\Carbon;
 // 自訂幣安api
 use App\Libraries\USDT\BinanceJustinRoute;
+use App\Libraries\USDT\BinanceApiOrder;
 
 class CryptoBinanceJustinRoute extends Command
 {
@@ -47,6 +48,7 @@ class CryptoBinanceJustinRoute extends Command
             $this->info('[UTC:' . date('Y-m-d H:i:s') . ']TW:' . $time . '時間區是否有任務：有');
             // 老闆策略開始
             $justinRoute = new BinanceJustinRoute();
+            $binance = new BinanceApiOrder();
 
             // 排程資料
             // foreach ($records as $key=>$target) {
@@ -135,10 +137,46 @@ class CryptoBinanceJustinRoute extends Command
                         echo '符合';
                         $api = $justinRoute->tidyOrderApiData();
                         print_r($api);
+                        // (
+                        //     [api_data] => Array
+                        //         (
+                        //             [symbol] => RUNEUSDT
+                        //             [side] => SELL
+                        //             [type] => LIMIT
+                        //             [timeInForce] => GTC
+                        //             [quantity] => 1
+                        //             [price] => 7.92700000
+                        //             [timestamp] => 1709887559189
+                        //         )
+                        
+                        //     [minQty] => 0.10000000
+                        // )
+                        // exit();
+
+                        $binance->setSymbol($api['api_data']['symbol']);
+                        $binance->setSide($api['api_data']['side']);
+                        $binance->setQuantity($api['api_data']['quantity']);
+                        $binance->setPrice($api['api_data']['price']);
+
+                        $api_data = $binance->tidyMarketOrderApiData();
+
+
+                        $api_res = $binance->sendOrderData();
+                        $TargetLog->api_data = $api_data;
+                        if ( isset($api_res['orderId']) && !empty($api_res['orderId']) ) {
+                            $orderId = $api_res['orderId'];
+                            $TargetLog->contract = true;
+                            $TargetLog->api_response = $api_data;
+
+                            $api_res = $binance->sendOrderStopPrice($orderId);
+                            $api_res = $binance->sendOrderProfitPrice($orderId);
+                        }
+
+                        $TargetLog->save();
                     } else {
                         echo '不符合';
-                        $api = $justinRoute->tidyOrderApiData();
-                        print_r($api);
+                        // $api = $justinRoute->tidyOrderApiData();
+                        // print_r($api);
                     }
                 }
             }
