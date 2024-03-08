@@ -50,24 +50,18 @@ class CryptoBinanceJustinRoute extends Command
 
             // 排程資料
             // foreach ($records as $key=>$target) {
-                
             //     // print_r($target);
             //     $justinRoute->setTargetId($target->id);
             //     $justinRoute->setSymbol($target->crypto);
             //     $justinRoute->setQuantity($target->quantity);
-
             //     $day = $justinRoute->runDay();
             //     print_r($day);
-
             //     $year = $justinRoute->runYear();
             //     print_r($year);
-
             //     $justin = $justinRoute->runJustin();
             //     var_dump($justin);
-
             //     $justinRoute->routeJustin();
             //     var_dump($justinRoute);
-
             // }
 
             // 取得目標排程任務第一筆
@@ -80,32 +74,36 @@ class CryptoBinanceJustinRoute extends Command
 
             // 幣安Api查詢U本位交易對
             $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始抓幣安U本位交易對資料');
-            $UsdtPairs = $justinRoute->runUSDT();
+            $UsdtPairs = $justinRoute->getApiUsdtInfo();
+            // print_r($UsdtPairs);
+            // exit();
             if (count($UsdtPairs) >= 1) {
-                foreach ($UsdtPairs as $key=>$UsdtUsdtPair) {
-                    // print_r($UsdtUsdtPair);
+                foreach ($UsdtPairs as $key=>$UsdtPair) {
+                    // print_r($UsdtPair);
+                    $symbol = $UsdtPair['symbol'];
 
                     // 已有購買查詢
-                    $logExecuted = CryptoTargetLog::where('crypto', '=', $UsdtUsdtPair)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
-                    // $logExecuted = CryptoTargetLog::where('crypto', '=', $UsdtUsdtPair)->whereBetween('created_at', [$start_at, $end_at])->exists();
+                    $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
+                    // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->whereBetween('created_at', [$start_at, $end_at])->exists();
                     if ( $logExecuted ) {
-                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $UsdtUsdtPair . '：此幣種已經買入');
+                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $symbol . '：此幣種已經買入');
                         continue;
                     }
 
                     // 初始化薪資資料
                     $data = [
                         'target_id' => $cron_data->id,
-                        'crypto' => $UsdtUsdtPair,
+                        'crypto' => $symbol,
                         'quantity' => $cron_data->quantity,
                     ];
 
-                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $UsdtUsdtPair . '」：24H資料收集');
-                    $justinRoute->setSymbol($UsdtUsdtPair);
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：24H資料收集');
+                    $justinRoute->setSymbol($symbol);
+                    $justinRoute->setMinQty($UsdtPair['minQty']);
                     $day = $justinRoute->runDay();
                     // print_r($day);
                     if (empty($day['cdr']) || $day['cdr'] < 40) {
-                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $UsdtUsdtPair . '」：CDR不符合');
+                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：CDR不符合');
                         continue;
                     }
                     $data['cdr'] = $day['cdr'];
@@ -113,14 +111,13 @@ class CryptoBinanceJustinRoute extends Command
                     $data['day_high'] = $day['day_high'];
                     $data['day_low'] = $day['day_low'];
 
-                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $UsdtUsdtPair . '」：近一年資料收集');
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：近一年資料收集');
                     $year = $justinRoute->runYear();
                     // print_r($year);
                     $data['year_high'] = $year['year_high'];
                     $data['year_low'] = $year['year_low'];
 
-    
-                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $UsdtUsdtPair . '」：策略判斷');
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：策略判斷');
                     $justin = $justinRoute->runJustin();
                     // var_dump($justin);
                     $data['one_val'] = $justin['one_val'];

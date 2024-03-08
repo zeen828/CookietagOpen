@@ -5,7 +5,8 @@ namespace App\Libraries\USDT;
 // 紙飛機
 use NotificationChannels\Telegram\TelegramMessage;
 // Redis
-use Illuminate\Support\Facades\Redis;
+// use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Facades\Cache;
 // http
 use GuzzleHttp\Client;
 // 時間
@@ -28,6 +29,13 @@ class BinanceJustinRoute
     protected $BaseUri = 'https://api.binance.com';
 
     /**
+     * GuzzleHttp用戶端
+     * 
+     * @var Object
+     */
+    protected $Client;
+
+    /**
      * 目標ID
      * 
      * @var int
@@ -47,6 +55,8 @@ class BinanceJustinRoute
      * @var int
      */
     protected $Quantity = 1;
+
+    protected $MinQty = 0;
 
     protected $CDR = 0;
     protected $Price = 0;
@@ -81,11 +91,13 @@ class BinanceJustinRoute
     public function __construct()
     {
         // $this->conf = config('binance');
+        $this->Client = new Client(['base_uri' => $this->BaseUri]);
     }
 
-    public function setBinanceBaseUri($baseUri)
+    public function setBinanceBaseUri($base_uri)
     {
-        $this->BaseUri = $baseUri;
+        $this->BaseUri = $base_uri;
+        $this->Client = new Client(['base_uri' => $this->BaseUri]);
     }
 
     public function setTargetId($target_id)
@@ -103,22 +115,63 @@ class BinanceJustinRoute
         $this->Quantity = $quantity;
     }
 
+    public function setMinQty($min_qty)
+    {
+        $this->MinQty = $min_qty;
+    }
+
     /**
-     * 特殊處理，獲取所有交易對做比對
+     * 特殊處理，獲取所有交易對資訊
      */
-    public function runUSDT()
+    public function getApiUsdtInfo()
     {
         // https://api.binance.com/api/v3/exchangeInfo
-        $client = new Client(['base_uri' => $this->BaseUri]);
-        $response = $client->request('GET', '/api/v3/exchangeInfo');
+        // $client = new Client(['base_uri' => $this->BaseUri]);
+
+        $redis_key = 'binance_exchange_info';
+        Cache::pull($redis_key);// 清除
+        if (Cache::has($redis_key)) {
+            // echo '取緩存';
+            $binanceData = Cache::get($redis_key);
+        } else {
+            // echo '取Api';
+            // 串幣安Api
+            $response = $this->Client->request('GET', '/api/v3/exchangeInfo');
+
+            $data = json_decode($response->getBody()->getContents(), true);
+            // print_r($data);
+
+            // $usdtPairs = collect($data['symbols'])->where('quoteAsset', 'USDT')->pluck('symbol')->all();
+            // print_r($usdtPairs);
+
+            $usdtPairs = [];
+            foreach ($data['symbols'] as $symbol) {
+                // 只收集USDT相關的，並且有在交易的
+                // if ( $symbol['symbol'] == 'SOLUSDT' ) {
+                    // print_r($symbol);
+                    // exit();
+                if ( $symbol['quoteAsset'] == 'USDT' && $symbol['status'] == 'TRADING' ) {
+                    $tmp = [
+                        'symbol' => $symbol['symbol'],
+                        'minQty' => 1,
+                    ];
+                    // 收集幣安最小單位資料
+                    foreach ($symbol['filters'] as $filter) {
+                        if ($filter['filterType'] === 'LOT_SIZE') {
+                            $tmp['minQty'] = $filter['minQty'];
+                            continue;
+                        }
+                    }
+                    $usdtPairs[] = $tmp;
+                }
+            }
+            // print_r($usdtPairs);
     
-        $data = json_decode($response->getBody()->getContents(), true);
-        // print_r($data);
+            Cache::put($redis_key, $usdtPairs, 60 * 60);// 更新緩存一小時
+            $binanceData = $usdtPairs;
+        }
 
-        $usdtPairs = collect($data['symbols'])->where('quoteAsset', 'USDT')->pluck('symbol')->all();
-        // print_r($usdtPairs);
-
-        return $usdtPairs;
+        return $binanceData;
     }
 
     /**
@@ -127,8 +180,8 @@ class BinanceJustinRoute
     public function runDay()
     {
         // https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT
-        $client = new Client(['base_uri' => $this->BaseUri]);
-        $response = $client->request('GET', '/api/v3/ticker/24hr', [
+        // $client = new Client(['base_uri' => $this->BaseUri]);
+        $response = $this->Client->request('GET', '/api/v3/ticker/24hr', [
             'query' => [
                 'symbol' => $this->Symbol,
             ],
@@ -160,8 +213,8 @@ class BinanceJustinRoute
         // *想用1個月的去跑但是1M會被誤會成1分鐘1m，只能用天或周去處理
         // https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1d&limit=365
         // https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1w&limit=52
-        $client = new Client(['base_uri' => $this->BaseUri]);
-        $response = $client->request('GET', '/api/v3/klines', [
+        // $client = new Client(['base_uri' => $this->BaseUri]);
+        $response = $this->Client->request('GET', '/api/v3/klines', [
             'query' => [
                 'symbol' => $this->Symbol,
                 // 天
@@ -253,6 +306,7 @@ class BinanceJustinRoute
 
         return [
             'api_data' => $this->ApiData,
+            'minQty' => $this->MinQty,
         ];
     }
 

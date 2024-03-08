@@ -401,11 +401,16 @@ class TestController extends Controller
         $data = [];
         
         $justinRoute = new BinanceJustinRoute();
+        // print_r($justinRoute);
 
-        $justinRoute->setSymbol('');
-        $justinRoute->runYear();
-        $justinRoute->runDay();
-        $justinRoute->routeJustin();
+        // [symbol] => SOLUSDT
+        // [minQty] => 0.01000000
+        $justinRoute->setSymbol('SOLUSDT');
+        $day = $justinRoute->runDay();
+        // print_r($day);
+        // $justinRoute->runYear();
+        
+        // $justinRoute->routeJustin();
 
         return response()->json($data);
     }
@@ -418,10 +423,181 @@ class TestController extends Controller
         $data = [];
         
         $binance = new BinanceApiOrder();
+        // print_r($binance);
 
-        print_r($binance);
+        // Array
+        // (
+        //     [symbol] => SOLUSDT
+        //     [status] => TRADING
+        //     [baseAsset] => SOL
+        //     [baseAssetPrecision] => 8
+        //     [quoteAsset] => USDT
+        //     [quotePrecision] => 8
+        //     [quoteAssetPrecision] => 8
+        //     [baseCommissionPrecision] => 8
+        //     [quoteCommissionPrecision] => 8
+        //     [orderTypes] => Array
+        //         (
+        //             [0] => LIMIT
+        //             [1] => LIMIT_MAKER
+        //             [2] => MARKET
+        //             [3] => STOP_LOSS_LIMIT
+        //             [4] => TAKE_PROFIT_LIMIT
+        //         )
+        
+        //     [icebergAllowed] => 1
+        //     [ocoAllowed] => 1
+        //     [quoteOrderQtyMarketAllowed] => 1
+        //     [allowTrailingStop] => 1
+        //     [cancelReplaceAllowed] => 1
+        //     [isSpotTradingAllowed] => 1
+        //     [isMarginTradingAllowed] => 1
+        //     [filters] => Array
+        //         (
+        //             [0] => Array
+        //                 (
+        //                     [filterType] => PRICE_FILTER
+        //                     [minPrice] => 0.01000000
+        //                     [maxPrice] => 10000.00000000
+        //                     [tickSize] => 0.01000000
+        //                 )
+        
+        //             [1] => Array
+        //                 (
+        //                     [filterType] => LOT_SIZE
+        //                     [minQty] => 0.01000000
+        //                     [maxQty] => 90000.00000000
+        //                     [stepSize] => 0.01000000
+        //                 )
+        
+        //             [2] => Array
+        //                 (
+        //                     [filterType] => ICEBERG_PARTS
+        //                     [limit] => 10
+        //                 )
+        
+        //             [3] => Array
+        //                 (
+        //                     [filterType] => MARKET_LOT_SIZE
+        //                     [minQty] => 0.00000000
+        //                     [maxQty] => 73151.04832635
+        //                     [stepSize] => 0.00000000
+        //                 )
+        
+        //             [4] => Array
+        //                 (
+        //                     [filterType] => TRAILING_DELTA
+        //                     [minTrailingAboveDelta] => 10
+        //                     [maxTrailingAboveDelta] => 2000
+        //                     [minTrailingBelowDelta] => 10
+        //                     [maxTrailingBelowDelta] => 2000
+        //                 )
+        
+        //             [5] => Array
+        //                 (
+        //                     [filterType] => PERCENT_PRICE_BY_SIDE
+        //                     [bidMultiplierUp] => 5
+        //                     [bidMultiplierDown] => 0.2
+        //                     [askMultiplierUp] => 5
+        //                     [askMultiplierDown] => 0.2
+        //                     [avgPriceMins] => 5
+        //                 )
+        
+        //             [6] => Array
+        //                 (
+        //                     [filterType] => NOTIONAL
+        //                     [minNotional] => 5.00000000
+        //                     [applyMinToMarket] => 1
+        //                     [maxNotional] => 9000000.00000000
+        //                     [applyMaxToMarket] => 
+        //                     [avgPriceMins] => 5
+        //                 )
+        
+        //             [7] => Array
+        //                 (
+        //                     [filterType] => MAX_NUM_ORDERS
+        //                     [maxNumOrders] => 200
+        //                 )
+        
+        //             [8] => Array
+        //                 (
+        //                     [filterType] => MAX_NUM_ALGO_ORDERS
+        //                     [maxNumAlgoOrders] => 5
+        //                 )
+        
+        //         )
+        
+        //     [permissions] => Array
+        //         (
+        //             [0] => SPOT
+        //             [1] => MARGIN
+        //             [2] => TRD_GRP_004
+        //             [3] => TRD_GRP_005
+        //             [4] => TRD_GRP_006
+        //             [5] => TRD_GRP_009
+        //             [6] => TRD_GRP_010
+        //             [7] => TRD_GRP_011
+        //             [8] => TRD_GRP_012
+        //             [9] => TRD_GRP_013
+        //             [10] => TRD_GRP_014
+        //             [11] => TRD_GRP_015
+        //             [12] => TRD_GRP_016
+        //             [13] => TRD_GRP_017
+        //             [14] => TRD_GRP_018
+        //             [15] => TRD_GRP_019
+        //             [16] => TRD_GRP_020
+        //             [17] => TRD_GRP_021
+        //             [18] => TRD_GRP_022
+        //             [19] => TRD_GRP_023
+        //             [20] => TRD_GRP_024
+        //             [21] => TRD_GRP_025
+        //         )
+        
+        //     [defaultSelfTradePreventionMode] => EXPIRE_MAKER
+        //     [allowedSelfTradePreventionModes] => Array
+        //         (
+        //             [0] => EXPIRE_TAKER
+        //             [1] => EXPIRE_MAKER
+        //             [2] => EXPIRE_BOTH
+        //         )
+        
+        // )
 
-        $data = $binance->postOrderTest();
+        // [symbol] => SOLUSDT
+        // [minQty] => 0.01000000
+        $binance->setSymbol('SOLUSDT');
+        $binance->setQuantity(1);
+
+        // $data = $binance->sendOrderBuy();
+
+        // {
+        //     "orderId":43081744858,
+        //     "symbol":"SOLUSDT",
+        //     "status":"NEW",
+        //     "clientOrderId":"SshYhHORQGbqRkZmAMbrOo",
+        //     "price":"0.0000",
+        //     "avgPrice":"0.00",
+        //     "origQty":"1",
+        //     "executedQty":"0",
+        //     "cumQty":"0",
+        //     "cumQuote":"0.0000",
+        //     "timeInForce":"GTC",
+        //     "type":"MARKET",
+        //     "reduceOnly":false,
+        //     "closePosition":false,
+        //     "side":"BUY",
+        //     "positionSide":"BOTH",
+        //     "stopPrice":"0.0000",
+        //     "workingType":"CONTRACT_PRICE",
+        //     "priceProtect":false,
+        //     "origType":"MARKET",
+        //     "priceMatch":"NONE",
+        //     "selfTradePreventionMode":"NONE",
+        //     "goodTillDate":0,
+        //     "updateTime":1709840126125
+        // }
+
+        // $data = $binance->sendOrderBuy();
 
         return response()->json($data);
     }
