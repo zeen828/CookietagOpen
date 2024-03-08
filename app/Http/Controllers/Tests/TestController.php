@@ -426,7 +426,7 @@ class TestController extends Controller
         $justinRoute = new BinanceJustinRoute();
         $justinRoute->setSymbol('SOLUSDT');
         $day = $justinRoute->runDay();
-        print_r($day);
+        // print_r($day);
         // exit();
 
         $binance = new BinanceApiOrder();
@@ -590,10 +590,10 @@ class TestController extends Controller
         // $api_res = $binance->sendOrderData();
         
 
-        $orderId = 43120606773;
+        // $orderId = 43120606773;
         // $api_res = $binance->sendOrderStopPrice($orderId);
-        $api_res = $binance->sendOrderProfitPrice($orderId);
-        print_r($api_res);
+        // $api_res = $binance->sendOrderProfitPrice($orderId);
+        // print_r($api_res);
 
         // $data = $binance->sendOrderBuy();
 
