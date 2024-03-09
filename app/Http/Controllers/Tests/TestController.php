@@ -11,6 +11,8 @@ use App\Models\Website\WebsiteCity;
 use App\Models\Website\WebsiteArea;
 use App\Models\Telegram\TelegramBot;
 use App\Models\Telegram\TelegramBotProcess;
+use App\Models\Crypto\CryptoTarget;
+use App\Models\Crypto\CryptoTargetLog;
 // 打外部API用
 use Illuminate\Support\Facades\Http;
 // 通知
@@ -400,15 +402,38 @@ class TestController extends Controller
     {
         $data = [];
         
-        $justinRoute = new BinanceJustinRoute();
+        $symbol = 'WLDUSDT';
+
+        $records = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
+        // print_r($records);
+        if ($records->isNotEmpty()) {
+
+            // 取得目標排程任務第一筆
+            $cron_data = $records->first();
+            // print_r($cron_data);
+            $start_at = Carbon::parse($cron_data->start_time)->copy();
+            var_dump($start_at);
+            // $this->info($start_at);
+            $end_at = Carbon::parse($cron_data->end_time)->copy();
+            var_dump($end_at);
+
+            $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
+            if ( $logExecuted ) {
+                echo '已有';
+            } else {
+                echo '沒有';
+            }
+        }
+
+        // $justinRoute = new BinanceJustinRoute();
         // print_r($justinRoute);
 
         // [symbol] => SOLUSDT
         // [minQty] => 0.01000000
-        $justinRoute->setSymbol('SOLUSDT');
-        $day = $justinRoute->runDay();
+        // $justinRoute->setSymbol('SOLUSDT');
+        // $day = $justinRoute->runDay();
         // print_r($day);
-        $data = $day;
+        // $data = $day;
         // $justinRoute->runYear();
         
         // $justinRoute->routeJustin();
