@@ -401,7 +401,10 @@ class TestController extends Controller
     public function TestBinanceJustinRoute(Request $request)
     {
         $data = [];
-        
+
+        $now = Carbon::now()->tz('Asia/Taipei');
+        $time = $now->format('H:i:s');
+        var_dump($time);
         $symbol = 'WLDUSDT';
 
         $records = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
