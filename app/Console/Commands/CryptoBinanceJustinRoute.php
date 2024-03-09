@@ -161,8 +161,10 @@ class CryptoBinanceJustinRoute extends Command
                         $binance->setPrice($api['api_data']['price']);
                         // 幣安合約Lib設定
                         $api_data = $binance->tidyMarketOrderApiData();
+                        // 全倉逐倉調整
+                        $api_res = $binance->sendMarginType();
                         // 桿倍數固定10X
-                        $api_res = $binance->sendLeverage(10);
+                        $api_res = $binance->sendLeverage();
 
                         // 正式打合約建立api
                         $api_res = $binance->sendOrderData();

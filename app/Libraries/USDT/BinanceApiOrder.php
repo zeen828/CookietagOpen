@@ -170,10 +170,38 @@ class BinanceApiOrder
         return $this->ApiData;
     }
 
+    public function sendMarginType($margin_type = 'ISOLATED')
+    {
+        $params = [
+            'symbol' => $this->Symbol,// 交易對：幣種
+            'margintype' => $margin_type,// 槓桿倍數
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        $query = http_build_query($params, '', '&');
+        $signature = hash_hmac('sha256', $query, $this->SecretKey);
+        $params['signature'] = $signature;
+
+        try {
+            $response = $this->Client->request('POST', '/fapi/v1/marginType', [
+                'headers' => [
+                    'X-MBX-APIKEY' => $this->ApiKey,
+                ],
+                'query' => $params,
+            ]);
+
+            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
+        } catch (GuzzleException $e) {
+            $this->ApiResponse = json_decode($e->getMessage(), true);
+        }
+
+        return $this->ApiResponse;
+    }
+
     /**
      * 設定貨幣交易對槓桿倍數
      */
-    public function sendLeverage($leverage)
+    public function sendLeverage($leverage = 10)
     {
         $params = [
             'symbol' => $this->Symbol,// 交易對：幣種

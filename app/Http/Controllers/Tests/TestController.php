@@ -406,21 +406,24 @@ class TestController extends Controller
 
         $now = Carbon::now()->tz('Asia/Taipei');
         $time = $now->format('H:i:s');
-        var_dump($time);
+        echo $time . "\n";
         $symbol = 'WLDUSDT';
 
         $records = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
         // print_r($records);
         if ($records->isNotEmpty()) {
 
+            // show variables like "%time_zone%"
+            // set global time_zone = '+8:00'
+            // flush privileges
             // 取得目標排程任務第一筆
             $cron_data = $records->first();
             // print_r($cron_data);
             $start_at = Carbon::parse($cron_data->start_time)->copy();
-            var_dump($start_at);
+            echo $start_at . "\n";
             // $this->info($start_at);
             $end_at = Carbon::parse($cron_data->end_time)->copy();
-            var_dump($end_at);
+            echo $end_at . "\n";
 
             $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
             if ( $logExecuted ) {
@@ -609,12 +612,13 @@ class TestController extends Controller
         // print_r($binance);
         // exit();
 
-        $api_data = $binance->tidyMarketOrderApiData();
+        // $api_data = $binance->tidyMarketOrderApiData();
         // print_r($api_data);
         // exit();
 
-        // $api_res = $binance->sendLeverage(10);
-        // print_r($api_res);
+        $api_res = $binance->sendMarginType();
+        // $api_res = $binance->sendLeverage();
+        print_r($api_res);
 
         // $api_res = $binance->getOrderData();
         // $api_res = $binance->sendOrderData();
