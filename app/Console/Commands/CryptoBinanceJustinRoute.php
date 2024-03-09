@@ -135,6 +135,7 @@ class CryptoBinanceJustinRoute extends Command
                     // 策略檢查，通過就發送合約
                     if ($justin['one_term'] && $justin['two_term'] && $justin['three_term']) {
                         echo '符合';
+                        // 整理訂單預備串api資料
                         $api = $justinRoute->tidyOrderApiData();
                         print_r($api);
                         // (
@@ -153,22 +154,26 @@ class CryptoBinanceJustinRoute extends Command
                         // )
                         // exit();
 
+                        // 幣安合約Lib設定
                         $binance->setSymbol($api['api_data']['symbol']);
                         $binance->setSide($api['api_data']['side']);
                         $binance->setQuantity($api['api_data']['quantity']);
                         $binance->setPrice($api['api_data']['price']);
-
+                        // 幣安合約Lib設定
                         $api_data = $binance->tidyMarketOrderApiData();
+                        // 桿倍數固定10X
+                        $api_res = $binance->sendLeverage(10);
 
-
+                        // 正式打合約建立api
                         $api_res = $binance->sendOrderData();
                         $TargetLog->api_data = $api_data;
                         if ( isset($api_res['orderId']) && !empty($api_res['orderId']) ) {
                             $orderId = $api_res['orderId'];
                             $TargetLog->contract = true;
                             $TargetLog->api_response = $api_data;
-
+                            // 合約止損
                             $api_res = $binance->sendOrderStopPrice($orderId);
+                            // 合約止盈
                             $api_res = $binance->sendOrderProfitPrice($orderId);
                         }
 
