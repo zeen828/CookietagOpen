@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 // 軟刪除
 use Illuminate\Database\Eloquent\SoftDeletes;
+// 時間
+use Carbon\Carbon;
 
 class CryptoTarget extends Model
 {
@@ -69,6 +71,18 @@ class CryptoTarget extends Model
         'updated_at',
         'deleted_at',
     ];
+
+    public function getCreatedAtAttribute($value)
+    {
+        return Carbon::createFromTimestamp(strtotime($value))
+                     ->timezone('Asia/Taipei');
+    }
+
+    public function getUpdatedAtAttribute($value)
+    {
+        return Carbon::createFromTimestamp(strtotime($value))
+                     ->timezone('Asia/Taipei');
+    }
 
     /**
      * 關係

@@ -4,6 +4,8 @@ namespace App\Models\Crypto;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+// 時間
+use Carbon\Carbon;
 
 class CryptoTargetLog extends Model
 {
@@ -75,6 +77,18 @@ class CryptoTargetLog extends Model
         'created_at',
         'updated_at',
     ];
+
+    public function getCreatedAtAttribute($value)
+    {
+        return Carbon::createFromTimestamp(strtotime($value))
+                     ->timezone('Asia/Taipei');
+    }
+
+    public function getUpdatedAtAttribute($value)
+    {
+        return Carbon::createFromTimestamp(strtotime($value))
+                     ->timezone('Asia/Taipei');
+    }
 
     /**
      * 關係
