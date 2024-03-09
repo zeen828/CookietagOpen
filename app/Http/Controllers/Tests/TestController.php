@@ -13,6 +13,8 @@ use App\Models\Telegram\TelegramBot;
 use App\Models\Telegram\TelegramBotProcess;
 use App\Models\Crypto\CryptoTarget;
 use App\Models\Crypto\CryptoTargetLog;
+// 時間
+use Carbon\Carbon;
 // 打外部API用
 use Illuminate\Support\Facades\Http;
 // 通知
