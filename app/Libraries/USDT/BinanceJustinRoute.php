@@ -9,6 +9,7 @@ use NotificationChannels\Telegram\TelegramMessage;
 use Illuminate\Support\Facades\Cache;
 // http
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\GuzzleException;
 // 時間
 use Carbon\Carbon;
 
@@ -129,7 +130,7 @@ class BinanceJustinRoute
         // $client = new Client(['base_uri' => $this->BaseUri]);
 
         $redis_key = 'binance_exchange_info';
-        Cache::pull($redis_key);// 清除
+        // Cache::pull($redis_key);// 清除
         if (Cache::has($redis_key)) {
             // echo '取緩存';
             $binanceData = Cache::get($redis_key);
@@ -150,7 +151,7 @@ class BinanceJustinRoute
                 // if ( $symbol['symbol'] == 'SOLUSDT' ) {
                     // print_r($symbol);
                     // exit();
-                if ( $symbol['quoteAsset'] == 'USDT' && $symbol['status'] == 'TRADING' ) {
+                if ( $symbol['quoteAsset'] == 'USDT' && $symbol['status'] == 'TRADING' && $symbol['symbol'] != 'AMPUSDT' ) {
                     $tmp = [
                         'symbol' => $symbol['symbol'],
                         'minQty' => 1,

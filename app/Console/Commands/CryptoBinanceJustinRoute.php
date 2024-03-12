@@ -70,12 +70,13 @@ class CryptoBinanceJustinRoute extends Command
             $cron_data = $records->first();
             // print_r($cron_data);
             $start_at = Carbon::parse($cron_data->start_time)->copy();
-            // $this->info($start_at);
+            $this->info('任務時間：開始：' . $start_at);
             $end_at = Carbon::parse($cron_data->end_time)->copy();
-            // $this->info($end_at);
+            $this->info('任務時間：開始：' . $end_at);
 
             // 幣安Api查詢U本位交易對
             // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始抓幣安U本位交易對資料');
+            // lib裡面取得幣安加密貨幣USDT交易對資訊
             $UsdtPairs = $justinRoute->getApiUsdtInfo();
             // print_r($UsdtPairs);
             // exit();
@@ -90,6 +91,8 @@ class CryptoBinanceJustinRoute extends Command
                     if ( $logExecuted ) {
                         $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $symbol . '：此幣種已經買入');
                         continue;
+                    } else {
+                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $symbol . '：此幣種沒紀錄');
                     }
 
                     // 初始化薪資資料
@@ -134,7 +137,7 @@ class CryptoBinanceJustinRoute extends Command
 
                     // 策略檢查，通過就發送合約
                     if ($justin['one_term'] && $justin['two_term'] && $justin['three_term']) {
-                        // echo '符合';
+                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：三個條件都符合-O');
                         // 整理訂單預備串api資料
                         $api = $justinRoute->tidyOrderApiData();
                         // print_r($api);
@@ -181,7 +184,7 @@ class CryptoBinanceJustinRoute extends Command
 
                         $TargetLog->save();
                     } else {
-                        echo '不符合';
+                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：三個條件沒滿足-X');
                         // $api = $justinRoute->tidyOrderApiData();
                         // print_r($api);
                     }

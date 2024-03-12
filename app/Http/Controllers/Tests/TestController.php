@@ -605,7 +605,9 @@ class TestController extends Controller
 
         // [symbol] => SOLUSDT
         // [minQty] => 0.01000000
-        $binance->setSymbol('SOLUSDT');
+        // $binance->setSymbol('SOLUSDT');
+        $binance->setSymbol('BTCUSDT');
+        // $binance->setSymbol('AMPUSDT');
         $binance->setSide('SELL');
         $binance->setQuantity(1);
         $binance->setPrice($day['price']);

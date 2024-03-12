@@ -8,6 +8,7 @@ use NotificationChannels\Telegram\TelegramMessage;
 use Illuminate\Support\Facades\Redis;
 // http
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\GuzzleException;
 // 時間
 use Carbon\Carbon;
 
@@ -292,8 +293,9 @@ class BinanceApiOrder
             // $this->ApiResponse = $response->getBody();
             $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
         } catch (GuzzleException $e) {
-            // echo $e->getMessage();
+            echo $e->getMessage();
             $this->ApiResponse = json_decode($e->getMessage(), true);
+            echo '發生錯誤';
         }
 
         return $this->ApiResponse;
