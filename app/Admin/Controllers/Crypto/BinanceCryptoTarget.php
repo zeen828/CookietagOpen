@@ -27,6 +27,7 @@ class BinanceCryptoTarget extends AdminController
     protected function grid()
     {
         $grid = new Grid(new CryptoTarget());
+        $grid->model()->orderBy('id', 'desc');
 
         $grid->column('id', __('Id'));
         $grid->column('title', __('Title'));

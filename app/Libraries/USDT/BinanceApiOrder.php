@@ -139,6 +139,11 @@ class BinanceApiOrder
         $this->Price = $price;
         $this->PriceHigh = $price * 1.2;
         $this->PriceLow = $price * 0.8;
+        // 價錢＊預期購買數量小於五美元
+        if ( ( $price * $this->Quantity ) < 5) {
+            // 算五美元ceil()無鑿件近位
+            $this->Quantity = ceil( 5.1 / $price );
+        }
    }
 
     // 整理[市價合約]ap用資料
@@ -277,6 +282,7 @@ class BinanceApiOrder
         //     'timestamp' => round(microtime(true) * 1000),
         // ];
         $params = $this->ApiData;
+        print_r($params);
 
         $query = http_build_query($params, '', '&');
         $signature = hash_hmac('sha256', $query, $this->SecretKey);

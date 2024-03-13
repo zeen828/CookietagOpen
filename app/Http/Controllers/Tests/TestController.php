@@ -458,7 +458,10 @@ class TestController extends Controller
 
         $justinRoute = new BinanceJustinRoute();
         $justinRoute->setSymbol('SOLUSDT');
+        $justinRoute->setSymbol('VANRYUSDT');
         $day = $justinRoute->runDay();
+        // $t = 5.1 / $day['price'];
+        // var_dump($t);
         // print_r($day);
         // exit();
 
@@ -606,25 +609,32 @@ class TestController extends Controller
         // [symbol] => SOLUSDT
         // [minQty] => 0.01000000
         // $binance->setSymbol('SOLUSDT');
-        $binance->setSymbol('BTCUSDT');
-        // $binance->setSymbol('AMPUSDT');
+        // $binance->setSymbol('BTCUSDT');
+        $binance->setSymbol('VANRYUSDT');
         $binance->setSide('SELL');
+        // 算五美元ceil()無鑿件近位
+        // $quantity = ceil( 5.1 / $day['price'] );
         $binance->setQuantity(1);
         $binance->setPrice($day['price']);
         // print_r($binance);
         // exit();
 
-        // $api_data = $binance->tidyMarketOrderApiData();
-        // print_r($api_data);
+        // 市價做空正理資料
+        $api_data = $binance->tidyMarketOrderApiData();
+        print_r($api_data);
         // exit();
 
-        $api_res = $binance->sendMarginType();
+        // 逐倉
+        // $api_res = $binance->sendMarginType();
+        // 10X
         // $api_res = $binance->sendLeverage();
-        print_r($api_res);
+        // print_r($api_res);
 
         // $api_res = $binance->getOrderData();
         // $api_res = $binance->sendOrderData();
+        // print_r($api_res);
         
+        // {"symbol":"VANRYUSDT","side":"SELL","type":"MARKET","quantity":1,"timestamp":1710332719080}	
 
         // $orderId = 43120606773;
         // $api_res = $binance->sendOrderStopPrice($orderId);

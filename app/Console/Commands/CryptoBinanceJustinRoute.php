@@ -160,6 +160,7 @@ class CryptoBinanceJustinRoute extends Command
                         // 幣安合約Lib設定
                         $binance->setSymbol($api['api_data']['symbol']);
                         $binance->setSide($api['api_data']['side']);
+                        // 
                         $binance->setQuantity($api['api_data']['quantity']);
                         $binance->setPrice($api['api_data']['price']);
                         // 幣安合約Lib設定

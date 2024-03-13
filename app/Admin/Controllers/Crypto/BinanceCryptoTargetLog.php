@@ -25,6 +25,7 @@ class BinanceCryptoTargetLog extends AdminController
     protected function grid()
     {
         $grid = new Grid(new CryptoTargetLog());
+        $grid->model()->orderBy('id', 'desc');
 
         $grid->column('id', __('Id'));
         $grid->column('target_id', __('Target id'));
