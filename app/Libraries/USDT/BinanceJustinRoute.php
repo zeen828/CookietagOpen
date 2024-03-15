@@ -145,13 +145,16 @@ class BinanceJustinRoute
             // $usdtPairs = collect($data['symbols'])->where('quoteAsset', 'USDT')->pluck('symbol')->all();
             // print_r($usdtPairs);
 
+            // 黑名單
+            $blacklist = ['AMPUSDT', 'REIUSDT'];
+
             $usdtPairs = [];
             foreach ($data['symbols'] as $symbol) {
                 // 只收集USDT相關的，並且有在交易的
                 // if ( $symbol['symbol'] == 'SOLUSDT' ) {
                     // print_r($symbol);
                     // exit();
-                if ( $symbol['quoteAsset'] == 'USDT' && $symbol['status'] == 'TRADING' && $symbol['symbol'] != 'AMPUSDT' ) {
+                if ( $symbol['quoteAsset'] == 'USDT' && $symbol['status'] == 'TRADING' && !in_array($symbol['symbol'], $blacklist) ) {
                     $tmp = [
                         'symbol' => $symbol['symbol'],
                         'minQty' => 1,
