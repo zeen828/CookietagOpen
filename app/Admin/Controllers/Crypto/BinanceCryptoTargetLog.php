@@ -40,7 +40,15 @@ class BinanceCryptoTargetLog extends AdminController
                 return new Table(array_keys($data), [$data]);
             }
         });
-        $grid->column('quantity', __('Quantity'));
+        $grid->column('quantity', __('Quantity'))->expand(function ($model) {
+            // print_r($model->api_data);
+            if (empty($model->api_response)) {
+                return '沒資料';
+            } else {
+                $data = json_decode($model->api_response, true);
+                return new Table(array_keys($data), [$data]);
+            }
+        });
         $grid->column('cdr', __('Cdr'));
         $grid->column('price', __('Price'));
         $grid->column('day_high', __('Day high'));
