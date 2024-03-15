@@ -404,47 +404,113 @@ class TestController extends Controller
     {
         $data = [];
 
-        $now = Carbon::now()->tz('Asia/Taipei');
-        $time = $now->format('H:i:s');
-        echo $time . "\n";
-        $symbol = 'WLDUSDT';
+        // 老闆策略開始
+        $justinRoute = new BinanceJustinRoute();
+        $binance = new BinanceApiOrder();
 
-        $records = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
-        // print_r($records);
-        if ($records->isNotEmpty()) {
+        // 測試幣
+        $symbol = 'REIUSDT';
 
-            // show variables like "%time_zone%"
-            // set global time_zone = '+8:00'
-            // flush privileges
-            // 取得目標排程任務第一筆
-            $cron_data = $records->first();
-            // print_r($cron_data);
-            $start_at = Carbon::parse($cron_data->start_time)->copy();
-            echo $start_at . "\n";
-            // $this->info($start_at);
-            $end_at = Carbon::parse($cron_data->end_time)->copy();
-            echo $end_at . "\n";
+        // 已有購買查詢
+        // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
+        // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->whereBetween('created_at', [$start_at, $end_at])->exists();
+        // if ( $logExecuted ) {
+            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $symbol . '：此幣種已經買入');
+            // continue;
+            // return true;
+        // } else {
+            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $symbol . '：此幣種沒紀錄');
+        // }
 
-            $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
-            if ( $logExecuted ) {
-                echo '已有';
-            } else {
-                echo '沒有';
-            }
-        }
+        // 初始化薪資資料
+        $data = [
+            // 'target_id' => $cron_data->id,
+            'target_id' => 1,
+            'crypto' => $symbol,
+            // 'quantity' => $cron_data->quantity,
+            'quantity' => 1,
+        ];
 
-        // $justinRoute = new BinanceJustinRoute();
-        // print_r($justinRoute);
-
-        // [symbol] => SOLUSDT
-        // [minQty] => 0.01000000
-        // $justinRoute->setSymbol('SOLUSDT');
-        // $day = $justinRoute->runDay();
+        // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：24H資料收集');
+        $justinRoute->setSymbol($symbol);
+        $justinRoute->setMinQty(1);
+        $day = $justinRoute->runDay();
         // print_r($day);
-        // $data = $day;
-        // $justinRoute->runYear();
-        
-        // $justinRoute->routeJustin();
+        // exit();
+        // if (empty($day['cdr']) || $day['cdr'] < 40) {
+            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：CDR不符合');
+            // continue;
+            // return true;
+        // }
+        $data['cdr'] = $day['cdr'];
+        $data['price'] = $day['price'];
+        $data['day_high'] = $day['day_high'];
+        $data['day_low'] = $day['day_low'];
+
+        // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：近一年資料收集');
+        $year = $justinRoute->runYear();
+        // print_r($year);
+        $data['year_high'] = $year['year_high'];
+        $data['year_low'] = $year['year_low'];
+
+        // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：策略判斷');
+        $justin = $justinRoute->runJustin();
+        // var_dump($justin);
+        $data['one_val'] = $justin['one_val'];
+        $data['one_term'] = $justin['one_term'];
+        $data['two_val'] = $justin['two_val'];
+        $data['two_term'] = $justin['two_term'];
+        $data['three_val'] = $justin['three_val'];
+        $data['three_term'] = $justin['three_term'];
+
+        // 先寫log紀錄，執行裹成後續回寫
+        $TargetLog = CryptoTargetLog::create($data);
+
+        // 策略檢查，通過就發送合約
+        // if ($justin['one_term'] && $justin['two_term'] && $justin['three_term']) {
+        if (true) {
+            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：三個條件都符合-O');
+            // 整理訂單預備串api資料
+            $api = $justinRoute->tidyOrderApiData();
+            // print_r($api);
+
+            // 幣安合約Lib設定
+            $binance->setSymbol($api['api_data']['symbol']);
+            $binance->setSide($api['api_data']['side']);
+            // 
+            $binance->setQuantity($api['api_data']['quantity']);
+            $binance->setPrice($api['api_data']['price']);
+            // 幣安合約Lib設定
+            $api_data = $binance->tidyMarketOrderApiData();
+            // 全倉逐倉調整
+            $api_res = $binance->sendMarginType();
+            // 桿倍數固定10X
+            $api_res = $binance->sendLeverage();
+
+            // 正式打合約建立api
+            $api_res = $binance->sendOrderData();
+            // print_r($api_res);
+            // print_r($api_res);
+            $TargetLog->api_data = $api_data;
+            $TargetLog->api_response = $api_res;
+            echo '輸出回傳';
+            if ( isset($api_res['orderId']) && !empty($api_res['orderId']) ) {
+                $orderId = $api_res['orderId'];
+                $TargetLog->contract = true;
+                // 合約止損
+                $api_res = $binance->sendOrderStopPrice($orderId);
+                // 合約止盈
+                $api_res = $binance->sendOrderProfitPrice($orderId);
+            }
+
+            // print_r($TargetLog);
+            $TargetLog->save();
+            echo '再次紀錄';
+        } else {
+            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：三個條件沒滿足-X');
+            // $api = $justinRoute->tidyOrderApiData();
+            // print_r($api);
+        }
 
         return response()->json($data);
     }

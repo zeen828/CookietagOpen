@@ -282,7 +282,7 @@ class BinanceApiOrder
         //     'timestamp' => round(microtime(true) * 1000),
         // ];
         $params = $this->ApiData;
-        print_r($params);
+        // print_r($params);
 
         $query = http_build_query($params, '', '&');
         $signature = hash_hmac('sha256', $query, $this->SecretKey);
@@ -298,10 +298,23 @@ class BinanceApiOrder
         
             // $this->ApiResponse = $response->getBody();
             $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            // echo 'A-1';
+            // 捕獲 HTTP 錯誤響應
+            if ($e->hasResponse()) {
+                // echo 'A-2';
+                // $errorResponse = $e->getResponse()->getBody()->getContents();
+                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
+                // echo $errorResponse;
+            } else {
+                // echo 'A-3';
+                echo $e->getMessage();
+            }
         } catch (GuzzleException $e) {
+            // echo 'B-1';
             echo $e->getMessage();
-            $this->ApiResponse = json_decode($e->getMessage(), true);
-            echo '發生錯誤';
+            // print_r($e);
+            // echo '發生錯誤';
         }
 
         return $this->ApiResponse;
