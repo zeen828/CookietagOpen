@@ -7,6 +7,8 @@ use Encore\Admin\Controllers\AdminController;
 use Encore\Admin\Form;
 use Encore\Admin\Grid;
 use Encore\Admin\Show;
+// 表格
+use Encore\Admin\Widgets\Table;
 
 class BinanceCryptoTargetLog extends AdminController
 {
@@ -29,7 +31,15 @@ class BinanceCryptoTargetLog extends AdminController
 
         $grid->column('id', __('Id'));
         $grid->column('target_id', __('Target id'));
-        $grid->column('crypto', __('Crypto'));
+        $grid->column('crypto', __('Crypto'))->expand(function ($model) {
+            // print_r($model->api_data);
+            if (empty($model->api_data)) {
+                return '沒資料';
+            } else {
+                $data = json_decode($model->api_data, true);
+                return new Table(array_keys($data), [$data]);
+            }
+        });
         $grid->column('quantity', __('Quantity'));
         $grid->column('cdr', __('Cdr'));
         $grid->column('price', __('Price'));
@@ -44,8 +54,8 @@ class BinanceCryptoTargetLog extends AdminController
         $grid->column('three_val', __('Three val'));
         $grid->column('three_term', __('Three term'))->bool();
         $grid->column('contract', __('Contract'))->bool();
-        $grid->column('api_data', __('Api data'));
-        $grid->column('api_response', __('Api response'));
+        // $grid->column('api_data', __('Api data'));
+        // $grid->column('api_response', __('Api response'));
         $grid->column('created_at', __('Created at'));
         $grid->column('updated_at', __('Updated at'));
 
@@ -97,8 +107,8 @@ class BinanceCryptoTargetLog extends AdminController
         $form = new Form(new CryptoTargetLog());
 
         $form->number('target_id', __('Target id'))->required();
-        $form->select('crypto', __('Crypto'))->options(['BTCUSDT' => 'BTCUSDT', 'ETHUSDT' => 'ETHUSDT', 'SOLUSDT' => 'SOLUSDT'])->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
-        // $form->text('crypto', __('Crypto'))->required();
+        // $form->select('crypto', __('Crypto'))->options(['BTCUSDT' => 'BTCUSDT', 'ETHUSDT' => 'ETHUSDT', 'SOLUSDT' => 'SOLUSDT'])->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
+        $form->text('crypto', __('Crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
         $form->number('quantity', __('Quantity'))->default('1');
         $form->decimal('cdr', __('Cdr'))->default(0.000);
         $form->decimal('price', __('Price'))->default(0.00000000);
