@@ -697,8 +697,8 @@ class TestController extends Controller
         // print_r($api_res);
 
         // $api_res = $binance->getOrderData();
-        $api_res = $binance->sendOrderData();
-        print_r($api_res);
+        // $api_res = $binance->sendOrderData();
+        // print_r($api_res);
         
         // {"symbol":"VANRYUSDT","side":"SELL","type":"MARKET","quantity":1,"timestamp":1710332719080}	
 
