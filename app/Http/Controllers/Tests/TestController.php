@@ -691,14 +691,14 @@ class TestController extends Controller
         // exit();
 
         // 逐倉
-        // $api_res = $binance->sendMarginType();
+        $api_res = $binance->sendMarginType();
         // 10X
-        // $api_res = $binance->sendLeverage();
+        $api_res = $binance->sendLeverage();
         // print_r($api_res);
 
         // $api_res = $binance->getOrderData();
-        // $api_res = $binance->sendOrderData();
-        // print_r($api_res);
+        $api_res = $binance->sendOrderData();
+        print_r($api_res);
         
         // {"symbol":"VANRYUSDT","side":"SELL","type":"MARKET","quantity":1,"timestamp":1710332719080}	
 
