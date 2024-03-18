@@ -138,11 +138,12 @@ class BinanceApiOrder
     {
         $this->Price = $price;
         $this->PriceHigh = $price * 1.2;
-        $this->PriceLow = $price * 0.8;
+        $this->PriceLow = $price * 0.2;
         // 價錢＊預期購買數量小於五美元
-        if ( ( $price * $this->Quantity ) < 5) {
+        $m = 10;// 成本10U
+        if ( ( $price * $this->Quantity ) < $m) {
             // 算五美元ceil()無鑿件近位
-            $this->Quantity = ceil( 5.1 / $price );
+            $this->Quantity = ceil( $m / $price );
         }
    }
 
@@ -197,8 +198,14 @@ class BinanceApiOrder
             ]);
 
             $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            if ($e->hasResponse()) {
+                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
+            } else {
+                echo $e->getMessage();
+            }
         } catch (GuzzleException $e) {
-            $this->ApiResponse = json_decode($e->getMessage(), true);
+            echo $e->getMessage();
         }
 
         return $this->ApiResponse;
@@ -228,8 +235,14 @@ class BinanceApiOrder
             ]);
 
             $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            if ($e->hasResponse()) {
+                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
+            } else {
+                echo $e->getMessage();
+            }
         } catch (GuzzleException $e) {
-            $this->ApiResponse = json_decode($e->getMessage(), true);
+            echo $e->getMessage();
         }
 
         return $this->ApiResponse;
@@ -257,9 +270,14 @@ class BinanceApiOrder
         
             // $this->ApiResponse = $response->getBody();
             $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            if ($e->hasResponse()) {
+                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
+            } else {
+                echo $e->getMessage();
+            }
         } catch (GuzzleException $e) {
-            // echo $e->getMessage();
-            $this->ApiResponse = json_decode($e->getMessage(), true);
+            echo $e->getMessage();
         }
 
         return $this->ApiResponse;
@@ -333,7 +351,9 @@ class BinanceApiOrder
             'newOrderRespType' => 'ACK', // 返回 ACK 确认方式
             'timestamp' => round(microtime(true) * 1000),
         ];
-        // print_r($params);exit();
+        // echo '止損API資料' . "<br/>\n\n";
+        // print_r($params);
+        // exit();
 
         $query = http_build_query($params, '', '&');
         $signature = hash_hmac('sha256', $query, $this->SecretKey);
@@ -348,8 +368,14 @@ class BinanceApiOrder
             ]);
 
             $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            if ($e->hasResponse()) {
+                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
+            } else {
+                echo $e->getMessage();
+            }
         } catch (GuzzleException $e) {
-            $this->ApiResponse = json_decode($e->getMessage(), true);
+            echo $e->getMessage();
         }
 
         return $this->ApiResponse;
@@ -368,6 +394,9 @@ class BinanceApiOrder
             'newOrderRespType' => 'ACK', // 返回 ACK 确认方式
             'timestamp' => round(microtime(true) * 1000),
         ];
+        // echo '止損API資料' . "<br/>\n\n";
+        // print_r($params);
+        // exit();
 
         $query = http_build_query($params, '', '&');
         $signature = hash_hmac('sha256', $query, $this->SecretKey);
@@ -382,8 +411,14 @@ class BinanceApiOrder
             ]);
 
             $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            if ($e->hasResponse()) {
+                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
+            } else {
+                echo $e->getMessage();
+            }
         } catch (GuzzleException $e) {
-            $this->ApiResponse = json_decode($e->getMessage(), true);
+            echo $e->getMessage();
         }
 
         return $this->ApiResponse;

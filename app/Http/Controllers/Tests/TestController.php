@@ -409,7 +409,8 @@ class TestController extends Controller
         $binance = new BinanceApiOrder();
 
         // 測試幣
-        $symbol = 'REIUSDT';
+        // $symbol = 'REIUSDT';
+        $symbol = 'BOMEUSDT';
 
         // 已有購買查詢
         // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
@@ -480,6 +481,9 @@ class TestController extends Controller
             // 
             $binance->setQuantity($api['api_data']['quantity']);
             $binance->setPrice($api['api_data']['price']);
+            echo '止損止盈點位';
+            // print_r($binance);
+            // exit();
             // 幣安合約Lib設定
             $api_data = $binance->tidyMarketOrderApiData();
             // 全倉逐倉調整
@@ -487,9 +491,11 @@ class TestController extends Controller
             // 桿倍數固定10X
             $api_res = $binance->sendLeverage();
 
+            exit();// 制止被偷跑
             // 正式打合約建立api
             $api_res = $binance->sendOrderData();
-            // print_r($api_res);
+            echo '訂單資料:' . "<br/>\n\n";
+            print_r($api_res);
             // print_r($api_res);
             $TargetLog->api_data = $api_data;
             $TargetLog->api_response = $api_res;
@@ -498,9 +504,15 @@ class TestController extends Controller
                 $orderId = $api_res['orderId'];
                 $TargetLog->contract = true;
                 // 合約止損
-                $api_res = $binance->sendOrderStopPrice($orderId);
+                $api_res_a = $binance->sendOrderStopPrice($orderId);
+                echo '止損:' . "<br/>\n\n";
+                print_r($api_res_a);
                 // 合約止盈
-                $api_res = $binance->sendOrderProfitPrice($orderId);
+                $api_res_b = $binance->sendOrderProfitPrice($orderId);
+                echo '止盈:' . "<br/>\n\n";
+                print_r($api_res_b);
+            } else {
+                echo '沒設定止損止盈';
             }
 
             // print_r($TargetLog);

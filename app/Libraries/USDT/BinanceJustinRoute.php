@@ -146,7 +146,7 @@ class BinanceJustinRoute
             // print_r($usdtPairs);
 
             // 黑名單
-            $blacklist = ['AMPUSDT', 'REIUSDT'];
+            $blacklist = ['AMPUSDT', 'ETHFIUSDT', 'REIUSDT'];
 
             $usdtPairs = [];
             foreach ($data['symbols'] as $symbol) {
