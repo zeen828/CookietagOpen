@@ -399,6 +399,7 @@ class TestController extends Controller
 
     /**
      * 測試加密貨幣幣安合約買賣
+     * http://openai.laradock.test:8801/api/tests/binance/justin
      */
     public function TestBinanceJustinRoute(Request $request)
     {
@@ -481,9 +482,9 @@ class TestController extends Controller
             // 
             $binance->setQuantity($api['api_data']['quantity']);
             $binance->setPrice($api['api_data']['price']);
-            echo '止損止盈點位';
+            echo '止損止盈點位' . "<br/>\n\n";
             // print_r($binance);
-            // exit();
+            exit();
             // 幣安合約Lib設定
             $api_data = $binance->tidyMarketOrderApiData();
             // 全倉逐倉調整
@@ -491,18 +492,23 @@ class TestController extends Controller
             // 桿倍數固定10X
             $api_res = $binance->sendLeverage();
 
-            exit();// 制止被偷跑
+            // exit();// 制止被偷跑
             // 正式打合約建立api
             $api_res = $binance->sendOrderData();
             echo '訂單資料:' . "<br/>\n\n";
             print_r($api_res);
+
             // print_r($api_res);
             $TargetLog->api_data = $api_data;
             $TargetLog->api_response = $api_res;
-            echo '輸出回傳';
+            echo '輸出回傳' . "<br/>\n\n";
             if ( isset($api_res['orderId']) && !empty($api_res['orderId']) ) {
                 $orderId = $api_res['orderId'];
                 $TargetLog->contract = true;
+                // 查詢訂單資料
+                $api_res = $binance->getOrder($orderId);
+                echo '查詢訂單資料:' . "<br/>\n\n";
+                print_r($api_res);
                 // 合約止損
                 $api_res_a = $binance->sendOrderStopPrice($orderId);
                 echo '止損:' . "<br/>\n\n";

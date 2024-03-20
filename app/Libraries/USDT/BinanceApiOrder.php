@@ -140,19 +140,21 @@ class BinanceApiOrder
         $this->PriceHigh = $price * 1.2;
         $this->PriceLow = $price * 0.2;
         // 價錢＊預期購買數量小於五美元
-        $m = 10;// 成本10U
+        $m = 5;// 成本10U
         if ( ( $price * $this->Quantity ) < $m) {
             // 算五美元ceil()無鑿件近位
             $this->Quantity = ceil( $m / $price );
         }
    }
 
-    // 整理[市價合約]ap用資料
+    /**
+     * 整理[市價合約]ap用資料
+     */
     public function tidyMarketOrderApiData()
     {
         $this->ApiData = [
             'symbol' => $this->Symbol,                      // 交易對：幣種
-            'side' => $this->Side,                                // BUY：多，SELL：空
+            'side' => $this->Side,                          // BUY：多，SELL：空
             'type' => 'MARKET',                             // MARKET：市價，LIMIT：限價
             'quantity' => $this->Quantity,                  // 訂單數
             'timestamp' => round(microtime(true) * 1000),
@@ -166,22 +168,23 @@ class BinanceApiOrder
     {
         $this->ApiData = [
             'symbol' => $this->Symbol,                      // 交易對：幣種
-            'side' => $this->Side,                               // BUY：多，SELL：空
+            'side' => $this->Side,                          // BUY：多，SELL：空
             'type' => 'LIMIT',                              // MARKET：市價，LIMIT：限價
             'quantity' => $this->Quantity,                  // 訂單數
             'price' => $this->Price,                        // 訂單價格
-            // 'price' => 160,                                 // 訂單價格
+            // 'price' => 160,                              // 訂單價格
             'timestamp' => round(microtime(true) * 1000),
         ];
 
         return $this->ApiData;
     }
 
+    // 設定貨幣交易對倉位類型
     public function sendMarginType($margin_type = 'ISOLATED')
     {
         $params = [
             'symbol' => $this->Symbol,// 交易對：幣種
-            'margintype' => $margin_type,// 槓桿倍數
+            'margintype' => $margin_type,// 蒼類型
             'timestamp' => round(microtime(true) * 1000),
         ];
 
@@ -234,6 +237,42 @@ class BinanceApiOrder
                 'query' => $params,
             ]);
 
+            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            if ($e->hasResponse()) {
+                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
+            } else {
+                echo $e->getMessage();
+            }
+        } catch (GuzzleException $e) {
+            echo $e->getMessage();
+        }
+
+        return $this->ApiResponse;
+    }
+
+
+    public function getOrder($order_id)
+    {
+        $params = [
+            'orderId' => $order_id,
+            'symbol' => $this->Symbol,// 交易對：幣種
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        $query = http_build_query($params, '', '&');
+        $signature = hash_hmac('sha256', $query, $this->SecretKey);
+        $params['signature'] = $signature;
+        
+        try {
+            $response = $this->Client->request('GET', '/fapi/v1/order', [
+                'headers' => [
+                    'X-MBX-APIKEY' => $this->ApiKey,
+                ],
+                'query' => $params,
+            ]);
+        
+            // $this->ApiResponse = $response->getBody();
             $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
         } catch (\GuzzleHttp\Exception\RequestException $e) {
             if ($e->hasResponse()) {

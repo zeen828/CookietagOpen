@@ -282,10 +282,10 @@ class BinanceJustinRoute
     public function routeJustin()
     {
         if ( $this->OneTerm && $this->TwoTerm && $this->ThreeTerm ) {
-            echo '可以購買合約';
+            // echo '可以購買合約';
             $this->Contract = true;
         } else {
-            echo '不用購買合約';
+            // echo '不用購買合約';
             $this->Contract = false;
         }
 
@@ -295,7 +295,7 @@ class BinanceJustinRoute
     }
 
     /**
-     * 整理合約api用資料
+     * 整理合約api用資料，準備幣安lib用
      */
     public function tidyOrderApiData() {
         $this->ApiData = [
@@ -311,16 +311,6 @@ class BinanceJustinRoute
         return [
             'api_data' => $this->ApiData,
             'minQty' => $this->MinQty,
-        ];
-    }
-
-    /**
-     * 發送幣安合約Api
-     */
-    public function sendBinanceOrderApi() {
-
-        return [
-            'api_response' => $this->ApiResponse,
         ];
     }
 }
