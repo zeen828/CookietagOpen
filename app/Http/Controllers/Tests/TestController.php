@@ -446,6 +446,7 @@ class TestController extends Controller
         // }
         $data['cdr'] = $day['cdr'];
         $data['price'] = $day['price'];
+        echo '價格：' . $data['price'] . "<br/>\n\n";
         $data['day_high'] = $day['day_high'];
         $data['day_low'] = $day['day_low'];
 
@@ -481,16 +482,72 @@ class TestController extends Controller
             $binance->setSide($api['api_data']['side']);
             // 
             $binance->setQuantity($api['api_data']['quantity']);
-            $binance->setPrice($api['api_data']['price']);
+            $binance->setPrice($api['api_data']['price'], 10);// 成本10U
             echo '止損止盈點位' . "<br/>\n\n";
             // print_r($binance);
-            exit();
             // 幣安合約Lib設定
             $api_data = $binance->tidyMarketOrderApiData();
+
+
+            // 槓桿 TEST
+            // $api_res = $binance->setLeverage(10)->sendLeverage();
+            // print_r($api_res);
+            // exit();
+
+            // 取訂單 TEST
+            // $api_res = $binance->getOrderData();
+            // var_dump($api_res);
+            // exit();
+            // $orderId = 312122467;
+            // $TargetLog->contract = true;
+            // 查詢訂單資料
+            // $api_res = $binance->getOrder($orderId);
+            // echo "<br/>\n\n";
+            // echo '查詢訂單資料:' . "<br/>\n\n";
+            // print_r($api_res);
+            // echo "<br/>\n\n";
+            // echo '點位：' . $api_res['avgPrice'] . "<br/>\n\n";
+            // echo '價格：' . $api_res['cumQuote'] . "<br/>\n\n";
+            // echo '數量：' . $api_res['origQty'] . "<br/>\n\n";
+
+
+            // 整理止損止盈資料 TEST
+            // $binance->tidStopProfitData($api_res['avgPrice'], $api_res['origQty'], $api_res['cumQuote'] / 10);// 整理止損止盈資料
+            // print_r($binance);
+            // exit();
+
+            // 算成本 TEST
+            // $t = [];
+            // $t['a'] = $api_res['cumQuote'] / 10 * 0.97;// 目標獲利七成(強平0.97)
+            // x = (a - b) * q
+            // $t['b'] = $t['a'] / $api_res['origQty'];// 每單位需要獲利
+            // $t['c'] = $api_res['avgPrice'] + $t['b'];
+            // $t['d'] = $api_res['avgPrice'] - $t['b'];
+            // print_r($t);
+
+            // 更新 TEST
+            // $api_res = $binance->updataOrderData($orderId);
+            // print_r($api_res);
+            // exit();
+
+            
+            // 合約止損 TEST
+            // $api_res_a = $binance->sendOrderStopPrice($orderId);
+            // echo '止損:' . "<br/>\n\n";
+            // print_r($api_res_a);
+            // 合約止盈
+            // $api_res_b = $binance->sendOrderProfitPrice($orderId);
+            // echo '止盈:' . "<br/>\n\n";
+            // print_r($api_res_b);
+
+
+
+            // exit();
             // 全倉逐倉調整
             $api_res = $binance->sendMarginType();
             // 桿倍數固定10X
-            $api_res = $binance->sendLeverage();
+            // $api_res = $binance->sendLeverage(10);
+            $api_res = $binance->setLeverage(10)->sendLeverage();
 
             // exit();// 制止被偷跑
             // 正式打合約建立api
@@ -509,6 +566,8 @@ class TestController extends Controller
                 $api_res = $binance->getOrder($orderId);
                 echo '查詢訂單資料:' . "<br/>\n\n";
                 print_r($api_res);
+                // 整理止損止盈資料 TEST
+                $binance->tidStopProfitData($api_res['avgPrice'], $api_res['origQty'], $api_res['cumQuote']);// 整理止損止盈資料
                 // 合約止損
                 $api_res_a = $binance->sendOrderStopPrice($orderId);
                 echo '止損:' . "<br/>\n\n";

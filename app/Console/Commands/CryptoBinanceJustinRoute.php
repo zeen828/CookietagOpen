@@ -162,13 +162,13 @@ class CryptoBinanceJustinRoute extends Command
                         $binance->setSide($api['api_data']['side']);
                         // 
                         $binance->setQuantity($api['api_data']['quantity']);
-                        $binance->setPrice($api['api_data']['price']);
+                        $binance->setPrice($api['api_data']['price'], 10);// 成本10U
                         // 幣安合約Lib設定
                         $api_data = $binance->tidyMarketOrderApiData();
                         // 全倉逐倉調整
                         $api_res = $binance->sendMarginType();
                         // 桿倍數固定10X
-                        $api_res = $binance->sendLeverage();
+                        $api_res = $binance->setLeverage(10)->sendLeverage();
 
                         // 正式打合約建立api
                         $api_res = $binance->sendOrderData();
@@ -177,6 +177,10 @@ class CryptoBinanceJustinRoute extends Command
                         if ( isset($api_res['orderId']) && !empty($api_res['orderId']) ) {
                             $orderId = $api_res['orderId'];
                             $TargetLog->contract = true;
+                            // 查詢訂單資料
+                            $api_res = $binance->getOrder($orderId);
+                            // 換算止損止盈點位
+                            $binance->tidStopProfitData($api_res['avgPrice'], $api_res['origQty'], $api_res['cumQuote']);// 整理止損止盈資料
                             // 合約止損
                             $api_res = $binance->sendOrderStopPrice($orderId);
                             // 合約止盈

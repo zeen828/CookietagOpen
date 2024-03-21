@@ -50,6 +50,13 @@ class BinanceApiOrder
     protected $SecretKey;
 
     /**
+     * 槓桿
+     * 
+     * @var int
+     */
+    protected $Leverage = 10;
+
+    /**
      * 交易對（幣種）
      * 
      * @var string
@@ -57,13 +64,28 @@ class BinanceApiOrder
     protected $Symbol = 'BTCUSDT';
 
     /**
-     * 做單方式：BUY：做多，SELL：做空
+     * 訂單方向
+     * BUY:做多
+     * SELL:做空
      * 
      * @var string
      */
     protected $Side = 'SELL';
 
+    /**
+     * 訂單種類
+     * LIMIT:限價單
+     * MARKET:市價單
+     * STOP:止損限價單
+     * STOP_MARKET:止損市價單
+     * TAKE_PROFIT:止盈市價單
+     * TAKE_PROFIT_MARKET:止盈限價單
+     * TRAILING_STOP_MARKET:跟蹤止損單
+     * 
+     * @var string
+     */
     protected $OrderType = 'MARKET';
+
 
     /**
      * 交易單位
@@ -114,38 +136,61 @@ class BinanceApiOrder
         $this->SecretKey = $secret_key;
     }
 
+    public function setLeverage($leverage)
+    {
+        $this->Leverage = $leverage;
+        return $this;
+    }
+
     public function setSymbol($symbol)
     {
         $this->Symbol = $symbol;
+        return $this;
     }
 
     public function setSide($side)
     {
         $this->Side = $side;
+        return $this;
     }
 
     public function setOrderType($order_type)
     {
         $this->OrderType = $order_type;
+        return $this;
     }
 
     public function setQuantity($quantity)
     {
         $this->Quantity = $quantity;
+        return $this;
     }
 
-    public function setPrice($price)
+    public function setPrice($price, $cost = 10)
     {
         $this->Price = $price;
+        // 價錢＊預期購買數量小於五美元
+        // $cost = 5;// 成本10U
+        if ( ( $price * $this->Quantity ) < $cost) {
+            // 算五美元ceil()無鑿件近位
+            $this->Quantity = ceil( $cost / $price );
+        }
         $this->PriceHigh = $price * 1.2;
         $this->PriceLow = $price * 0.2;
-        // 價錢＊預期購買數量小於五美元
-        $m = 5;// 成本10U
-        if ( ( $price * $this->Quantity ) < $m) {
-            // 算五美元ceil()無鑿件近位
-            $this->Quantity = ceil( $m / $price );
-        }
-   }
+    }
+
+    // 取得浮點數小數點位數
+    function getFloatDigits(float $num)
+    {
+        if (!is_float($num))
+            return 0;
+
+        $numParts = explode('.', (string)$num);
+        if (count($numParts) === 2)
+            return strlen($numParts[1]);
+
+        return 0; // 如果没有小数点，返回0
+    }
 
     /**
      * 整理[市價合約]ap用資料
@@ -177,6 +222,25 @@ class BinanceApiOrder
         ];
 
         return $this->ApiData;
+    }
+
+    // 整理 止損 獲利 資料
+    public function tidStopProfitData($avgPrice, $orderQty, $cumQuote)
+    {
+        $f = $this->getFloatDigits($avgPrice);
+        // 基底10%運算
+        $base_10 = $cumQuote * 0.1 / $this->Leverage;// 目標止盈二，止損失七成，(強平0.97)
+        // x = (a - b) * q
+        $profit_10 = $base_10 / $orderQty;// 每單位需要獲利
+        if ($this->Side == 'SELL') {
+            // 做空
+            $this->PriceHigh = number_format($avgPrice + ( $profit_10 * 7 ), $f);
+            $this->PriceLow = number_format($avgPrice - ( $profit_10 * 2 ), $f);
+        } else {
+            // 做多
+            $this->PriceHigh = number_format($avgPrice + ( $profit_10 * 2 ), $f);
+            $this->PriceLow = number_format($avgPrice - ( $profit_10 * 7 ), $f);
+        }
     }
 
     // 設定貨幣交易對倉位類型
@@ -217,11 +281,11 @@ class BinanceApiOrder
     /**
      * 設定貨幣交易對槓桿倍數
      */
-    public function sendLeverage($leverage = 10)
+    public function sendLeverage()
     {
         $params = [
             'symbol' => $this->Symbol,// 交易對：幣種
-            'leverage' => $leverage,// 槓桿倍數
+            'leverage' => $this->Leverage,// 槓桿倍數
             'timestamp' => round(microtime(true) * 1000),
         ];
 
@@ -300,13 +364,22 @@ class BinanceApiOrder
         $params['signature'] = $signature;
         
         try {
-            $response = $this->Client->request('GET', '/fapi/v2/account', [
+            // $response = $this->Client->request('GET', '/fapi/v2/account', [
+            //     'headers' => [
+            //         'X-MBX-APIKEY' => $this->ApiKey,
+            //     ],
+            //     'query' => $params,
+            // ]);
+
+            // 預約單
+            $response = $this->Client->request('GET', '/fapi/v1/openOrders', [
                 'headers' => [
                     'X-MBX-APIKEY' => $this->ApiKey,
                 ],
                 'query' => $params,
             ]);
-        
+
+
             // $this->ApiResponse = $response->getBody();
             $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
         } catch (\GuzzleHttp\Exception\RequestException $e) {
@@ -339,7 +412,9 @@ class BinanceApiOrder
         //     'timestamp' => round(microtime(true) * 1000),
         // ];
         $params = $this->ApiData;
+        // echo '發送API資料' . "<br/>\n\n";
         // print_r($params);
+        // exit();
 
         $query = http_build_query($params, '', '&');
         $signature = hash_hmac('sha256', $query, $this->SecretKey);
@@ -347,6 +422,61 @@ class BinanceApiOrder
         
         try {
             $response = $this->Client->request('POST', '/fapi/v1/order', [
+                'headers' => [
+                    'X-MBX-APIKEY' => $this->ApiKey,
+                ],
+                'query' => $params,
+            ]);
+        
+            // $this->ApiResponse = $response->getBody();
+            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            // echo 'A-1';
+            // 捕獲 HTTP 錯誤響應
+            if ($e->hasResponse()) {
+                // echo 'A-2';
+                // $errorResponse = $e->getResponse()->getBody()->getContents();
+                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
+                // echo $errorResponse;
+            } else {
+                // echo 'A-3';
+                echo $e->getMessage();
+            }
+        } catch (GuzzleException $e) {
+            // echo 'B-1';
+            echo $e->getMessage();
+            // print_r($e);
+            // echo '發生錯誤';
+        }
+
+        return $this->ApiResponse;
+    }
+
+    // 更新訂單（錯誤）
+    public function updataOrderData($order_id)
+    {
+        $params = [
+            'orderId' => $order_id,
+            'symbol' => $this->Symbol,// 交易對：幣種
+            // 'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',
+            'side' => 'SELL',
+            'type' => 'STOP_MARKET', // 市价止损
+            'quantity' => 429,
+            'price' => 0.0116670,
+            'stopPrice' => 0.012667, // 设置止损价格
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+        // $params = $this->ApiData;
+        // echo '更新API資料' . "<br/>\n\n";
+        // print_r($params);
+        // exit();
+
+        $query = http_build_query($params, '', '&');
+        $signature = hash_hmac('sha256', $query, $this->SecretKey);
+        $params['signature'] = $signature;
+        
+        try {
+            $response = $this->Client->request('PUT', '/fapi/v1/order', [
                 'headers' => [
                     'X-MBX-APIKEY' => $this->ApiKey,
                 ],
