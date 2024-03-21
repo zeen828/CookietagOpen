@@ -542,7 +542,7 @@ class TestController extends Controller
 
 
 
-            // exit();
+            exit();
             // 全倉逐倉調整
             $api_res = $binance->sendMarginType();
             // 桿倍數固定10X
