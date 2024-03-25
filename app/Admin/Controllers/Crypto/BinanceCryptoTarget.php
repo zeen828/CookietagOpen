@@ -31,8 +31,14 @@ class BinanceCryptoTarget extends AdminController
 
         $grid->column('id', __('Id'));
         $grid->column('title', __('Title'));
-        $grid->column('crypto', __('Crypto'));
-        $grid->column('quantity', __('Quantity'));
+        $grid->column('side', __('Side'))->using(['BUY' => '做多', 'SELL' => '做空']);
+        $grid->column('profit', __('Profit'))->display(function ($profit) {
+            return $profit . '％';
+        });
+        $grid->column('stop', __('Stop'))->display(function ($stop) {
+            return $stop . '％';
+        });
+        $grid->column('unit', __('Unit'));
         $grid->column('target_start_time', __('Target start time'))->display(function () {
             $taipeiTime = Carbon::parse($this->target_start_time, 'Asia/Taipei')->tz('Asia/Taipei');
             $dubaiTime = Carbon::parse($this->target_start_time, 'Asia/Taipei')->tz('Asia/Dubai');
@@ -68,8 +74,10 @@ class BinanceCryptoTarget extends AdminController
 
         $show->field('id', __('Id'));
         $show->field('title', __('Title'));
-        $show->field('crypto', __('Crypto'));
-        $show->field('quantity', __('Quantity'));
+        $show->field('side', __('Side'));
+        $show->field('profit', __('Profit'));
+        $show->field('stop', __('Stop'));
+        $show->field('unit', __('Unit'));
         $show->field('target_start_time', __('Target start time'));
         $show->field('target_end_time', __('Target end time'));
         $show->field('minutes_before', __('Minutes before'));
@@ -93,27 +101,20 @@ class BinanceCryptoTarget extends AdminController
         $form = new Form(new CryptoTarget());
 
         $form->text('title', __('Title'))->required();
-        // $form->select('crypto', __('Crypto'))->options(['BTCUSDT' => 'BTCUSDT', 'ETHUSDT' => 'ETHUSDT', 'SOLUSDT' => 'SOLUSDT'])->required()->help('先隨便填一個，目前只要時間區段交易對改幣安api抓全部＃這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
-        $form->text('crypto', __('Crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
-        $form->number('quantity', __('Quantity'))->default('1')->help('help...');
-        $form->time('target_start_time', __('Target start time'))->default(date('H:i:s'));
-        $form->time('target_end_time', __('Target end time'))->default(date('H:i:s'));
-        $form->number('minutes_before', __('Minutes before'))->default('0')->help('help...');
+        // $form->text('side', __('Side'))->default('SELL');
+        $form->radio('side', __('Side'))->options(['BUY' => '做多', 'SELL' => '做空'])->default('SELL');
+        $form->text('profit', __('Profit'))->default(20)->rules('max:4')->help('20代表20%');
+        $form->text('stop', __('Stop'))->default(70)->rules('max:4')->help('70代表70%');
+        $form->text('unit', __('Unit'))->default(10)->rules('max:9')->help('');
+        $form->time('target_start_time', __('Target start time'))->default(date('H:i:s'))->help('台灣時間');
+        $form->time('target_end_time', __('Target end time'))->default(date('H:i:s'))->help('台灣時間');
+        $form->text('minutes_before', __('Minutes before'))->default('0')->help('提早幾分鐘');
         $form->hidden('start_time');
         // $form->time('start_time', __('Start time'))->default(date('H:i:s'));
         $form->hidden('end_time');
         // $form->time('end_time', __('End time'))->default(date('H:i:s'));
         $form->switch('status', __('Status'));
 
-        // $form->submitted(function (Form $form) {
-        //     var_dump($form->minutes_before);
-        //     echo '提交表單';
-        //     if ( !empty($form->minutes_before) ) {
-        //         print_r($form->minutes_before);
-        //     }
-        //     // exit();
-        // });
-        
         $form->saving(function (Form $form) {
             // var_dump($form->minutes_before);
             if ( !empty($form->minutes_before) ) {

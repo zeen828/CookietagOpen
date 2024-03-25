@@ -28,8 +28,12 @@ class CryptoTarget extends Model
      */
     protected $fillable = [
         'title',
-        'crypto',
-        'quantity',
+        // 'crypto',
+        // 'quantity',
+        'side',
+        'profit',
+        'stop',
+        'unit',
         'target_start_time',
         'target_end_time',
         'minutes_before',
@@ -42,6 +46,9 @@ class CryptoTarget extends Model
      * 給定預設值
      */
     protected $attributes = [
+        'profit' => '20',
+        'stop' => '70',
+        'unit' => '10',
         'status' => false,
     ];
 

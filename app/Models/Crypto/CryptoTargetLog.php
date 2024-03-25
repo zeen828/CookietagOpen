@@ -40,8 +40,14 @@ class CryptoTargetLog extends Model
         'three_val',
         'three_term',
         'contract',
-        'api_data',
-        'api_response',
+        // 'api_data',
+        // 'api_response',
+        'order_data',
+        'order_response',
+        'profit_data',
+        'profit_response',
+        'stop_data',
+        'stop_response',
     ];
 
     /**

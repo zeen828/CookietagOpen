@@ -36,6 +36,7 @@ class CryptoBinanceJustinRoute extends Command
     {
         $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $this->description . '：開始');
 
+        # 階段一：資料庫抓排成時段
         $now = Carbon::now()->tz('Asia/Taipei');
         $time = $now->format('H:i:s');
         $this->info($now);
@@ -44,38 +45,35 @@ class CryptoBinanceJustinRoute extends Command
         // 取得目標排程任務(原本是這指定貨幣，改api跑全部這邊就忽略貨幣只看時間段)
         $records = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
         // print_r($records);
+        // exit();
+
         if ($records->isNotEmpty()) {
             $this->info('[UTC:' . date('Y-m-d H:i:s') . ']TW:' . $time . '時間區是否有任務：有');
             // 老闆策略開始
             $justinRoute = new BinanceJustinRoute();
             $binance = new BinanceApiOrder();
 
-            // 排程資料
-            // foreach ($records as $key=>$target) {
-            //     // print_r($target);
-            //     $justinRoute->setTargetId($target->id);
-            //     $justinRoute->setSymbol($target->crypto);
-            //     $justinRoute->setQuantity($target->quantity);
-            //     $day = $justinRoute->runDay();
-            //     print_r($day);
-            //     $year = $justinRoute->runYear();
-            //     print_r($year);
-            //     $justin = $justinRoute->runJustin();
-            //     var_dump($justin);
-            //     $justinRoute->routeJustin();
-            //     var_dump($justinRoute);
-            // }
-
             // 取得目標排程任務第一筆
             $cron_data = $records->first();
             // print_r($cron_data);
+            // exit();
+
+            $side = $cron_data['side'];// 止盈比率
+            // $this->info('排程資料：合約方向：' . $side);
+            $profit = $cron_data['profit'];// 止盈比率
+            // $this->info('排程資料：止盈：' . $profit);
+            $stop = $cron_data['stop'];// 止損比率
+            // $this->info('排程資料：止損：' . $stop);
+            $unit = $cron_data['unit'];// 單位幣安最小5這邊設定10去算
+            // $this->info('排程資料：單位：' . $unit);
             $start_at = Carbon::parse($cron_data->start_time)->copy();
-            $this->info('任務時間：開始：' . $start_at);
+            // $this->info('任務時間：開始：' . $start_at);
             $end_at = Carbon::parse($cron_data->end_time)->copy();
-            $this->info('任務時間：開始：' . $end_at);
+            // $this->info('任務時間：結束：' . $end_at);
+            // exit();
 
             // 幣安Api查詢U本位交易對
-            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始抓幣安U本位交易對資料');
+            $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始抓幣安U本位交易對資料');
             // lib裡面取得幣安加密貨幣USDT交易對資訊
             $UsdtPairs = $justinRoute->getApiUsdtInfo();
             // print_r($UsdtPairs);
@@ -83,7 +81,10 @@ class CryptoBinanceJustinRoute extends Command
             if (count($UsdtPairs) >= 1) {
                 foreach ($UsdtPairs as $key=>$UsdtPair) {
                     // print_r($UsdtPair);
+                    // exit();
+
                     $symbol = $UsdtPair['symbol'];
+                    $minQty = $UsdtPair['minQty'];
 
                     // 已有購買查詢
                     $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
@@ -104,9 +105,11 @@ class CryptoBinanceJustinRoute extends Command
 
                     // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：24H資料收集');
                     $justinRoute->setSymbol($symbol);
-                    $justinRoute->setMinQty($UsdtPair['minQty']);
+                    $justinRoute->setMinQty($minQty);
+                    // 交易對日資料
                     $day = $justinRoute->runDay();
                     // print_r($day);
+                    // exit();
                     if (empty($day['cdr']) || $day['cdr'] < 40) {
                         // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：CDR不符合');
                         continue;
@@ -116,12 +119,14 @@ class CryptoBinanceJustinRoute extends Command
                     $data['day_high'] = $day['day_high'];
                     $data['day_low'] = $day['day_low'];
 
+                    // 交易對年資料
                     // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：近一年資料收集');
                     $year = $justinRoute->runYear();
                     // print_r($year);
                     $data['year_high'] = $year['year_high'];
                     $data['year_low'] = $year['year_low'];
 
+                    // 交易對判斷策略
                     // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：策略判斷');
                     $justin = $justinRoute->runJustin();
                     // var_dump($justin);
@@ -137,32 +142,14 @@ class CryptoBinanceJustinRoute extends Command
 
                     // 策略檢查，通過就發送合約
                     if ($justin['one_term'] && $justin['two_term'] && $justin['three_term']) {
-                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：三個條件都符合-O');
-                        // 整理訂單預備串api資料
-                        $api = $justinRoute->tidyOrderApiData();
-                        // print_r($api);
-                        // (
-                        //     [api_data] => Array
-                        //         (
-                        //             [symbol] => RUNEUSDT
-                        //             [side] => SELL
-                        //             [type] => LIMIT
-                        //             [timeInForce] => GTC
-                        //             [quantity] => 1
-                        //             [price] => 7.92700000
-                        //             [timestamp] => 1709887559189
-                        //         )
-                        
-                        //     [minQty] => 0.10000000
-                        // )
-                        // exit();
-
+                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：三個條件都符合-O');    
                         // 幣安合約Lib設定
-                        $binance->setSymbol($api['api_data']['symbol']);
-                        $binance->setSide($api['api_data']['side']);
-                        // 
-                        $binance->setQuantity($api['api_data']['quantity']);
-                        $binance->setPrice($api['api_data']['price'], 10);// 成本10U
+                        $binance->setSymbol($symbol);
+                        $binance->setSide($side);
+                        $binance->setProfit($profit);
+                        $binance->setStop($stop);
+                        $binance->setUnit($unit);
+                        $binance->setPrice($day['price']);
                         // 幣安合約Lib設定
                         $api_data = $binance->tidyMarketOrderApiData();
                         // 全倉逐倉調整

@@ -94,6 +94,10 @@ class BinanceApiOrder
      */
     protected $Quantity = 1;
 
+    protected $Profit = 20;
+    protected $Stop = 70;
+    protected $Unit = 10;
+
     protected $Price = 0;
     protected $PriceHigh = 0;
     protected $PriceLow = 0;
@@ -166,17 +170,53 @@ class BinanceApiOrder
         return $this;
     }
 
-    public function setPrice($price, $cost = 10)
+    public function setProfit($profit)
+    {
+        $this->Profit = $profit;
+        return $this;
+    }
+
+    public function setStop($stop)
+    {
+        $this->Stop = $stop;
+        return $this;
+    }
+
+    public function setUnit($unit)
+    {
+        $this->Unit = $unit;
+        return $this;
+    }
+
+    public function setPrice($price)
     {
         $this->Price = $price;
         // 價錢＊預期購買數量小於五美元
         // $cost = 5;// 成本10U
-        if ( ( $price * $this->Quantity ) < $cost) {
+        if ( ( $this->Price * $this->Quantity ) < $this->Unit ) {
             // 算五美元ceil()無鑿件近位
-            $this->Quantity = ceil( $cost / $price );
+            $this->Quantity = ceil( $this->Unit / $this->Price );
         }
         $this->PriceHigh = $price * 1.2;
         $this->PriceLow = $price * 0.2;
+
+
+        // 小數點長度
+        $f = $this->getFloatDigits($avgPrice);
+        // 基底1%運算
+        $base_1 = $cumQuote * 0.01 / $this->Leverage;// 目標止盈二，止損失七成，(強平0.97)
+        // x = (a - b) * q
+        $profit_1 = $base_1 / $orderQty;// 每單位需要獲利
+        if ($this->Side == 'SELL') {
+            // 做空
+            $this->PriceHigh = number_format($avgPrice + ( $profit_1 * $this->Stop ), $f);
+            $this->PriceLow = number_format($avgPrice - ( $profit_1 * $this->Profit ), $f);
+        } else {
+            // 做多
+            $this->PriceHigh = number_format($avgPrice + ( $profit_1 * $this->Profit ), $f);
+            $this->PriceLow = number_format($avgPrice - ( $profit_1 * $this->Stop ), $f);
+        }
+
     }
 
     // 取得浮點數小數點位數
@@ -227,23 +267,26 @@ class BinanceApiOrder
     // 整理 止損 獲利 資料
     public function tidStopProfitData($avgPrice, $orderQty, $cumQuote)
     {
+        // 小數點長度
         $f = $this->getFloatDigits($avgPrice);
-        // 基底10%運算
-        $base_10 = $cumQuote * 0.1 / $this->Leverage;// 目標止盈二，止損失七成，(強平0.97)
+        // 基底1%運算
+        $base_1 = $cumQuote * 0.01 / $this->Leverage;// 目標止盈二，止損失七成，(強平0.97)
         // x = (a - b) * q
-        $profit_10 = $base_10 / $orderQty;// 每單位需要獲利
+        $profit_1 = $base_1 / $orderQty;// 每單位需要獲利
         if ($this->Side == 'SELL') {
             // 做空
-            $this->PriceHigh = number_format($avgPrice + ( $profit_10 * 7 ), $f);
-            $this->PriceLow = number_format($avgPrice - ( $profit_10 * 2 ), $f);
+            $this->PriceHigh = number_format($avgPrice + ( $profit_1 * $this->Stop ), $f);
+            $this->PriceLow = number_format($avgPrice - ( $profit_1 * $this->Profit ), $f);
         } else {
             // 做多
-            $this->PriceHigh = number_format($avgPrice + ( $profit_10 * 2 ), $f);
-            $this->PriceLow = number_format($avgPrice - ( $profit_10 * 7 ), $f);
+            $this->PriceHigh = number_format($avgPrice + ( $profit_1 * $this->Profit ), $f);
+            $this->PriceLow = number_format($avgPrice - ( $profit_1 * $this->Stop ), $f);
         }
     }
 
-    // 設定貨幣交易對倉位類型
+    /**
+     * 設定貨幣交易對倉位類型
+     */
     public function sendMarginType($margin_type = 'ISOLATED')
     {
         $params = [
@@ -351,7 +394,8 @@ class BinanceApiOrder
         return $this->ApiResponse;
     }
 
-    public function getOrderData()
+    // 測試取頂單資料
+    public function getOrders()
     {
         $params = [
             // 'orderid' => 43120606773,
@@ -514,7 +558,8 @@ class BinanceApiOrder
             'orderId' => $order_id,
             'symbol' => $this->Symbol,// 交易對：幣種
             'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',
-            'type' => 'STOP_MARKET', // 市价止损
+            // 'type' => 'STOP_MARKET', // 市价止损
+            'type' => 'STOP_LOSS_LIMIT', // 限价止损
             'quantity' => $this->Quantity, // 与原订单数量相同
             'stopPrice' => ($this->Side == 'SELL')? $this->PriceHigh : $this->PriceLow, // 设置止损价格
             'newOrderRespType' => 'ACK', // 返回 ACK 确认方式
@@ -557,7 +602,8 @@ class BinanceApiOrder
             'orderId' => $order_id,
             'symbol' => $this->Symbol,// 交易對：幣種
             'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',
-            'type' => 'TAKE_PROFIT_MARKET', // 市价止盈
+            // 'type' => 'TAKE_PROFIT_MARKET', // 市价止盈
+            'type' => 'TAKE_PROFIT_LIMIT', // 限价止盈
             'quantity' => $this->Quantity, // 与原订单数量相同
             'stopPrice' => ($this->Side == 'SELL')? $this->PriceLow : $this->PriceHigh, // 设置止损价格
             'newOrderRespType' => 'ACK', // 返回 ACK 确认方式
@@ -567,6 +613,35 @@ class BinanceApiOrder
         // print_r($params);
         // exit();
 
+        $query = http_build_query($params, '', '&');
+        $signature = hash_hmac('sha256', $query, $this->SecretKey);
+        $params['signature'] = $signature;
+
+        try {
+            $response = $this->Client->request('POST', '/fapi/v1/order', [
+                'headers' => [
+                    'X-MBX-APIKEY' => $this->ApiKey,
+                ],
+                'query' => $params,
+            ]);
+
+            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            if ($e->hasResponse()) {
+                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
+            } else {
+                echo $e->getMessage();
+            }
+        } catch (GuzzleException $e) {
+            echo $e->getMessage();
+        }
+
+        return $this->ApiResponse;
+    }
+
+
+    public function sendApi($uri, $params)
+    {
         $query = http_build_query($params, '', '&');
         $signature = hash_hmac('sha256', $query, $this->SecretKey);
         $params['signature'] = $signature;

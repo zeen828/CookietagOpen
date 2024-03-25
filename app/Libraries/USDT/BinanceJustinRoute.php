@@ -57,7 +57,7 @@ class BinanceJustinRoute
      */
     protected $Quantity = 1;
 
-    protected $MinQty = 0;
+    protected $MinQty = 0;// 最小單位
 
     protected $CDR = 0;
     protected $Price = 0;
