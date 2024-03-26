@@ -40,9 +40,11 @@ return new class extends Migration
                 $table->string('title', 255)->comment('標題');
                 // $table->string('crypto', 20)->comment('交易對(貨幣代號)');
                 $table->enum('side', ['BUY', 'SELL'])->default('SELL')->comment('做單方向(BUY:做多,SELL:做空');
+                $table->enum('margintype', ['ISOLATED', 'CROSSED'])->default('ISOLATED')->comment('保證金模式(ISOLATED:逐倉,CROSSED:全倉');
+                $table->tinyInteger('leverage')->default(10)->comment('槓桿');
                 $table->smallInteger('profit')->default(20)->comment('止盈比0~9999');
                 $table->smallInteger('stop')->default(70)->comment('止損比0~100');
-                $table->integer('unit')->default(10)->comment('單位');
+                $table->integer('value')->default(100)->comment('價值,要除槓桿倍數');
                 $table->time('target_start_time')->nullable()->comment('目標開始時間');
                 $table->time('target_end_time')->nullable()->comment('目標結束時間');
                 $table->integer('minutes_before')->default(0)->comment('提前執行分鐘');

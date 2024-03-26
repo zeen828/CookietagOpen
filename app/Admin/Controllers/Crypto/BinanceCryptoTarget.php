@@ -32,13 +32,19 @@ class BinanceCryptoTarget extends AdminController
         $grid->column('id', __('Id'));
         $grid->column('title', __('Title'));
         $grid->column('side', __('Side'))->using(['BUY' => '做多', 'SELL' => '做空']);
+        $grid->column('margintype', __('Margintype'))->using(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
+        $grid->column('leverage', __('Leverage'))->display(function ($leverage) {
+            return $leverage . ' X';
+        });
         $grid->column('profit', __('Profit'))->display(function ($profit) {
             return $profit . '％';
         });
         $grid->column('stop', __('Stop'))->display(function ($stop) {
             return $stop . '％';
         });
-        $grid->column('unit', __('Unit'));
+        $grid->column('value', __('Value'))->display(function ($value) {
+            return '約 ' . $value / 10 . ' U';
+        });
         $grid->column('target_start_time', __('Target start time'))->display(function () {
             $taipeiTime = Carbon::parse($this->target_start_time, 'Asia/Taipei')->tz('Asia/Taipei');
             $dubaiTime = Carbon::parse($this->target_start_time, 'Asia/Taipei')->tz('Asia/Dubai');
@@ -75,9 +81,11 @@ class BinanceCryptoTarget extends AdminController
         $show->field('id', __('Id'));
         $show->field('title', __('Title'));
         $show->field('side', __('Side'));
+        $show->field('margintype', __('Margintype'));
+        $show->field('leverage', __('Leverage'));
         $show->field('profit', __('Profit'));
         $show->field('stop', __('Stop'));
-        $show->field('unit', __('Unit'));
+        $show->field('value', __('Value'));
         $show->field('target_start_time', __('Target start time'));
         $show->field('target_end_time', __('Target end time'));
         $show->field('minutes_before', __('Minutes before'));
@@ -100,15 +108,17 @@ class BinanceCryptoTarget extends AdminController
     {
         $form = new Form(new CryptoTarget());
 
-        $form->text('title', __('Title'))->required();
+        $form->text('title', __('Title'));
         // $form->text('side', __('Side'))->default('SELL');
-        $form->radio('side', __('Side'))->options(['BUY' => '做多', 'SELL' => '做空'])->default('SELL');
+        $form->radio('side', __('Side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
+        $form->radio('margintype', __('Margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
+        $form->number('leverage', __('Leverage'))->default(10)->help('槓桿倍數策略10X');
         $form->text('profit', __('Profit'))->default(20)->rules('max:4')->help('20代表20%');
         $form->text('stop', __('Stop'))->default(70)->rules('max:4')->help('70代表70%');
-        $form->text('unit', __('Unit'))->default(10)->rules('max:9')->help('');
+        $form->number('value', __('Value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數');
         $form->time('target_start_time', __('Target start time'))->default(date('H:i:s'))->help('台灣時間');
         $form->time('target_end_time', __('Target end time'))->default(date('H:i:s'))->help('台灣時間');
-        $form->text('minutes_before', __('Minutes before'))->default('0')->help('提早幾分鐘');
+        $form->number('minutes_before', __('Minutes before'))->default('0')->help('提早幾分鐘');
         $form->hidden('start_time');
         // $form->time('start_time', __('Start time'))->default(date('H:i:s'));
         $form->hidden('end_time');
