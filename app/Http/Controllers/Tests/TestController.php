@@ -602,6 +602,61 @@ class TestController extends Controller
             'title' => '訂單測試',
         ];
 
+        $justinRoute = new BinanceJustinRoute();
+        $binance = new BinanceApiOrder();
+
+        // $domain = 'https://testnet.binancefuture.com';
+        // $domain = 'https://api.binance.com';
+        // $domain = 'https://api-gcp.binance.com';
+        // $domain = 'https://api1.binance.com';
+        // $domain = 'https://api2.binance.com';
+        // $domain = 'https://api3.binance.com';
+        // $domain = 'https://api4.binance.com';
+        // $binance->setBinanceBaseUri($domain);
+
+        $symbol = 'BOMEUSDT';
+        $justinRoute->setSymbol($symbol);
+        $binance->setSymbol($symbol);
+
+        $side = 'SELL';
+        // $side = 'BUY';
+        $binance->setSide($side);
+
+        // 查日資料取價錢
+        $data['Day'] = $justinRoute->runDay();
+        $data['Price'] = $binance->setPrice($data['Day']['price']);
+
+        // 倉位
+        $margintype = 'ISOLATED';// 逐倉
+        // $margintype = 'CROSSED';// 全倉
+        // $data['MarginType'] = $binance->setMarginType($margintype)->sendMarginType();// 逐倉
+
+        // 槓桿倍數
+        $leverage = 10;
+        // $data['Leverage'] = $binance->setLeverage($leverage)->sendLeverage();
+
+        // 建立訂單
+        $data['ApiDataMarket'] = $binance->tidyMarketOrderApiData();
+        // $data['ApiDataStorMarket'] = $binance->tidyStorMarketOrderApiData();
+        // $data['ApiDataLimit'] = $binance->tidyLimitOrderApiData();
+        // $data['Order'] = $binance->sendOrderData();
+        // $data['TestOrder'] = $binance->sendOrderDataTest();
+
+        // 查詢訂單資料
+        // $orderId = 542255962;
+        // $orderId = 536881425;
+        // $orderId = 545428678;
+        // $orderId = $data['Order']['orderId'];
+        // $data['Order'] = $binance->getOrder($orderId);
+        // $data['Orders'] = $binance->getOrders();
+
+        // 止損止盈 #1
+        // $data['StopProfitData'] = $binance->tidStopProfitData($data['Order']['avgPrice'], $data['Order']['origQty'], $data['Order']['cumQuote'] / $leverage);// 整理止損止盈資料
+        // $data['StopPrice'] = $binance->sendOrderStopPrice($orderId);
+        // $data['ProfitPrice'] = $binance->sendOrderProfitPrice($orderId);
+        // 止損止盈 #2
+        // $data['OcoOrder'] = $binance->createOcoOrder();
+
         return response()->json($data);
     }
 }

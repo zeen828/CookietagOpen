@@ -2,8 +2,6 @@
 
 namespace App\Libraries\USDT;
 
-// 紙飛機
-use NotificationChannels\Telegram\TelegramMessage;
 // Redis
 // use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Cache;

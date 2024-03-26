@@ -2,10 +2,9 @@
 
 namespace App\Libraries\USDT;
 
-// 紙飛機
-use NotificationChannels\Telegram\TelegramMessage;
 // Redis
 use Illuminate\Support\Facades\Redis;
+// use Illuminate\Support\Facades\Cache;
 // http
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
@@ -14,18 +13,9 @@ use Carbon\Carbon;
 
 class BinanceApiOrder
 {
-    /**
-     * 判斷用設定
-     * 
-     * @var array
-     */
+    // 判斷用設定
     protected $Conf = [];
-
-    /**
-     * 幣安Api網址
-     *
-     * @var string
-     */
+    // 幣安Api網址
     protected $BaseUri = 'https://fapi.binance.com';
 
     /**
@@ -35,32 +25,11 @@ class BinanceApiOrder
      */
     protected $Client;
 
-    /**
-     * 幣安ApiKey
-     *
-     * @var string
-     */
+    // 幣安ApiKey
     protected $ApiKey;
-
-    /**
-     * 幣安SecretKey
-     *
-     * @var string
-     */
+    // 幣安SecretKey
     protected $SecretKey;
-
-    /**
-     * 槓桿
-     * 
-     * @var int
-     */
-    protected $Leverage = 10;
-
-    /**
-     * 交易對（幣種）
-     * 
-     * @var string
-     */
+    // 交易對（幣種）
     protected $Symbol = 'BTCUSDT';
 
     /**
@@ -86,21 +55,22 @@ class BinanceApiOrder
      */
     protected $OrderType = 'MARKET';
 
-
-    /**
-     * 交易單位
-     * 
-     * @var int
-     */
+    // 保證金模式
+    protected $MarginType = 'ISOLATED';
+    // 槓桿
+    protected $Leverage = 10;
+    // 止盈
+    protected $Profit = 20;
+    // 止損
+    protected $Stop = 70;
+    // 價值
+    protected $Value = 100;
+    // 交易單位
     protected $Quantity = 1;
 
-    protected $Profit = 20;
-    protected $Stop = 70;
-    protected $Unit = 10;
-
     protected $Price = 0;
-    protected $PriceHigh = 0;
-    protected $PriceLow = 0;
+    protected $PriceProfit = 0;
+    protected $PriceStop = 0;
 
     /**
      * Api傳遞資料
@@ -140,12 +110,6 @@ class BinanceApiOrder
         $this->SecretKey = $secret_key;
     }
 
-    public function setLeverage($leverage)
-    {
-        $this->Leverage = $leverage;
-        return $this;
-    }
-
     public function setSymbol($symbol)
     {
         $this->Symbol = $symbol;
@@ -158,15 +122,15 @@ class BinanceApiOrder
         return $this;
     }
 
-    public function setOrderType($order_type)
+    public function setMarginType($margin_type)
     {
-        $this->OrderType = $order_type;
+        $this->MarginType = $margin_type;
         return $this;
     }
 
-    public function setQuantity($quantity)
+    public function setLeverage($leverage)
     {
-        $this->Quantity = $quantity;
+        $this->Leverage = $leverage;
         return $this;
     }
 
@@ -182,9 +146,15 @@ class BinanceApiOrder
         return $this;
     }
 
-    public function setUnit($unit)
+    public function setValue($value)
     {
-        $this->Unit = $unit;
+        $this->Value = $value;
+        return $this;
+    }
+
+    public function setQuantity($quantity)
+    {
+        $this->Quantity = $quantity;
         return $this;
     }
 
@@ -193,30 +163,12 @@ class BinanceApiOrder
         $this->Price = $price;
         // 價錢＊預期購買數量小於五美元
         // $cost = 5;// 成本10U
-        if ( ( $this->Price * $this->Quantity ) < $this->Unit ) {
+        if ( ( $this->Price * $this->Quantity ) < ( $this->Value / $this->Leverage ) ) {
             // 算五美元ceil()無鑿件近位
-            $this->Quantity = ceil( $this->Unit / $this->Price );
-        }
-        $this->PriceHigh = $price * 1.2;
-        $this->PriceLow = $price * 0.2;
-
-
-        // 小數點長度
-        $f = $this->getFloatDigits($avgPrice);
-        // 基底1%運算
-        $base_1 = $cumQuote * 0.01 / $this->Leverage;// 目標止盈二，止損失七成，(強平0.97)
-        // x = (a - b) * q
-        $profit_1 = $base_1 / $orderQty;// 每單位需要獲利
-        if ($this->Side == 'SELL') {
-            // 做空
-            $this->PriceHigh = number_format($avgPrice + ( $profit_1 * $this->Stop ), $f);
-            $this->PriceLow = number_format($avgPrice - ( $profit_1 * $this->Profit ), $f);
-        } else {
-            // 做多
-            $this->PriceHigh = number_format($avgPrice + ( $profit_1 * $this->Profit ), $f);
-            $this->PriceLow = number_format($avgPrice - ( $profit_1 * $this->Stop ), $f);
+            $this->Quantity = ceil( $this->Value / $this->Price );
         }
 
+        return $this->tidStopProfitData($this->Price, $this->Quantity, ($this->Quantity * $this->Price));
     }
 
     // 取得浮點數小數點位數
@@ -248,6 +200,22 @@ class BinanceApiOrder
         return $this->ApiData;
     }
 
+    public function tidyStorMarketOrderApiData()
+    {
+        $this->ApiData = [
+            'symbol' => $this->Symbol,                      // 交易對：幣種
+            'side' => $this->Side,                          // BUY：多，SELL：空
+            'type' => 'STOP_MARKET',                        // STOP_MARKET：止損市價單
+            'quantity' => $this->Quantity,                  // 訂單數
+            // 'stopPrice' => '',
+            // 'stopPrice' => ($this->Side == 'SELL')? $this->PriceProfit : $this->PriceStop, // 设置止损价格
+            'stopPrice' => ($this->Side == 'SELL')? $this->PriceStop : $this->PriceProfit, // 设置止损价格
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->ApiData;
+    }
+
     // 整理[限價合約]ap用資料
     public function tidyLimitOrderApiData()
     {
@@ -258,6 +226,7 @@ class BinanceApiOrder
             'quantity' => $this->Quantity,                  // 訂單數
             'price' => $this->Price,                        // 訂單價格
             // 'price' => 160,                              // 訂單價格
+            'timeinforce' => 'GTC',                         // GTC，IOC，FOK，GTX，GTD 參考：https://binance-docs.github.io/apidocs/futures/cn/#api
             'timestamp' => round(microtime(true) * 1000),
         ];
 
@@ -270,55 +239,87 @@ class BinanceApiOrder
         // 小數點長度
         $f = $this->getFloatDigits($avgPrice);
         // 基底1%運算
-        $base_1 = $cumQuote * 0.01 / $this->Leverage;// 目標止盈二，止損失七成，(強平0.97)
+        $base_1 = ( $cumQuote * 0.01 )  / $this->Leverage;// 目標止盈二，止損失七成，(強平0.97)
         // x = (a - b) * q
         $profit_1 = $base_1 / $orderQty;// 每單位需要獲利
         if ($this->Side == 'SELL') {
             // 做空
-            $this->PriceHigh = number_format($avgPrice + ( $profit_1 * $this->Stop ), $f);
-            $this->PriceLow = number_format($avgPrice - ( $profit_1 * $this->Profit ), $f);
+            $this->PriceProfit = number_format($avgPrice - ( $profit_1 * $this->Profit ), $f);
+            $this->PriceStop = number_format($avgPrice + ( $profit_1 * $this->Stop ), $f);
         } else {
             // 做多
-            $this->PriceHigh = number_format($avgPrice + ( $profit_1 * $this->Profit ), $f);
-            $this->PriceLow = number_format($avgPrice - ( $profit_1 * $this->Stop ), $f);
+            $this->PriceProfit = number_format($avgPrice + ( $profit_1 * $this->Profit ), $f);
+            $this->PriceStop = number_format($avgPrice - ( $profit_1 * $this->Stop ), $f);
         }
+
+        return [
+            'Price' => $this->Price,
+            'Quantity' => $this->Quantity,
+            'f' => $f,
+
+            'Base_1' => $base_1,
+            'Profit_1' => $profit_1,
+            'Stop' => $this->Stop,
+            'Profit' => $this->Profit,
+            'PriceProfit' => $this->PriceProfit,
+            'PriceStop' => $this->PriceStop,
+        ];
     }
 
     /**
-     * 設定貨幣交易對倉位類型
+     * 私有函式
+     * 發送幣安RESTful API
      */
-    public function sendMarginType($margin_type = 'ISOLATED')
+    private function SendRestApi($method, $uri, $params)
     {
-        $params = [
-            'symbol' => $this->Symbol,// 交易對：幣種
-            'margintype' => $margin_type,// 蒼類型
-            'timestamp' => round(microtime(true) * 1000),
-        ];
-
         $query = http_build_query($params, '', '&');
         $signature = hash_hmac('sha256', $query, $this->SecretKey);
         $params['signature'] = $signature;
 
         try {
-            $response = $this->Client->request('POST', '/fapi/v1/marginType', [
+            $response = $this->Client->request($method, $uri, [
                 'headers' => [
                     'X-MBX-APIKEY' => $this->ApiKey,
                 ],
                 'query' => $params,
             ]);
 
-            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
+            // $this->ApiResponse = $response->getBody();
+            return json_decode($response->getBody()->getContents(), true);
         } catch (\GuzzleHttp\Exception\RequestException $e) {
+            // echo 'A-1';
+            // 捕獲 HTTP 錯誤響應
             if ($e->hasResponse()) {
-                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
+                // echo 'A-2';
+                // $errorResponse = $e->getResponse()->getBody()->getContents();
+                return json_decode($e->getResponse()->getBody()->getContents(), true);
             } else {
-                echo $e->getMessage();
+                // echo 'A-3';
+                return $e->getMessage();
             }
         } catch (GuzzleException $e) {
-            echo $e->getMessage();
+            // echo 'B-1';
+            return $e->getMessage();
         }
+    }
 
-        return $this->ApiResponse;
+    /**
+     * 設定貨幣交易對倉位保證金模式
+     * 
+     * 逐倉：ISOLATED
+     * 全倉：CROSSED
+     */
+    public function sendMarginType()
+    {
+        $method = 'POST';
+        $uri = '/fapi/v1/marginType';
+        $params = [
+            'symbol' => $this->Symbol,// 交易對：幣種
+            'margintype' => $this->MarginType,// 蒼類型
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->SendRestApi($method, $uri, $params);
     }
 
     /**
@@ -326,117 +327,42 @@ class BinanceApiOrder
      */
     public function sendLeverage()
     {
+        $method = 'POST';
+        $uri = '/fapi/v1/leverage';
         $params = [
             'symbol' => $this->Symbol,// 交易對：幣種
             'leverage' => $this->Leverage,// 槓桿倍數
             'timestamp' => round(microtime(true) * 1000),
         ];
 
-        $query = http_build_query($params, '', '&');
-        $signature = hash_hmac('sha256', $query, $this->SecretKey);
-        $params['signature'] = $signature;
-
-        try {
-            $response = $this->Client->request('POST', '/fapi/v1/leverage', [
-                'headers' => [
-                    'X-MBX-APIKEY' => $this->ApiKey,
-                ],
-                'query' => $params,
-            ]);
-
-            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
-        } catch (\GuzzleHttp\Exception\RequestException $e) {
-            if ($e->hasResponse()) {
-                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
-            } else {
-                echo $e->getMessage();
-            }
-        } catch (GuzzleException $e) {
-            echo $e->getMessage();
-        }
-
-        return $this->ApiResponse;
+        return $this->SendRestApi($method, $uri, $params);
     }
-
 
     public function getOrder($order_id)
     {
+        $method = 'GET';
+        $uri = '/fapi/v1/order';
         $params = [
             'orderId' => $order_id,
             'symbol' => $this->Symbol,// 交易對：幣種
             'timestamp' => round(microtime(true) * 1000),
         ];
 
-        $query = http_build_query($params, '', '&');
-        $signature = hash_hmac('sha256', $query, $this->SecretKey);
-        $params['signature'] = $signature;
-        
-        try {
-            $response = $this->Client->request('GET', '/fapi/v1/order', [
-                'headers' => [
-                    'X-MBX-APIKEY' => $this->ApiKey,
-                ],
-                'query' => $params,
-            ]);
-        
-            // $this->ApiResponse = $response->getBody();
-            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
-        } catch (\GuzzleHttp\Exception\RequestException $e) {
-            if ($e->hasResponse()) {
-                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
-            } else {
-                echo $e->getMessage();
-            }
-        } catch (GuzzleException $e) {
-            echo $e->getMessage();
-        }
-
-        return $this->ApiResponse;
+        return $this->SendRestApi($method, $uri, $params);
     }
 
     // 測試取頂單資料
     public function getOrders()
     {
+        $method = 'GET';
+        $uri = '/fapi/v1/openOrders';
         $params = [
             // 'orderid' => 43120606773,
             // 'symbol' => $this->Symbol,
             'timestamp' => round(microtime(true) * 1000),
         ];
 
-        $query = http_build_query($params, '', '&');
-        $signature = hash_hmac('sha256', $query, $this->SecretKey);
-        $params['signature'] = $signature;
-        
-        try {
-            // $response = $this->Client->request('GET', '/fapi/v2/account', [
-            //     'headers' => [
-            //         'X-MBX-APIKEY' => $this->ApiKey,
-            //     ],
-            //     'query' => $params,
-            // ]);
-
-            // 預約單
-            $response = $this->Client->request('GET', '/fapi/v1/openOrders', [
-                'headers' => [
-                    'X-MBX-APIKEY' => $this->ApiKey,
-                ],
-                'query' => $params,
-            ]);
-
-
-            // $this->ApiResponse = $response->getBody();
-            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
-        } catch (\GuzzleHttp\Exception\RequestException $e) {
-            if ($e->hasResponse()) {
-                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
-            } else {
-                echo $e->getMessage();
-            }
-        } catch (GuzzleException $e) {
-            echo $e->getMessage();
-        }
-
-        return $this->ApiResponse;
+        return $this->SendRestApi($method, $uri, $params);
     }
 
     /**
@@ -444,6 +370,8 @@ class BinanceApiOrder
      */
     public function sendOrderData()
     {
+        $method = 'POST';
+        $uri = '/fapi/v1/order';
         // $params = [
         //     // 'symbol' => 'SOLUSDT',          // 交易對：幣種
         //     'symbol' => $this->Symbol,     // 交易對：幣種
@@ -460,45 +388,23 @@ class BinanceApiOrder
         // print_r($params);
         // exit();
 
-        $query = http_build_query($params, '', '&');
-        $signature = hash_hmac('sha256', $query, $this->SecretKey);
-        $params['signature'] = $signature;
-        
-        try {
-            $response = $this->Client->request('POST', '/fapi/v1/order', [
-                'headers' => [
-                    'X-MBX-APIKEY' => $this->ApiKey,
-                ],
-                'query' => $params,
-            ]);
-        
-            // $this->ApiResponse = $response->getBody();
-            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
-        } catch (\GuzzleHttp\Exception\RequestException $e) {
-            // echo 'A-1';
-            // 捕獲 HTTP 錯誤響應
-            if ($e->hasResponse()) {
-                // echo 'A-2';
-                // $errorResponse = $e->getResponse()->getBody()->getContents();
-                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
-                // echo $errorResponse;
-            } else {
-                // echo 'A-3';
-                echo $e->getMessage();
-            }
-        } catch (GuzzleException $e) {
-            // echo 'B-1';
-            echo $e->getMessage();
-            // print_r($e);
-            // echo '發生錯誤';
-        }
+        return $this->SendRestApi($method, $uri, $params);
+    }
 
-        return $this->ApiResponse;
+    public function sendOrderDataTest()
+    {
+        $method = 'POST';
+        $uri = '/fapi/v1/order/test';
+        $params = $this->ApiData;
+
+        return $this->SendRestApi($method, $uri, $params);
     }
 
     // 更新訂單（錯誤）
     public function updataOrderData($order_id)
     {
+        $method = 'PUT';
+        $uri = '/fapi/v1/order';
         $params = [
             'orderId' => $order_id,
             'symbol' => $this->Symbol,// 交易對：幣種
@@ -515,156 +421,109 @@ class BinanceApiOrder
         // print_r($params);
         // exit();
 
+        return $this->SendRestApi($method, $uri, $params);
+    }
+
+    // 止損
+    public function sendOrderStopPrice($order_id)
+    {
+        $method = 'POST';
+        $uri = '/fapi/v1/order';
+        $params = [
+            'orderId' => $order_id,
+            'symbol' => $this->Symbol,// 交易對：幣種
+            'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',
+            'type' => 'STOP_MARKET', // 市价止损
+            // 'type' => 'STOP_LOSS_LIMIT', // 限价止损
+            'quantity' => $this->Quantity, // 与原订单数量相同
+            'stopPrice' => $this->PriceStop, // 设置止损价格
+            'newOrderRespType' => 'ACK', // 返回 ACK 确认方式
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+        // echo '止損API資料' . "<br/>\n\n";
+        // print_r($params);
+        // exit();
+
+        return $this->SendRestApi($method, $uri, $params);
+    }
+
+    // 止盈
+    public function sendOrderProfitPrice($order_id)
+    {
+        $method = 'POST';
+        $uri = '/fapi/v1/order';
+        $params = [
+            'orderId' => $order_id,
+            'symbol' => $this->Symbol,// 交易對：幣種
+            'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',
+            'type' => 'TAKE_PROFIT_MARKET', // 市价止盈
+            // 'type' => 'TAKE_PROFIT_LIMIT', // 限价止盈
+            'quantity' => $this->Quantity, // 与原订单数量相同
+            'stopPrice' => $this->PriceStop, // 设置止损价格
+            'newOrderRespType' => 'ACK', // 返回 ACK 确认方式
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+        // echo '止損API資料' . "<br/>\n\n";
+        // print_r($params);
+        // exit();
+
+        return $this->SendRestApi($method, $uri, $params);
+    }
+
+
+    // OCO測試失敗,V3不知道為啥串接null
+    // public function createOcoOrder($symbol, $quantity, $price, $stopPrice, $stopLimitPrice)
+    public function createOcoOrder()
+    {
+        $method = 'POST';
+        // $uri = 'https://api.binance.com/api/v3/order/oco';
+        $uri = '/api/v3/order/oco';
+        $params = [
+            // 'orderId' => $order_id,
+            'symbol' => $this->Symbol,// 交易對：幣種
+            // 'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',
+            'side' => ($this->Side == 'SELL')? 'SELL' : 'BUY',
+            // 'type' => 'TAKE_PROFIT_MARKET', // 市价止盈
+            // 'type' => 'TAKE_PROFIT_LIMIT', // 限价止盈
+            'quantity' => $this->Quantity, // 与原订单数量相同
+            'price' => $this->Price, // 止盈價格
+            'stopPrice' => ($this->Side == 'SELL')? $this->PriceStop : $this->PriceProfit, // 设置止损价格
+            'stopLimitPrice' => ($this->Side == 'SELL')? $this->PriceStop : $this->PriceProfit, // 设置止损价格
+            'stopLimitTimeInForce' => 'GTC',
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+        // return $params;
+
+        // return $this->SendRestApi($method, $uri, $params);
+
         $query = http_build_query($params, '', '&');
         $signature = hash_hmac('sha256', $query, $this->SecretKey);
         $params['signature'] = $signature;
-        
+
         try {
-            $response = $this->Client->request('PUT', '/fapi/v1/order', [
+            $response = $this->Client->request($method, $uri, [
                 'headers' => [
                     'X-MBX-APIKEY' => $this->ApiKey,
                 ],
                 'query' => $params,
             ]);
-        
+
             // $this->ApiResponse = $response->getBody();
-            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
+            return json_decode($response->getBody()->getContents(), true);
         } catch (\GuzzleHttp\Exception\RequestException $e) {
             // echo 'A-1';
             // 捕獲 HTTP 錯誤響應
             if ($e->hasResponse()) {
                 // echo 'A-2';
                 // $errorResponse = $e->getResponse()->getBody()->getContents();
-                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
-                // echo $errorResponse;
+                return json_decode($e->getResponse()->getBody()->getContents(), true);
             } else {
                 // echo 'A-3';
-                echo $e->getMessage();
+                return $e->getMessage();
             }
         } catch (GuzzleException $e) {
             // echo 'B-1';
-            echo $e->getMessage();
-            // print_r($e);
-            // echo '發生錯誤';
+            return $e->getMessage();
         }
-
-        return $this->ApiResponse;
-    }
-
-    // 止損
-    public function sendOrderStopPrice($order_id)
-    {
-        $params = [
-            'orderId' => $order_id,
-            'symbol' => $this->Symbol,// 交易對：幣種
-            'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',
-            // 'type' => 'STOP_MARKET', // 市价止损
-            'type' => 'STOP_LOSS_LIMIT', // 限价止损
-            'quantity' => $this->Quantity, // 与原订单数量相同
-            'stopPrice' => ($this->Side == 'SELL')? $this->PriceHigh : $this->PriceLow, // 设置止损价格
-            'newOrderRespType' => 'ACK', // 返回 ACK 确认方式
-            'timestamp' => round(microtime(true) * 1000),
-        ];
-        // echo '止損API資料' . "<br/>\n\n";
-        // print_r($params);
-        // exit();
-
-        $query = http_build_query($params, '', '&');
-        $signature = hash_hmac('sha256', $query, $this->SecretKey);
-        $params['signature'] = $signature;
-
-        try {
-            $response = $this->Client->request('POST', '/fapi/v1/order', [
-                'headers' => [
-                    'X-MBX-APIKEY' => $this->ApiKey,
-                ],
-                'query' => $params,
-            ]);
-
-            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
-        } catch (\GuzzleHttp\Exception\RequestException $e) {
-            if ($e->hasResponse()) {
-                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
-            } else {
-                echo $e->getMessage();
-            }
-        } catch (GuzzleException $e) {
-            echo $e->getMessage();
-        }
-
-        return $this->ApiResponse;
-    }
-
-    // 止盈
-    public function sendOrderProfitPrice($order_id)
-    {
-        $params = [
-            'orderId' => $order_id,
-            'symbol' => $this->Symbol,// 交易對：幣種
-            'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',
-            // 'type' => 'TAKE_PROFIT_MARKET', // 市价止盈
-            'type' => 'TAKE_PROFIT_LIMIT', // 限价止盈
-            'quantity' => $this->Quantity, // 与原订单数量相同
-            'stopPrice' => ($this->Side == 'SELL')? $this->PriceLow : $this->PriceHigh, // 设置止损价格
-            'newOrderRespType' => 'ACK', // 返回 ACK 确认方式
-            'timestamp' => round(microtime(true) * 1000),
-        ];
-        // echo '止損API資料' . "<br/>\n\n";
-        // print_r($params);
-        // exit();
-
-        $query = http_build_query($params, '', '&');
-        $signature = hash_hmac('sha256', $query, $this->SecretKey);
-        $params['signature'] = $signature;
-
-        try {
-            $response = $this->Client->request('POST', '/fapi/v1/order', [
-                'headers' => [
-                    'X-MBX-APIKEY' => $this->ApiKey,
-                ],
-                'query' => $params,
-            ]);
-
-            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
-        } catch (\GuzzleHttp\Exception\RequestException $e) {
-            if ($e->hasResponse()) {
-                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
-            } else {
-                echo $e->getMessage();
-            }
-        } catch (GuzzleException $e) {
-            echo $e->getMessage();
-        }
-
-        return $this->ApiResponse;
-    }
-
-
-    public function sendApi($uri, $params)
-    {
-        $query = http_build_query($params, '', '&');
-        $signature = hash_hmac('sha256', $query, $this->SecretKey);
-        $params['signature'] = $signature;
-
-        try {
-            $response = $this->Client->request('POST', '/fapi/v1/order', [
-                'headers' => [
-                    'X-MBX-APIKEY' => $this->ApiKey,
-                ],
-                'query' => $params,
-            ]);
-
-            $this->ApiResponse = json_decode($response->getBody()->getContents(), true);
-        } catch (\GuzzleHttp\Exception\RequestException $e) {
-            if ($e->hasResponse()) {
-                $this->ApiResponse = json_decode($e->getResponse()->getBody()->getContents(), true);
-            } else {
-                echo $e->getMessage();
-            }
-        } catch (GuzzleException $e) {
-            echo $e->getMessage();
-        }
-
-        return $this->ApiResponse;
     }
 }
