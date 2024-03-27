@@ -44,10 +44,16 @@ class CryptoTargetLog extends Model
         // 'api_response',
         'order_data',
         'order_response',
+        'order_id',
+        'order_status',
         'profit_data',
         'profit_response',
+        'profit_id',
+        'profit_status',
         'stop_data',
         'stop_response',
+        'stop_id',
+        'stop_status',
     ];
 
     /**
@@ -58,6 +64,9 @@ class CryptoTargetLog extends Model
         'two_term' => false,
         'three_term' => false,
         'contract' => false,
+        'order_status' => 'READY',
+        'profit_status' => 'READY',
+        'stop_status' => 'READY',
     ];
 
     /**

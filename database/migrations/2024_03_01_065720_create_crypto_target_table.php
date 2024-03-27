@@ -79,15 +79,22 @@ return new class extends Migration
                 $table->float('three_val')->default(0)->comment('條件三運算');
                 $table->boolean('three_term')->default(false)->comment('條件三');
                 $table->boolean('contract')->default(false)->comment('購買合約');
-                $table->text('order_data')->nullable()->comment('Order 資料');
-                $table->text('order_response')->nullable()->comment('Order 回應');
-                $table->text('profit_data')->nullable()->comment('Profit 資料');
-                $table->text('profit_response')->nullable()->comment('Profit 回應');
-                $table->text('stop_data')->nullable()->comment('Stop 資料');
-                $table->text('stop_response')->nullable()->comment('Stop 回應');
+                $table->text('order_data')->nullable()->comment('Order資料');
+                $table->text('order_response')->nullable()->comment('Order回應');
+                $table->string('order_id', 20)->nullable()->comment('Order ID');
+                $table->enum('order_status', ['READY', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'CANCELED', 'REJECTED', 'EXPIRED', 'EXPIRED_IN_MATCH', 'OVER'])->default('READY')->comment('Order狀態(READY:準備,OVER:結束,其他的參考幣安訂單狀態)');
+                $table->text('profit_data')->nullable()->comment('Profit資料');
+                $table->text('profit_response')->nullable()->comment('Profit回應');
+                $table->string('profit_id', 20)->nullable()->comment('Profit Order ID');
+                $table->enum('profit_status', ['READY', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'CANCELED', 'REJECTED', 'EXPIRED', 'EXPIRED_IN_MATCH', 'OVER'])->default('READY')->comment('Profit Order狀態(READY:準備,OVER:結束,其他的參考幣安訂單狀態)');
+                $table->text('stop_data')->nullable()->comment('Stop資料');
+                $table->text('stop_response')->nullable()->comment('Stop回應');
+                $table->string('stop_id', 20)->nullable()->comment('Stop Order ID');
+                $table->enum('stop_status', ['READY', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'CANCELED', 'REJECTED', 'EXPIRED', 'EXPIRED_IN_MATCH', 'OVER'])->default('READY')->comment('Stop Order狀態(READY:準備,OVER:結束,其他的參考幣安訂單狀態)');
                 $table->timestamps();
                 // 索引
                 $table->index(['one_term', 'two_term', 'three_term', 'contract'], 'query_index');
+                $table->index(['contract', 'order_status', 'profit_status', 'stop_status'], 'order_index');
             });
             DB::statement("ALTER TABLE `crypto_target_log` comment '加密貨幣-排程紀錄'");
         }

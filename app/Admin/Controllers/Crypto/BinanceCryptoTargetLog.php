@@ -8,6 +8,7 @@ use Encore\Admin\Form;
 use Encore\Admin\Grid;
 use Encore\Admin\Show;
 // 表格
+use Encore\Admin\Widgets\Box;
 use Encore\Admin\Widgets\Table;
 
 class BinanceCryptoTargetLog extends AdminController
@@ -31,27 +32,78 @@ class BinanceCryptoTargetLog extends AdminController
 
         $grid->column('id', __('Id'));
         $grid->column('target_id', __('Target id'));
-        $grid->column('crypto', __('Crypto'));
+        $grid->column('crypto', __('Crypto'))->expand(function ($model) {
+            $html = '';
+            if (!empty($model->order_data)) {
+                $data = json_decode($model->order_data, true);
+                $html .= new Table(array_keys($data), [$data]);
+            }
+            if (!empty($model->order_response)) {
+                $data = json_decode($model->order_response, true);
+                $html .= new Table(array_keys($data), [$data]);
+            }
+            if (!empty($model->profit_data)) {
+                $data = json_decode($model->profit_data, true);
+                $html .= new Table(array_keys($data), [$data]);
+            }
+            if (!empty($model->profit_response)) {
+                $data = json_decode($model->profit_response, true);
+                $html .= new Table(array_keys($data), [$data]);
+            }
+            if (!empty($model->stop_data)) {
+                $data = json_decode($model->stop_data, true);
+                $html .= new Table(array_keys($data), [$data]);
+            }
+            if (!empty($model->stop_response)) {
+                $data = json_decode($model->stop_response, true);
+                $html .= new Table(array_keys($data), [$data]);
+            }
+            return $html;
+        });
         $grid->column('quantity', __('Quantity'));
         $grid->column('cdr', __('Cdr'));
-        $grid->column('price', __('Price'));
+        $grid->column('price', __('Price'))->expand(function ($model) {
+            $html = '準備收內資料';
+
+            $box = new Box('Box标题', 'Box内容');
+            
+            // $box->removable();
+            
+            // $box->collapsable();
+            
+            $box->style('info');
+            
+            $box->solid();
+            
+            $box->scrollable();
+            
+            $html = $box;
+
+            return $html;
+        });
         $grid->column('day_high', __('Day high'));
         $grid->column('day_low', __('Day low'));
         $grid->column('year_high', __('Year high'));
         $grid->column('year_low', __('Year low'));
         $grid->column('one_val', __('One val'));
-        $grid->column('one_term', __('One term'));
+        $grid->column('one_term', __('One term'))->bool();
         $grid->column('two_val', __('Two val'));
-        $grid->column('two_term', __('Two term'));
+        $grid->column('two_term', __('Two term'))->bool();
         $grid->column('three_val', __('Three val'));
-        $grid->column('three_term', __('Three term'));
-        $grid->column('contract', __('Contract'));
+        $grid->column('three_term', __('Three term'))->bool();
+        $grid->column('contract', __('Contract'))->bool();
         // $grid->column('order_data', __('Order data'));
         // $grid->column('order_response', __('Order response'));
+        // $grid->column('order_id', __('Order id'));
+        // $grid->column('order_status', __('Order status'));
         // $grid->column('profit_data', __('Profit data'));
         // $grid->column('profit_response', __('Profit response'));
+        // $grid->column('profit_id', __('Profit id'));
+        // $grid->column('profit_status', __('Profit status'));
         // $grid->column('stop_data', __('Stop data'));
         // $grid->column('stop_response', __('Stop response'));
+        // $grid->column('stop_id', __('Stop id'));
+        // $grid->column('stop_status', __('Stop status'));
         $grid->column('created_at', __('Created at'));
         $grid->column('updated_at', __('Updated at'));
 
@@ -87,10 +139,16 @@ class BinanceCryptoTargetLog extends AdminController
         $show->field('contract', __('Contract'));
         $show->field('order_data', __('Order data'));
         $show->field('order_response', __('Order response'));
+        $show->field('order_id', __('Order id'));
+        $show->field('order_status', __('Order status'));
         $show->field('profit_data', __('Profit data'));
         $show->field('profit_response', __('Profit response'));
+        $show->field('profit_id', __('Profit id'));
+        $show->field('profit_status', __('Profit status'));
         $show->field('stop_data', __('Stop data'));
         $show->field('stop_response', __('Stop response'));
+        $show->field('stop_id', __('Stop id'));
+        $show->field('stop_status', __('Stop status'));
         $show->field('created_at', __('Created at'));
         $show->field('updated_at', __('Updated at'));
 
@@ -106,29 +164,37 @@ class BinanceCryptoTargetLog extends AdminController
     {
         $form = new Form(new CryptoTargetLog());
 
-        $form->number('target_id', __('Target id'));
-        // $form->text('crypto', __('Crypto'));
+        $form->number('target_id', __('Target id'))->required();
         $form->text('crypto', __('Crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
         $form->number('quantity', __('Quantity'));
-        $form->decimal('cdr', __('Cdr'))->default(0.000);
-        $form->decimal('price', __('Price'))->default(0.00000000);
-        $form->decimal('day_high', __('Day high'))->default(0.00000000);
-        $form->decimal('day_low', __('Day low'))->default(0.00000000);
-        $form->decimal('year_high', __('Year high'))->default(0.00000000);
-        $form->decimal('year_low', __('Year low'))->default(0.00000000);
-        $form->decimal('one_val', __('One val'))->default(0.00000000);
+        $form->decimal('cdr', __('Cdr'))->default(0.00);
+        $form->decimal('price', __('Price'))->default(0.00);
+        $form->decimal('day_high', __('Day high'))->default(0.00);
+        $form->decimal('day_low', __('Day low'))->default(0.00);
+        $form->decimal('year_high', __('Year high'))->default(0.00);
+        $form->decimal('year_low', __('Year low'))->default(0.00);
+        $form->decimal('one_val', __('One val'))->default(0.00);
         $form->switch('one_term', __('One term'));
-        $form->decimal('two_val', __('Two val'))->default(0.00000000);
+        $form->decimal('two_val', __('Two val'))->default(0.00);
         $form->switch('two_term', __('Two term'));
-        $form->decimal('three_val', __('Three val'))->default(0.00000000);
+        $form->decimal('three_val', __('Three val'))->default(0.00);
         $form->switch('three_term', __('Three term'));
         $form->switch('contract', __('Contract'));
         $form->textarea('order_data', __('Order data'));
         $form->textarea('order_response', __('Order response'));
+        $form->text('order_id', __('Order id'));
+        $form->radio('order_status', __('Order status'))->default('READY')
+            ->options(['READY' => '準備', 'NEW' => '新建', 'PARTIALLY_FILLED' => '部分成交', 'FILLED' => '全部成交', 'CANCELED' => '撤銷', 'REJECTED' => '被拒絕', 'EXPIRED' => '過期', 'EXPIRED_IN_MATCH' => 'STP過期', 'OVER' => '結束']);
         $form->textarea('profit_data', __('Profit data'));
         $form->textarea('profit_response', __('Profit response'));
+        $form->text('profit_id', __('Profit id'));
+        $form->radio('profit_status', __('Profit status'))->default('READY')
+            ->options(['READY' => '準備', 'NEW' => '新建', 'PARTIALLY_FILLED' => '部分成交', 'FILLED' => '全部成交', 'CANCELED' => '撤銷', 'REJECTED' => '被拒絕', 'EXPIRED' => '過期', 'EXPIRED_IN_MATCH' => 'STP過期', 'OVER' => '結束']);
         $form->textarea('stop_data', __('Stop data'));
         $form->textarea('stop_response', __('Stop response'));
+        $form->text('stop_id', __('Stop id'));
+        $form->radio('stop_status', __('Stop status'))->default('READY')
+            ->options(['READY' => '準備', 'NEW' => '新建', 'PARTIALLY_FILLED' => '部分成交', 'FILLED' => '全部成交', 'CANCELED' => '撤銷', 'REJECTED' => '被拒絕', 'EXPIRED' => '過期', 'EXPIRED_IN_MATCH' => 'STP過期', 'OVER' => '結束']);
 
         return $form;
     }
