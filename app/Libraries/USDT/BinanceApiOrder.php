@@ -47,8 +47,8 @@ class BinanceApiOrder
      * MARKET:市價單
      * STOP:止損限價單
      * STOP_MARKET:止損市價單
-     * TAKE_PROFIT:止盈市價單
-     * TAKE_PROFIT_MARKET:止盈限價單
+     * TAKE_PROFIT:止盈限價單
+     * TAKE_PROFIT_MARKET:止盈市價單
      * TRAILING_STOP_MARKET:跟蹤止損單
      * 
      * @var string
@@ -69,8 +69,8 @@ class BinanceApiOrder
     protected $Quantity = 1;
 
     protected $Price = 0;
-    protected $PriceProfit = 0;
-    protected $PriceStop = 0;
+    protected $PriceHigh = 0;
+    protected $PriceLow = 0;
 
     /**
      * Api傳遞資料
@@ -78,6 +78,9 @@ class BinanceApiOrder
      * @var array
      */
     protected $ApiData = [];
+    protected $OrderData = [];
+    protected $ProfitData = [];
+    protected $StopData = [];
 
     /**
      * Api回傳資料
@@ -189,7 +192,7 @@ class BinanceApiOrder
      */
     public function tidyMarketOrderApiData()
     {
-        $this->ApiData = [
+        $this->OrderData = [
             'symbol' => $this->Symbol,                      // 交易對：幣種
             'side' => $this->Side,                          // BUY：多，SELL：空
             'type' => 'MARKET',                             // MARKET：市價，LIMIT：限價
@@ -197,29 +200,15 @@ class BinanceApiOrder
             'timestamp' => round(microtime(true) * 1000),
         ];
 
-        return $this->ApiData;
+        return $this->OrderData;
     }
 
-    public function tidyStorMarketOrderApiData()
-    {
-        $this->ApiData = [
-            'symbol' => $this->Symbol,                      // 交易對：幣種
-            'side' => $this->Side,                          // BUY：多，SELL：空
-            'type' => 'STOP_MARKET',                        // STOP_MARKET：止損市價單
-            'quantity' => $this->Quantity,                  // 訂單數
-            // 'stopPrice' => '',
-            // 'stopPrice' => ($this->Side == 'SELL')? $this->PriceProfit : $this->PriceStop, // 设置止损价格
-            'stopPrice' => ($this->Side == 'SELL')? $this->PriceStop : $this->PriceProfit, // 设置止损价格
-            'timestamp' => round(microtime(true) * 1000),
-        ];
-
-        return $this->ApiData;
-    }
-
-    // 整理[限價合約]ap用資料
+    /**
+     * 整理[限價合約]ap用資料
+     */
     public function tidyLimitOrderApiData()
     {
-        $this->ApiData = [
+        $this->OrderData = [
             'symbol' => $this->Symbol,                      // 交易對：幣種
             'side' => $this->Side,                          // BUY：多，SELL：空
             'type' => 'LIMIT',                              // MARKET：市價，LIMIT：限價
@@ -230,8 +219,48 @@ class BinanceApiOrder
             'timestamp' => round(microtime(true) * 1000),
         ];
 
-        return $this->ApiData;
+        return $this->OrderData;
     }
+
+    //  * BUY:做多
+    //  * SELL:做空
+
+    // * LIMIT:限價單
+    // * MARKET:市價單
+    // * STOP:止損限價單
+    // * STOP_MARKET:止損市價單
+    // * TAKE_PROFIT:止盈限價單
+    // * TAKE_PROFIT_MARKET:止盈市價單
+    // * TRAILING_STOP_MARKET:跟蹤止損單
+
+    public function tidyProfitMarketOrderApiData()
+    {
+        $this->ProfitData = [
+            'symbol' => $this->Symbol,                          // 交易對：幣種
+            'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',  // BUY：多，SELL：空
+            'type' => 'TAKE_PROFIT_MARKET',                     // TAKE_PROFIT_MARKET：止盈市價單
+            'quantity' => $this->Quantity,                      // 訂單數
+            'stopPrice' => ($this->Side == 'SELL')? $this->PriceLow : $this->PriceHigh,// 设置止损价格
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->ProfitData;
+    }
+
+    public function tidyStorMarketOrderApiData()
+    {
+        $this->StopData = [
+            'symbol' => $this->Symbol,                          // 交易對：幣種
+            'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',  // BUY：多，SELL：空
+            'type' => 'STOP_MARKET',                            // STOP_MARKET：止損市價單
+            'quantity' => $this->Quantity,                      // 訂單數
+            'stopPrice' => ($this->Side == 'SELL')? $this->PriceHigh : $this->PriceLow,// 设置止损价格
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->StopData;
+    }
+
 
     // 整理 止損 獲利 資料
     public function tidStopProfitData($avgPrice, $orderQty, $cumQuote)
@@ -243,13 +272,13 @@ class BinanceApiOrder
         // x = (a - b) * q
         $profit_1 = $base_1 / $orderQty;// 每單位需要獲利
         if ($this->Side == 'SELL') {
-            // 做空
-            $this->PriceProfit = number_format($avgPrice - ( $profit_1 * $this->Profit ), $f);
-            $this->PriceStop = number_format($avgPrice + ( $profit_1 * $this->Stop ), $f);
+            // 做空     
+            $this->PriceHigh = number_format($avgPrice + ( $profit_1 * $this->Stop ), $f);
+            $this->PriceLow = number_format($avgPrice - ( $profit_1 * $this->Profit ), $f);
         } else {
             // 做多
-            $this->PriceProfit = number_format($avgPrice + ( $profit_1 * $this->Profit ), $f);
-            $this->PriceStop = number_format($avgPrice - ( $profit_1 * $this->Stop ), $f);
+            $this->PriceHigh = number_format($avgPrice + ( $profit_1 * $this->Profit ), $f);
+            $this->PriceLow = number_format($avgPrice - ( $profit_1 * $this->Stop ), $f);
         }
 
         return [
@@ -261,8 +290,8 @@ class BinanceApiOrder
             'Profit_1' => $profit_1,
             'Stop' => $this->Stop,
             'Profit' => $this->Profit,
-            'PriceProfit' => $this->PriceProfit,
-            'PriceStop' => $this->PriceStop,
+            'PriceHigh' => $this->PriceHigh,
+            'PriceLow' => $this->PriceLow,
         ];
     }
 
@@ -383,7 +412,7 @@ class BinanceApiOrder
         //     // 'price' => 0.00082510,          // 訂單價格
         //     'timestamp' => round(microtime(true) * 1000),
         // ];
-        $params = $this->ApiData;
+        $params = $this->OrderData;
         // echo '發送API資料' . "<br/>\n\n";
         // print_r($params);
         // exit();
@@ -395,7 +424,7 @@ class BinanceApiOrder
     {
         $method = 'POST';
         $uri = '/fapi/v1/order/test';
-        $params = $this->ApiData;
+        $params = $this->OrderData;
 
         return $this->SendRestApi($method, $uri, $params);
     }
@@ -416,10 +445,46 @@ class BinanceApiOrder
             'stopPrice' => 0.012667, // 设置止损价格
             'timestamp' => round(microtime(true) * 1000),
         ];
-        // $params = $this->ApiData;
+        // $params = $this->OrderData;
         // echo '更新API資料' . "<br/>\n\n";
         // print_r($params);
         // exit();
+
+        return $this->SendRestApi($method, $uri, $params);
+    }
+
+    // 測銷訂單
+    public function deleteOrderData($orderId)
+    {
+        $method = 'DELETE';
+        $uri = '/fapi/v1/order';
+        $params = [
+            'symbol' => $this->Symbol,     // 交易對：幣種
+            'orderId' => $orderId,
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+        // echo '發送API資料' . "<br/>\n\n";
+        // print_r($params);
+        // exit();
+
+        return $this->SendRestApi($method, $uri, $params);
+    }
+
+
+    public function sendProfitOrderData()
+    {
+        $method = 'POST';
+        $uri = '/fapi/v1/order';
+        $params = $this->ProfitData;
+
+        return $this->SendRestApi($method, $uri, $params);
+    }
+
+    public function sendStopOrderData()
+    {
+        $method = 'POST';
+        $uri = '/fapi/v1/order';
+        $params = $this->StopData;
 
         return $this->SendRestApi($method, $uri, $params);
     }
@@ -436,7 +501,7 @@ class BinanceApiOrder
             'type' => 'STOP_MARKET', // 市价止损
             // 'type' => 'STOP_LOSS_LIMIT', // 限价止损
             'quantity' => $this->Quantity, // 与原订单数量相同
-            'stopPrice' => $this->PriceStop, // 设置止损价格
+            'stopPrice' => ($this->Side == 'SELL')? $this->PriceHigh : $this->PriceLow,// 设置止损价格
             'newOrderRespType' => 'ACK', // 返回 ACK 确认方式
             'timestamp' => round(microtime(true) * 1000),
         ];
@@ -459,7 +524,7 @@ class BinanceApiOrder
             'type' => 'TAKE_PROFIT_MARKET', // 市价止盈
             // 'type' => 'TAKE_PROFIT_LIMIT', // 限价止盈
             'quantity' => $this->Quantity, // 与原订单数量相同
-            'stopPrice' => $this->PriceStop, // 设置止损价格
+            'stopPrice' => ($this->Side == 'SELL')? $this->PriceLow : $this->PriceHigh,// 设置止损价格
             'newOrderRespType' => 'ACK', // 返回 ACK 确认方式
             'timestamp' => round(microtime(true) * 1000),
         ];
@@ -487,8 +552,8 @@ class BinanceApiOrder
             // 'type' => 'TAKE_PROFIT_LIMIT', // 限价止盈
             'quantity' => $this->Quantity, // 与原订单数量相同
             'price' => $this->Price, // 止盈價格
-            'stopPrice' => ($this->Side == 'SELL')? $this->PriceStop : $this->PriceProfit, // 设置止损价格
-            'stopLimitPrice' => ($this->Side == 'SELL')? $this->PriceStop : $this->PriceProfit, // 设置止损价格
+            'stopPrice' => ($this->Side == 'SELL')? $this->PriceLow : $this->PriceHigh, // 设置止损价格
+            'stopLimitPrice' => ($this->Side == 'SELL')? $this->PriceLow : $this->PriceHigh, // 设置止损价格
             'stopLimitTimeInForce' => 'GTC',
             'timestamp' => round(microtime(true) * 1000),
         ];

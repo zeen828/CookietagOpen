@@ -60,6 +60,7 @@ class BinanceCryptoTargetLog extends AdminController
             }
             return $html;
         });
+        $grid->column('side', __('Side'))->using(['BUY' => '做多', 'SELL' => '做空']);
         $grid->column('quantity', __('Quantity'));
         $grid->column('cdr', __('Cdr'));
         $grid->column('price', __('Price'))->expand(function ($model) {
@@ -123,6 +124,7 @@ class BinanceCryptoTargetLog extends AdminController
         $show->field('id', __('Id'));
         $show->field('target_id', __('Target id'));
         $show->field('crypto', __('Crypto'));
+        $show->field('side', __('Side'));
         $show->field('quantity', __('Quantity'));
         $show->field('cdr', __('Cdr'));
         $show->field('price', __('Price'));
@@ -166,6 +168,7 @@ class BinanceCryptoTargetLog extends AdminController
 
         $form->number('target_id', __('Target id'))->required();
         $form->text('crypto', __('Crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
+        $form->radio('side', __('Side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
         $form->number('quantity', __('Quantity'));
         $form->decimal('cdr', __('Cdr'))->default(0.00);
         $form->decimal('price', __('Price'))->default(0.00);

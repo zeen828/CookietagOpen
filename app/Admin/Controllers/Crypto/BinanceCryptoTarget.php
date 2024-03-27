@@ -115,7 +115,7 @@ class BinanceCryptoTarget extends AdminController
         $form->number('leverage', __('Leverage'))->default(10)->help('槓桿倍數策略10X');
         $form->text('profit', __('Profit'))->default(20)->rules('max:4')->help('20代表20%');
         $form->text('stop', __('Stop'))->default(70)->rules('max:4')->help('70代表70%');
-        $form->number('value', __('Value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數');
+        $form->number('value', __('Value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10USS');
         $form->time('target_start_time', __('Target start time'))->default(date('H:i:s'))->help('台灣時間');
         $form->time('target_end_time', __('Target end time'))->default(date('H:i:s'))->help('台灣時間');
         $form->number('minutes_before', __('Minutes before'))->default('0')->help('提早幾分鐘');

@@ -48,9 +48,12 @@ class CryptoTarget extends Model
      * 給定預設值
      */
     protected $attributes = [
+        'side' => 'SELL',
+        'margintype' => 'ISOLATED',
+        'leverage' => '10',
         'profit' => '20',
         'stop' => '70',
-        'unit' => '10',
+        'value' => '10',
         'status' => false,
     ];
 

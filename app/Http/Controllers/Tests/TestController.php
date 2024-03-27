@@ -636,22 +636,30 @@ class TestController extends Controller
         // $data['Leverage'] = $binance->setLeverage($leverage)->sendLeverage();
 
         // 建立訂單
-        $data['ApiDataMarket'] = $binance->tidyMarketOrderApiData();
-        // $data['ApiDataStorMarket'] = $binance->tidyStorMarketOrderApiData();
-        // $data['ApiDataLimit'] = $binance->tidyLimitOrderApiData();
+        // $data['ApiDataMarket'] = $binance->tidyMarketOrderApiData();
+        // $data['ApiDataProfitMarket'] = $binance->tidyProfitMarketOrderApiData();
         // $data['Order'] = $binance->sendOrderData();
+        // $data['ApiDataStorMarket'] = $binance->tidyStorMarketOrderApiData();
+        // $data['ProfitOrder'] = $binance->sendProfitOrderData();
+        // $data['ApiDataLimit'] = $binance->tidyLimitOrderApiData();
+        // $data['StopOrder'] = $binance->sendStopOrderData();
+
         // $data['TestOrder'] = $binance->sendOrderDataTest();
 
         // 查詢訂單資料
         // $orderId = 542255962;
-        // $orderId = 536881425;
-        // $orderId = 545428678;
+        $orderId = 572871926;
+        // $orderId = 572871936;
+        // $orderId = 572871941;
         // $orderId = $data['Order']['orderId'];
-        // $data['Order'] = $binance->getOrder($orderId);
+        // $data['GetOrder'] = $binance->getOrder($orderId);
         // $data['Orders'] = $binance->getOrders();
+        // $data['DeleteOrder'] = $binance->deleteOrderData($orderId);
+
 
         // 止損止盈 #1
-        // $data['StopProfitData'] = $binance->tidStopProfitData($data['Order']['avgPrice'], $data['Order']['origQty'], $data['Order']['cumQuote'] / $leverage);// 整理止損止盈資料
+        // $binance->setQuantity($data['GetOrder']['origQty']);
+        // $data['StopProfitData'] = $binance->tidStopProfitData($data['GetOrder']['avgPrice'], $data['GetOrder']['origQty'], $data['GetOrder']['cumQuote'] / $leverage);// 整理止損止盈資料
         // $data['StopPrice'] = $binance->sendOrderStopPrice($orderId);
         // $data['ProfitPrice'] = $binance->sendOrderProfitPrice($orderId);
         // 止損止盈 #2

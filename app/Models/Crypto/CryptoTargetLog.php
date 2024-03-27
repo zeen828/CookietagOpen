@@ -26,6 +26,7 @@ class CryptoTargetLog extends Model
     protected $fillable = [
         'target_id',
         'crypto',
+        'side',
         'quantity',
         'cdr',
         'price',
@@ -60,6 +61,7 @@ class CryptoTargetLog extends Model
      * 給定預設值
      */
     protected $attributes = [
+        'side' => 'SELL',
         'one_term' => false,
         'two_term' => false,
         'three_term' => false,

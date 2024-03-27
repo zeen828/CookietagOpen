@@ -65,6 +65,7 @@ return new class extends Migration
                 $table->id();
                 $table->unsignedBigInteger('target_id')->comment('目標ID');
                 $table->string('crypto', 20)->comment('交易對(貨幣代號)');
+                $table->enum('side', ['BUY', 'SELL'])->default('SELL')->comment('做單方向(BUY:做多,SELL:做空');
                 $table->integer('quantity')->default(0)->comment('購買數量');
                 $table->float('cdr')->default(0)->comment('現階段漲幅CDR');
                 $table->float('price')->default(0)->comment('當下價錢');
