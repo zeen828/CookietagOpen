@@ -34,6 +34,8 @@ class CryptoBinanceJustinRoute extends Command
      */
     public function handle(): void
     {
+        Log::info($this->description);
+
         $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $this->description . '：開始');
 
         # 階段一：資料庫抓排成時段

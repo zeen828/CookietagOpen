@@ -34,6 +34,8 @@ class CryptoBinanceJustinCheck extends Command
      */
     public function handle(): void
     {
+        Log::info($this->description);
+
         $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $this->description . '：開始');
 
         // $records = CryptoTargetLog::where('contract', '=', true)->where('order_status', '=', 'NEW')->where('profit_status' , '=', 'NEW')->where('stop_status' , '=', 'NEW')->get();
