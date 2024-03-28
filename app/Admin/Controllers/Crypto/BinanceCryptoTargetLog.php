@@ -121,15 +121,15 @@ class BinanceCryptoTargetLog extends AdminController
         // $grid->column('order_data', __('Order data'));
         // $grid->column('order_response', __('Order response'));
         // $grid->column('order_id', __('Order id'));
-        // $grid->column('order_status', __('Order status'));
+        $grid->column('order_status', __('Order status'));
         // $grid->column('profit_data', __('Profit data'));
         // $grid->column('profit_response', __('Profit response'));
         // $grid->column('profit_id', __('Profit id'));
-        // $grid->column('profit_status', __('Profit status'));
+        $grid->column('profit_status', __('Profit status'));
         // $grid->column('stop_data', __('Stop data'));
         // $grid->column('stop_response', __('Stop response'));
         // $grid->column('stop_id', __('Stop id'));
-        // $grid->column('stop_status', __('Stop status'));
+        $grid->column('stop_status', __('Stop status'));
         $grid->column('created_at', __('Created at'));
         $grid->column('updated_at', __('Updated at'));
 
