@@ -60,7 +60,7 @@ class CryptoBinanceJustinCheck extends Command
                 $data['Stop'] = $binance->getOrder($target->stop_id);
                 $target->stop_status = $data['Stop']['status'];
 
-                if ($data['Profit']['status'] != 'NEW' && $data['Stop']['status'] != 'NEW') {
+                if ($data['Profit']['status'] != 'NEW' || $data['Stop']['status'] != 'NEW') {
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈：殘缺');
                     if ($data['Profit']['status'] == 'NEW') {
                         $this->info('[UTC:' . date('Y-m-d H:i:s') . ']撤單：止盈');
