@@ -58,39 +58,64 @@ class BinanceCryptoTargetLog extends AdminController
                 $data = json_decode($model->stop_response, true);
                 $html .= new Table(array_keys($data), [$data]);
             }
-            return $html;
+
+            $box = new Box('幣安API紀錄', $html);
+            $box->style('info');
+            $box->solid();
+            // $box->scrollable();
+
+            return $box;
         });
         $grid->column('side', __('Side'))->using(['BUY' => '做多', 'SELL' => '做空']);
         $grid->column('quantity', __('Quantity'));
-        $grid->column('cdr', __('Cdr'));
-        $grid->column('price', __('Price'))->expand(function ($model) {
-            $html = '準備收內資料';
+        $grid->column('cdr', __('Cdr'))->expand(function ($model) {
+            $html = '';
+            $html .= new Table([
+                'CDR',
+                'Price',
+                'Dat High',
+                'Day Low',
+                'Year High',
+                'Year Low',
+                'One Val',
+                'One Term',
+                'Two Val',
+                'Two Term',
+                'Three Val',
+                'Three Term',
 
-            $box = new Box('Box标题', 'Box内容');
-            
-            // $box->removable();
-            
-            // $box->collapsable();
-            
+            ], [[
+                $model->cdr,
+                $model->price,
+                $model->day_high,
+                $model->day_low,
+                $model->year_high,
+                $model->year_low,
+                $model->one_val,
+                $model->one_term,
+                $model->two_val,
+                $model->two_term,
+                $model->three_val,
+                $model->three_term,
+            ]]);
+
+            $box = new Box('交易對策略數值', $html);
             $box->style('info');
-            
             $box->solid();
-            
-            $box->scrollable();
-            
-            $html = $box;
+            // $box->scrollable();
 
-            return $html;
+            return $box;
         });
-        $grid->column('day_high', __('Day high'));
-        $grid->column('day_low', __('Day low'));
-        $grid->column('year_high', __('Year high'));
-        $grid->column('year_low', __('Year low'));
-        $grid->column('one_val', __('One val'));
+        $grid->column('price', __('Price'));
+        // $grid->column('day_high', __('Day high'));
+        // $grid->column('day_low', __('Day low'));
+        // $grid->column('year_high', __('Year high'));
+        // $grid->column('year_low', __('Year low'));
+        // $grid->column('one_val', __('One val'));
         $grid->column('one_term', __('One term'))->bool();
-        $grid->column('two_val', __('Two val'));
+        // $grid->column('two_val', __('Two val'));
         $grid->column('two_term', __('Two term'))->bool();
-        $grid->column('three_val', __('Three val'));
+        // $grid->column('three_val', __('Three val'));
         $grid->column('three_term', __('Three term'))->bool();
         $grid->column('contract', __('Contract'))->bool();
         // $grid->column('order_data', __('Order data'));
