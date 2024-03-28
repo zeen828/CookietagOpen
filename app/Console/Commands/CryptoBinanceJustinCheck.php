@@ -6,6 +6,8 @@ use Illuminate\Console\Command;
 // Model
 // use App\Models\Crypto\CryptoTarget;
 use App\Models\Crypto\CryptoTargetLog;
+// Log
+use Illuminate\Support\Facades\Log;
 // 時間
 use Carbon\Carbon;
 // 自訂幣安api
