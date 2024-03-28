@@ -171,7 +171,7 @@ class CryptoBinanceJustinRoute extends Command
                         print_r($api_res);
                         // exit();
                         // 桿倍數固定10X
-                        $api_res = $binance->setLeverage(10)->sendLeverage();
+                        $api_res = $binance->sendLeverage();
                         print_r($api_res);
                         // exit();
 

@@ -406,189 +406,8 @@ class TestController extends Controller
     {
         $data = [];
 
-        // 老闆策略開始
-        $justinRoute = new BinanceJustinRoute();
-        $binance = new BinanceApiOrder();
-
-        // 測試幣
-        // $symbol = 'REIUSDT';
-        $symbol = 'BOMEUSDT';
-
-        // 已有購買查詢
-        // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
-        // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->whereBetween('created_at', [$start_at, $end_at])->exists();
-        // if ( $logExecuted ) {
-            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $symbol . '：此幣種已經買入');
-            // continue;
-            // return true;
-        // } else {
-            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $symbol . '：此幣種沒紀錄');
-        // }
-
-        // 初始化薪資資料
-        $data = [
-            // 'target_id' => $cron_data->id,
-            'target_id' => 1,
-            'crypto' => $symbol,
-            // 'quantity' => $cron_data->quantity,
-            'quantity' => 1,
-        ];
-
-        // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：24H資料收集');
-        $justinRoute->setSymbol($symbol);
-        $justinRoute->setMinQty(1);
-        $day = $justinRoute->runDay();
-        // print_r($day);
-        // exit();
-        // if (empty($day['cdr']) || $day['cdr'] < 40) {
-            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：CDR不符合');
-            // continue;
-            // return true;
-        // }
-        $data['cdr'] = $day['cdr'];
-        $data['price'] = $day['price'];
-        echo '價格：' . $data['price'] . "<br/>\n\n";
-        $data['day_high'] = $day['day_high'];
-        $data['day_low'] = $day['day_low'];
-
-        // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：近一年資料收集');
-        $year = $justinRoute->runYear();
-        // print_r($year);
-        $data['year_high'] = $year['year_high'];
-        $data['year_low'] = $year['year_low'];
-
-        // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：策略判斷');
-        $justin = $justinRoute->runJustin();
-        // var_dump($justin);
-        $data['one_val'] = $justin['one_val'];
-        $data['one_term'] = $justin['one_term'];
-        $data['two_val'] = $justin['two_val'];
-        $data['two_term'] = $justin['two_term'];
-        $data['three_val'] = $justin['three_val'];
-        $data['three_term'] = $justin['three_term'];
-
-        // 先寫log紀錄，執行裹成後續回寫
-        $TargetLog = CryptoTargetLog::create($data);
-
-        // 策略檢查，通過就發送合約
-        // if ($justin['one_term'] && $justin['two_term'] && $justin['three_term']) {
-        if (true) {
-            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：三個條件都符合-O');
-            // 整理訂單預備串api資料
-            $api = $justinRoute->tidyOrderApiData();
-            // print_r($api);
-
-            // 幣安合約Lib設定
-            $binance->setSymbol($api['api_data']['symbol']);
-            $binance->setSide($api['api_data']['side']);
-            // 
-            $binance->setQuantity($api['api_data']['quantity']);
-            $binance->setPrice($api['api_data']['price'], 10);// 成本10U
-            echo '止損止盈點位' . "<br/>\n\n";
-            // print_r($binance);
-            // 幣安合約Lib設定
-            $api_data = $binance->tidyMarketOrderApiData();
 
 
-            // 槓桿 TEST
-            // $api_res = $binance->setLeverage(10)->sendLeverage();
-            // print_r($api_res);
-            // exit();
-
-            // 取訂單 TEST
-            // $api_res = $binance->getOrderData();
-            // var_dump($api_res);
-            // exit();
-            $orderId = 312122467;
-            // $TargetLog->contract = true;
-            // 查詢訂單資料
-            $api_res = $binance->getOrder($orderId);
-            echo "<br/>\n\n";
-            echo '查詢訂單資料:' . "<br/>\n\n";
-            print_r($api_res);
-            echo "<br/>\n\n";
-            echo '點位：' . $api_res['avgPrice'] . "<br/>\n\n";
-            echo '價格：' . $api_res['cumQuote'] . "<br/>\n\n";
-            echo '數量：' . $api_res['origQty'] . "<br/>\n\n";
-
-
-            // 整理止損止盈資料 TEST
-            // $binance->tidStopProfitData($api_res['avgPrice'], $api_res['origQty'], $api_res['cumQuote'] / 10);// 整理止損止盈資料
-            // print_r($binance);
-            // exit();
-
-            // 算成本 TEST
-            // $t = [];
-            // $t['a'] = $api_res['cumQuote'] / 10 * 0.97;// 目標獲利七成(強平0.97)
-            // x = (a - b) * q
-            // $t['b'] = $t['a'] / $api_res['origQty'];// 每單位需要獲利
-            // $t['c'] = $api_res['avgPrice'] + $t['b'];
-            // $t['d'] = $api_res['avgPrice'] - $t['b'];
-            // print_r($t);
-
-            // 更新 TEST
-            // $api_res = $binance->updataOrderData($orderId);
-            // print_r($api_res);
-            // exit();
-
-            
-            // 合約止損 TEST
-            // $api_res_a = $binance->sendOrderStopPrice($orderId);
-            // echo '止損:' . "<br/>\n\n";
-            // print_r($api_res_a);
-            // 合約止盈
-            // $api_res_b = $binance->sendOrderProfitPrice($orderId);
-            // echo '止盈:' . "<br/>\n\n";
-            // print_r($api_res_b);
-
-
-
-            exit();
-            // 全倉逐倉調整
-            $api_res = $binance->sendMarginType();
-            // 桿倍數固定10X
-            // $api_res = $binance->sendLeverage(10);
-            $api_res = $binance->setLeverage(10)->sendLeverage();
-
-            // exit();// 制止被偷跑
-            // 正式打合約建立api
-            $api_res = $binance->sendOrderData();
-            echo '訂單資料:' . "<br/>\n\n";
-            print_r($api_res);
-
-            // print_r($api_res);
-            $TargetLog->api_data = $api_data;
-            $TargetLog->api_response = $api_res;
-            echo '輸出回傳' . "<br/>\n\n";
-            if ( isset($api_res['orderId']) && !empty($api_res['orderId']) ) {
-                $orderId = $api_res['orderId'];
-                $TargetLog->contract = true;
-                // 查詢訂單資料
-                $api_res = $binance->getOrder($orderId);
-                echo '查詢訂單資料:' . "<br/>\n\n";
-                print_r($api_res);
-                // 整理止損止盈資料 TEST
-                $binance->tidStopProfitData($api_res['avgPrice'], $api_res['origQty'], $api_res['cumQuote']);// 整理止損止盈資料
-                // 合約止損
-                $api_res_a = $binance->sendOrderStopPrice($orderId);
-                echo '止損:' . "<br/>\n\n";
-                print_r($api_res_a);
-                // 合約止盈
-                $api_res_b = $binance->sendOrderProfitPrice($orderId);
-                echo '止盈:' . "<br/>\n\n";
-                print_r($api_res_b);
-            } else {
-                echo '沒設定止損止盈';
-            }
-
-            // print_r($TargetLog);
-            $TargetLog->save();
-            echo '再次紀錄';
-        } else {
-            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：三個條件沒滿足-X');
-            // $api = $justinRoute->tidyOrderApiData();
-            // print_r($api);
-        }
 
         return response()->json($data);
     }
@@ -629,26 +448,27 @@ class TestController extends Controller
         // 倉位
         $margintype = 'ISOLATED';// 逐倉
         // $margintype = 'CROSSED';// 全倉
-        // $data['MarginType'] = $binance->setMarginType($margintype)->sendMarginType();// 逐倉
+        $data['MarginType'] = $binance->setMarginType($margintype)->sendMarginType();// 倉型
 
         // 槓桿倍數
         $leverage = 10;
-        // $data['Leverage'] = $binance->setLeverage($leverage)->sendLeverage();
+        $data['Leverage'] = $binance->setLeverage($leverage)->sendLeverage();// 槓桿
 
         // 建立訂單
-        // $data['ApiDataMarket'] = $binance->tidyMarketOrderApiData();
-        // $data['ApiDataProfitMarket'] = $binance->tidyProfitMarketOrderApiData();
-        // $data['Order'] = $binance->sendOrderData();
-        // $data['ApiDataStorMarket'] = $binance->tidyStorMarketOrderApiData();
-        // $data['ProfitOrder'] = $binance->sendProfitOrderData();
-        // $data['ApiDataLimit'] = $binance->tidyLimitOrderApiData();
-        // $data['StopOrder'] = $binance->sendStopOrderData();
+        $data['ApiDataMarket'] = $binance->tidyMarketOrderApiData();// 市價單
+        // $data['ApiDataLimit'] = $binance->tidyLimitOrderApiData();// 限價單
+        // $data['Order'] = $binance->sendOrderData();// 發送訂單
+        // $data['TestOrder'] = $binance->sendOrderDataTest();// 測試訂單
 
-        // $data['TestOrder'] = $binance->sendOrderDataTest();
+        // 止損止盈 #3
+        // $data['ApiDataProfitMarket'] = $binance->tidyProfitMarketOrderApiData();// 止盈市價單
+        // $data['ProfitOrder'] = $binance->sendProfitOrderData();// 發送止盈訂單
+        // $data['ApiDataStorMarket'] = $binance->tidyStorMarketOrderApiData();// 止損市價單
+        // $data['StopOrder'] = $binance->sendStopOrderData();// 發送止損訂單
 
         // 查詢訂單資料
         // $orderId = 542255962;
-        $orderId = 572871926;
+        // $orderId = 572871926;
         // $orderId = 572871936;
         // $orderId = 572871941;
         // $orderId = $data['Order']['orderId'];
@@ -656,13 +476,12 @@ class TestController extends Controller
         // $data['Orders'] = $binance->getOrders();
         // $data['DeleteOrder'] = $binance->deleteOrderData($orderId);
 
-
         // 止損止盈 #1
         // $binance->setQuantity($data['GetOrder']['origQty']);
         // $data['StopProfitData'] = $binance->tidStopProfitData($data['GetOrder']['avgPrice'], $data['GetOrder']['origQty'], $data['GetOrder']['cumQuote'] / $leverage);// 整理止損止盈資料
         // $data['StopPrice'] = $binance->sendOrderStopPrice($orderId);
         // $data['ProfitPrice'] = $binance->sendOrderProfitPrice($orderId);
-        // 止損止盈 #2
+        // 止損止盈OCO #2
         // $data['OcoOrder'] = $binance->createOcoOrder();
 
         return response()->json($data);
