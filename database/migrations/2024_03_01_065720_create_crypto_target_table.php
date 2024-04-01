@@ -42,7 +42,7 @@ return new class extends Migration
                 $table->enum('side', ['BUY', 'SELL'])->default('SELL')->comment('做單方向(BUY:做多,SELL:做空');
                 $table->enum('margintype', ['ISOLATED', 'CROSSED'])->default('ISOLATED')->comment('保證金模式(ISOLATED:逐倉,CROSSED:全倉');
                 $table->tinyInteger('leverage')->default(10)->comment('槓桿');
-                $table->smallInteger('profit')->default(20)->comment('止盈比0~9999');
+                $table->smallInteger('profit')->default(200)->comment('止盈比0~9999');
                 $table->smallInteger('stop')->default(70)->comment('止損比0~100');
                 $table->integer('value')->default(100)->comment('價值,要除槓桿倍數');
                 $table->time('target_start_time')->nullable()->comment('目標開始時間');

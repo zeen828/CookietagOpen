@@ -24,6 +24,7 @@ class Kernel extends ConsoleKernel
 
         // 每五分鐘執行加密貨幣策略
         $schedule->command('crypto-binance:justin-route')->everyFiveMinutes();
+        // 每五分鐘執行加密貨幣策略
         $schedule->command('crypto-binance:justin-check')->everyMinute();
     }
 
