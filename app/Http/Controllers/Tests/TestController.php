@@ -443,16 +443,18 @@ class TestController extends Controller
 
         // 查日資料取價錢
         $data['Day'] = $justinRoute->runDay();
+        $data['Year'] = $justinRoute->runYear();
+        $data['Justin'] = $justinRoute->runJustin();
         $data['Price'] = $binance->setPrice($data['Day']['price']);
 
         // 倉位
         $margintype = 'ISOLATED';// 逐倉
         // $margintype = 'CROSSED';// 全倉
-        $data['MarginType'] = $binance->setMarginType($margintype)->sendMarginType();// 倉型
+        // $data['MarginType'] = $binance->setMarginType($margintype)->sendMarginType();// 倉型
 
         // 槓桿倍數
         $leverage = 10;
-        $data['Leverage'] = $binance->setLeverage($leverage)->sendLeverage();// 槓桿
+        // $data['Leverage'] = $binance->setLeverage($leverage)->sendLeverage();// 槓桿
 
         // 建立訂單
         $data['ApiDataMarket'] = $binance->tidyMarketOrderApiData();// 市價單
