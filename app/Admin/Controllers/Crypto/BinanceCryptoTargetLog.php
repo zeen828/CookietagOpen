@@ -83,7 +83,8 @@ class BinanceCryptoTargetLog extends AdminController
                 'Two Term',
                 'Three Val',
                 'Three Term',
-
+                'Four Val',
+                'Four Term',
             ], [[
                 $model->cdr,
                 $model->price,
@@ -97,6 +98,8 @@ class BinanceCryptoTargetLog extends AdminController
                 $model->two_term,
                 $model->three_val,
                 $model->three_term,
+                $model->four_val,
+                $model->four_term,
             ]]);
 
             $box = new Box('交易對策略數值', $html);
@@ -117,6 +120,8 @@ class BinanceCryptoTargetLog extends AdminController
         $grid->column('two_term', __('Two term'))->bool();
         // $grid->column('three_val', __('Three val'));
         $grid->column('three_term', __('Three term'))->bool();
+        // $grid->column('four_val', __('Four val'));
+        $grid->column('four_term', __('Four term'))->bool();
         $grid->column('contract', __('Contract'))->bool();
         // $grid->column('order_data', __('Order data'));
         // $grid->column('order_response', __('Order response'));
@@ -163,6 +168,8 @@ class BinanceCryptoTargetLog extends AdminController
         $show->field('two_term', __('Two term'));
         $show->field('three_val', __('Three val'));
         $show->field('three_term', __('Three term'));
+        $show->field('four_val', __('Four val'));
+        $show->field('four_term', __('Four term'));
         $show->field('contract', __('Contract'));
         $show->field('order_data', __('Order data'));
         $show->field('order_response', __('Order response'));
@@ -207,6 +214,8 @@ class BinanceCryptoTargetLog extends AdminController
         $form->switch('two_term', __('Two term'));
         $form->decimal('three_val', __('Three val'))->default(0.00);
         $form->switch('three_term', __('Three term'));
+        $form->decimal('four_val', __('Four val'))->default(0.00);
+        $form->switch('four_term', __('Four term'));
         $form->switch('contract', __('Contract'));
         $form->textarea('order_data', __('Order data'));
         $form->textarea('order_response', __('Order response'));

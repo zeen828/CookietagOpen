@@ -45,6 +45,18 @@ class BinanceCryptoTarget extends AdminController
         $grid->column('value', __('Value'))->display(function ($value) {
             return '約 ' . $value / 10 . ' U';
         });
+        $grid->column('one', __('One'))->display(function ($one) {
+            return $one . '％';
+        });
+        $grid->column('two', __('Two'))->display(function ($two) {
+            return $two . '％';
+        });
+        $grid->column('three', __('Three'))->display(function ($three) {
+            return $three . '％';
+        });
+        $grid->column('four', __('Four'))->display(function ($four) {
+            return $four . '％';
+        });
         $grid->column('target_start_time', __('Target start time'))->display(function () {
             $taipeiTime = Carbon::parse($this->target_start_time, 'Asia/Taipei')->tz('Asia/Taipei');
             $dubaiTime = Carbon::parse($this->target_start_time, 'Asia/Taipei')->tz('Asia/Dubai');
@@ -86,6 +98,10 @@ class BinanceCryptoTarget extends AdminController
         $show->field('profit', __('Profit'));
         $show->field('stop', __('Stop'));
         $show->field('value', __('Value'));
+        $show->field('one', __('One'));
+        $show->field('two', __('Two'));
+        $show->field('three', __('Three'));
+        $show->field('four', __('Four'));
         $show->field('target_start_time', __('Target start time'));
         $show->field('target_end_time', __('Target end time'));
         $show->field('minutes_before', __('Minutes before'));
@@ -116,6 +132,10 @@ class BinanceCryptoTarget extends AdminController
         $form->text('profit', __('Profit'))->default(20)->rules('max:4')->help('20代表20%');
         $form->text('stop', __('Stop'))->default(70)->rules('max:4')->help('70代表70%');
         $form->number('value', __('Value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10USS');
+        $form->text('one', __('One'))->default(40)->rules('max:4')->help('40代表40%');
+        $form->text('two', __('Two'))->default(50)->rules('max:4')->help('50代表50%');
+        $form->text('three', __('Three'))->default(90)->rules('max:4')->help('90代表90%');
+        $form->text('four', __('Four'))->default(30)->rules('max:4')->help('30代表30%');
         $form->time('target_start_time', __('Target start time'))->default(date('H:i:s'))->help('台灣時間');
         $form->time('target_end_time', __('Target end time'))->default(date('H:i:s'))->help('台灣時間');
         $form->number('minutes_before', __('Minutes before'))->default('0')->help('提早幾分鐘');

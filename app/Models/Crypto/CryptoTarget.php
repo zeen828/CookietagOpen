@@ -36,6 +36,10 @@ class CryptoTarget extends Model
         'profit',
         'stop',
         'value',
+        'one',
+        'two',
+        'three',
+        'four',
         'target_start_time',
         'target_end_time',
         'minutes_before',
@@ -54,6 +58,10 @@ class CryptoTarget extends Model
         'profit' => '20',
         'stop' => '70',
         'value' => '10',
+        'one' => '40',
+        'two' => '50',
+        'three' => '90',
+        'four' => '30',
         'status' => false,
     ];
 
