@@ -55,7 +55,7 @@ class BinanceJustinRoute
      */
     protected $Quantity = 1;
 
-    protected $MinQty = 0;// 最小單位
+    protected $MinQty = 1;// 最小單位
 
     protected $CDR = 0;
     protected $Price = 0;
@@ -64,12 +64,18 @@ class BinanceJustinRoute
     protected $YearHigh = 0;
     protected $YearLow = 99999999.9;
 
+    protected $One = 40;    
     protected $OneVal = 0;
     protected $OneTerm = false;
+    protected $Two = 50;
     protected $TwoVal = 0;
     protected $TwoTerm = false;
+    protected $Three = 90;
     protected $ThreeVal = 0;
     protected $ThreeTerm = false;
+    protected $Four = 30;
+    protected $FourVal = 0;
+    protected $FourTerm = false;
     
     protected $Contract = false;// 購買合約
 
@@ -119,6 +125,26 @@ class BinanceJustinRoute
         $this->MinQty = $min_qty;
     }
 
+    public function setOne($one)
+    {
+        $this->One = $one;
+    }
+
+    public function setTwo($two)
+    {
+        $this->Two = $two;
+    }
+
+    public function setThree($three)
+    {
+        $this->Three = $three;
+    }
+
+    public function setFour($Four)
+    {
+        $this->Four = $Four;
+    }
+
     /**
      * 特殊處理，獲取所有交易對資訊
      */
@@ -155,7 +181,7 @@ class BinanceJustinRoute
                 if ( $symbol['quoteAsset'] == 'USDT' && $symbol['status'] == 'TRADING' && !in_array($symbol['symbol'], $blacklist) ) {
                     $tmp = [
                         'symbol' => $symbol['symbol'],
-                        'minQty' => 1,
+                        'minQty' => $this->MinQty,
                     ];
                     // 收集幣安最小單位資料,(2024/03/27:算不出來沒必要整理)
                     // foreach ($symbol['filters'] as $filter) {
@@ -254,15 +280,15 @@ class BinanceJustinRoute
     {
         // 條件一：CDR(現階段漲幅)>40%
         $this->OneVal = $this->CDR;
-        $this->OneTerm = $this->OneVal > 40;
+        $this->OneTerm = $this->OneVal > $this->One;
 
         // 條件二：DH(24小時最大值)/ DL(24小時最小值)>50%
         $this->TwoVal = ( ($this->DayHigh / $this->DayLow) -1 ) * 100;
-        $this->TwoTerm = $this->TwoVal > 50;
+        $this->TwoTerm = $this->TwoVal > $this->Two;
 
         // 條件三：YH(一年內最大值)/ CN(現階段數值)> 90%
         $this->ThreeVal = ( ($this->YearHigh / $this->Price) -1 ) * 100;
-        $this->ThreeTerm = $this->ThreeVal > 90;
+        $this->ThreeTerm = $this->ThreeVal > $this->Three;
 
         return [
             'one_val' => $this->OneVal,
