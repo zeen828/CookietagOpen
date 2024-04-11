@@ -74,6 +74,17 @@ class CryptoBinanceJustinRoute extends Command
             // $this->info('排程資料：止損：' . $stop);
             $value = $cron_data['value'];// 幣安最小5這邊設定10去算
             // $this->info('排程資料：價值：' . $value);
+            $one = $cron_data['one'];// 條件一
+            // $this->info('排程資料：條件一：' . $one);
+            $two = $cron_data['two'];// 條件二
+            // $this->info('排程資料：條件二：' . $two);
+            $three = $cron_data['three'];// 條件三
+            // $this->info('排程資料：條件三：' . $three);
+            $four = $cron_data['four'];// 條件四
+            // $this->info('排程資料：條件四：' . $four);
+            // exit();
+
+            // $this->info('排程資料：價值：' . $value);
             $start_at = Carbon::parse($cron_data->start_time)->copy();
             // $this->info('任務時間：開始：' . $start_at);
             $end_at = Carbon::parse($cron_data->end_time)->copy();
@@ -85,6 +96,12 @@ class CryptoBinanceJustinRoute extends Command
             // lib裡面取得幣安加密貨幣USDT交易對資訊
             $UsdtPairs = $justinRoute->getApiUsdtInfo();
             // print_r($UsdtPairs);
+            // 條件設定，這邊設定只需要一次不用再回圈一直跑
+            $justinRoute->setOne($one);
+            $justinRoute->setTwo($two);
+            $justinRoute->setThree($three);
+            $justinRoute->setFour($four);
+            // print_r($justinRoute);
             // exit();
             if (count($UsdtPairs) >= 1) {
                 foreach ($UsdtPairs as $key=>$UsdtPair) {
