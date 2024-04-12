@@ -300,6 +300,30 @@ class BinanceJustinRoute
         ];
     }
 
+    public function runJustinFour()
+    {
+        $response = $this->Client->request('GET', '/api/v3/klines', [
+            'query' => [
+                'symbol' => $this->Symbol,
+                // 小時，三天
+                'interval' => '1h',
+                'limit' => 24 * 3,
+            ]
+        ]);
+
+        $data = json_decode($response->getBody()->getContents(), true);
+
+        foreach ($data as $kLine) {
+            print_r($kLine);
+            // if( $this->YearHigh < $kLine[2] )
+            //     $this->YearHigh = $kLine[2];// 高點
+            // if( $this->YearLow > $kLine[3] )
+            //     $this->YearLow = $kLine[3];// 低點
+        }
+
+        return [];
+    }
+
     /**
      * Justin策略邏輯判定
      */
