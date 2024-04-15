@@ -285,13 +285,13 @@ class BinanceJustinRoute
         // 條件二：DH(24小時最大值) / DL(24小時最小值) > 50%
         // $this->TwoVal = ( ($this->DayHigh / $this->DayLow) -1 ) * 100;
         $this->TwoVal = ( ( ( $this->DayHigh - $this->DayLow ) / $this->DayLow ) -1 ) * 100;
-        $this->TwoVal = sprintf("%.3f" , $this->TwoVal);
+        $this->TwoVal = sprintf("%.3f" , $this->TwoVal);// 浮點數正規劃，避免資料庫塞不下
         $this->TwoTerm = $this->TwoVal > $this->Two;
 
         // 條件三：YH(一年內最大值) / CN(現階段數值) > 90%
         // $this->ThreeVal = ( ($this->YearHigh / $this->Price) -1 ) * 100;
         $this->ThreeVal = ( ( $this->Price / $this->YearHigh ) -1 ) * 100;
-        $this->ThreeVal = sprintf("%.3f" , $this->ThreeVal);
+        $this->ThreeVal = sprintf("%.3f" , $this->ThreeVal);// 浮點數正規劃，避免資料庫塞不下
         $this->ThreeTerm = $this->ThreeVal > $this->Three;
 
         return [

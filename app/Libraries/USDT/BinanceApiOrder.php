@@ -166,9 +166,16 @@ class BinanceApiOrder
         $this->Price = $price;
         // 價錢＊預期購買數量小於五美元
         // $cost = 5;// 成本10U
+
+        // [價錢 * 1單位(預設)] 小於 [設定價值 / 槓桿倍數]
         if ( ( $this->Price * $this->Quantity ) < ( $this->Value / $this->Leverage ) ) {
-            // 算五美元ceil()無鑿件近位
+            // 價錢小於1的交易對，幣安api最小訂單價錢要達到5U價值
+            // ceil()無鑿件近位
             $this->Quantity = ceil( $this->Value / $this->Price );
+        } else {
+            // 大於價值的，要算出來買多少錢
+            $this->Quantity = 1 / ( $this->Price / ( $this->Value / $this->Leverage ) );
+            $this->Quantity = sprintf("%.4f" , $this->Quantity);// 浮點數正規劃，避免資料庫塞不下
         }
 
         return $this->tidStopProfitData($this->Price, $this->Quantity, ($this->Quantity * $this->Price));
@@ -204,7 +211,7 @@ class BinanceApiOrder
     }
 
     /**
-     * 整理[限價合約]ap用資料
+     * 整理[限價合約]api用資料
      */
     public function tidyLimitOrderApiData()
     {
