@@ -74,6 +74,8 @@ class CryptoBinanceJustinRoute extends Command
             // $this->info('排程資料：止損：' . $stop);
             $value = $cron_data['value'];// 幣安最小5這邊設定10去算
             // $this->info('排程資料：價值：' . $value);
+            $strategy = $cron_data['strategy'];
+            // $this->info('排程資料：策略壓縮：' . $strategy);
             $one = $cron_data['one'];// 條件一
             // $this->info('排程資料：條件一：' . $one);
             $two = $cron_data['two'];// 條件二
@@ -84,7 +86,6 @@ class CryptoBinanceJustinRoute extends Command
             // $this->info('排程資料：條件四：' . $four);
             // exit();
 
-            // $this->info('排程資料：價值：' . $value);
             $start_at = Carbon::parse($cron_data->start_time)->copy();
             // $this->info('任務時間：開始：' . $start_at);
             $end_at = Carbon::parse($cron_data->end_time)->copy();
@@ -93,15 +94,45 @@ class CryptoBinanceJustinRoute extends Command
 
             // 幣安Api查詢U本位交易對
             $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始抓幣安U本位交易對資料');
-            // lib裡面取得幣安加密貨幣USDT交易對資訊
-            $UsdtPairs = $justinRoute->getApiUsdtInfo();
-            // print_r($UsdtPairs);
+
+            // lib裡面透過參考幣來判斷多條件
             // 條件設定，這邊設定只需要一次不用再回圈一直跑
+            if ( !empty($strategy) ) {
+                $strategy_arr = json_decode($strategy, true);
+                $refer_crypto = $strategy_arr['refer'];
+                $list = $strategy_arr['list'];
+                $refer_data = $justinRoute->getReferCdr($refer_crypto);
+                $refer_cdr = $refer_data['refer_cdr'];
+                $this->info('條件參考：' . $refer_crypto . '：' . $refer_cdr);
+                // $refer_cdr = -10.1;
+                // exit();
+                if ( $list['a']['min'] > $refer_cdr && $refer_cdr >= $list['a']['max'] ) {
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']多行策略-O-A');
+                    $one = $list['a']['x'];
+                    $two = $list['a']['y'];
+                    $three = $list['a']['z'];
+                } else if ( $list['b']['min'] > $refer_cdr && $refer_cdr >= $list['b']['max'] ) {
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']多行策略-O-B');
+                    $one = $list['b']['x'];
+                    $two = $list['b']['y'];
+                    $three = $list['b']['z'];
+                } else if ( $list['c']['min'] > $refer_cdr && $refer_cdr >= $list['c']['max'] ) {
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']多行策略-O-C');
+                    $one = $list['c']['x'];
+                    $two = $list['c']['y'];
+                    $three = $list['c']['z'];
+                }
+            }
             $justinRoute->setOne($one);
             $justinRoute->setTwo($two);
             $justinRoute->setThree($three);
             $justinRoute->setFour($four);
             // print_r($justinRoute);
+            // exit();
+
+            // lib裡面取得幣安加密貨幣USDT交易對資訊
+            $UsdtPairs = $justinRoute->getApiUsdtInfo();
+            // print_r($UsdtPairs);
             // exit();
             if (count($UsdtPairs) >= 1) {
                 foreach ($UsdtPairs as $key=>$UsdtPair) {
@@ -110,7 +141,6 @@ class CryptoBinanceJustinRoute extends Command
 
                     $symbol = $UsdtPair['symbol'];
                     $minQty = $UsdtPair['minQty'];
-
                     // $symbol = 'BOMEUSDT';
 
                     // 已有購買查詢
@@ -132,7 +162,7 @@ class CryptoBinanceJustinRoute extends Command
                     // print_r($day);
                     // exit();
                     // if (empty($day['cdr'])) {
-                    if (empty($day['cdr']) || $day['cdr'] < 40) {
+                    if (empty($day['cdr']) || $day['cdr'] < $one) {
                         $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：CDR不符合');
                         continue;
                     }
@@ -189,11 +219,11 @@ class CryptoBinanceJustinRoute extends Command
                         $binance->setPrice($day['price']);
                         // 全倉逐倉調整
                         $api_res = $binance->sendMarginType();
-                        print_r($api_res);
+                        // print_r($api_res);
                         // exit();
                         // 桿倍數固定10X
                         $api_res = $binance->sendLeverage();
-                        print_r($api_res);
+                        // print_r($api_res);
                         // exit();
 
                         // 幣安合約訂單資料整理
@@ -211,7 +241,6 @@ class CryptoBinanceJustinRoute extends Command
 
                         // $TargetLog->save();
                         // exit();
-
 
                         // 正式打合約建立api
                         $order_res = $binance->sendOrderData();

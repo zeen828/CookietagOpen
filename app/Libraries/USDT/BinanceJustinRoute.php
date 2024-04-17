@@ -57,6 +57,7 @@ class BinanceJustinRoute
 
     protected $MinQty = 1;// 最小單位
 
+    protected $ReferCDR = 0;
     protected $CDR = 0;
     protected $Price = 0;
     protected $DayHigh = 0;
@@ -143,6 +144,31 @@ class BinanceJustinRoute
     public function setFour($Four)
     {
         $this->Four = $Four;
+    }
+
+    /**
+     * 獲取參考幣的24H的資料
+     */
+    public function getReferCdr($crypto)
+    {
+        // https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT
+        // $client = new Client(['base_uri' => $this->BaseUri]);
+        $response = $this->Client->request('GET', '/api/v3/ticker/24hr', [
+            'query' => [
+                'symbol' => $crypto,
+            ],
+        ]);
+    
+        $data = json_decode($response->getBody()->getContents(), true);
+        // print_r($data);
+
+        $this->ReferCDR = $data['priceChangePercent'];// priceChangePercent：24小时内的价格变动百分比。
+
+        // return true;
+        return [
+            'crypto' => $crypto,
+            'refer_cdr' => $this->ReferCDR,
+        ];
     }
 
     /**
