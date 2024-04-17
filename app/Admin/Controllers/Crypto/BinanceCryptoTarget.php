@@ -9,6 +9,9 @@ use Encore\Admin\Grid;
 use Encore\Admin\Show;
 // 時間
 use Carbon\Carbon;
+// 表格
+use Encore\Admin\Widgets\Box;
+use Encore\Admin\Widgets\Table;
 
 class BinanceCryptoTarget extends AdminController
 {
@@ -36,14 +39,37 @@ class BinanceCryptoTarget extends AdminController
         $grid->column('leverage', __('Leverage'))->display(function ($leverage) {
             return $leverage . ' X';
         });
+        $grid->column('value', __('Value'))->display(function ($value) {
+            return '約 ' . $value / 10 . ' U';
+        });
+
+        $grid->column('strategy', __('Strategy'))->display(function ($strategy) {
+            $arr = json_decode($strategy, true);
+            $html = '參考' . $arr['refer'];
+            return $html;
+        })->expand(function ($model) {
+            $arr = json_decode($model->strategy, true);
+            // print_r($arr);
+
+            $html = '參考' . $arr['refer'] . '<br/>';
+            $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['a']['min'], $arr['refer'], $arr['list']['a']['max'], $arr['list']['a']['x'], $arr['list']['a']['y'], $arr['list']['a']['x'], $arr['list']['a']['profit'], $arr['list']['a']['stop']);
+            $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['b']['min'], $arr['refer'], $arr['list']['b']['max'], $arr['list']['b']['x'], $arr['list']['b']['y'], $arr['list']['b']['x'], $arr['list']['b']['profit'], $arr['list']['b']['stop']);
+            $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['c']['min'], $arr['refer'], $arr['list']['c']['max'], $arr['list']['c']['x'], $arr['list']['c']['y'], $arr['list']['c']['x'], $arr['list']['c']['profit'], $arr['list']['c']['stop']);
+            $html .= '';
+
+            $box = new Box('幣安API紀錄', $html);
+            $box->style('info');
+            $box->solid();
+            // $box->scrollable();
+
+            return $box;
+        });
+
         $grid->column('profit', __('Profit'))->display(function ($profit) {
             return $profit . '％';
         });
         $grid->column('stop', __('Stop'))->display(function ($stop) {
             return $stop . '％';
-        });
-        $grid->column('value', __('Value'))->display(function ($value) {
-            return '約 ' . $value / 10 . ' U';
         });
         $grid->column('one', __('One'))->display(function ($one) {
             return $one . '％';
@@ -95,9 +121,10 @@ class BinanceCryptoTarget extends AdminController
         $show->field('side', __('Side'));
         $show->field('margintype', __('Margintype'));
         $show->field('leverage', __('Leverage'));
+        $show->field('value', __('Value'));
+        $show->field('strategy', __('Strategy'));
         $show->field('profit', __('Profit'));
         $show->field('stop', __('Stop'));
-        $show->field('value', __('Value'));
         $show->field('one', __('One'));
         $show->field('two', __('Two'));
         $show->field('three', __('Three'));
@@ -129,9 +156,10 @@ class BinanceCryptoTarget extends AdminController
         $form->radio('side', __('Side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
         $form->radio('margintype', __('Margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
         $form->number('leverage', __('Leverage'))->default(10)->help('槓桿倍數策略10X');
+        $form->number('value', __('Value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10USS');
+        $form->textarea('strategy', __('Strategy'))->rows(10)->rules('json');
         $form->text('profit', __('Profit'))->default(20)->rules('max:4')->help('20代表20%');
         $form->text('stop', __('Stop'))->default(70)->rules('max:4')->help('70代表70%');
-        $form->number('value', __('Value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10USS');
         $form->text('one', __('One'))->default(40)->rules('max:4')->help('40代表40%');
         $form->text('two', __('Two'))->default(50)->rules('max:4')->help('50代表50%');
         $form->text('three', __('Three'))->default(90)->rules('max:4')->help('90代表90%');
