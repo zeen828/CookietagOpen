@@ -353,42 +353,4 @@ class BinanceJustinRoute
 
         return [];
     }
-
-    /**
-     * Justin策略邏輯判定
-     */
-    public function routeJustin()
-    {
-        if ( $this->OneTerm && $this->TwoTerm && $this->ThreeTerm ) {
-            // echo '可以購買合約';
-            $this->Contract = true;
-        } else {
-            // echo '不用購買合約';
-            $this->Contract = false;
-        }
-
-        return [
-            'contract' => $this->Contract,
-        ];
-    }
-
-    /**
-     * 整理合約api用資料，準備幣安lib用
-     */
-    public function tidyOrderApiData() {
-        $this->ApiData = [
-            'symbol' => $this->Symbol,      // 交易對：幣種
-            'side' => 'SELL',               // BUY：多，SELL：空
-            'type' => 'LIMIT',              // LIMIT：限價，MARKET：市價
-            'timeInForce' => 'GTC',         //
-            'quantity' => $this->Quantity,  // 訂單數
-            'price' => $this->Price,        // 訂單價格
-            'timestamp' => round(microtime(true) * 1000),
-        ];
-
-        return [
-            'api_data' => $this->ApiData,
-            'minQty' => $this->MinQty,
-        ];
-    }
 }

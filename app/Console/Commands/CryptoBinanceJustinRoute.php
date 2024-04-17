@@ -285,8 +285,6 @@ class CryptoBinanceJustinRoute extends Command
                         // exit();
                     } else {
                         $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：三個條件沒滿足-X');
-                        // $api = $justinRoute->tidyOrderApiData();
-                        // print_r($api);
                     }
                 }
             }
