@@ -32,18 +32,18 @@ class BinanceCryptoTarget extends AdminController
         $grid = new Grid(new CryptoTarget());
         $grid->model()->orderBy('id', 'desc');
 
-        $grid->column('id', __('Id'));
-        $grid->column('title', __('Title'));
-        $grid->column('side', __('Side'))->using(['BUY' => '做多', 'SELL' => '做空']);
-        $grid->column('margintype', __('Margintype'))->using(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
-        $grid->column('leverage', __('Leverage'))->display(function ($leverage) {
+        $grid->column('id', __('field.id'));
+        $grid->column('title', __('field.crypto_target.title'));
+        $grid->column('side', __('field.crypto_target.side'))->using(['BUY' => '做多', 'SELL' => '做空']);
+        $grid->column('margintype', __('field.crypto_target.margintype'))->using(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
+        $grid->column('leverage', __('field.crypto_target.leverage'))->display(function ($leverage) {
             return $leverage . ' X';
         });
-        $grid->column('value', __('Value'))->display(function ($value) {
+        $grid->column('value', __('field.crypto_target.value'))->display(function ($value) {
             return '約 ' . $value / 10 . ' U';
         });
 
-        $grid->column('strategy', __('Strategy'))->display(function ($strategy) {
+        $grid->column('strategy', __('field.crypto_target.strategy'))->display(function ($strategy) {
             $arr = json_decode($strategy, true);
             $html = '參考' . $arr['refer'];
             return $html;
@@ -65,43 +65,43 @@ class BinanceCryptoTarget extends AdminController
             return $box;
         });
 
-        $grid->column('one', __('One'))->display(function ($one) {
+        $grid->column('one', __('field.crypto_target.one'))->display(function ($one) {
             return $one . '％';
         });
-        $grid->column('two', __('Two'))->display(function ($two) {
+        $grid->column('two', __('field.crypto_target.two'))->display(function ($two) {
             return $two . '％';
         });
-        $grid->column('three', __('Three'))->display(function ($three) {
+        $grid->column('three', __('field.crypto_target.three'))->display(function ($three) {
             return $three . '％';
         });
-        $grid->column('four', __('Four'))->display(function ($four) {
+        $grid->column('four', __('field.crypto_target.four'))->display(function ($four) {
             return $four . '％';
         });
-        $grid->column('profit', __('Profit'))->display(function ($profit) {
+        $grid->column('profit', __('field.crypto_target.profit'))->display(function ($profit) {
             return $profit . '％';
         });
-        $grid->column('stop', __('Stop'))->display(function ($stop) {
+        $grid->column('stop', __('field.crypto_target.stop'))->display(function ($stop) {
             return $stop . '％';
         });
-        $grid->column('target_start_time', __('Target start time'))->display(function () {
+        $grid->column('target_start_time', __('field.crypto_target.target_start_time'))->display(function () {
             $taipeiTime = Carbon::parse($this->target_start_time, 'Asia/Taipei')->tz('Asia/Taipei');
             $dubaiTime = Carbon::parse($this->target_start_time, 'Asia/Taipei')->tz('Asia/Dubai');
             $output = sprintf('資料：%s<br/>台灣：%s<br/>杜拜：%s', $this->target_start_time, $taipeiTime->format('H:i:s'), $dubaiTime->format('H:i:s'));
             return $output;
         });
-        $grid->column('target_end_time', __('Target end time'))->display(function () {
+        $grid->column('target_end_time', __('field.crypto_target.target_end_time'))->display(function () {
             $taipeiTime = Carbon::parse($this->target_end_time, 'Asia/Taipei')->tz('Asia/Taipei');
             $dubaiTime = Carbon::parse($this->target_end_time, 'Asia/Taipei')->tz('Asia/Dubai');
             $output = sprintf('資料：%s<br/>台灣：%s<br/>杜拜：%s', $this->target_end_time, $taipeiTime->format('H:i:s'), $dubaiTime->format('H:i:s'));
             return $output;
         });
-        $grid->column('minutes_before', __('Minutes before'));
-        $grid->column('start_time', __('Start time'));
-        $grid->column('end_time', __('End time'));
-        $grid->column('status', __('Status'))->bool();
-        $grid->column('created_at', __('Created at'));
-        $grid->column('updated_at', __('Updated at'));
-        $grid->column('deleted_at', __('Deleted at'));
+        $grid->column('minutes_before', __('field.crypto_target.minutes_before'));
+        $grid->column('start_time', __('field.crypto_target.start_time'));
+        $grid->column('end_time', __('field.crypto_target.end_time'));
+        $grid->column('status', __('field.status'))->bool();
+        $grid->column('created_at', __('field.created_at'));
+        $grid->column('updated_at', __('field.updated_at'));
+        $grid->column('deleted_at', __('field.deleted_at'));
 
         return $grid;
     }
@@ -116,28 +116,28 @@ class BinanceCryptoTarget extends AdminController
     {
         $show = new Show(CryptoTarget::findOrFail($id));
 
-        $show->field('id', __('Id'));
-        $show->field('title', __('Title'));
-        $show->field('side', __('Side'));
-        $show->field('margintype', __('Margintype'));
-        $show->field('leverage', __('Leverage'));
-        $show->field('value', __('Value'));
-        $show->field('strategy', __('Strategy'));
-        $show->field('one', __('One'));
-        $show->field('two', __('Two'));
-        $show->field('three', __('Three'));
-        $show->field('four', __('Four'));
-        $show->field('profit', __('Profit'));
-        $show->field('stop', __('Stop'));
-        $show->field('target_start_time', __('Target start time'));
-        $show->field('target_end_time', __('Target end time'));
-        $show->field('minutes_before', __('Minutes before'));
-        $show->field('start_time', __('Start time'));
-        $show->field('end_time', __('End time'));
-        $show->field('status', __('Status'));
-        $show->field('created_at', __('Created at'));
-        $show->field('updated_at', __('Updated at'));
-        $show->field('deleted_at', __('Deleted at'));
+        $show->field('id', __('field.id'));
+        $show->field('title', __('field.crypto_target.title'));
+        $show->field('side', __('field.crypto_target.side'));
+        $show->field('margintype', __('field.crypto_target.margintype'));
+        $show->field('leverage', __('field.crypto_target.leverage'));
+        $show->field('value', __('field.crypto_target.value'));
+        $show->field('strategy', __('field.crypto_target.strategy'));
+        $show->field('one', __('field.crypto_target.one'));
+        $show->field('two', __('field.crypto_target.two'));
+        $show->field('three', __('field.crypto_target.three'));
+        $show->field('four', __('field.crypto_target.four'));
+        $show->field('profit', __('field.crypto_target.profit'));
+        $show->field('stop', __('field.crypto_target.stop'));
+        $show->field('target_start_time', __('field.crypto_target.target_start_time'));
+        $show->field('target_end_time', __('field.crypto_target.target_end_time'));
+        $show->field('minutes_before', __('field.crypto_target.minutes_before'));
+        $show->field('start_time', __('field.crypto_target.start_time'));
+        $show->field('end_time', __('field.crypto_target.end_time'));
+        $show->field('status', __('field.status'));
+        $show->field('created_at', __('field.created_at'));
+        $show->field('updated_at', __('field.updated_at'));
+        $show->field('deleted_at', __('field.deleted_at'));
 
         return $show;
     }
@@ -151,27 +151,27 @@ class BinanceCryptoTarget extends AdminController
     {
         $form = new Form(new CryptoTarget());
 
-        $form->text('title', __('Title'));
-        // $form->text('side', __('Side'))->default('SELL');
-        $form->radio('side', __('Side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
-        $form->radio('margintype', __('Margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
-        $form->number('leverage', __('Leverage'))->default(10)->help('槓桿倍數策略10X');
-        $form->number('value', __('Value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10USS');
-        $form->textarea('strategy', __('Strategy'))->rows(10)->rules('json');
-        $form->text('one', __('One'))->default(40)->rules('max:4')->help('40代表40%');
-        $form->text('two', __('Two'))->default(50)->rules('max:4')->help('50代表50%');
-        $form->text('three', __('Three'))->default(90)->rules('max:4')->help('90代表90%');
-        $form->text('four', __('Four'))->default(30)->rules('max:4')->help('30代表30%');
-        $form->text('profit', __('Profit'))->default(20)->rules('max:4')->help('20代表20%');
-        $form->text('stop', __('Stop'))->default(70)->rules('max:4')->help('70代表70%');
-        $form->time('target_start_time', __('Target start time'))->default(date('H:i:s'))->help('台灣時間');
-        $form->time('target_end_time', __('Target end time'))->default(date('H:i:s'))->help('台灣時間');
-        $form->number('minutes_before', __('Minutes before'))->default('0')->help('提早幾分鐘');
+        $form->text('title', __('field.crypto_target.title'));
+        // $form->text('side', __('field.crypto_target.side'))->default('SELL');
+        $form->radio('side', __('field.crypto_target.side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
+        $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
+        $form->number('leverage', __('field.crypto_target.leverage'))->default(10)->help('槓桿倍數策略10X');
+        $form->number('value', __('field.crypto_target.value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10USS');
+        $form->textarea('strategy', __('field.crypto_target.strategy'))->rows(10)->rules('json');
+        $form->text('one', __('field.crypto_target.one'))->default(40)->rules('max:4')->help('40代表40%');
+        $form->text('two', __('field.crypto_target.two'))->default(50)->rules('max:4')->help('50代表50%');
+        $form->text('three', __('field.crypto_target.three'))->default(90)->rules('max:4')->help('90代表90%');
+        $form->text('four', __('field.crypto_target.four'))->default(30)->rules('max:4')->help('30代表30%');
+        $form->text('profit', __('field.crypto_target.profit'))->default(20)->rules('max:4')->help('20代表20%');
+        $form->text('stop', __('field.crypto_target.stop'))->default(70)->rules('max:4')->help('70代表70%');
+        $form->time('target_start_time', __('field.crypto_target.target_start_time'))->default(date('H:i:s'))->help('台灣時間');
+        $form->time('target_end_time', __('field.crypto_target.target_end_time'))->default(date('H:i:s'))->help('台灣時間');
+        $form->number('minutes_before', __('field.crypto_target.minutes_before'))->default('0')->help('提早幾分鐘');
         $form->hidden('start_time');
-        // $form->time('start_time', __('Start time'))->default(date('H:i:s'));
+        // $form->time('start_time', __('field.crypto_target.start_time'))->default(date('H:i:s'));
         $form->hidden('end_time');
-        // $form->time('end_time', __('End time'))->default(date('H:i:s'));
-        $form->switch('status', __('Status'));
+        // $form->time('end_time', __('field.crypto_target.end_time'))->default(date('H:i:s'));
+        $form->switch('status', __('field.status'));
 
         $form->saving(function (Form $form) {
             // var_dump($form->minutes_before);

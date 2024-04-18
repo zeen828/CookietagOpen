@@ -30,9 +30,9 @@ class BinanceCryptoTargetLog extends AdminController
         $grid = new Grid(new CryptoTargetLog());
         $grid->model()->orderBy('id', 'desc');
 
-        $grid->column('id', __('Id'));
-        $grid->column('target_id', __('Target id'));
-        $grid->column('crypto', __('Crypto'))->expand(function ($model) {
+        $grid->column('id', __('field.id'));
+        $grid->column('target_id', __('field.crypto_target_log.target_id'));
+        $grid->column('crypto', __('field.crypto_target_log.crypto'))->expand(function ($model) {
             $html = '';
             if (!empty($model->order_data)) {
                 $data = json_decode($model->order_data, true);
@@ -66,10 +66,10 @@ class BinanceCryptoTargetLog extends AdminController
 
             return $box;
         });
-        $grid->column('side', __('Side'))->using(['BUY' => '做多', 'SELL' => '做空']);
-        $grid->column('round', __('Round'));
-        $grid->column('quantity', __('Quantity'));
-        $grid->column('cdr', __('Cdr'))->expand(function ($model) {
+        $grid->column('side', __('field.crypto_target_log.side'))->using(['BUY' => '做多', 'SELL' => '做空']);
+        $grid->column('round', __('field.crypto_target_log.round'));
+        $grid->column('quantity', __('field.crypto_target_log.quantity'));
+        $grid->column('cdr', __('field.crypto_target_log.cdr'))->expand(function ($model) {
             $html = '';
             $html .= new Table([
                 'CDR',
@@ -110,35 +110,35 @@ class BinanceCryptoTargetLog extends AdminController
 
             return $box;
         });
-        $grid->column('price', __('Price'));
-        // $grid->column('day_high', __('Day high'));
-        // $grid->column('day_low', __('Day low'));
-        // $grid->column('year_high', __('Year high'));
-        // $grid->column('year_low', __('Year low'));
-        // $grid->column('one_val', __('One val'));
-        $grid->column('one_term', __('One term'))->bool();
-        // $grid->column('two_val', __('Two val'));
-        $grid->column('two_term', __('Two term'))->bool();
-        // $grid->column('three_val', __('Three val'));
-        $grid->column('three_term', __('Three term'))->bool();
-        // $grid->column('four_val', __('Four val'));
-        $grid->column('four_term', __('Four term'))->bool();
-        $grid->column('contract', __('Contract'))->bool();
-        // $grid->column('order_data', __('Order data'));
-        // $grid->column('order_response', __('Order response'));
-        // $grid->column('order_id', __('Order id'));
-        $grid->column('order_status', __('Order status'));
-        // $grid->column('profit_data', __('Profit data'));
-        // $grid->column('profit_response', __('Profit response'));
-        // $grid->column('profit_id', __('Profit id'));
-        $grid->column('profit_status', __('Profit status'));
-        // $grid->column('stop_data', __('Stop data'));
-        // $grid->column('stop_response', __('Stop response'));
-        // $grid->column('stop_id', __('Stop id'));
-        $grid->column('stop_status', __('Stop status'));
-        $grid->column('remark', __('Remark'));
-        $grid->column('created_at', __('Created at'));
-        $grid->column('updated_at', __('Updated at'));
+        $grid->column('price', __('field.crypto_target_log.price'));
+        // $grid->column('day_high', __('field.crypto_target_log.day_high'));
+        // $grid->column('day_low', __('field.crypto_target_log.day_low'));
+        // $grid->column('year_high', __('field.crypto_target_log.year_high'));
+        // $grid->column('year_low', __('field.crypto_target_log.year_low'));
+        // $grid->column('one_val', __('field.crypto_target_log.one_val'));
+        $grid->column('one_term', __('field.crypto_target_log.one_term'))->bool();
+        // $grid->column('two_val', __('field.crypto_target_log.two_val'));
+        $grid->column('two_term', __('field.crypto_target_log.two_term'))->bool();
+        // $grid->column('three_val', __('field.crypto_target_log.three_val'));
+        $grid->column('three_term', __('field.crypto_target_log.three_term'))->bool();
+        // $grid->column('four_val', __('field.crypto_target_log.four_val'));
+        $grid->column('four_term', __('field.crypto_target_log.four_term'))->bool();
+        $grid->column('contract', __('field.crypto_target_log.contract'))->bool();
+        // $grid->column('order_data', __('field.crypto_target_log.order_data'));
+        // $grid->column('order_response', __('field.crypto_target_log.order_response'));
+        // $grid->column('order_id', __('field.crypto_target_log.order_id'));
+        $grid->column('order_status', __('field.crypto_target_log.order_status'));
+        // $grid->column('profit_data', __('field.crypto_target_log.profit_data'));
+        // $grid->column('profit_response', __('field.crypto_target_log.profit_response'));
+        // $grid->column('profit_id', __('field.crypto_target_log.profit_id'));
+        $grid->column('profit_status', __('field.crypto_target_log.profit_status'));
+        // $grid->column('stop_data', __('field.crypto_target_log.stop_data'));
+        // $grid->column('stop_response', __('field.crypto_target_log.stop_response'));
+        // $grid->column('stop_id', __('field.crypto_target_log.stop_id'));
+        $grid->column('stop_status', __('field.crypto_target_log.stop_status'));
+        $grid->column('remark', __('field.crypto_target_log.remark'));
+        $grid->column('created_at', __('field.created_at'));
+        $grid->column('updated_at', __('field.updated_at'));
 
         return $grid;
     }
@@ -153,42 +153,42 @@ class BinanceCryptoTargetLog extends AdminController
     {
         $show = new Show(CryptoTargetLog::findOrFail($id));
 
-        $show->field('id', __('Id'));
-        $show->field('target_id', __('Target id'));
-        $show->field('crypto', __('Crypto'));
-        $show->field('side', __('Side'));
-        $show->field('round', __('Round'));
-        $show->field('quantity', __('Quantity'));
-        $show->field('cdr', __('Cdr'));
-        $show->field('price', __('Price'));
-        $show->field('day_high', __('Day high'));
-        $show->field('day_low', __('Day low'));
-        $show->field('year_high', __('Year high'));
-        $show->field('year_low', __('Year low'));
-        $show->field('one_val', __('One val'));
-        $show->field('one_term', __('One term'));
-        $show->field('two_val', __('Two val'));
-        $show->field('two_term', __('Two term'));
-        $show->field('three_val', __('Three val'));
-        $show->field('three_term', __('Three term'));
-        $show->field('four_val', __('Four val'));
-        $show->field('four_term', __('Four term'));
-        $show->field('contract', __('Contract'));
-        $show->field('order_data', __('Order data'));
-        $show->field('order_response', __('Order response'));
-        $show->field('order_id', __('Order id'));
-        $show->field('order_status', __('Order status'));
-        $show->field('profit_data', __('Profit data'));
-        $show->field('profit_response', __('Profit response'));
-        $show->field('profit_id', __('Profit id'));
-        $show->field('profit_status', __('Profit status'));
-        $show->field('stop_data', __('Stop data'));
-        $show->field('stop_response', __('Stop response'));
-        $show->field('stop_id', __('Stop id'));
-        $show->field('stop_status', __('Stop status'));
-        $show->field('remark', __('Remark'));
-        $show->field('created_at', __('Created at'));
-        $show->field('updated_at', __('Updated at'));
+        $show->field('id', __('field.id'));
+        $show->field('target_id', __('field.crypto_target_log.target_id'));
+        $show->field('crypto', __('field.crypto_target_log.crypto'));
+        $show->field('side', __('field.crypto_target_log.side'));
+        $show->field('round', __('field.crypto_target_log.round'));
+        $show->field('quantity', __('field.crypto_target_log.quantity'));
+        $show->field('cdr', __('field.crypto_target_log.cdr'));
+        $show->field('price', __('field.crypto_target_log.price'));
+        $show->field('day_high', __('field.crypto_target_log.day_high'));
+        $show->field('day_low', __('field.crypto_target_log.day_low'));
+        $show->field('year_high', __('field.crypto_target_log.year_high'));
+        $show->field('year_low', __('field.crypto_target_log.year_low'));
+        $show->field('one_val', __('field.crypto_target_log.one_val'));
+        $show->field('one_term', __('field.crypto_target_log.one_term'));
+        $show->field('two_val', __('field.crypto_target_log.two_val'));
+        $show->field('two_term', __('field.crypto_target_log.two_term'));
+        $show->field('three_val', __('field.crypto_target_log.three_val'));
+        $show->field('three_term', __('field.crypto_target_log.three_term'));
+        $show->field('four_val', __('field.crypto_target_log.four_val'));
+        $show->field('four_term', __('field.crypto_target_log.four_term'));
+        $show->field('contract', __('field.crypto_target_log.contract'));
+        $show->field('order_data', __('field.crypto_target_log.order_data'));
+        $show->field('order_response', __('field.crypto_target_log.order_response'));
+        $show->field('order_id', __('field.crypto_target_log.order_id'));
+        $show->field('order_status', __('field.crypto_target_log.order_status'));
+        $show->field('profit_data', __('field.crypto_target_log.profit_data'));
+        $show->field('profit_response', __('field.crypto_target_log.profit_response'));
+        $show->field('profit_id', __('field.crypto_target_log.profit_id'));
+        $show->field('profit_status', __('field.crypto_target_log.profit_status'));
+        $show->field('stop_data', __('field.crypto_target_log.stop_data'));
+        $show->field('stop_response', __('field.crypto_target_log.stop_response'));
+        $show->field('stop_id', __('field.crypto_target_log.stop_id'));
+        $show->field('stop_status', __('field.crypto_target_log.stop_status'));
+        $show->field('remark', __('field.crypto_target_log.remark'));
+        $show->field('created_at', __('field.created_at'));
+        $show->field('updated_at', __('field.updated_at'));
 
         return $show;
     }
@@ -202,43 +202,42 @@ class BinanceCryptoTargetLog extends AdminController
     {
         $form = new Form(new CryptoTargetLog());
 
-        $form->number('target_id', __('Target id'))->required();
-        $form->text('crypto', __('Crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
-        $form->radio('side', __('Side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
-        $form->radio('round', __('Round'))->default('1')
-            ->options(['1' => '1', '2' => '2', '3' => '3']);
-        $form->number('quantity', __('Quantity'));
-        $form->decimal('cdr', __('Cdr'))->default(0.00);
-        $form->decimal('price', __('Price'))->default(0.00);
-        $form->decimal('day_high', __('Day high'))->default(0.00);
-        $form->decimal('day_low', __('Day low'))->default(0.00);
-        $form->decimal('year_high', __('Year high'))->default(0.00);
-        $form->decimal('year_low', __('Year low'))->default(0.00);
-        $form->decimal('one_val', __('One val'))->default(0.00);
-        $form->switch('one_term', __('One term'));
-        $form->decimal('two_val', __('Two val'))->default(0.00);
-        $form->switch('two_term', __('Two term'));
-        $form->decimal('three_val', __('Three val'))->default(0.00);
-        $form->switch('three_term', __('Three term'));
-        $form->decimal('four_val', __('Four val'))->default(0.00);
-        $form->switch('four_term', __('Four term'));
-        $form->switch('contract', __('Contract'));
-        $form->textarea('order_data', __('Order data'));
-        $form->textarea('order_response', __('Order response'));
-        $form->text('order_id', __('Order id'));
-        $form->radio('order_status', __('Order status'))->default('READY')
+        $form->number('target_id', __('field.crypto_target_log.target_id'))->required();
+        $form->text('crypto', __('field.crypto_target_log.crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
+        $form->radio('side', __('field.crypto_target_log.side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
+        $form->radio('round', __('field.crypto_target_log.round'))->default('1')->options(['1' => '1', '2' => '2', '3' => '3']);
+        $form->number('quantity', __('field.crypto_target_log.quantity'));
+        $form->decimal('cdr', __('field.crypto_target_log.cdr'))->default(0.00);
+        $form->decimal('price', __('field.crypto_target_log.price'))->default(0.00);
+        $form->decimal('day_high', __('field.crypto_target_log.day_high'))->default(0.00);
+        $form->decimal('day_low', __('field.crypto_target_log.day_low'))->default(0.00);
+        $form->decimal('year_high', __('field.crypto_target_log.year_high'))->default(0.00);
+        $form->decimal('year_low', __('field.crypto_target_log.year_low'))->default(0.00);
+        $form->decimal('one_val', __('field.crypto_target_log.one_val'))->default(0.00);
+        $form->switch('one_term', __('field.crypto_target_log.one_term'));
+        $form->decimal('two_val', __('field.crypto_target_log.two_val'))->default(0.00);
+        $form->switch('two_term', __('field.crypto_target_log.two_term'));
+        $form->decimal('three_val', __('field.crypto_target_log.three_val'))->default(0.00);
+        $form->switch('three_term', __('field.crypto_target_log.three_term'));
+        $form->decimal('four_val', __('field.crypto_target_log.four_val'))->default(0.00);
+        $form->switch('four_term', __('field.crypto_target_log.four_term'));
+        $form->switch('contract', __('field.crypto_target_log.contract'));
+        $form->textarea('order_data', __('field.crypto_target_log.order_data'));
+        $form->textarea('order_response', __('field.crypto_target_log.order_response'));
+        $form->text('order_id', __('field.crypto_target_log.order_id'));
+        $form->radio('order_status', __('field.crypto_target_log.order_status'))->default('READY')
             ->options(['READY' => '準備', 'NEW' => '新建', 'PARTIALLY_FILLED' => '部分成交', 'FILLED' => '全部成交', 'CANCELED' => '撤銷', 'REJECTED' => '被拒絕', 'EXPIRED' => '過期', 'EXPIRED_IN_MATCH' => 'STP過期', 'OVER' => '結束']);
-        $form->textarea('profit_data', __('Profit data'));
-        $form->textarea('profit_response', __('Profit response'));
-        $form->text('profit_id', __('Profit id'));
-        $form->radio('profit_status', __('Profit status'))->default('READY')
+        $form->textarea('profit_data', __('field.crypto_target_log.profit_data'));
+        $form->textarea('profit_response', __('field.crypto_target_log.profit_response'));
+        $form->text('profit_id', __('field.crypto_target_log.profit_id'));
+        $form->radio('profit_status', __('field.crypto_target_log.profit_status'))->default('READY')
             ->options(['READY' => '準備', 'NEW' => '新建', 'PARTIALLY_FILLED' => '部分成交', 'FILLED' => '全部成交', 'CANCELED' => '撤銷', 'REJECTED' => '被拒絕', 'EXPIRED' => '過期', 'EXPIRED_IN_MATCH' => 'STP過期', 'OVER' => '結束']);
-        $form->textarea('stop_data', __('Stop data'));
-        $form->textarea('stop_response', __('Stop response'));
-        $form->text('stop_id', __('Stop id'));
-        $form->radio('stop_status', __('Stop status'))->default('READY')
+        $form->textarea('stop_data', __('field.crypto_target_log.stop_data'));
+        $form->textarea('stop_response', __('field.crypto_target_log.stop_response'));
+        $form->text('stop_id', __('field.crypto_target_log.stop_id'));
+        $form->radio('stop_status', __('field.crypto_target_log.stop_status'))->default('READY')
             ->options(['READY' => '準備', 'NEW' => '新建', 'PARTIALLY_FILLED' => '部分成交', 'FILLED' => '全部成交', 'CANCELED' => '撤銷', 'REJECTED' => '被拒絕', 'EXPIRED' => '過期', 'EXPIRED_IN_MATCH' => 'STP過期', 'OVER' => '結束']);
-        $form->textarea('remark', __('Remark'));
+        $form->textarea('remark', __('field.crypto_target_log.remark'));
 
         return $form;
     }
