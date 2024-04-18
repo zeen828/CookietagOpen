@@ -45,8 +45,6 @@ return new class extends Migration
                 $table->integer('value')->default(100)->comment('價值,要除槓桿倍數');
                 // 策略壓縮
                 $table->json('strategy')->nullable()->comment('策略JSON');
-                $table->smallInteger('profit')->default(200)->comment('止盈比0~9999');
-                $table->smallInteger('stop')->default(70)->comment('止損比0~100');
                 // 條件一：CDR(現階段漲幅)>40%
                 $table->smallInteger('one')->default(40)->comment('條件一');
                 // 條件二：DH(24小時最大值)/ DL(24小時最小值)>50%
@@ -55,6 +53,8 @@ return new class extends Migration
                 $table->smallInteger('three')->default(90)->comment('條件三');
                 // 條件四：交易量大漲30%
                 $table->smallInteger('four')->default(30)->comment('條件四');
+                $table->smallInteger('profit')->default(200)->comment('止盈比0~9999');
+                $table->smallInteger('stop')->default(70)->comment('止損比0~100');
                 $table->time('target_start_time')->nullable()->comment('目標開始時間');
                 $table->time('target_end_time')->nullable()->comment('目標結束時間');
                 $table->integer('minutes_before')->default(0)->comment('提前執行分鐘');
