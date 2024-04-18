@@ -405,6 +405,11 @@ class TestController extends Controller
     {
         $data = [];
 
+        $symbol = 'abc';
+        $data['sql'] = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->where(function ($query) {
+            $query->where('profit_status', '=', 'NEW')->orWhere('stop_status', '=', 'NEW');
+        })->toSql();
+
         return response()->json($data);
     }
 

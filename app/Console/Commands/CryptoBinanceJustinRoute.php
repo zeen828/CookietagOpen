@@ -155,7 +155,11 @@ class CryptoBinanceJustinRoute extends Command
                     // $symbol = 'BOMEUSDT';
 
                     // 已有購買查詢
-                    $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
+                    // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
+                    $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->where(function ($query) {
+                        $query->where('profit_status', '=', 'NEW')->orWhere('stop_status', '=', 'NEW');
+                    })->exists();//->toSql();
+                    // select * from `crypto_target_log` where `crypto` = ? and `contract` = ? and (`profit_status` = ? or `stop_status` = ?)"
                     // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->whereBetween('created_at', [$start_at, $end_at])->exists();
                     if ( $logExecuted ) {
                         $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $symbol . '：此幣種已經買入');
