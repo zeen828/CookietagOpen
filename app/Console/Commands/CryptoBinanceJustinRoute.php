@@ -97,6 +97,7 @@ class CryptoBinanceJustinRoute extends Command
 
             // lib裡面透過參考幣來判斷多條件
             // 條件設定，這邊設定只需要一次不用再回圈一直跑
+            $remark = [];
             if ( !empty($strategy) ) {
                 $strategy_arr = json_decode($strategy, true);
                 $refer_crypto = $strategy_arr['refer'];
@@ -104,6 +105,8 @@ class CryptoBinanceJustinRoute extends Command
                 $refer_data = $justinRoute->getReferCdr($refer_crypto);
                 $refer_cdr = $refer_data['refer_cdr'];
                 $this->info('條件參考：' . $refer_crypto . '：' . $refer_cdr);
+                // 備註
+                $remark['refer'] = ['crypto'=> $refer_crypto, 'cdr' => $refer_cdr];
                 // $refer_cdr = -10.1;
                 // exit();
                 if ( $list['a']['min'] > $refer_cdr && $refer_cdr >= $list['a']['max'] ) {
@@ -111,18 +114,26 @@ class CryptoBinanceJustinRoute extends Command
                     $one = $list['a']['x'];
                     $two = $list['a']['y'];
                     $three = $list['a']['z'];
+                    $profit = $list['a']['profit'];
+                    $stop = $list['a']['stop'];
                 } else if ( $list['b']['min'] > $refer_cdr && $refer_cdr >= $list['b']['max'] ) {
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']多行策略-O-B');
                     $one = $list['b']['x'];
                     $two = $list['b']['y'];
                     $three = $list['b']['z'];
+                    $profit = $list['b']['profit'];
+                    $stop = $list['b']['stop'];
                 } else if ( $list['c']['min'] > $refer_cdr && $refer_cdr >= $list['c']['max'] ) {
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']多行策略-O-C');
                     $one = $list['c']['x'];
                     $two = $list['c']['y'];
                     $three = $list['c']['z'];
+                    $profit = $list['c']['profit'];
+                    $stop = $list['c']['stop'];
                 }
             }
+            // 備註
+            $remark['where'] = ['one'=> $one, 'two' => $two, 'three' => $three, 'four' => $four, 'profit' => $profit, 'stop' => $stop,];
             $justinRoute->setOne($one);
             $justinRoute->setTwo($two);
             $justinRoute->setThree($three);
@@ -171,11 +182,13 @@ class CryptoBinanceJustinRoute extends Command
                         'target_id' => $cron_data->id,
                         'crypto' => $symbol,
                         'side' => $side,
+                        'round' => 1,
                         // Day
                         'cdr' => $day['cdr'],
                         'price' => $day['price'],
                         'day_high' => $day['day_high'],
                         'day_low' => $day['day_low'],
+                        'remark' => json_encode($remark),
                     ];
 
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：近一年資料收集');
@@ -215,7 +228,7 @@ class CryptoBinanceJustinRoute extends Command
                         $binance->setLeverage($leverage);// 槓桿
                         $binance->setProfit($profit);
                         $binance->setStop($stop);
-                        $binance->setValue($value);
+                        $binance->setValue($value);// 價值回合數
                         $binance->setPrice($day['price']);
                         // 全倉逐倉調整
                         $api_res = $binance->sendMarginType();

@@ -60,7 +60,7 @@ class BinanceApiOrder
     // 槓桿
     protected $Leverage = 10;
     // 止盈
-    protected $Profit = 20;
+    protected $Profit = 200;
     // 止損
     protected $Stop = 70;
     // 價值
