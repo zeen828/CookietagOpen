@@ -76,6 +76,7 @@ return new class extends Migration
                 $table->unsignedBigInteger('target_id')->comment('目標ID');
                 $table->string('crypto', 20)->comment('交易對(貨幣代號)');
                 $table->enum('side', ['BUY', 'SELL'])->default('SELL')->comment('做單方向(BUY:做多,SELL:做空');
+                $table->tinyInteger('round')->default(1)->comment('回合');
                 $table->integer('quantity')->default(0)->comment('購買數量');
                 $table->float('cdr')->default(0)->comment('現階段漲幅CDR');
                 $table->float('price')->default(0)->comment('當下價錢');
@@ -104,6 +105,7 @@ return new class extends Migration
                 $table->text('stop_response')->nullable()->comment('Stop回應');
                 $table->string('stop_id', 20)->nullable()->comment('Stop Order ID');
                 $table->enum('stop_status', ['READY', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'CANCELED', 'REJECTED', 'EXPIRED', 'EXPIRED_IN_MATCH', 'OVER'])->default('READY')->comment('Stop Order狀態(READY:準備,OVER:結束,其他的參考幣安訂單狀態)');
+                $table->json('remark')->nullable()->comment('備註JSON');
                 $table->timestamps();
                 // 索引
                 $table->index(['one_term', 'two_term', 'three_term', 'contract'], 'query_index');

@@ -67,6 +67,7 @@ class BinanceCryptoTargetLog extends AdminController
             return $box;
         });
         $grid->column('side', __('Side'))->using(['BUY' => '做多', 'SELL' => '做空']);
+        $grid->column('round', __('Round'));
         $grid->column('quantity', __('Quantity'));
         $grid->column('cdr', __('Cdr'))->expand(function ($model) {
             $html = '';
@@ -135,6 +136,7 @@ class BinanceCryptoTargetLog extends AdminController
         // $grid->column('stop_response', __('Stop response'));
         // $grid->column('stop_id', __('Stop id'));
         $grid->column('stop_status', __('Stop status'));
+        $grid->column('remark', __('Remark'));
         $grid->column('created_at', __('Created at'));
         $grid->column('updated_at', __('Updated at'));
 
@@ -155,6 +157,7 @@ class BinanceCryptoTargetLog extends AdminController
         $show->field('target_id', __('Target id'));
         $show->field('crypto', __('Crypto'));
         $show->field('side', __('Side'));
+        $show->field('round', __('Round'));
         $show->field('quantity', __('Quantity'));
         $show->field('cdr', __('Cdr'));
         $show->field('price', __('Price'));
@@ -183,6 +186,7 @@ class BinanceCryptoTargetLog extends AdminController
         $show->field('stop_response', __('Stop response'));
         $show->field('stop_id', __('Stop id'));
         $show->field('stop_status', __('Stop status'));
+        $show->field('remark', __('Remark'));
         $show->field('created_at', __('Created at'));
         $show->field('updated_at', __('Updated at'));
 
@@ -201,6 +205,8 @@ class BinanceCryptoTargetLog extends AdminController
         $form->number('target_id', __('Target id'))->required();
         $form->text('crypto', __('Crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
         $form->radio('side', __('Side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
+        $form->radio('round', __('Round'))->default('1')
+            ->options(['1' => '1', '2' => '2', '3' => '3']);
         $form->number('quantity', __('Quantity'));
         $form->decimal('cdr', __('Cdr'))->default(0.00);
         $form->decimal('price', __('Price'))->default(0.00);
@@ -232,6 +238,7 @@ class BinanceCryptoTargetLog extends AdminController
         $form->text('stop_id', __('Stop id'));
         $form->radio('stop_status', __('Stop status'))->default('READY')
             ->options(['READY' => '準備', 'NEW' => '新建', 'PARTIALLY_FILLED' => '部分成交', 'FILLED' => '全部成交', 'CANCELED' => '撤銷', 'REJECTED' => '被拒絕', 'EXPIRED' => '過期', 'EXPIRED_IN_MATCH' => 'STP過期', 'OVER' => '結束']);
+        $form->textarea('remark', __('Remark'));
 
         return $form;
     }
