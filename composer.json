@@ -11,7 +11,6 @@
         "google/cloud-storage": "^1.33",
         "guzzlehttp/guzzle": "^7.5",
         "irazasyed/telegram-bot-sdk": "^3.11",
-        "jaggedsoft/php-binance-api": "^0.5.28",
         "laravel-admin-ext/api-tester": "^1.0",
         "laravel-admin-ext/helpers": "1.*",
         "laravel-admin-ext/redis-manager": "^1.3",

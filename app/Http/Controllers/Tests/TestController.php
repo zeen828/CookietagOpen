@@ -36,7 +36,6 @@ use Illuminate\Support\Facades\Mail;// 信箱
 // 自訂幣安api
 use App\Libraries\USDT\BinanceJustinRoute;
 use App\Libraries\USDT\BinanceApiOrder;
-use Binance\API;
 
 class TestController extends Controller
 {
@@ -406,9 +405,6 @@ class TestController extends Controller
     {
         $data = [];
 
-
-
-
         return response()->json($data);
     }
 
@@ -423,6 +419,8 @@ class TestController extends Controller
 
         $justinRoute = new BinanceJustinRoute();
         $binance = new BinanceApiOrder();
+
+        // $data['info'] = $justinRoute->getApiUsdtInfo();
 
         // $domain = 'https://testnet.binancefuture.com';
         // $domain = 'https://api.binance.com';
@@ -442,10 +440,11 @@ class TestController extends Controller
         $binance->setSide($side);
 
         // 查日資料取價錢
-        $data['Day'] = $justinRoute->runDay();
-        $data['Year'] = $justinRoute->runYear();
-        $data['Justin'] = $justinRoute->runJustin();
-        $data['Price'] = $binance->setPrice($data['Day']['price']);
+        // $data['Day'] = $justinRoute->runDay();
+        // $data['Year'] = $justinRoute->runYear();
+        // $data['Justin'] = $justinRoute->runJustin();
+        $data['JustinFour'] = $justinRoute->runJustinFour();
+        // $data['Price'] = $binance->setPrice($data['Day']['price']);
 
         // 倉位
         $margintype = 'ISOLATED';// 逐倉
