@@ -27,6 +27,16 @@ class DemoCryptoTargetSeeder extends Seeder
         // 杜拜 11:15 AM -> 台灣 3:15 PM -> UTC+0 7:15 AM
         // 杜拜 1:45 PM -> 台灣 5:45 PM -> UTC+0 9:45 AM
         // 杜拜 2:15 PM -> 台灣 6:15 PM -> UTC+0 10:15 AM
+        // 計算失誤
+
+        // 16:00 - 16:30
+        // 12:00 - 12:30
+        // 06:45 - 07:15
+        // 23:45 - 00:15
+        // 杜拜時間 16:00 - 16:30 轉換為台灣時間是 20:00 - 20:30。
+        // 杜拜時間 12:00 - 12:30 轉換為台灣時間是 16:00 - 16:30。
+        // 杜拜時間 06:45 - 07:15 轉換為台灣時間是 10:45 - 11:15。
+        // 杜拜時間 23:45 - 00:15 跨越午夜，轉換為台灣時間是 03:45 - 04:15。
 
         // $now_date = date('Y-m-d h:i:s');
         CryptoTarget::truncate();
@@ -46,9 +56,9 @@ class DemoCryptoTargetSeeder extends Seeder
                 'four' => '30',
                 'profit' => '200',
                 'stop' => '70',
-                'target_start_time' => '23:00:00',
-                'target_end_time' => '23:30:00',
-                'minutes_before' => '180',
+                'target_start_time' => '20:00:00',
+                'target_end_time' => '20:30:00',
+                'minutes_before' => '0',
                 'start_time' => '20:00:00',
                 'end_time' => '20:30:00',
                 'status' => true,
@@ -68,11 +78,11 @@ class DemoCryptoTargetSeeder extends Seeder
                 'four' => '30',
                 'profit' => '200',
                 'stop' => '70',
-                'target_start_time' => '04:00:00',
-                'target_end_time' => '04:30:00',
+                'target_start_time' => '16:00:00',
+                'target_end_time' => '16:30:00',
                 'minutes_before' => '0',
-                'start_time' => '04:00:00',
-                'end_time' => '04:30:00',
+                'start_time' => '16:00:00',
+                'end_time' => '16:30:00',
                 'status' => true,
             ],
             [
@@ -90,11 +100,11 @@ class DemoCryptoTargetSeeder extends Seeder
                 'four' => '30',
                 'profit' => '200',
                 'stop' => '70',
-                'target_start_time' => '02:45:00',
-                'target_end_time' => '03:15:00',
-                'minutes_before' => '240',
-                'start_time' => '22:45:00',
-                'end_time' => '23:15:00',
+                'target_start_time' => '10:45:00',
+                'target_end_time' => '11:15:00',
+                'minutes_before' => '0',
+                'start_time' => '10:45:00',
+                'end_time' => '11:15:00',
                 'status' => true,
             ],
             [
@@ -112,9 +122,9 @@ class DemoCryptoTargetSeeder extends Seeder
                 'four' => '30',
                 'profit' => '200',
                 'stop' => '70',
-                'target_start_time' => '05:45:00',
-                'target_end_time' => '06:15:00',
-                'minutes_before' => '120',
+                'target_start_time' => '03:45:00',
+                'target_end_time' => '04:15:00',
+                'minutes_before' => '0',
                 'start_time' => '03:45:00',
                 'end_time' => '04:15:00',
                 'status' => true,
