@@ -31,7 +31,7 @@ class BinanceCryptoTargetLog extends AdminController
         $grid->model()->orderBy('id', 'desc');
 
         $grid->column('id', __('field.id'));
-        $grid->column('target_id', __('field.crypto_target_log.target_id'));
+        // $grid->column('target_id', __('field.crypto_target_log.target_id'));
         $grid->column('crypto', __('field.crypto_target_log.crypto'))->expand(function ($model) {
             $html = '';
             if (!empty($model->order_data)) {
@@ -68,7 +68,7 @@ class BinanceCryptoTargetLog extends AdminController
         });
         $grid->column('side', __('field.crypto_target_log.side'))->using(['BUY' => '做多', 'SELL' => '做空']);
         $grid->column('round', __('field.crypto_target_log.round'));
-        $grid->column('quantity', __('field.crypto_target_log.quantity'));
+        // $grid->column('quantity', __('field.crypto_target_log.quantity'));
         $grid->column('cdr', __('field.crypto_target_log.cdr'))->expand(function ($model) {
             $html = '';
             $html .= new Table([
@@ -110,7 +110,7 @@ class BinanceCryptoTargetLog extends AdminController
 
             return $box;
         });
-        $grid->column('price', __('field.crypto_target_log.price'));
+        // $grid->column('price', __('field.crypto_target_log.price'));
         // $grid->column('day_high', __('field.crypto_target_log.day_high'));
         // $grid->column('day_low', __('field.crypto_target_log.day_low'));
         // $grid->column('year_high', __('field.crypto_target_log.year_high'));
@@ -136,7 +136,33 @@ class BinanceCryptoTargetLog extends AdminController
         // $grid->column('stop_response', __('field.crypto_target_log.stop_response'));
         // $grid->column('stop_id', __('field.crypto_target_log.stop_id'));
         $grid->column('stop_status', __('field.crypto_target_log.stop_status'));
-        $grid->column('remark', __('field.crypto_target_log.remark'));
+        $grid->column('remark', __('field.crypto_target_log.remark'))->display(function ($remark) {
+            return '詳細';
+        })->expand(function ($model) {
+            if( empty($model->remark) ) {
+                return '無';
+            }
+            $html = '';
+            $remark  = json_decode($model->remark, true);
+            if (!empty($remark['refer'])) {
+                $html .= new Table(array_keys($remark['refer']), [$remark['refer']]);
+            }
+
+            if (!empty($remark['api_data'])) {
+                $html .= new Table(array_keys($remark['api_data']), [$remark['api_data']]);
+            }
+
+            if (!empty($remark['where'])) {
+                $html .= new Table(array_keys($remark['where']), [$remark['where']]);
+            }
+
+            $box = new Box('交易對策略數值', $html);
+            $box->style('info');
+            $box->solid();
+            // $box->scrollable();
+
+            return $box;
+        });
         $grid->column('created_at', __('field.created_at'));
         $grid->column('updated_at', __('field.updated_at'));
 
