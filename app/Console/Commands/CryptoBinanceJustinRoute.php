@@ -183,8 +183,14 @@ class CryptoBinanceJustinRoute extends Command
                         continue;
                     }
 
-                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：近一年資料收集');
-                    $year = $justinRoute->runYear();
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：近三個月資料收集，暫時');
+                    $month = $justinRoute->run3Month();
+                    $year = $month;
+                    // print_r($year);
+                    // exit();
+
+                    // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：近一年資料收集');
+                    // $year = $justinRoute->runYear();
                     // print_r($year);
                     // exit();
 
@@ -193,6 +199,8 @@ class CryptoBinanceJustinRoute extends Command
                         'price' => $day['price'],
                         'day_high' => $day['day_high'],
                         'day_low' => $day['day_low'],
+                        'month_high' => $month['year_high'],
+                        'month_low' => $month['year_low'],
                         'year_high' => $year['year_high'],
                         'year_low' => $year['year_low'],
                     ];

@@ -259,6 +259,41 @@ class BinanceJustinRoute
     }
 
     /**
+     * 獲取三個月資料(copy年的)
+     */
+    public function run3Month()
+    {
+        // https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=3m&limit=4
+        // *想用1個月的去跑但是1M會被誤會成1分鐘1m，只能用天或周去處理
+        // https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1d&limit=365
+        // https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1w&limit=52
+        // $client = new Client(['base_uri' => $this->BaseUri]);
+        $response = $this->Client->request('GET', '/api/v3/klines', [
+            'query' => [
+                'symbol' => $this->Symbol,
+                // 週
+                'interval' => '1w',
+                'limit' => 12,
+            ]
+        ]);
+
+        $data = json_decode($response->getBody()->getContents(), true);
+
+        foreach ($data as $kLine) {
+            if( $this->YearHigh < $kLine[2] )
+                $this->YearHigh = $kLine[2];// 高點
+            if( $this->YearLow > $kLine[3] )
+                $this->YearLow = $kLine[3];// 低點
+        }
+
+        // return true;
+        return [
+            'year_high' => $this->YearHigh,
+            'year_low' => $this->YearLow,
+        ];
+    }
+
+    /**
      * 獲取年份資料
      */
     public function runYear()
@@ -310,13 +345,13 @@ class BinanceJustinRoute
 
         // 條件二：DH(24小時最大值) / DL(24小時最小值) > 50%
         // $this->TwoVal = ( ($this->DayHigh / $this->DayLow) -1 ) * 100;
-        $this->TwoVal = ( ( $this->DayHigh - $this->DayLow ) / $this->DayLow ) * 100;
+        $this->TwoVal = ( ( $this->DayHigh - $this->DayLow ) / $this->DayLow ) * 100;// 轉換％不用-1公式跟舊的不一樣
         $this->TwoVal = sprintf("%.3f" , $this->TwoVal);// 浮點數正規劃，避免資料庫塞不下
         $this->TwoTerm = $this->TwoVal > $this->Two;
 
         // 條件三：YH(一年內最大值) / CN(現階段數值) > 90%
         // $this->ThreeVal = ( ($this->YearHigh / $this->Price) -1 ) * 100;
-        $this->ThreeVal = ( $this->Price / $this->YearHigh ) * 100;
+        $this->ThreeVal = ( $this->Price / $this->YearHigh ) * 100;// 轉換％不用-1公式跟舊的不一樣
         $this->ThreeVal = sprintf("%.3f" , $this->ThreeVal);// 浮點數正規劃，避免資料庫塞不下
         $this->ThreeTerm = $this->ThreeVal > $this->Three;
 
