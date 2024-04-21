@@ -195,7 +195,7 @@ class CryptoBinanceJustinRoute extends Command
                     // exit();
 
                     // 避免小數點太小都存到json
-                    $remark['info'] = [
+                    $remark['api_data'] = [
                         'price' => $day['price'],
                         'day_high' => $day['day_high'],
                         'day_low' => $day['day_low'],
