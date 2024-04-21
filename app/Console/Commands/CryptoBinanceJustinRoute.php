@@ -206,6 +206,22 @@ class CryptoBinanceJustinRoute extends Command
                         'year_low' => $year['year_low'],
                     ];
 
+                    // 交易對判斷策略
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：策略判斷');
+                    $justin = $justinRoute->runJustin();
+                    // var_dump($justin);
+                    // exit();
+
+                    // 避免小數點太小都存到json
+                    $remark['justin'] = [
+                        'one_val' => $justin['one_val'],
+                        'one_term' => $justin['one_term'],
+                        'two_val' => $justin['two_val'],
+                        'two_term' => $justin['two_term'],
+                        'three_val' => $justin['three_val'],
+                        'three_term' => $justin['three_term'],
+                    ];
+
                     // 初始化檢測紀錄資料
                     $data = [
                         'target_id' => $cron_data->id,
@@ -219,20 +235,20 @@ class CryptoBinanceJustinRoute extends Command
                         'day_low' => $day['day_low'],
                         'year_high' => $year['year_high'],
                         'year_low' => $year['year_low'],
+                        'one_val' => $justin['one_val'],
+                        'one_term' => $justin['one_term'],
+                        'two_val' => $justin['two_val'],
+                        'two_term' => $justin['two_term'],
+                        'three_val' => ($justin['three_val'] >= 99999.123)? 123456.789 : $justin['three_val'],// 換算會超出計算時改寫
+                        'three_term' => $justin['three_term'],
                         'remark' => json_encode($remark),
                     ];
-
-                    // 交易對判斷策略
-                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：策略判斷');
-                    $justin = $justinRoute->runJustin();
-                    // var_dump($justin);
-                    // exit();
-                    $data['one_val'] = $justin['one_val'];
-                    $data['one_term'] = $justin['one_term'];
-                    $data['two_val'] = $justin['two_val'];
-                    $data['two_term'] = $justin['two_term'];
-                    $data['three_val'] = ($justin['three_val'] >= 99999.123)? 123456.789 : $justin['three_val'];// 換算會超出計算時改寫
-                    $data['three_term'] = $justin['three_term'];
+                    // $data['one_val'] = $justin['one_val'];
+                    // $data['one_term'] = $justin['one_term'];
+                    // $data['two_val'] = $justin['two_val'];
+                    // $data['two_term'] = $justin['two_term'];
+                    // $data['three_val'] = ($justin['three_val'] >= 99999.123)? 123456.789 : $justin['three_val'];// 換算會超出計算時改寫
+                    // $data['three_term'] = $justin['three_term'];
                     // print_r($data);
 
                     // 先寫log紀錄，執行裹成後續回寫
