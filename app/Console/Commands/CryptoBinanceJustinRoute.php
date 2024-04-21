@@ -176,11 +176,27 @@ class CryptoBinanceJustinRoute extends Command
                     $day = $justinRoute->runDay();
                     // print_r($day);
                     // exit();
+
                     // if (empty($day['cdr'])) {
                     if (empty($day['cdr']) || $day['cdr'] < $one) {
                         $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：CDR不符合');
                         continue;
                     }
+
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：近一年資料收集');
+                    $year = $justinRoute->runYear();
+                    // print_r($year);
+                    // exit();
+
+                    // 避免小數點太小都存到json
+                    $remark['info'] = [
+                        'price' => $day['price'],
+                        'day_high' => $day['day_high'],
+                        'day_low' => $day['day_low'],
+                        'year_high' => $year['year_high'],
+                        'year_low' => $year['year_low'],
+                    ];
+
                     // 初始化檢測紀錄資料
                     $data = [
                         'target_id' => $cron_data->id,
@@ -192,15 +208,10 @@ class CryptoBinanceJustinRoute extends Command
                         'price' => $day['price'],
                         'day_high' => $day['day_high'],
                         'day_low' => $day['day_low'],
+                        'year_high' => $year['year_high'],
+                        'year_low' => $year['year_low'],
                         'remark' => json_encode($remark),
                     ];
-
-                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：近一年資料收集');
-                    $year = $justinRoute->runYear();
-                    // print_r($year);
-                    // exit();
-                    $data['year_high'] = $year['year_high'];
-                    $data['year_low'] = $year['year_low'];
 
                     // 交易對判斷策略
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']開始「' . $symbol . '」：策略判斷');
