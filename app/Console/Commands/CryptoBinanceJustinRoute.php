@@ -6,6 +6,8 @@ use Illuminate\Console\Command;
 // Model
 use App\Models\Crypto\CryptoTarget;
 use App\Models\Crypto\CryptoTargetLog;
+// Redis
+use Illuminate\Support\Facades\Cache;
 // Log
 use Illuminate\Support\Facades\Log;
 // 時間
@@ -53,6 +55,19 @@ class CryptoBinanceJustinRoute extends Command
 
         if ($records->isNotEmpty()) {
             $this->info('[UTC:' . date('Y-m-d H:i:s') . ']TW:' . $time . '時間區是否有任務：有');
+
+            // 做十分鐘間隔，排成五分鐘所以大於5小於10即可
+            $redis_key = 'run_9month';
+            // Cache::pull($redis_key);// 清除
+            if (Cache::has($redis_key)) {
+                // 未超過9分鍾
+                $run_9month = Cache::get($redis_key);
+                $this->info('[UTC:' . date('Y-m-d H:i:s') . ']TW:' . $run_9month . '時間間隔太短9分');
+                exit();
+            }
+            Cache::put($redis_key, $time, 60 * 9);// 更新緩存9分鐘
+            // exit();
+
             // 老闆策略開始
             $justinRoute = new BinanceJustinRoute();
             $binance = new BinanceApiOrder();
