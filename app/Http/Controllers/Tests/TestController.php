@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Mail;// 信箱
 // 自訂幣安api
 use App\Libraries\USDT\BinanceJustinRoute;
 use App\Libraries\USDT\BinanceApiOrder;
+use App\Libraries\Binance\JustinStrategy;
 
 class TestController extends Controller
 {
@@ -405,10 +406,44 @@ class TestController extends Controller
     {
         $data = [];
 
-        $symbol = 'abc';
-        $data['sql'] = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->where(function ($query) {
-            $query->where('profit_status', '=', 'NEW')->orWhere('stop_status', '=', 'NEW');
-        })->toSql();
+        $JustinStrategy = new JustinStrategy();
+
+        print_r($JustinStrategy);
+        exit();
+
+        $symbol = 'OMNIUSDT';
+
+        // $data['sql'] = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->where(function ($query) {
+        //     $query->where('profit_status', '=', 'NEW')->orWhere('stop_status', '=', 'NEW');
+        // })->toSql();
+
+        // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->exists();//->toSql();
+        $modelLog = CryptoTargetLog::where('crypto', '=', $symbol)->orderBy('id', 'desc');
+        $logExecuted = $modelLog->exists();//->toSql();
+        // select * from `crypto_target_log` where `crypto` = ? and `contract` = ? and (`profit_status` = ? or `stop_status` = ?)"
+        // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->whereBetween('created_at', [$start_at, $end_at])->exists();
+        if ( $logExecuted ) {
+            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $symbol . '：此幣種已經買入');
+            $log = $modelLog->first();
+            // print_r($log);
+            // continue;
+
+            // 手上有單
+            if ( $log->order_status == 'FILLED' && $log->profit_status == 'NEW' && $log->stop_status == 'NEW' ) {
+
+                // continue;
+                echo '手上有單';
+            }
+
+            // 止損單要追加
+            if ( $log->stop_status == 'FILLED' ) {
+                echo '止損有單';
+            }
+
+        } else {
+            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $symbol . '：此幣種沒紀錄');
+        }
+
 
         return response()->json($data);
     }
