@@ -42,33 +42,35 @@ class CryptoBinanceJustinRoute extends Command
 
         $this->message($this->description . '：開始');
 
+        // 基礎資料預設
+        $def = [];// 預設值
+        $def['key'] = ['run' => 'run_9month',];
+        $def['round'] = ['1' => 1, '2' => 1, '3' => 1,];// 止損單加倉倍數
+        $opt = [];// 設定
+        $remark = [];// 寫資料庫備註json用
+
         # 階段一：資料庫抓排成時段
         $now = Carbon::now()->tz('Asia/Taipei');
         $time = $now->format('H:i:s');
         $this->message('現在日期時間：' . $now);
         $this->message('現在時間：' . $time);
 
-        # 基礎資料預設
-        $round_multiples = ['1' => 1, '2' => 1, '3' => 1];// 止損單加倉倍數
-
-        // 取得目標排程任務(原本是這指定貨幣，改api跑全部這邊就忽略貨幣只看時間段)
+        # 階段二：取得目標排程任務 (原本是這指定貨幣，改api跑全部這邊就忽略貨幣只看時間段)
         $records = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
         // print_r($records);
         // exit();
-
         if ($records->isNotEmpty()) {
             $this->message('TW:' . $time . '時間區是否有任務：有');
 
-            // 做十分鐘間隔，排成五分鐘所以大於5小於10即可
-            $redis_key = 'run_9month';
-            // Cache::pull($redis_key);// 清除
-            if (Cache::has($redis_key)) {
+            # 階段三：做十分鐘間隔，排成五分鐘所以大於5小於10即可
+            // Cache::pull($def['key']['run']);// 清除
+            if (Cache::has($def['key']['run'])) {
                 // 未超過9分鍾
-                $run_9month = Cache::get($redis_key);
-                $this->message('TW:' . $run_9month . '時間間隔太短9分');
+                $run_time = Cache::get($def['key']['run']);
+                $this->message('TW:' . $run_time . '時間間隔太短9分');
                 exit();
             }
-            Cache::put($redis_key, $time, 60 * 9);// 更新緩存9分鐘
+            Cache::put($def['key']['run'], $time, 60 * 9);// 更新緩存9分鐘
             // exit();
 
             // 老闆策略開始
@@ -79,51 +81,41 @@ class CryptoBinanceJustinRoute extends Command
             $cron_data = $records->first();
             // print_r($cron_data);
             // exit();
-
-            $side = $cron_data['side'];
-            // $this->message('排程資料：合約方向：' . $side);
-            $margintype = $cron_data['margintype'];
-            // $this->message('排程資料：保證金模式：' . $margintype);
-            $leverage = $cron_data['leverage'];
-            // $this->message('排程資料：槓桿：' . $leverage);
-            $profit = $cron_data['profit'];// 止盈比率
-            // $this->message('排程資料：止盈：' . $profit);
-            $stop = $cron_data['stop'];// 止損比率
-            // $this->message('排程資料：止損：' . $stop);
-            $value = $cron_data['value'];// 幣安最小5這邊設定10去算
-            // $this->message('排程資料：價值：' . $value);
-            $strategy = $cron_data['strategy'];
+            $opt['side'] = $cron_data->side;
+            $opt['margintype'] = $cron_data->margintype;
+            $opt['leverage'] = $cron_data->leverage;
+            $opt['profit'] = $cron_data->profit;// 止盈比率
+            $opt['stop'] = $cron_data->stop;// 止損比率
+            $opt['value'] = $cron_data->value;// 幣安最小5這邊設定10去算
+            $strategy = $cron_data->strategy;
             // $this->message('排程資料：策略壓縮：' . $strategy);
-            $one = $cron_data['one'];// 條件一
+            $one = $cron_data->one;// 條件一
             // $this->message('排程資料：條件一：' . $one);
-            $two = $cron_data['two'];// 條件二
+            $two = $cron_data->two;// 條件二
             // $this->message('排程資料：條件二：' . $two);
-            $three = $cron_data['three'];// 條件三
+            $three = $cron_data->three;// 條件三
             // $this->message('排程資料：條件三：' . $three);
-            $four = $cron_data['four'];// 條件四
+            $four = $cron_data->four;// 條件四
             // $this->message('排程資料：條件四：' . $four);
             // exit();
 
-            $start_at = Carbon::parse($cron_data->start_time)->copy();
+            // 時間區段
+            // $start_at = Carbon::parse($cron_data->start_time)->copy();
             // $this->message('任務時間：開始：' . $start_at);
-            $end_at = Carbon::parse($cron_data->end_time)->copy();
+            // $end_at = Carbon::parse($cron_data->end_time)->copy();
             // $this->message('任務時間：結束：' . $end_at);
             // exit();
 
-            // 幣安Api查詢U本位交易對
-            $this->message('開始抓幣安U本位交易對資料');
-
-            // lib裡面透過參考幣來判斷多條件
-            // 條件設定，這邊設定只需要一次不用再回圈一直跑
-            $remark = [];
+            # 階段四：lib裡面透過參考幣來判斷多條件用哪個 (條件設定，這邊設定只需要一次不用再回圈一直跑)
             if ( !empty($strategy) ) {
                 $strategy_arr = json_decode($strategy, true);
                 $refer_crypto = $strategy_arr['refer'];
                 $list = $strategy_arr['list'];
+                // 取參考交易對24H資料
                 $refer_data = $justinRoute->getReferCdr($refer_crypto);
                 $refer_cdr = $refer_data['refer_cdr'];
                 $this->message('條件參考：' . $refer_crypto . '：' . $refer_cdr);
-                // 備註
+                // 備註-參考資料
                 $remark['refer'] = ['crypto'=> $refer_crypto, 'cdr' => $refer_cdr];
                 // $refer_cdr = -10.1;
                 // exit();
@@ -132,32 +124,33 @@ class CryptoBinanceJustinRoute extends Command
                     $one = $list['a']['x'];
                     $two = $list['a']['y'];
                     $three = $list['a']['z'];
-                    $profit = $list['a']['profit'];
-                    $stop = $list['a']['stop'];
+                    $opt['profit'] = $list['a']['profit'];
+                    $opt['stop'] = $list['a']['stop'];
                     $round_multiples = $list['a']['round'];
                 } else if ( $list['b']['min'] > $refer_cdr && $refer_cdr >= $list['b']['max'] ) {
                     $this->message('多行策略-O-B');
                     $one = $list['b']['x'];
                     $two = $list['b']['y'];
                     $three = $list['b']['z'];
-                    $profit = $list['b']['profit'];
-                    $stop = $list['b']['stop'];
+                    $opt['profit'] = $list['b']['profit'];
+                    $opt['stop'] = $list['b']['stop'];
                     $round_multiples = $list['b']['round'];
                 } else if ( $list['c']['min'] > $refer_cdr && $refer_cdr >= $list['c']['max'] ) {
                     $this->message('多行策略-O-C');
                     $one = $list['c']['x'];
                     $two = $list['c']['y'];
                     $three = $list['c']['z'];
-                    $profit = $list['c']['profit'];
-                    $stop = $list['c']['stop'];
+                    $opt['profit'] = $list['c']['profit'];
+                    $opt['stop'] = $list['c']['stop'];
                     $round_multiples = $list['c']['round'];
                 }
             }
             $three = 20;
             // print_r($round_multiples);
             // exit();
-            // 備註
-            $remark['where'] = ['one'=> $one, 'two' => $two, 'three' => $three, 'four' => $four, 'profit' => $profit, 'stop' => $stop,];
+
+            // 備註-判Btc後當下條件
+            $remark['where'] = ['one'=> $one, 'two' => $two, 'three' => $three, 'four' => $four, 'profit' => $opt['profit'], 'stop' => $opt['stop'],];
             $justinRoute->setOne($one);
             $justinRoute->setTwo($two);
             $justinRoute->setThree($three);
@@ -165,6 +158,8 @@ class CryptoBinanceJustinRoute extends Command
             // print_r($justinRoute);
             // exit();
 
+            # 階段五：幣安Api查詢U本位交易對
+            $this->message('開始抓幣安U本位交易對Api資料');
             // lib裡面取得幣安加密貨幣USDT交易對資訊
             $UsdtPairs = $justinRoute->getApiUsdtInfo();
             // print_r($UsdtPairs);
@@ -176,11 +171,26 @@ class CryptoBinanceJustinRoute extends Command
 
                     // 有改寫迴圈初始化
                     $round = 1;
-                    $value = $cron_data['value'];
+                    $opt['value'] = $cron_data['value'];
 
                     $symbol = $UsdtPair['symbol'];
                     $minQty = $UsdtPair['minQty'];
                     // $symbol = 'BOMEUSDT';
+
+                    // 設定交易對
+                    $justinRoute->setSymbol($symbol);
+
+                    # 階段六：抓取24小時基本資料
+                    $this->message($symbol . '」：24H資料收集');
+                    $day = $justinRoute->runDay();
+                    // print_r($day);
+                    // exit();
+
+                    # 階段七：先判斷CDR有無達標，沒有的話跳過交易對幣種
+                    if (empty($day['cdr']) || $day['cdr'] < $one) {
+                        $this->message('開始「' . $symbol . '」：CDR不符合');
+                        continue;
+                    }
 
                     // // 已有購買查詢
                     // // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->whereBetween('created_at', [$start_at, $end_at])->exists();
@@ -209,27 +219,24 @@ class CryptoBinanceJustinRoute extends Command
                             continue;
                         }else if ( $targetLog->stop_status == 'FILLED' ) {
                             $this->message($symbol . '：此幣種有止損紀錄');
+                            // 當下金額小於止損金額忽略
+                            $old_stop = json_decode($targetLog->stop_data, true);
+                            // 現在價比舊止損單價還小不加倉
+                            if ( $day['price'] < $old_stop['stopPrice'] ){
+                                // $this->message($symbol . '：價錢低於前次止損');
+                                $remark['pass'] = [
+                                    'status' => true,
+                                    'message' => '價錢低於前次止損',
+                                ];
+                                // continue;
+                            }
                             // 記錄回合數
                             $round = ($targetLog->round == 3)? 1 : $targetLog->round + 1;
-                            $value = $value * $round_multiples[$round];
+                            $opt['value'] = $opt['value'] * $round_multiples[$round];
                         }
                         // 條件外因該只剩止盈單
                     } else {
                         $this->message($symbol . '：此幣種Ｘ紀錄');
-                    }
-
-                    // 設定交易對
-                    $justinRoute->setSymbol($symbol);
-
-                    $this->message($symbol . '」：24H資料收集');
-                    $day = $justinRoute->runDay();
-                    // print_r($day);
-                    // exit();
-
-                    // if (empty($day['cdr'])) {
-                    if (empty($day['cdr']) || $day['cdr'] < $one) {
-                        $this->message('開始「' . $symbol . '」：CDR不符合');
-                        continue;
                     }
 
                     $this->message('開始「' . $symbol . '」：近三個月資料收集，暫時');
@@ -243,7 +250,7 @@ class CryptoBinanceJustinRoute extends Command
                     // print_r($year);
                     // exit();
 
-                    // 避免小數點太小都存到json
+                    // 備註-避免小數點太小都存到json
                     $remark['api_data'] = [
                         'price' => $day['price'],
                         'cdr' => $day['cdr'],
@@ -261,7 +268,7 @@ class CryptoBinanceJustinRoute extends Command
                     // var_dump($justin);
                     // exit();
 
-                    // 避免小數點太小都存到json
+                    // 備註-避免小數點太小都存到json
                     $remark['justin'] = [
                         'one_val' => $justin['one_val'],
                         'one_term' => $justin['one_term'],
@@ -275,7 +282,7 @@ class CryptoBinanceJustinRoute extends Command
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $symbol,
-                        'side' => $side,
+                        'side' => $opt['side'],
                         'round' => $round,
                         // Day
                         'cdr' => $day['cdr'],
@@ -298,6 +305,10 @@ class CryptoBinanceJustinRoute extends Command
                     $Target = CryptoTargetLog::create($data);
                     // print_r($Target);
                     // exit();
+                    if ( isset($remark['pass']) && $remark['pass']['status'] == true) {
+                        unset($remark['pass']);
+                        continue;
+                    }
 
                     // 策略檢查，通過就發送合約
                     // if (true) {
@@ -306,12 +317,12 @@ class CryptoBinanceJustinRoute extends Command
                         // exit();
                         // 幣安合約Lib設定
                         $binance->setSymbol($symbol);
-                        $binance->setSide($side);
-                        $binance->setMarginType($margintype);// 保證金模式
-                        $binance->setLeverage($leverage);// 槓桿
-                        $binance->setProfit($profit);
-                        $binance->setStop($stop);
-                        $binance->setValue($value);// 價值回合數
+                        $binance->setSide($opt['side']);
+                        $binance->setMarginType($opt['margintype']);// 保證金模式
+                        $binance->setLeverage($opt['leverage']);// 槓桿
+                        $binance->setProfit($opt['profit']);
+                        $binance->setStop($opt['stop']);
+                        $binance->setValue($opt['value']);// 價值回合數
                         $binance->setPrice($day['price']);
                         // 全倉逐倉調整
                         $api_res = $binance->sendMarginType();

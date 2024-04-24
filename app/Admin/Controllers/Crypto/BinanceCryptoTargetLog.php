@@ -160,6 +160,10 @@ class BinanceCryptoTargetLog extends AdminController
                 $html .= new Table(array_keys($remark['justin']), [$remark['justin']]);
             }
 
+            if (!empty($remark['pass'])) {
+                $html .= new Table(array_keys($remark['pass']), [$remark['pass']]);
+            }
+
             $box = new Box('交易對策略數值', $html);
             $box->style('info');
             $box->solid();

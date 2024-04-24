@@ -13,6 +13,10 @@ use App\Models\Telegram\TelegramBot;
 use App\Models\Telegram\TelegramBotProcess;
 use App\Models\Crypto\CryptoTarget;
 use App\Models\Crypto\CryptoTargetLog;
+// Redis
+use Illuminate\Support\Facades\Cache;
+// Log
+use Illuminate\Support\Facades\Log;
 // 時間
 use Carbon\Carbon;
 // 打外部API用
@@ -397,7 +401,13 @@ class TestController extends Controller
         return response()->json($data);
     }
 
-
+    // 測試用
+    protected $description = '加密貨幣-幣安：Justin策略';
+    // 自訂輸出，為了在Controller跑時不用刪除輸出
+    protected function message($message)
+    {
+        echo sprintf('[UTC:%s]%s<br/>', date('Y-m-d H:i:s'), $message);
+    }
     /**
      * 測試加密貨幣幣安合約買賣
      * http://openai.laradock.test:8801/api/tests/binance/justin
@@ -406,42 +416,35 @@ class TestController extends Controller
     {
         $data = [];
 
-        $JustinStrategy = new JustinStrategy();
+        // $JustinStrategy = new JustinStrategy();
+        // print_r($JustinStrategy);
+        // exit();
 
-        print_r($JustinStrategy);
-        exit();
+        $symbol = 'HBARUSDT';
 
-        $symbol = 'OMNIUSDT';
-
-        // $data['sql'] = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->where(function ($query) {
-        //     $query->where('profit_status', '=', 'NEW')->orWhere('stop_status', '=', 'NEW');
-        // })->toSql();
-
-        // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->exists();//->toSql();
-        $modelLog = CryptoTargetLog::where('crypto', '=', $symbol)->orderBy('id', 'desc');
+        // 不需要綁時段
+        $modelLog = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->orderBy('id', 'desc');
         $logExecuted = $modelLog->exists();//->toSql();
-        // select * from `crypto_target_log` where `crypto` = ? and `contract` = ? and (`profit_status` = ? or `stop_status` = ?)"
-        // $logExecuted = CryptoTargetLog::where('crypto', '=', $symbol)->whereBetween('created_at', [$start_at, $end_at])->exists();
         if ( $logExecuted ) {
-            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $symbol . '：此幣種已經買入');
-            $log = $modelLog->first();
-            // print_r($log);
-            // continue;
-
-            // 手上有單
-            if ( $log->order_status == 'FILLED' && $log->profit_status == 'NEW' && $log->stop_status == 'NEW' ) {
-
+            $this->message($symbol . '：此幣種Ｏ紀錄');
+            $targetLog = $modelLog->first();
+            if ( $targetLog->order_status == 'FILLED' && $targetLog->profit_status == 'NEW' && $targetLog->stop_status == 'NEW' ) {
+                // 手上有單
+                $this->message($symbol . '：此幣種線上有合約');
                 // continue;
-                echo '手上有單';
+            }else if ( $targetLog->stop_status == 'FILLED' ) {
+                $this->message($symbol . '：此幣種有止損紀錄');
+                // 當下金額小於止損金額忽略
+                // $day['price']
+                $old_stop = json_decode($targetLog->stop_data, true);
+                print_r($old_stop);
+                // 記錄回合數
+                // $round = ($targetLog->round == 3)? 1 : $targetLog->round + 1;
+                // $opt['value'] = $opt['value'] * $round_multiples[$round];
             }
-
-            // 止損單要追加
-            if ( $log->stop_status == 'FILLED' ) {
-                echo '止損有單';
-            }
-
+            // 條件外因該只剩止盈單
         } else {
-            // $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $symbol . '：此幣種沒紀錄');
+            $this->message($symbol . '：此幣種Ｘ紀錄');
         }
 
 
