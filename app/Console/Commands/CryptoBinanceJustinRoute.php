@@ -108,7 +108,8 @@ class CryptoBinanceJustinRoute extends Command
 
             # 階段四：lib裡面透過參考幣來判斷多條件用哪個 (條件設定，這邊設定只需要一次不用再回圈一直跑)
             if ( !empty($strategy) ) {
-                $strategy_arr = json_decode($strategy, true);
+                // $strategy_arr = json_decode($strategy, true);// Model沒有設定json
+                $strategy_arr = $strategy;// Model設定json
                 $refer_crypto = $strategy_arr['refer'];
                 $list = $strategy_arr['list'];
                 // 取參考交易對24H資料

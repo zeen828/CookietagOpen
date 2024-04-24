@@ -44,11 +44,15 @@ class BinanceCryptoTarget extends AdminController
         });
 
         $grid->column('strategy', __('field.crypto_target.strategy'))->display(function ($strategy) {
-            $arr = json_decode($strategy, true);
+            $html = '';
+            // $arr = json_decode($strategy, true);// Model沒有設定json
+            $arr = $strategy;// Model設定json
             $html = '參考' . $arr['refer'];
             return $html;
         })->expand(function ($model) {
-            $arr = json_decode($model->strategy, true);
+            $html = '';
+            // $arr = json_decode($model->strategy, true);// Model沒有設定json
+            $arr = $model->strategy;// Model設定json
             // print_r($arr);
 
             $html = '參考' . $arr['refer'] . '<br/>';
@@ -157,7 +161,82 @@ class BinanceCryptoTarget extends AdminController
         $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
         $form->number('leverage', __('field.crypto_target.leverage'))->default(10)->help('槓桿倍數策略10X');
         $form->number('value', __('field.crypto_target.value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10USS');
-        $form->textarea('strategy', __('field.crypto_target.strategy'))->rows(10)->rules('json');
+        // $form->textarea('strategy', __('field.crypto_target.strategy'))->rows(10)->rules('json');
+
+        // $a = [
+        //     'refer' => 'BTCUSDT',
+        //     'list' => [
+        //         'a' => [
+        //             'max' => 10, 'min' => 900,
+        //             'x' => 50, 'y' => 60, 'z' =>90,
+        //             'profit' => 200, 'stop'=> 70,
+        //             'round' => [ '1' => 1, '2' => 3, '3' => 9 ],
+        //         ],
+        //         'b' => [
+        //             'max' => -10, 'min' => 10,
+        //             'x' => 30, 'y' => 40, 'z' =>80,
+        //             'profit' => 200, 'stop'=> 70,
+        //             'round' => [ '1' => 1, '2' => 2, '3' => 4 ],
+        //         ],
+        //         'c' => [
+        //             'max' => -900, 'min' => -10,
+        //             'x' => 15, 'y' => 20, 'z' =>70,
+        //             'profit' => 200, 'stop'=> 70,
+        //             'round' => [ '1' => 1, '2' => 1, '3' => 2 ],
+        //         ],
+        //     ],
+        // ];
+
+        $form->embeds('strategy', function ($form) {
+
+            $form->text('refer')->rules('required');
+
+            $form->embeds('list', function ($form) {
+                $form->embeds('a', function ($form) {
+                    $form->text('max')->rules('required');
+                    $form->text('min')->rules('required');
+                    $form->text('x')->rules('required');
+                    $form->text('y')->rules('required');
+                    $form->text('z')->rules('required');
+                    $form->text('profit')->rules('required');
+                    $form->text('stop')->rules('required');
+                    $form->embeds('round', function ($form) {
+                        $form->text('1')->rules('required');
+                        $form->text('2')->rules('required');
+                        $form->text('3')->rules('required');
+                    });
+                });
+                $form->embeds('b', function ($form) {
+                    $form->text('max')->rules('required');
+                    $form->text('min')->rules('required');
+                    $form->text('x')->rules('required');
+                    $form->text('y')->rules('required');
+                    $form->text('z')->rules('required');
+                    $form->text('profit')->rules('required');
+                    $form->text('stop')->rules('required');
+                    $form->embeds('round', function ($form) {
+                        $form->text('1')->rules('required');
+                        $form->text('2')->rules('required');
+                        $form->text('3')->rules('required');
+                    });
+                });
+                $form->embeds('c', function ($form) {
+                    $form->text('max')->rules('required');
+                    $form->text('min')->rules('required');
+                    $form->text('x')->rules('required');
+                    $form->text('y')->rules('required');
+                    $form->text('z')->rules('required');
+                    $form->text('profit')->rules('required');
+                    $form->text('stop')->rules('required');
+                    $form->embeds('round', function ($form) {
+                        $form->text('1')->rules('required');
+                        $form->text('2')->rules('required');
+                        $form->text('3')->rules('required');
+                    });
+                });
+            });
+        });
+
         $form->text('one', __('field.crypto_target.one'))->default(40)->rules('max:4')->help('40代表40%');
         $form->text('two', __('field.crypto_target.two'))->default(50)->rules('max:4')->help('50代表50%');
         $form->text('three', __('field.crypto_target.three'))->default(90)->rules('max:4')->help('90代表90%');

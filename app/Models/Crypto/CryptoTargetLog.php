@@ -89,7 +89,15 @@ class CryptoTargetLog extends Model
      *
      * @var array
      */
-    protected $casts = [];
+    protected $casts = [
+        // 'order_data' => 'json',
+        // 'order_response' => 'json',
+        // 'profit_data' => 'json',
+        // 'profit_response' => 'json',
+        // 'stop_data' => 'json',
+        // 'stop_response' => 'json',
+        // 'remark' => 'json',
+    ];
 
     /**
      * The other attributes that should be mutated to dates.

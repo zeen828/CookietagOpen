@@ -80,7 +80,9 @@ class CryptoTarget extends Model
      *
      * @var array
      */
-    protected $casts = [];
+    protected $casts = [
+        'strategy' => 'json',
+    ];
 
     /**
      * The other attributes that should be mutated to dates.
