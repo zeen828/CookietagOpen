@@ -153,6 +153,7 @@ class CryptoBinanceJustinRoute extends Command
                     $round_multiples = $list['c']['round'];
                 }
             }
+            $three = 20;
             // print_r($round_multiples);
             // exit();
             // 備註
@@ -206,7 +207,7 @@ class CryptoBinanceJustinRoute extends Command
                             // 手上有單
                             $this->message($symbol . '：此幣種線上有合約');
                             continue;
-                        }else if ( $log->stop_status == 'FILLED' ) {
+                        }else if ( $targetLog->stop_status == 'FILLED' ) {
                             $this->message($symbol . '：此幣種有止損紀錄');
                             // 記錄回合數
                             $round = ($targetLog->round == 3)? 1 : $targetLog->round + 1;
@@ -291,17 +292,11 @@ class CryptoBinanceJustinRoute extends Command
                         'three_term' => $justin['three_term'],
                         'remark' => json_encode($remark),
                     ];
-                    // $data['one_val'] = $justin['one_val'];
-                    // $data['one_term'] = $justin['one_term'];
-                    // $data['two_val'] = $justin['two_val'];
-                    // $data['two_term'] = $justin['two_term'];
-                    // $data['three_val'] = ($justin['three_val'] >= 99999.123)? 123456.789 : $justin['three_val'];// 換算會超出計算時改寫
-                    // $data['three_term'] = $justin['three_term'];
                     // print_r($data);
 
                     // 先寫log紀錄，執行裹成後續回寫
-                    $TargetLog = CryptoTargetLog::create($data);
-                    // print_r($TargetLog);
+                    $Target = CryptoTargetLog::create($data);
+                    // print_r($Target);
                     // exit();
 
                     // 策略檢查，通過就發送合約
@@ -330,46 +325,48 @@ class CryptoBinanceJustinRoute extends Command
                         // 幣安合約訂單資料整理
                         $order_data = $binance->tidyMarketOrderApiData();
                         // print_r($order_data);
-                        $TargetLog->order_data = json_encode($order_data);
+                        $Target->order_data = json_encode($order_data);
 
                         // $profit_data = $binance->tidyProfitMarketOrderApiData();
                         // // print_r($profit_data);
-                        // $TargetLog->profit_data = json_encode($profit_data);
+                        // $Target->profit_data = json_encode($profit_data);
 
                         // $stor_data = $binance->tidyStorMarketOrderApiData();
                         // // print_r($stor_data);
-                        // $TargetLog->stop_data = json_encode($stor_data);
+                        // $Target->stop_data = json_encode($stor_data);
 
-                        // $TargetLog->save();
+                        $Target->save();
                         // exit();
+                        // 跳過下單
+                        // continue;
 
                         // 正式打合約建立api
                         $order_res = $binance->sendOrderData();
-                        $TargetLog->order_response = $order_res;
+                        $Target->order_response = $order_res;
                         if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
                             $orderId = $order_res['orderId'];
-                            $TargetLog->order_id = $order_res['orderId'];
-                            $TargetLog->order_status = $order_res['status'];
-                            $TargetLog->contract = true;
+                            $Target->order_id = $order_res['orderId'];
+                            $Target->order_status = $order_res['status'];
+                            $Target->contract = true;
 
                             // 止盈
                             $profit_data = $binance->tidyProfitMarketOrderApiData();
-                            $TargetLog->profit_data = json_encode($profit_data);
+                            $Target->profit_data = json_encode($profit_data);
                             $profit_res = $binance->sendProfitOrderData();
-                            $TargetLog->profit_response = $profit_res;
+                            $Target->profit_response = $profit_res;
                             if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
-                                $TargetLog->profit_id = $profit_res['orderId'];
-                                $TargetLog->profit_status = $profit_res['status'];
+                                $Target->profit_id = $profit_res['orderId'];
+                                $Target->profit_status = $profit_res['status'];
                             }
 
                             // 止損
                             $stop_data = $binance->tidyStorMarketOrderApiData();
-                            $TargetLog->stop_data = json_encode($stop_data);
+                            $Target->stop_data = json_encode($stop_data);
                             $stop_res = $binance->sendStopOrderData();
-                            $TargetLog->stop_response = $stop_res;
+                            $Target->stop_response = $stop_res;
                             if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
-                                $TargetLog->stop_id = $stop_res['orderId'];
-                                $TargetLog->stop_status = $stop_res['status'];
+                                $Target->stop_id = $stop_res['orderId'];
+                                $Target->stop_status = $stop_res['status'];
                             }
                             
                             // 查詢訂單資料
@@ -382,8 +379,7 @@ class CryptoBinanceJustinRoute extends Command
                             // $api_res = $binance->sendOrderProfitPrice($orderId);
                         }
 
-                        $TargetLog->save();
-                        // exit();
+                        $Target->save();
                     } else {
                         $this->message('開始「' . $symbol . '」：三個條件沒滿足-X');
                     }
