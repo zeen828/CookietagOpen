@@ -62,6 +62,8 @@ class BinanceJustinRoute
     protected $Price = 0;
     protected $DayHigh = 0;
     protected $DayLow = 0;
+    protected $MonthHigh = 0;
+    protected $MonthLow = 99999999.9;
     protected $YearHigh = 0;
     protected $YearLow = 99999999.9;
 
@@ -280,14 +282,21 @@ class BinanceJustinRoute
         $data = json_decode($response->getBody()->getContents(), true);
 
         foreach ($data as $kLine) {
-            if( $this->YearHigh < $kLine[2] )
+            if ( $this->MonthHigh < $kLine[2] ) {
+                $this->MonthHigh = $kLine[2];// 高點
                 $this->YearHigh = $kLine[2];// 高點
-            if( $this->YearLow > $kLine[3] )
+            }
+            if ( $this->MonthLow > $kLine[3] ) {
+                $this->MonthLow = $kLine[3];// 低點
                 $this->YearLow = $kLine[3];// 低點
+            }
         }
-
+    
         // return true;
         return [
+            'month_high' => $this->MonthHigh,
+            'month_low' => $this->MonthLow,
+
             'year_high' => $this->YearHigh,
             'year_low' => $this->YearLow,
         ];
@@ -321,10 +330,12 @@ class BinanceJustinRoute
         $data = json_decode($response->getBody()->getContents(), true);
 
         foreach ($data as $kLine) {
-            if( $this->YearHigh < $kLine[2] )
+            if ( $this->YearHigh < $kLine[2] ) {
                 $this->YearHigh = $kLine[2];// 高點
-            if( $this->YearLow > $kLine[3] )
+            }
+            if ( $this->YearLow > $kLine[3] ) {
                 $this->YearLow = $kLine[3];// 低點
+            }
         }
 
         // return true;
