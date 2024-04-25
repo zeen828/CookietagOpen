@@ -43,6 +43,7 @@ class CryptoBinanceJustinRoute extends Command
         $this->message($this->description . '：開始');
 
         // 基礎資料預設
+        $debug = env('BINANCE_DEBUG', true);
         $def = [];// 預設值
         $def['key'] = ['run' => 'run_9month',];
         $def['round'] = ['1' => 1, '2' => 1, '3' => 1,];// 止損單加倉倍數

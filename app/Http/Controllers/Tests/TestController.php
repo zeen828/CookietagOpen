@@ -416,6 +416,9 @@ class TestController extends Controller
     {
         $data = [];
 
+        $debug = env('BINANCE_DEBUG', true);
+        var_dump($debug);
+        
         // $JustinStrategy = new JustinStrategy();
         // print_r($JustinStrategy);
         // exit();
