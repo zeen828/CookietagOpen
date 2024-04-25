@@ -416,6 +416,8 @@ class TestController extends Controller
     {
         $data = [];
 
+        $redis_key = 'binance_exchange_info';
+        Cache::pull($redis_key);// 清除
         $debug = env('BINANCE_DEBUG', true);
         var_dump($debug);
         

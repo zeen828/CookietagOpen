@@ -209,6 +209,7 @@ class BinanceJustinRoute
                 if ( $symbol['quoteAsset'] == 'USDT' && $symbol['status'] == 'TRADING' && !in_array($symbol['symbol'], $blacklist) ) {
                     $tmp = [
                         'symbol' => $symbol['symbol'],
+                        'baseAsset' => $symbol['baseAsset'],
                         'minQty' => $this->MinQty,
                     ];
                     // 收集幣安最小單位資料,(2024/03/27:算不出來沒必要整理)
