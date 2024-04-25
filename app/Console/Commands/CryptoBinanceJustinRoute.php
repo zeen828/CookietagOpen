@@ -144,7 +144,7 @@ class CryptoBinanceJustinRoute extends Command
                     $opt['round'] = $list['c']['round'];
                 }
             }
-            $opt['three'] = 20;
+            // $opt['three'] = 20;
             // print_r($opt['round']);
             // exit();
 
