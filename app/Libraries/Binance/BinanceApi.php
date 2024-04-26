@@ -2,6 +2,8 @@
 
 namespace App\Libraries\Binance;
 
+// Cache
+use Illuminate\Support\Facades\Cache;
 // http
 use GuzzleHttp\Client;
 // 時間
@@ -9,7 +11,7 @@ use Carbon\Carbon;
 
 class BinanceApi
 {
-    protected $BaseUri = 'https://fapi.binance.com';
+    protected $BaseUri = 'https://api.binance.com';
     protected $Client;
     protected $ApiKey;
     protected $SecretKey;

@@ -415,43 +415,47 @@ class TestController extends Controller
     public function TestBinanceJustinRoute(Request $request)
     {
         $data = [];
-
-        $redis_key = 'binance_exchange_info';
-        Cache::pull($redis_key);// 清除
-        $debug = env('BINANCE_DEBUG', true);
-        var_dump($debug);
         
-        // $JustinStrategy = new JustinStrategy();
+        $JustinStrategy = new JustinStrategy();
+        $JustinStrategy->getUsdtSymbolsInfo();
         // print_r($JustinStrategy);
-        // exit();
+        exit();
+
+        // $data['AppName'] = env('APP_NAME');
+        // $data['ApiKey'] = env('BINANCE_ORDER_API_KEY', '');
+        // $data['SecretKey'] = env('BINANCE_ORDER_SECRET_KEY', '');
+
+        $justinRoute = new BinanceJustinRoute();
+        $binance = new BinanceApiOrder();
 
         $symbol = 'HBARUSDT';
+        $opt['side'] = 'SELL';
+        $opt['margintype'] = 'ISOLATED';
+        $opt['leverage'] = 10;
+        $opt['profit'] = 200;
+        $opt['stop'] = 70;
+        $opt['value'] = 100 * 1;
+        $day['price'] = 0.13910000;
+        $day['price'] = 1;
 
-        // 不需要綁時段
-        $modelLog = CryptoTargetLog::where('crypto', '=', $symbol)->where('contract', '=', true)->orderBy('id', 'desc');
-        $logExecuted = $modelLog->exists();//->toSql();
-        if ( $logExecuted ) {
-            $this->message($symbol . '：此幣種Ｏ紀錄');
-            $targetLog = $modelLog->first();
-            if ( $targetLog->order_status == 'FILLED' && $targetLog->profit_status == 'NEW' && $targetLog->stop_status == 'NEW' ) {
-                // 手上有單
-                $this->message($symbol . '：此幣種線上有合約');
-                // continue;
-            }else if ( $targetLog->stop_status == 'FILLED' ) {
-                $this->message($symbol . '：此幣種有止損紀錄');
-                // 當下金額小於止損金額忽略
-                // $day['price']
-                $old_stop = json_decode($targetLog->stop_data, true);
-                print_r($old_stop);
-                // 記錄回合數
-                // $round = ($targetLog->round == 3)? 1 : $targetLog->round + 1;
-                // $opt['value'] = $opt['value'] * $round_multiples[$round];
-            }
-            // 條件外因該只剩止盈單
-        } else {
-            $this->message($symbol . '：此幣種Ｘ紀錄');
-        }
+        $binance->setSymbol($symbol);
+        $binance->setSide($opt['side']);
+        $binance->setMarginType($opt['margintype']);// 保證金模式
+        $binance->setLeverage($opt['leverage']);// 槓桿
+        $binance->setProfit($opt['profit']);
+        $binance->setStop($opt['stop']);
+        $binance->setValue($opt['value']);// 價值回合數
+        $binance->setPrice($day['price']);
 
+
+        $data['order'] = $binance->tidyMarketOrderApiData();
+
+        $data['profit'] = $binance->tidyProfitMarketOrderApiData();
+        // $data['profit_res'] = $binance->sendProfitOrderData();
+
+        $data['stop'] = $binance->tidyStorMarketOrderApiData();
+        // $data['stop_res'] = $binance->sendStopOrderData();
+        // print_r($binance);
 
         return response()->json($data);
     }

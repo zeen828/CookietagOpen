@@ -43,6 +43,13 @@ php artisan migrate
 php artisan migrate:rollback
 ```
 
+```bash
+composer dump-autoload
+php artisan cache:clear
+php artisan config:clear
+php artisan view:clear
+```
+
 </code></pre>
 </details>
 
