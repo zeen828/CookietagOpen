@@ -63,6 +63,7 @@ return [
         'target_id' => '目標',
         'crypto' => '交易對',
         'side' => '方向',
+        'way' => '方式',
         'round' => '回合',
         'quantity' => '數量',
         'cdr' => 'CDR',

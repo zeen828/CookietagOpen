@@ -67,6 +67,7 @@ class BinanceCryptoTargetLog extends AdminController
             return $box;
         });
         $grid->column('side', __('field.crypto_target_log.side'))->using(['BUY' => '做多', 'SELL' => '做空']);
+        $grid->column('way', __('field.crypto_target_log.way'));
         $grid->column('round', __('field.crypto_target_log.round'));
         // $grid->column('quantity', __('field.crypto_target_log.quantity'));
         $grid->column('cdr', __('field.crypto_target_log.cdr'))->expand(function ($model) {
@@ -191,6 +192,7 @@ class BinanceCryptoTargetLog extends AdminController
         $show->field('target_id', __('field.crypto_target_log.target_id'));
         $show->field('crypto', __('field.crypto_target_log.crypto'));
         $show->field('side', __('field.crypto_target_log.side'));
+        $show->field('way', __('field.crypto_target_log.way'));
         $show->field('round', __('field.crypto_target_log.round'));
         $show->field('quantity', __('field.crypto_target_log.quantity'));
         $show->field('cdr', __('field.crypto_target_log.cdr'));
@@ -239,6 +241,7 @@ class BinanceCryptoTargetLog extends AdminController
         $form->number('target_id', __('field.crypto_target_log.target_id'))->required();
         $form->text('crypto', __('field.crypto_target_log.crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
         $form->radio('side', __('field.crypto_target_log.side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
+        $form->radio('way', __('field.crypto_target_log.way'))->default('1')->options(['1' => '策略一', '2' => '策略二', '3' => '策略三']);
         $form->radio('round', __('field.crypto_target_log.round'))->default('1')->options(['1' => '1', '2' => '2', '3' => '3']);
         $form->number('quantity', __('field.crypto_target_log.quantity'));
         $form->decimal('cdr', __('field.crypto_target_log.cdr'))->default(0.00);

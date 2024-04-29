@@ -211,7 +211,7 @@ class CryptoBinanceJustinRoute extends Command
                         if ( $targetLog->order_status == 'FILLED' && $targetLog->profit_status == 'NEW' && $targetLog->stop_status == 'NEW' ) {
                             $this->message($symbol . '：此幣種目前線上有合約紀錄');
                             continue;
-                        }else if ( $targetLog->stop_status == 'FILLED' ) {
+                        } else if ( $targetLog->stop_status == 'FILLED' ) {
                             $this->message($symbol . '：此幣種上次有止損紀錄');
                             // 記錄回合數
                             $round = ($targetLog->round == 3)? 1 : $targetLog->round + 1;
@@ -220,8 +220,10 @@ class CryptoBinanceJustinRoute extends Command
                             // 當下金額小於止損金額忽略
                             $old_stop = json_decode($targetLog->stop_data, true);
                             $stop_price = $old_stop['stopPrice'];
+                        } else {
+                            // 條件外因該只剩止盈單
+                            $this->message($symbol . '：此幣種因該有止盈單或其他單');
                         }
-                        // 條件外因該只剩止盈單
                     } else {
                         $this->message($symbol . '：此幣種Ｘ紀錄');
                     }

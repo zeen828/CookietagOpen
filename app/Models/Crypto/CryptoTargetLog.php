@@ -27,6 +27,7 @@ class CryptoTargetLog extends Model
         'target_id',
         'crypto',
         'side',
+        'way',
         'round',
         'quantity',
         'cdr',
@@ -66,6 +67,7 @@ class CryptoTargetLog extends Model
      */
     protected $attributes = [
         'side' => 'SELL',
+        'way' => 1,
         'round' => 1,
         'one_term' => false,
         'two_term' => false,

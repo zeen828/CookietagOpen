@@ -63,6 +63,7 @@ return [
         'target_id' => 'Target',
         'crypto' => 'Crypto',
         'side' => 'Side',
+        'way' => 'Way',
         'round' => 'Round',
         'quantity' => 'Quantity',
         'cdr' => 'CDR',
