@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Libraries\Binance;
+
+use App\Libraries\Binance\BinanceApi;
+// Cache
+use Illuminate\Support\Facades\Cache;
+// http
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\GuzzleException;
+// 時間
+use Carbon\Carbon;
+
+/**
+ * 幣本位合約 - Coin-Margined Futures 或 Coin Perpetual Contracts
+ */
+class BinanceDApi extends BinanceApi
+{
+    // protected $DApiConf;
+    protected $DApiBaseUrl;
+    protected $DApiKey;
+    protected $DApiSecretKey;
+    protected $DApiClient;
+
+    public function __construct()
+    {
+        parent::__construct();
+        // $this->DApiConf = config('binance');
+        $this->DApiBaseUrl = env('BINANCE_FAPI_BASE_URL', 'https://dapi.binance.com');
+        $this->DApiKey = env('BINANCE_ORDER_API_KEY', '');
+        $this->DApiSecretKey = env('BINANCE_ORDER_SECRET_KEY', '');
+        $this->DApiClient = new Client(['base_uri' => $this->DApiBaseUrl]);
+        $this->RedisKey['coin_symbol'] = ['key' => 'binance_coin_symbols', 'time'=> 60 * 60,];
+    }
+
+    private function SendRestFApi($method, $uri, $params)
+    {
+        $query = http_build_query($params, '', '&');
+        $signature = hash_hmac('sha256', $query, $this->DApiSecretKey);
+        $params['signature'] = $signature;
+        try {
+            $response = $this->DApiClient->request($method, $uri, [
+                'headers' => [
+                    'X-MBX-APIKEY' => $this->DApiKey,
+                ],
+                'query' => $params,
+            ]);
+            // $this->ApiResponse = $response->getBody();
+            return json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            // echo "ExcDApi-A-1\n";
+            // 捕獲 HTTP 錯誤響應
+            if ($e->hasResponse()) {
+                // echo "ExcDApi-A-2\n";
+                // $errorResponse = $e->getResponse()->getBody()->getContents();
+                return json_decode($e->getResponse()->getBody()->getContents(), true);
+            } else {
+                // echo "ExcDApi-A-3\n";
+                return $e->getMessage();
+            }
+        } catch (GuzzleException $e) {
+            // echo "ExcDApi-B-1\n";
+            return $e->getMessage();
+        }
+    }
+}

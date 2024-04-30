@@ -171,7 +171,7 @@ class BinanceApiOrder
         if ( ( $this->Price * $this->Quantity ) < ( $this->Value / $this->Leverage ) ) {
             // 價錢小於1的交易對，幣安api最小訂單價錢要達到5U價值
             // ceil()無鑿件近位
-            $this->Quantity = ceil( $this->Value / $this->Price );
+            $this->Quantity = ceil( ( $this->Value / $this->Leverage ) / $this->Price );
         } else {
             // 大於價值的，要算出來買多少錢
             $this->Quantity = 1 / ( $this->Price / ( $this->Value / $this->Leverage ) );
