@@ -153,10 +153,12 @@ class BinanceFApi extends BinanceApi
 
     private function SendRestFApi($method, $uri, $params)
     {
-        $query = http_build_query($params, '', '&');
-        $signature = hash_hmac('sha256', $query, $this->FApiSecretKey);
-        $params['signature'] = $signature;
         try {
+            if ($method == 'POST') {
+                $query = http_build_query($params, '', '&');
+                $signature = hash_hmac('sha256', $query, $this->FApiSecretKey);
+                $params['signature'] = $signature;
+            }
             $response = $this->FApiClient->request($method, $uri, [
                 'headers' => [
                     'X-MBX-APIKEY' => $this->FApiKey,
