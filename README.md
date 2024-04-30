@@ -359,6 +359,9 @@ php artisan make:command CryptoBtcCron
 
 php artisan make:command CryptoBinanceJustinRoute
 php artisan make:command CryptoBinanceJustinCheck
+php artisan make:command CryptoBinanceTest
+php artisan make:command CryptoBinanceJustinStrategyOne
+php artisan make:command CryptoBinanceJustinStrategyTwo
 
 php artisan make:command TestCron
 ```

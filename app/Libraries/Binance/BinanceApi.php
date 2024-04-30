@@ -22,6 +22,9 @@ class BinanceApi
     protected $ApiClient;
     protected $RedisKey;
     //
+    protected $CDR;
+    protected $Price;
+    //
     protected $DayHigh;
     protected $DayLow;
     protected $MonthHigh;
@@ -37,7 +40,7 @@ class BinanceApi
         $this->ApiSecretKey = env('BINANCE_ORDER_SECRET_KEY', '');
         $this->ApiClient = new Client(['base_uri' => $this->ApiBaseUrl]);
         $this->RedisKey['spot_symbol'] = ['key' => 'binance_spot_symbols', 'time'=> 60 * 60,];
-        $this->RedisKey['spot_24hour_all'] = ['key' => 'binance_spot_24hour_all', 'time'=> 60 * 2,];
+        $this->RedisKey['spot_24hour_all'] = ['key' => 'binance_spot_24hour_all', 'time'=> 60 * 3,];
     }
 
     public function getSpotSymbolsInfo()
@@ -87,7 +90,7 @@ class BinanceApi
         return $spot_symol;
     }
 
-    public function getSpot24HourAll()
+    public function getSpotSymbols24Hour()
     {
         // https://api.binance.com/api/v3/ticker/24hr
 
@@ -119,7 +122,7 @@ class BinanceApi
         return $spot_24hour;
     }
 
-    public function querySpot24Hour($symbol)
+    public function querySpotSymbol24Hour($symbol)
     {
         // https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT
 
@@ -129,41 +132,10 @@ class BinanceApi
             'symbol' => $symbol,
         ];
 
-        return $this->SendRestApi($method, $uri, $params);
-
-
-        $response = $this->ApiClient->request('GET', '/api/v3/ticker/24hr', [
-            'query' => [
-                'symbol' => $symbol,
-            ],
-        ]);
-    
-        $data = json_decode($response->getBody()->getContents(), true);
-        // print_r($data);
-
-        // (
-        //     [symbol] => RLCUSDT
-        //     [priceChange] => -0.15500000
-        //     [priceChangePercent] => -5.418
-        //     [weightedAvgPrice] => 2.76502101
-        //     [prevClosePrice] => 2.86400000
-        //     [lastPrice] => 2.70600000
-        //     [lastQty] => 40.80000000
-        //     [bidPrice] => 2.70500000
-        //     [bidQty] => 1.90000000
-        //     [askPrice] => 2.70600000
-        //     [askQty] => 33.90000000
-        //     [openPrice] => 2.86100000
-        //     [highPrice] => 2.86400000
-        //     [lowPrice] => 2.69400000
-        //     [volume] => 766729.10000000
-        //     [quoteVolume] => 2120022.07360000
-        //     [openTime] => 1714298960316
-        //     [closeTime] => 1714385360316
-        //     [firstId] => 46653001
-        //     [lastId] => 46667972
-        //     [count] => 14972
-        // )
+        $data = $this->SendRestApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
 
         $this->CDR = $data['priceChangePercent'];// priceChangePercent：24小时内的价格变动百分比。
         $this->Price = $data['lastPrice'];// lastPrice：最新成交价格。
@@ -171,6 +143,7 @@ class BinanceApi
         $this->DayLow = $data['lowPrice'];// lowPrice：24小时内的最低价格。
 
         return [
+            'symbol' => $data['symbol'],
             'cdr' => $this->CDR,
             'price' => $this->Price,
             'day_high' => $this->DayHigh,
@@ -178,7 +151,7 @@ class BinanceApi
         ];
     }
 
-    public function querySpot3Month($symbol)
+    public function querySpotSymbol3Month($symbol)
     {
         // https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1w&limit=12
 
@@ -209,7 +182,7 @@ class BinanceApi
         ];
     }
 
-    public function querySpotYear($symbol)
+    public function querySpotSymbolYear($symbol)
     {
         // https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=3m&limit=4
         // *想用1個月的去跑但是1M會被誤會成1分鐘1m，只能用天或周去處理

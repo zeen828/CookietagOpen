@@ -110,7 +110,7 @@ return new class extends Migration
                 $table->timestamps();
                 // 索引
                 $table->index(['one_term', 'two_term', 'three_term', 'contract'], 'query_index');
-                $table->index(['contract', 'order_status', 'profit_status', 'stop_status'], 'order_index');
+                $table->index(['crypto', 'contract', 'order_status', 'profit_status', 'stop_status'], 'order_index');
             });
             DB::statement("ALTER TABLE `crypto_target_log` comment '加密貨幣-排程紀錄'");
         }

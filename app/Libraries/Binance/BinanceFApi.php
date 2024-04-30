@@ -39,7 +39,7 @@ class BinanceFApi extends BinanceApi
         // https://fapi.binance.com/fapi/v1/exchangeInfo
         $cacheKey = $this->RedisKey['usdt_symbol']['key'];
         $cacheTime = $this->RedisKey['usdt_symbol']['time'];
-        Cache::pull($cacheKey);// 清除
+        // Cache::pull($cacheKey);// 清除
         if ( Cache::has($cacheKey) ) {
             // echo '取緩存';
             $usdt_symol = Cache::get($cacheKey);
@@ -95,7 +95,7 @@ class BinanceFApi extends BinanceApi
     {
         $cacheKey = $this->RedisKey['usdt_symbol_24hour']['key'];
         $cacheTime = $this->RedisKey['usdt_symbol_24hour']['time'];
-        Cache::pull($cacheKey);// 清除
+        // Cache::pull($cacheKey);// 清除
         if ( Cache::has($cacheKey) ) {
             // echo '取緩存';
             $usdt_symol_hour = Cache::get($cacheKey);
@@ -103,7 +103,7 @@ class BinanceFApi extends BinanceApi
             // echo '取Api';
             $usdt_symol_hour = [];
             $usdt_symols = $this->getUsdtSymbolsInfo();// 取合約交易對資訊清單
-            $usdt_24hour = $this->getSpot24HourAll();// 取現貨24小時走勢全部資料
+            $usdt_24hour = $this->getSpotSymbols24Hour();// 取現貨24小時走勢全部資料
             if ( count($usdt_symols) > 0 ) {
                 foreach ($usdt_symols as $key=>$symol) {
                     // echo 'key:'. $key;
@@ -113,7 +113,7 @@ class BinanceFApi extends BinanceApi
                         $usdt_symol_hour[] = array_merge($symol, $usdt_24hour[$symol['symbol']]);// 合併陣列
                     } else {
                         // 之前處理資料不存在重抓試試
-                        $hour = $this->querySpot24Hour($symol['symbol']);
+                        $hour = $this->querySpotSymbol24Hour($symol['symbol']);
                         // print_r($hour);
                         if ( isset($hour['code']) ) {
                             // 錯誤code跳過該次回圈
