@@ -153,33 +153,62 @@ class CryptoBinanceJustinStrategyTwo extends Command
             // print_r($sort_symbols);
             foreach ($sort_symbols as $key=>$sort) {
                 print_r($sort);
+                // exit(0);
                 # 確認交易對：未持單
                 // $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('way', '=', '2')->where('contract', '=', true)->where('order_status', '=', 'FILLED')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                 $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '=', 'FILLED')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                 $logExecuted = $modelLog->exists();//->toSql();
+                // $logExecuted = true;
                 if ( $logExecuted ) {
                     $this->message('[' . $sort['symbol'] . ']查訂單資料：有');
                     continue;
                 } else {
                     $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
                 }
+
+                $JS->setWay(2)->setRound(1)->setSymbol($sort['symbol']);
+                $JS->setMarginType($cron_data->margintype)->setLeverage($cron_data->leverage);
+                $symbol_hour = $JS->querySpotSymbol24Hour($sort['symbol']);
+                // print_r($a);
+                // $m = $JS->sendMarginType();
+                // print_r($m);
+                // $l = $JS->sendLeverage();
+                // print_r($l);
+
+
                     // BTC CDR漲幅超過5%才做多 以下都是做空 (2024-04-30 line 改策略)
                 if ($refer_hour['cdr'] >5 ) {
                     # BTC的CRD正值(5%以上做多)
+                    $JS->setSide('BUY');
                         # 1倍單多單，止盈10%止損70%
-
+                    $JS->setValue($cron_data->value);
+                    $JS->setQuantityPrecision($sort['quantityPrecision']);
+                    $JS->setFPrice($symbol_hour['price']);// 合約版客制
+                    $JS->setPricePrecision($sort['pricePrecision']);
+                    $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
                 } else {
                     # BTC的CRD負值(5%以下做空)
+                    $JS->setSide('SELL');
                         # 1倍單空單，止盈10%止損70%
-
+                    $JS->setValue($cron_data->value);
+                    $JS->setQuantityPrecision($sort['quantityPrecision']);
+                    $JS->setFPrice($symbol_hour['price']);// 合約版客制
+                    $JS->setPricePrecision($sort['pricePrecision']);
+                    $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
                 }
+
+                // print_r($JS);
+                $o = $JS->tidyLimitOrderApiData();
+                print_r($o);
+                // break;
             }
         } else {
-            $this->message('時間段是否有任務：無', 'warn');
+            $this->message('時間段是否有任務：無', 'error');
         }
         
         $this->message('# 0.結束' . time(), 'question');
 
+        $this->message('', 'newLine');
         $this->message($this->description . '：結束', 'alert');
     }
 

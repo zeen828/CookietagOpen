@@ -15,7 +15,7 @@ use Carbon\Carbon;
 // 自訂幣安api
 use App\Libraries\USDT\BinanceJustinRoute;
 use App\Libraries\USDT\BinanceApiOrder;
-use App\Libraries\Binance\JustinStrategy;
+use App\Libraries\Binance\JustinUSDTStrategy;
 
 class CryptoBinanceTest extends Command
 {
@@ -47,25 +47,49 @@ class CryptoBinanceTest extends Command
         $debug = env('BINANCE_DEBUG', true);// 除錯
 
         // 老闆策略開始
-        $justinRoute = new BinanceJustinRoute();
-        $binance = new BinanceApiOrder();
-        $justinStrategy = new JustinStrategy();
+        // $justinRoute = new BinanceJustinRoute();
+        // $binance = new BinanceApiOrder();
+        $justinStrategy = new JustinUSDTStrategy();
 
+        // 查合約訂單
+        // $symbol = 'GLMUSDT';
+        // $orderId = '288683741';
+        // $justinStrategy->setSymbol($symbol);
+        // $order = $justinStrategy->queryUsdtOrder($symbol, $orderId);
+        // print_r($order);
+
+        // 保證金模式
+        // $marginType = 'ISOLATED';// ISOLATED:逐倉
+        // $marginType = 'CROSSED';// CROSSED:全倉
+        // $justinStrategy->setMarginType($marginType);
+        // $m = $justinStrategy->sendMarginType();
+        // print_r($m);
+
+        // 槓桿
+        // $leverage = 10;
+        // $justinStrategy->sendLeverage($leverage);
+        // $l = $justinStrategy->sendLeverage();
+        // print_r($l);
+
+        // 取的所有CDR
         // $a = $justinStrategy->getSpot24HourAll();
         // print_r($a);
 
         // 查ＣＤＲ
-        // $a = $justinStrategy->querySpot24Hour('ETHFIUSDT');
+        // $a = $justinStrategy->querySpotSymbol24Hour('ETHFIUSDT');
         // print_r($a);
-        // exit();
 
+        // 幣安交易對
         // $SpotPairs = $justinStrategy->getSpotSymbolsInfo();
         // print_r($SpotPairs);
+
+        // 合約交易對
         // $UsdtPairs = $justinStrategy->getUsdtSymbolsInfo();
         // print_r($UsdtPairs);
+
+        // 合約交易對 & CDR資料
         $UsdtPairs = $justinStrategy->getUsdtSymbols24HourInfo();
         print_r($UsdtPairs);
-        exit();
 
         $this->message($this->description . '：結束');
     }

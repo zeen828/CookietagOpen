@@ -33,7 +33,7 @@ class BinanceDApi extends BinanceApi
         $this->RedisKey['coin_symbol'] = ['key' => 'binance_coin_symbols', 'time'=> 60 * 60,];
     }
 
-    private function SendRestFApi($method, $uri, $params)
+    private function SendRestDApi($method, $uri, $params)
     {
         try {
             if ($method == 'POST') {

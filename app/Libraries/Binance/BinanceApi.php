@@ -65,11 +65,11 @@ class BinanceApi extends BinanceConfig
                             // 防呆，之前有用之後再刪除
                             'minQty' => 0,
                         ];
-                        if ($symbol['symbol'] == 'ICPUSDT') {
-                            print_r($symbol);
-                            print_r($tmp);
-                            exit();
-                        }
+                        // if ($symbol['symbol'] == 'ICPUSDT') {
+                            // print_r($symbol);
+                            // print_r($tmp);
+                            // exit();
+                        // }
                         $spot_symol[] = $tmp;
                         unset($tmp);
                     }

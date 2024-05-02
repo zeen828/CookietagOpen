@@ -18,19 +18,21 @@ class BinanceConfig
     protected $Leverage = 10;// 槓桿
     protected $Value = 100;// 價值
     protected $Quantity = 1;// 單位
+    protected $QuantityPrecision = 0;
     protected $Price;// 價錢
-    protected $PriceHigh = 0;
-    protected $PriceLow = 0;
-    protected $Profit = 200;// 止盈
-    protected $Stop = 70;// 止損
+    protected $PricePrecision = 0;
+    protected $Profit = 200;// 止盈%
+    protected $Stop = 70;// 止損%
     //
     protected $CDR;
-    protected $DayHigh;
-    protected $DayLow;
-    protected $MonthHigh;
-    protected $MonthLow;
-    protected $YearHigh;
-    protected $YearLow;
+    protected $PriceHigh = 0;
+    protected $PriceLow = 0;
+    protected $DayHigh = 0;
+    protected $DayLow = 0;
+    protected $MonthHigh = 0;
+    protected $MonthLow = 99999999.9;
+    protected $YearHigh = 0;
+    protected $YearLow = 99999999.9;
 
     public function __construct()
     {
@@ -40,45 +42,93 @@ class BinanceConfig
     public function setWay($val)
     {
         $this->Way = $val;
+
+        return $this;
     }
 
     public function setRound($val)
     {
         $this->Round = $val;
+
+        return $this;
     }
 
     public function setSymbol($val)
     {
         $this->Symbol = $val;
+
+        return $this;
     }
 
     public function setSide($val)
     {
         $this->Side = $val;
+
+        return $this;
     }
 
     public function setMarginType($val)
     {
         $this->MarginType = $val;
+
+        return $this;
     }
 
     public function setLeverage($val)
     {
         $this->Leverage = $val;
+
+        return $this;
     }
 
     public function setValue($val)
     {
         $this->Value = $val;
+
+        return $this;
     }
 
     public function setQuantity($val)
     {
         $this->Quantity = $val;
+
+        return $this;
+    }
+
+    public function setQuantityPrecision($val)
+    {
+        $quantityKey = "%." . $this->QuantityPrecision . "f";
+        $this->QuantityPrecision = sprintf($quantityKey , $val);// 浮點數正規劃，避免資料庫塞不下
+
+        return $this;
     }
 
     public function setPrice($val)
     {
-        $this->Price = $val;
+        $priceKey = "%." . $this->PricePrecision . "f";
+        $this->Price = sprintf($priceKey , $val);// 浮點數正規劃，避免資料庫塞不下
+
+        return $this;
+    }
+
+    public function setPricePrecision($val)
+    {
+        $this->PricePrecision = $val;
+
+        return $this;
+    }
+
+    public function setProfit($val)
+    {
+        $this->Profit = $val;
+
+        return $this;
+    }
+
+    public function setStop($val)
+    {
+        $this->Stop = $val;
+
+        return $this;
     }
 }
