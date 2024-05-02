@@ -21,7 +21,6 @@ class BinanceApi extends BinanceConfig
     protected $ApiKey;
     protected $ApiSecretKey;
     protected $ApiClient;
-    protected $RedisKey;
     //
     protected $CDR;
     protected $DayHigh;

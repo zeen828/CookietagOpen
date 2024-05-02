@@ -5,6 +5,7 @@ namespace App\Libraries\Binance;
 class BinanceConfig
 {
     protected $Conf;
+    protected $RedisKey;
     //
     protected $Symbol = 'BTCUSDT';// 交易對(幣種)
     protected $Side = 'SELL';// 訂單方向(BUY:做多,SELL:做空)
@@ -17,6 +18,14 @@ class BinanceConfig
     protected $PriceLow = 0;
     protected $Profit = 200;// 止盈
     protected $Stop = 70;// 止損
+    //
+    protected $CDR;
+    protected $DayHigh;
+    protected $DayLow;
+    protected $MonthHigh;
+    protected $MonthLow;
+    protected $YearHigh;
+    protected $YearLow;
 
     public function __construct()
     {
@@ -56,25 +65,5 @@ class BinanceConfig
     public function setPrice($val)
     {
         $this->Price = $val;
-    }
-
-    public function setPriceHigh($val)
-    {
-        $this->PriceHigh = $val;
-    }
-
-    public function setPriceLow($val)
-    {
-        $this->PriceLow = $val;
-    }
-
-    public function setProfit($val)
-    {
-        $this->Profit = $val;
-    }
-
-    public function setStop($val)
-    {
-        $this->Stop = $val;
     }
 }
