@@ -2,6 +2,7 @@
 
 namespace App\Libraries\Binance;
 
+use App\Libraries\Binance\BinanceConfig;
 // Cache
 use Illuminate\Support\Facades\Cache;
 // http
@@ -13,9 +14,9 @@ use Carbon\Carbon;
 /**
  * 現貨 - Spot
  */
-class BinanceApi
+class BinanceApi extends BinanceConfig
 {
-    protected $ApiConf;
+    // protected $ApiConf;
     protected $ApiBaseUrl;
     protected $ApiKey;
     protected $ApiSecretKey;
@@ -23,8 +24,6 @@ class BinanceApi
     protected $RedisKey;
     //
     protected $CDR;
-    protected $Price;
-    //
     protected $DayHigh;
     protected $DayLow;
     protected $MonthHigh;
@@ -34,7 +33,8 @@ class BinanceApi
 
     public function __construct()
     {
-        $this->ApiConf = config('binance');
+        parent::__construct();
+        // $this->ApiConf = config('binance');
         $this->ApiBaseUrl = env('BINANCE_API_BASE_URL', 'https://api.binance.com');
         $this->ApiKey = env('BINANCE_ORDER_API_KEY', '');
         $this->ApiSecretKey = env('BINANCE_ORDER_SECRET_KEY', '');

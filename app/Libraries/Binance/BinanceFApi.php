@@ -21,6 +21,10 @@ class BinanceFApi extends BinanceApi
     protected $FApiKey;
     protected $FApiSecretKey;
     protected $FApiClient;
+    //
+    protected $FOrderData = [];
+    protected $FProfitData = [];
+    protected $FStopData = [];
 
     public function __construct()
     {
@@ -30,10 +34,13 @@ class BinanceFApi extends BinanceApi
         $this->FApiKey = env('BINANCE_ORDER_API_KEY', '');
         $this->FApiSecretKey = env('BINANCE_ORDER_SECRET_KEY', '');
         $this->FApiClient = new Client(['base_uri' => $this->FApiBaseUrl]);
-        $this->RedisKey['usdt_symbol'] = ['key' => 'binance_usdt_symbols', 'time'=> 60 * 60,];
-        $this->RedisKey['usdt_symbol_24hour'] = ['key' => 'binance_usdt_symbols_24hour', 'time'=> 60 * 6,];
+        $this->RedisKey['usdt_symbol'] = ['key' => 'binance_usdt_symbols', 'time'=> 60 * 60,];// 交易對
+        $this->RedisKey['usdt_symbol_24hour'] = ['key' => 'binance_usdt_symbols_24hour', 'time'=> 60 * 6,];// 交易對 & 查CDR
     }
 
+    /**
+     * 取得USDT合約交易對(貨幣)資訊
+     */
     public function getUsdtSymbolsInfo()
     {
         // https://fapi.binance.com/fapi/v1/exchangeInfo
@@ -91,6 +98,9 @@ class BinanceFApi extends BinanceApi
         return $usdt_symol;
     }
 
+    /**
+     * 取得USDT合約交易對 & 24H資料取CDR
+     */
     public function getUsdtSymbols24HourInfo()
     {
         $cacheKey = $this->RedisKey['usdt_symbol_24hour']['key'];
@@ -137,7 +147,7 @@ class BinanceFApi extends BinanceApi
         return $usdt_symol_hour;
     }
 
-    public function getUsdtOrder($symbol, $orderId)
+    public function queryUsdtOrder($symbol, $orderId)
     {
         // https://fapi.binance.com/fapi/v1/order
         $method = 'GET';

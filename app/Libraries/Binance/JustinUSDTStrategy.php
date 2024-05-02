@@ -4,7 +4,7 @@ namespace App\Libraries\Binance;
 
 use App\Libraries\Binance\BinanceFApi;
 
-class JustinStrategy extends BinanceFApi
+class JustinUSDTStrategy extends BinanceFApi
 {
     public function __construct()
     {

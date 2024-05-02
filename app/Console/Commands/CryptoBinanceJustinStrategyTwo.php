@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
 // 時間
 use Carbon\Carbon;
 // 自訂幣安api
-use App\Libraries\Binance\JustinStrategy;
+use App\Libraries\Binance\JustinUSDTStrategy;
 
 class CryptoBinanceJustinStrategyTwo extends Command
 {
@@ -79,7 +79,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
             // print_r($opt);
 
             // lib
-            $JS = new JustinStrategy();// Lib創建
+            $JS = new JustinUSDTStrategy();// Lib創建
             // print_r($JS);
             $symbols = $JS->getUsdtSymbolsInfo();// 預讀Symbols清單產生緩存
             // print_r($symbols);
