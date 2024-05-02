@@ -42,15 +42,17 @@ class BinanceFApi extends BinanceApi
     {
         $priceKey = "%0." . $this->PricePrecision . "f";
         // echo $priceKey;
-        $this->Price = sprintf($priceKey, $this->Price);// 浮點數正規劃，避免資料庫塞不下
+        $this->Price = sprintf($priceKey, $price);// 浮點數正規劃，避免資料庫塞不下
 
         // [價錢 * 1單位(預設)] 小於 [設定價值 / 槓桿倍數]
         if ( ( $this->Price * $this->Quantity ) < ( $this->Value / $this->Leverage ) ) {
             // 價錢小於1的交易對，幣安api最小訂單價錢要達到5U價值
             $this->Quantity = ( $this->Value / $this->Leverage ) / $this->Price;
+            // $this->Quantity = ( $this->Value ) / $this->Price;
         } else {
             // 大於價值的，要算出來買多少錢
             $this->Quantity = 1 / ( $this->Price / ( $this->Value / $this->Leverage ) );
+            // $this->Quantity = 1 / ( $this->Price / ( $this->Value ) );
         }
         // 小數點位數
         $quantityKey = "%0." . $this->QuantityPrecision . "f";
@@ -182,7 +184,6 @@ class BinanceFApi extends BinanceApi
             'margintype' => $this->MarginType,// 蒼類型
             'timestamp' => round(microtime(true) * 1000),
         ];
-        print_r($params);
 
         return $this->SendRestFApi($method, $uri, $params);
     }
@@ -299,12 +300,10 @@ class BinanceFApi extends BinanceApi
     {
         try {
             if ($method == 'GET') {
-                echo 'GET';
                 $query = http_build_query($params, '', '&');
                 $signature = hash_hmac('sha256', $query, $this->FApiSecretKey);
                 $params['signature'] = $signature;
             } else {
-                echo 'POST';
                 $query = http_build_query($params, '', '&');
                 $signature = hash_hmac('sha256', $query, $this->FApiSecretKey);
                 $params['signature'] = $signature;

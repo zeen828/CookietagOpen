@@ -141,6 +141,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
             $this->message('# 2.策略開單' . time(), 'question');
             # BTC查詢api的CRD
             $refer_hour = $JS->querySpotSymbol24Hour($opt['strategy']['refer']);
+            echo '參考BTC的CDR：';
             print_r($refer_hour);
 
             # 查詢api永續合約交易對清單
@@ -152,6 +153,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
             $sort_symbols = array_slice($symbols, 0, 3);// 取前三筆（陣列，開始筆數，取幾筆）
             // print_r($sort_symbols);
             foreach ($sort_symbols as $key=>$sort) {
+                echo '前三名：';
                 print_r($sort);
                 // exit(0);
                 # 確認交易對：未持單
@@ -170,11 +172,10 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 $JS->setMarginType($cron_data->margintype)->setLeverage($cron_data->leverage);
                 $symbol_hour = $JS->querySpotSymbol24Hour($sort['symbol']);
                 // print_r($a);
-                // $m = $JS->sendMarginType();
+                $m = $JS->sendMarginType();
                 // print_r($m);
-                // $l = $JS->sendLeverage();
+                $l = $JS->sendLeverage();
                 // print_r($l);
-
 
                     // BTC CDR漲幅超過5%才做多 以下都是做空 (2024-04-30 line 改策略)
                 if ($refer_hour['cdr'] >5 ) {
@@ -200,7 +201,41 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 // print_r($JS);
                 $o = $JS->tidyLimitOrderApiData();
                 print_r($o);
-                // break;
+                // $s = $JS->sendUsdtOrder();
+                // print_r($s);
+
+                // Array
+                // (
+                //     [orderId] => 2191206667
+                //     [symbol] => JTOUSDT
+                //     [status] => NEW
+                //     [clientOrderId] => cwgwoBH5N2y1RZEAu5OvGq
+                //     [price] => 3.000000
+                //     [avgPrice] => 0.00
+                //     [origQty] => 3
+                //     [executedQty] => 0
+                //     [cumQty] => 0
+                //     [cumQuote] => 0.000000
+                //     [timeInForce] => GTC
+                //     [type] => LIMIT
+                //     [reduceOnly] => 
+                //     [closePosition] => 
+                //     [side] => SELL
+                //     [positionSide] => BOTH
+                //     [stopPrice] => 0.000000
+                //     [workingType] => CONTRACT_PRICE
+                //     [priceProtect] => 
+                //     [origType] => LIMIT
+                //     [priceMatch] => NONE
+                //     [selfTradePreventionMode] => NONE
+                //     [goodTillDate] => 0
+                //     [updateTime] => 1714645430628
+                // )
+
+                $so = $JS->queryUsdtOrder('JTOUSDT', '2191206667');
+                print_r($so);
+
+                break;
             }
         } else {
             $this->message('時間段是否有任務：無', 'error');

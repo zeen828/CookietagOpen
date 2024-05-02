@@ -88,8 +88,8 @@ class CryptoBinanceTest extends Command
         // print_r($UsdtPairs);
 
         // 合約交易對 & CDR資料
-        $UsdtPairs = $justinStrategy->getUsdtSymbols24HourInfo();
-        print_r($UsdtPairs);
+        // $UsdtPairs = $justinStrategy->getUsdtSymbols24HourInfo();
+        // print_r($UsdtPairs);
 
         $this->message($this->description . '：結束');
     }
