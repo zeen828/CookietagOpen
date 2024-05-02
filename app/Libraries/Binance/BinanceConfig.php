@@ -90,6 +90,9 @@ class BinanceConfig
 
     public function setQuantity($val)
     {
+        $quantityKey = "%." . $this->QuantityPrecision . "f";
+        $this->Quantity = sprintf($quantityKey , $val);// 浮點數正規劃，避免資料庫塞不下
+
         $this->Quantity = $val;
 
         return $this;
@@ -97,8 +100,7 @@ class BinanceConfig
 
     public function setQuantityPrecision($val)
     {
-        $quantityKey = "%." . $this->QuantityPrecision . "f";
-        $this->QuantityPrecision = sprintf($quantityKey , $val);// 浮點數正規劃，避免資料庫塞不下
+        $this->QuantityPrecision = $val;
 
         return $this;
     }

@@ -40,34 +40,22 @@ class BinanceFApi extends BinanceApi
 
     public function setFPrice($price)
     {
-        $priceKey = "%." . $this->PricePrecision . "f";
-        $this->Price = sprintf($priceKey , $this->Price);// 浮點數正規劃，避免資料庫塞不下
-
-        // 價錢＊預期購買數量小於五美元
-        // $cost = 5;// 成本10U
+        $priceKey = "%0." . $this->PricePrecision . "f";
+        // echo $priceKey;
+        $this->Price = sprintf($priceKey, $this->Price);// 浮點數正規劃，避免資料庫塞不下
 
         // [價錢 * 1單位(預設)] 小於 [設定價值 / 槓桿倍數]
         if ( ( $this->Price * $this->Quantity ) < ( $this->Value / $this->Leverage ) ) {
-            // 0.1 * 1 < 100 / 10
-            // 0.1 < 10
-            // 100 = 100 / 10 / 0.1
             // 價錢小於1的交易對，幣安api最小訂單價錢要達到5U價值
-            // ceil()無鑿件近位
-            // $this->Quantity = ceil( ( $this->Value / $this->Leverage ) / $this->Price );
             $this->Quantity = ( $this->Value / $this->Leverage ) / $this->Price;
         } else {
-            // 10 * 1 >= 100 / 10 
-            // 10 >= 10
-            // 1 = 1 / [10 / (100 / 10)]
-            // 33.5 * 1 >= 100 / 10
-            // 33.5 >= 10
-            // 0.29850746 = 1 / [33.5 / (100 / 10)]
             // 大於價值的，要算出來買多少錢
             $this->Quantity = 1 / ( $this->Price / ( $this->Value / $this->Leverage ) );
         }
         // 小數點位數
-        $quantityKey = "%." . $this->QuantityPrecision . "f";
-        $this->Quantity = sprintf($quantityKey , $this->Quantity);// 浮點數正規劃，避免資料庫塞不下
+        $quantityKey = "%0." . $this->QuantityPrecision . "f";
+        // echo $quantityKey;
+        $this->Quantity = sprintf($quantityKey, $this->Quantity);// 浮點數正規劃，避免資料庫塞不下
 
         // return $this->tidStopProfitData($this->Price, $this->Quantity, ($this->Quantity * $this->Price));
     }
