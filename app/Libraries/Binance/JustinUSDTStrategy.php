@@ -10,4 +10,22 @@ class JustinUSDTStrategy extends BinanceFApi
     {
         parent::__construct();
     }
+
+    // 策略一
+    public function OneStrategy()
+    {
+        
+    }
+
+    // 策略二
+    public function TwoStrategy()
+    {
+        
+    }
+
+    // 購買合約
+    public function USDT()
+    {
+        
+    }
 }

@@ -21,14 +21,6 @@ class BinanceApi extends BinanceConfig
     protected $ApiKey;
     protected $ApiSecretKey;
     protected $ApiClient;
-    //
-    protected $CDR;
-    protected $DayHigh;
-    protected $DayLow;
-    protected $MonthHigh;
-    protected $MonthLow;
-    protected $YearHigh;
-    protected $YearLow;
 
     public function __construct()
     {

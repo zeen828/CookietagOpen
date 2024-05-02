@@ -2,11 +2,16 @@
 
 namespace App\Libraries\Binance;
 
+/**
+ * 設定檔
+ */
 class BinanceConfig
 {
     protected $Conf;
     protected $RedisKey;
     //
+    protected $Way;// 策略
+    protected $Round;// 回合
     protected $Symbol = 'BTCUSDT';// 交易對(幣種)
     protected $Side = 'SELL';// 訂單方向(BUY:做多,SELL:做空)
     protected $MarginType = 'ISOLATED';// 保證金模式
@@ -30,6 +35,16 @@ class BinanceConfig
     public function __construct()
     {
         $this->Conf = config('binance');
+    }
+
+    public function setWay($val)
+    {
+        $this->Way = $val;
+    }
+
+    public function setRound($val)
+    {
+        $this->Round = $val;
     }
 
     public function setSymbol($val)
