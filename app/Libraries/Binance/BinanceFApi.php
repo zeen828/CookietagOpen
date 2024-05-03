@@ -41,25 +41,25 @@ class BinanceFApi extends BinanceApi
     public function setFPrice($price)
     {
         $priceKey = "%0." . $this->PricePrecision . "f";
-        // echo $priceKey;
         $this->Price = sprintf($priceKey, $price);// 浮點數正規劃，避免資料庫塞不下
 
         // [價錢 * 1單位(預設)] 小於 [設定價值 / 槓桿倍數]
         if ( ( $this->Price * $this->Quantity ) < ( $this->Value / $this->Leverage ) ) {
             // 價錢小於1的交易對，幣安api最小訂單價錢要達到5U價值
-            $this->Quantity = ( $this->Value / $this->Leverage ) / $this->Price;
-            // $this->Quantity = ( $this->Value ) / $this->Price;
+            // (價錢小於目標價值10U X 10)單位 = 目標價值 / 價錢
+            // $this->Quantity = ( $this->Value / $this->Leverage ) / $this->Price;
+            // $this->Quantity = $this->Value / $this->Price / $this->Leverage;
+            $this->Quantity = $this->Value / $this->Price;
         } else {
             // 大於價值的，要算出來買多少錢
-            $this->Quantity = 1 / ( $this->Price / ( $this->Value / $this->Leverage ) );
-            // $this->Quantity = 1 / ( $this->Price / ( $this->Value ) );
+            // (價錢大於於目標價值10U X 10)單位 = 目標價值 / 價錢
+            // $this->Quantity = 1 / ( $this->Price / ( $this->Value / $this->Leverage ) );
+            // $this->Quantity = $this->Value / $this->Price / $this->Leverage;
+            $this->Quantity = $this->Value / $this->Price;
         }
         // 小數點位數
         $quantityKey = "%0." . $this->QuantityPrecision . "f";
-        // echo $quantityKey;
         $this->Quantity = sprintf($quantityKey, $this->Quantity);// 浮點數正規劃，避免資料庫塞不下
-
-        // return $this->tidStopProfitData($this->Price, $this->Quantity, ($this->Quantity * $this->Price));
     }
 
     /**
@@ -92,6 +92,7 @@ class BinanceFApi extends BinanceApi
             $usdt_symol = [];// 資料容器
             if ( isset($data['symbols']) ) {
                 foreach ($data['symbols'] as $symbol) {
+                    // print_r($symbol);exit();
                     if ( $symbol['contractType'] == 'PERPETUAL' && $symbol['quoteAsset'] == 'USDT' && $symbol['status'] == 'TRADING' && !in_array($symbol['symbol'], $black) ) {
                         $tmp = [
                             'symbol' => $symbol['symbol'],
@@ -107,7 +108,8 @@ class BinanceFApi extends BinanceApi
                         ];
                         // 額外找某一個交易對
                         // if ( $symbol['symbol'] == 'ATAUSDT' ) {
-                        // if ( $symbol['symbol'] == 'ETHFIUSDT' ) {
+                        // if ( $symbol['symbol'] == 'TRBUSDT' ) {
+                        //     print_r($symbol);
                         //     print_r($tmp);
                         //     exit();
                         // }
@@ -205,19 +207,40 @@ class BinanceFApi extends BinanceApi
         return $this->SendRestFApi($method, $uri, $params);
     }
 
-    public function tidyLimitOrderApiData()
+    /**
+     * 整理「市價合約訂單」資料
+     */
+    public function tidyMarketOrderApiData()
     {
-        $this->OrderData = [
+        $this->FOrderData = [
             'symbol' => $this->Symbol,                      // 交易對：幣種
             'side' => $this->Side,                          // BUY：多，SELL：空
-            'type' => 'LIMIT',                              // MARKET：市價，LIMIT：限價
+            'type' => 'MARKET',                             // MARKET：市價，LIMIT：限價
+            'quantity' => $this->Quantity,                  // 訂單數
+            // 'price' => $this->Price,                        // 訂單價格
+            // 'timeinforce' => 'GTC',                         // GTC，IOC，FOK，GTX，GTD 參考：https://binance-docs.github.io/apidocs/futures/cn/#api
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->FOrderData;
+    }
+
+    /**
+     * 整理「限價合約訂單」資料
+     */
+    public function tidyLimitOrderApiData()
+    {
+        $this->FOrderData = [
+            'symbol' => $this->Symbol,                      // 交易對：幣種
+            'side' => $this->Side,                          // BUY：多，SELL：空
+            'type' => 'LIMIT',                             // MARKET：市價，LIMIT：限價
             'quantity' => $this->Quantity,                  // 訂單數
             'price' => $this->Price,                        // 訂單價格
             'timeinforce' => 'GTC',                         // GTC，IOC，FOK，GTX，GTD 參考：https://binance-docs.github.io/apidocs/futures/cn/#api
             'timestamp' => round(microtime(true) * 1000),
         ];
 
-        return $this->OrderData;
+        return $this->FOrderData;
     }
 
     /**
@@ -228,9 +251,63 @@ class BinanceFApi extends BinanceApi
         // https://fapi.binance.com/fapi/v1/order
         $method = 'POST';
         $uri = '/fapi/v1/order';
-        $params = $this->OrderData;
+        $params = $this->FOrderData;
 
         return $this->SendRestFApi($method, $uri, $params);
+    }
+
+    /**
+     * 
+     * float $avgPrice=平均價錢
+     * float $executedQty=成交數量
+     * float $cumQuote=訂單價值
+     */
+    public function tidStopProfitData($avgPrice, $executedQty, $cumQuote)
+    {
+        // 基底1%運算
+        $base_1 = $cumQuote / $this->Leverage / 100;// 1%獲利 = 訂單總價值 / 槓桿 / 100(取1%)
+        // x = (a - b) * q
+        $profit_1 = $base_1 / $executedQty;// 每單位需要獲利
+        if ($this->Side == 'SELL') {
+            // 做空     
+            $this->PriceHigh = $avgPrice + ( $profit_1 * $this->Stop );
+            $this->PriceLow = $avgPrice - ( $profit_1 * $this->Profit );
+        } else {
+            // 做多
+            $this->PriceHigh = $avgPrice + ( $profit_1 * $this->Profit );
+            $this->PriceLow = $avgPrice - ( $profit_1 * $this->Stop );
+        }
+
+        return [
+            'Price' => $this->Price,
+            'Quantity' => $this->Quantity,
+
+            'Base_1' => $base_1,
+            'Profit_1' => $profit_1,
+            'Stop' => $this->Stop,
+            'Profit' => $this->Profit,
+            'PriceHigh' => $this->PriceHigh,
+            'PriceLow' => $this->PriceLow,
+        ];
+    }
+
+    public function tidyProfitMarketOrderApiData()
+    {
+        $this->FProfitData = [
+            'symbol' => $this->Symbol,                          // 交易對：幣種
+            'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',  // BUY：多，SELL：空
+            'type' => 'TAKE_PROFIT_MARKET',                     // TAKE_PROFIT_MARKET：止盈市價單
+            'quantity' => $this->Quantity,                      // 訂單數
+            'stopPrice' => ($this->Side == 'SELL')? $this->PriceLow : $this->PriceHigh,// 设置止损价格
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+        // 小數點線位處理
+        $priceKey = "%0." . $this->PricePrecision . "f";
+        $this->FProfitData['stopPrice'] = sprintf($priceKey, $this->FProfitData['stopPrice']);// 浮點數正規劃，避免資料庫塞不下
+        $quantityKey = "%0." . $this->QuantityPrecision . "f";
+        $this->FProfitData['quantity'] = sprintf($quantityKey, $this->FProfitData['quantity']);// 浮點數正規劃，避免資料庫塞不下
+
+        return $this->FProfitData;
     }
 
     /**
@@ -241,9 +318,28 @@ class BinanceFApi extends BinanceApi
         // https://fapi.binance.com/fapi/v1/order
         $method = 'POST';
         $uri = '/fapi/v1/order';
-        $params = $this->OrderData;
+        $params = $this->FProfitData;
 
         return $this->SendRestFApi($method, $uri, $params);
+    }
+
+    public function tidyStorMarketOrderApiData()
+    {
+        $this->FStopData = [
+            'symbol' => $this->Symbol,                          // 交易對：幣種
+            'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',  // BUY：多，SELL：空
+            'type' => 'STOP_MARKET',                            // STOP_MARKET：止損市價單
+            'quantity' => $this->Quantity,                      // 訂單數
+            'stopPrice' => ($this->Side == 'SELL')? $this->PriceHigh : $this->PriceLow,// 设置止损价格
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+        // 小數點線位處理
+        $priceKey = "%0." . $this->PricePrecision . "f";
+        $this->FStopData['stopPrice'] = sprintf($priceKey, $this->FStopData['stopPrice']);// 浮點數正規劃，避免資料庫塞不下
+        $quantityKey = "%0." . $this->QuantityPrecision . "f";
+        $this->FStopData['quantity'] = sprintf($quantityKey, $this->FStopData['quantity']);// 浮點數正規劃，避免資料庫塞不下
+
+        return $this->FStopData;
     }
 
     /**
@@ -254,7 +350,7 @@ class BinanceFApi extends BinanceApi
         // https://fapi.binance.com/fapi/v1/order
         $method = 'POST';
         $uri = '/fapi/v1/order';
-        $params = $this->OrderData;
+        $params = $this->FStopData;
 
         return $this->SendRestFApi($method, $uri, $params);
     }
