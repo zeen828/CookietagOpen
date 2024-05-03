@@ -291,8 +291,9 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 $Target->order_data = $order_data;
                 $order_res = $JS->sendUsdtOrder();// 合約訂單
                 // $order_res = [
-                //     'symbol' => 'TRBUSDT',
                 //     'orderId' => '20792535398',
+                //     'symbol' => 'TRBUSDT',
+                //     'side' => 'SELL',
                 //     'status' => 'NEW',
                 // ];
                 $Target->order_response = $order_res;
