@@ -88,6 +88,8 @@ class CryptoBinanceJustinStrategyTwo extends Command
             $this->message('# 1.補倉' . time(), 'question');
             # 抓止損單
             foreach ( $symbols as $key=>$symbol ) {
+                $remark = [];// 備註用
+
                 // print_r($symbol);
                 $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('way', '=', '2')->where('contract', '=', true)->orderBy('id', 'desc');
                 // $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('contract', '=', true)->orderBy('id', 'desc');
@@ -131,7 +133,10 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     if ( $targetLog->side == 'BUY' ) {
                         # 多單止損：價錢低於止損價
                         if ( $symbol_hour['price'] > $old_stop['stopPrice'] ) {
-                            $this->message('多單止損：價錢低於止損價：高於', 'warn');
+                            $this->message('多單止損補倉：價錢低於止損價：高於', 'warn');
+                            $remark['msg'][] = ['message' => '多單止損補倉：價錢低於止損價：高於'];
+                            $Target->remark = json_encode($remark);
+                            $Target->save();        
                             continue;
                         }
                         $JS->setSide('BUY');
@@ -139,7 +144,10 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     } else {
                         # 空單止損：價錢高於止損價
                         if ( $symbol_hour['price'] < $old_stop['stopPrice'] ) {
-                            $this->message('空單止損：價錢高於止損價：低於', 'warn');
+                            $this->message('空單止損補倉：價錢高於止損價：低於', 'warn');
+                            $remark['msg'][] = ['message' => '空單止損補倉：價錢高於止損價：低於'];
+                            $Target->remark = json_encode($remark);
+                            $Target->save();        
                             continue;
                         }
                         $JS->setSide('SELL');
@@ -239,19 +247,6 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 $remark = [];// 備註用
                 $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr']];
                 $remark['where'] = ['profit' => $cron_data->profit, 'stop' => $cron_data->stop];
-                # 確認交易對：未持單
-                // $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('way', '=', '2')->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
-                $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
-                $logExecuted = $modelLog->exists();//->toSql();
-                // $logExecuted = true;
-                if ( $logExecuted ) {
-                    $this->message('[' . $sort['symbol'] . ']查訂單資料：有');
-                    $remark['msg'][] = ['message' => '紀錄上該交易對尚有合約'];
-                    continue;
-                } else {
-                    $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
-                    $remark['msg'][] = ['message' => sprintf("排名第%d名", $key + 1)];
-                }
                 // 建立紀錄
                 $data = [
                     'target_id' => $cron_data->id,
@@ -265,6 +260,22 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 ];
                 $Target = CryptoTargetLog::create($data);
 
+                # 確認交易對：未持單
+                // $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('way', '=', '2')->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                $logExecuted = $modelLog->exists();//->toSql();
+                // $logExecuted = true;
+                if ( $logExecuted ) {
+                    $this->message('[' . $sort['symbol'] . ']查訂單資料：有');
+                    $remark['msg'][] = ['message' => '紀錄上該交易對尚有合約'];
+                    $Target->remark = json_encode($remark);
+                    $Target->save();
+                    continue;
+                } else {
+                    $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
+                    $remark['msg'][] = ['message' => sprintf("排名第%d名", $key + 1)];
+                }
+
                 // 購買合約設定
                 $symbol_hour = $JS->querySpotSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
                 $JS->setSymbol($sort['symbol']);
@@ -276,10 +287,13 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 if ($refer_hour['cdr'] >5 ) {
                     # BTC的CRD正值(5%以上做多)
                     $JS->setSide('BUY');
+                    $remark['msg'][] = ['message' => sprintf("5%以上做多：%2.02f％", $refer_hour['cdr'])];
                 } else {
                     # BTC的CRD負值(5%以下做空)
                     $JS->setSide('SELL');
+                    $remark['msg'][] = ['message' => sprintf("5%以下做空：%2.02f％", $refer_hour['cdr'])];
                 }
+
                 $JS->setValue($cron_data->value);
                 $JS->setQuantityPrecision($sort['quantityPrecision']);
                 $JS->setPricePrecision($sort['pricePrecision']);
@@ -297,6 +311,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 //     'status' => 'NEW',
                 // ];
                 $Target->order_response = $order_res;
+                $Target->remark = json_encode($remark);
                 $Target->save();
                 if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
                     $Target->order_id = $order_res['orderId'];
