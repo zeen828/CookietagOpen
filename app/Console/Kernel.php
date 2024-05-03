@@ -22,8 +22,10 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('crypto:eth-1h-cron')->hourlyAt(3);
 
-        // 每五分鐘執行加密貨幣策略
+        // 每五分鐘執行加密貨幣策略一
         $schedule->command('crypto-binance:justin-route')->everyFiveMinutes();
+        // 每五分鐘執行加密貨幣策略二
+        $schedule->command('crypto-binance-strategy:justin-two')->everyFiveMinutes();
         // 每分鐘執行加密貨幣策略
         $schedule->command('crypto-binance:justin-check')->everyMinute();
     }
