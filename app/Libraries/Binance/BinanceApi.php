@@ -117,6 +117,8 @@ class BinanceApi extends BinanceConfig
     {
         // https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT
 
+        // https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=ZETAUSDT
+
         $method = 'GET';
         $uri = '/api/v3/ticker/24hr';
         $params = [
