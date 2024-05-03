@@ -267,7 +267,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $remark['msg'][] = ['message' => sprintf("排名第%d名", $key + 1)];
                     $Target->remark = json_encode($remark);
                     $Target->save();
-                    continue;
+                    // continue;
                 }
                 // 購買合約設定
                 $symbol_hour = $JS->querySpotSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
