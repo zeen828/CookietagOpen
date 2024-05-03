@@ -140,7 +140,6 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             continue;
                         }
                         $JS->setSide('BUY');
-
                     } else {
                         # 空單止損：價錢高於止損價
                         if ( $symbol_hour['price'] < $old_stop['stopPrice'] ) {
@@ -169,7 +168,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
     
                     $order_data = $JS->tidyMarketOrderApiData();// 市價整理
-                    print_r($order_data);
+                    // print_r($order_data);
                     // $order_data = $JS->tidyLimitOrderApiData();// 現價整理
                     $Target->order_data = $order_data;
                     $order_res = $JS->sendUsdtOrder();// 合約訂單
