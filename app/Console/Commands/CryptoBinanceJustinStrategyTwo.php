@@ -98,7 +98,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // print_r($targetLog);
 
                     // 非止損單紀錄排除
-                    $targetLog->stop_status = 'FILLED';
+                    // $targetLog->stop_status = 'FILLED';
                     if ( $targetLog->round >= 3 || $targetLog->stop_status != 'FILLED' ) {
                         $this->message('不是需要補單的回合｜訂單不是止損單', 'warn');
                         continue;
@@ -127,7 +127,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     ];
                     $Target = CryptoTargetLog::create($data);
 
-                    $targetLog->side = 'BUY';
+                    // $targetLog->side = 'BUY';
                     if ( $targetLog->side == 'BUY' ) {
                         # 多單止損：價錢低於止損價
                         if ( $symbol_hour['price'] > $old_stop['stopPrice'] ) {
