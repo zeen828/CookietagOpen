@@ -19,7 +19,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
      *
      * @var string
      */
-    protected $description = 'Command description';
+    protected $description = '加密貨幣-幣安：Justin-更新訂單狀態';
 
     /**
      * Execute the console command.

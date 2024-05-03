@@ -29,7 +29,7 @@ class CryptoBinanceJustinCheck extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安：Justin檢查';
+    protected $description = '加密貨幣-幣安：Justin-檢查';
 
     /**
      * Execute the console command.
