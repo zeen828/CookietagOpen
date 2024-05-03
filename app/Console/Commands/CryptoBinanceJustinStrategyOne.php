@@ -19,11 +19,11 @@ class CryptoBinanceJustinStrategyOne extends Command
 {
     /**
      * The name and signature of the console command.
-     * php artisan crypto-binance-strategy:justin-one
+     * php artisan crypto-binance:justin-strategy-one
      *
      * @var string
      */
-    protected $signature = 'crypto-binance-strategy:justin-one';
+    protected $signature = 'crypto-binance:justin-strategy-one';
 
     /**
      * The console command description.
