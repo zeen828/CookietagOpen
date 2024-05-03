@@ -239,6 +239,19 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 $remark = [];// 備註用
                 $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr']];
                 $remark['where'] = ['profit' => $cron_data->profit, 'stop' => $cron_data->stop];
+                # 確認交易對：未持單
+                // $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('way', '=', '2')->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                $logExecuted = $modelLog->exists();//->toSql();
+                // $logExecuted = true;
+                if ( $logExecuted ) {
+                    $this->message('[' . $sort['symbol'] . ']查訂單資料：有');
+                    $remark['msg'][] = ['message' => '紀錄上該交易對尚有合約'];
+                    continue;
+                } else {
+                    $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
+                    $remark['msg'][] = ['message' => sprintf("排名第%d名", $key + 1)];
+                }
                 // 建立紀錄
                 $data = [
                     'target_id' => $cron_data->id,
@@ -251,24 +264,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     'day_low' => $sort['day_low'],
                 ];
                 $Target = CryptoTargetLog::create($data);
-                # 確認交易對：未持單
-                // $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('way', '=', '2')->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
-                $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
-                $logExecuted = $modelLog->exists();//->toSql();
-                // $logExecuted = true;
-                if ( $logExecuted ) {
-                    $this->message('[' . $sort['symbol'] . ']查訂單資料：有');
-                    $remark['msg'][] = ['message' => '紀錄上該交易對尚有合約'];
-                    $Target->remark = json_encode($remark);
-                    $Target->save();
-                    continue;
-                } else {
-                    $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
-                    $remark['msg'][] = ['message' => sprintf("排名第%d名", $key + 1)];
-                    $Target->remark = json_encode($remark);
-                    $Target->save();
-                    // continue;
-                }
+
                 // 購買合約設定
                 $symbol_hour = $JS->querySpotSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
                 $JS->setSymbol($sort['symbol']);
