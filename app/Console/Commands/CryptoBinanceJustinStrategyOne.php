@@ -3,8 +3,17 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+// Model
+use App\Models\Crypto\CryptoTarget;
+use App\Models\Crypto\CryptoTargetLog;
+// Redis
+use Illuminate\Support\Facades\Cache;
 // Log
 use Illuminate\Support\Facades\Log;
+// 時間
+use Carbon\Carbon;
+// 自訂幣安api
+use App\Libraries\Binance\JustinUSDTStrategy;
 
 class CryptoBinanceJustinStrategyOne extends Command
 {
@@ -29,13 +38,199 @@ class CryptoBinanceJustinStrategyOne extends Command
     public function handle(): void
     {
         Log::info($this->description);
-        $this->message($this->description . '：開始');
-        $this->message($this->description . '：結束');
+        $this->message($this->description . '：開始', 'alert');
+
+        // 變數整理
+        $debug = env('BINANCE_DEBUG', true);// 除錯
+        $redis = [];// 緩存用
+        $redis['run'] = ['key' => 'run_9month_two', 'time' => 9,];
+        $def = [];// 預設值
+        $opt = [];// 設定
+        $remark = [];// 寫資料庫備註json用
+
+        # 在策略時段
+        $this->message('# 在策略時段', 'question');
+
+        $now = Carbon::now()->tz('Asia/Taipei');
+        $time = $now->format('H:i:s');
+        $this->message('現在日期時間：' . $now);
+        $this->message('現在時間：' . $time);
+
+        $records = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
+        if ($records->isNotEmpty()) {
+            $this->message('時間段是否有任務：有');
+
+            # 間隔十分鐘才能執行一次
+            if ($debug) {
+                $this->message('DEBUG模式：開啟', 'question');
+                Cache::pull($redis['run']['key']);// 清除
+            }
+            if (Cache::has($redis['run']['key'])) {
+                // 未超過9分鍾
+                $this->message('時間間隔太短上次建立時間：' . $run_time);
+                $run_time = Cache::get($redis['run']['key']);
+                exit();
+            }
+            Cache::put($redis['run']['key'], $time, 60 * $redis['run']['time']);// 更新緩存9分鐘
+
+            // 取資料
+            $cron_data = $records->first();
+            $opt['strategy'] = $cron_data->strategy;
+            // print_r($opt);
+
+            // lib
+            $JS = new JustinUSDTStrategy();// Lib創建
+            // print_r($JS);
+            $symbols = $JS->getUsdtSymbolsInfo();// 預讀Symbols清單產生緩存
+            // print_r($symbols);
+
+        # 2.策略開單
+            $this->message('# 2.策略開單' . time(), 'question');
+            # BTC查詢api的CRD
+            $refer_hour = $JS->querySpotSymbol24Hour($opt['strategy']['refer']);
+            # 查詢api永續合約交易對清單
+                # 交易對查詢api的CRD跟價錢
+            $symbols = $JS->getUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
+                # 全部交易對做CRD大到小排名，取前3名
+            $sort_symbols = array_slice($symbols, 0, 3);// 取前三筆（陣列，開始筆數，取幾筆）
+            foreach ($sort_symbols as $key=>$sort) {
+                $remark = [];// 備註用
+                $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr']];
+                $remark['where'] = ['profit' => $cron_data->profit, 'stop' => $cron_data->stop];
+                # 確認交易對：未持單
+                // $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('way', '=', '2')->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                $logExecuted = $modelLog->exists();//->toSql();
+                // $logExecuted = true;
+                if ( $logExecuted ) {
+                    $this->message('[' . $sort['symbol'] . ']查訂單資料：有');
+                    $remark['msg'][] = ['message' => '紀錄上該交易對尚有合約'];
+                    continue;
+                } else {
+                    $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
+                    $remark['msg'][] = ['message' => sprintf("排名第%d名", $key + 1)];
+                }
+                // 建立紀錄
+                $data = [
+                    'target_id' => $cron_data->id,
+                    'crypto' => $sort['symbol'],
+                    'way' => 2,
+                    'round' => 1,
+                    'cdr' => $sort['cdr'],
+                    'price' => $sort['price'],
+                    'day_high' => $sort['day_high'],
+                    'day_low' => $sort['day_low'],
+                ];
+                $Target = CryptoTargetLog::create($data);
+
+                // 購買合約設定
+                $symbol_hour = $JS->querySpotSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
+                $JS->setSymbol($sort['symbol']);
+                $JS->setMarginType($cron_data->margintype)->setLeverage($cron_data->leverage);
+                $m = $JS->sendMarginType();
+                $l = $JS->sendLeverage();
+
+                    // BTC CDR漲幅超過5%才做多 以下都是做空 (2024-04-30 line 改策略)
+                if ($refer_hour['cdr'] >5 ) {
+                    # BTC的CRD正值(5%以上做多)
+                    $JS->setSide('BUY');
+                } else {
+                    # BTC的CRD負值(5%以下做空)
+                    $JS->setSide('SELL');
+                }
+                $JS->setValue($cron_data->value);
+                $JS->setQuantityPrecision($sort['quantityPrecision']);
+                $JS->setPricePrecision($sort['pricePrecision']);
+                $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
+                $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
+
+                echo 'OOO';
+                $JS->buy();
+                echo 'XXX';
+
+                // $order_data = $JS->tidyMarketOrderApiData();// 市價整理
+                // $order_data = $JS->tidyLimitOrderApiData();// 現價整理
+                // $Target->order_data = $order_data;
+                // $order_res = $JS->sendUsdtOrder();// 合約訂單
+                // $order_res = [
+                //     'symbol' => 'TRBUSDT',
+                //     'orderId' => '20792535398',
+                //     'status' => 'NEW',
+                // ];
+                // $Target->order_response = $order_res;
+                // $Target->save();
+                // if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
+                //     $Target->order_id = $order_res['orderId'];
+                //     $Target->order_status = $order_res['status'];
+                //     $Target->contract = true;
+                //     // $usdtOrder = $JS->queryUsdtOrder('TRBUSDT', '20792535398');
+                //     $usdtOrder = $JS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
+
+                //     // $JS->setSymbol($usdtOrder['symbol'])->setSide($usdtOrder['side']);
+                //     // $JS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
+                //     $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+
+                //     $profit_data = $JS->tidyProfitMarketOrderApiData();
+                //     $Target->profit_data = $profit_data;
+                //     $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
+                //     $Target->profit_response = $profit_res;
+                //     if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
+                //         $Target->profit_id = $profit_res['orderId'];
+                //         $Target->profit_status = $profit_res['status'];
+                //     }
+
+                //     $stop_data = $JS->tidyStorMarketOrderApiData();
+                //     $Target->stop_data = $stop_data;
+                //     $stop_res = $JS->sendUsdtStop();// 止損合約訂單
+                //     $Target->stop_response = $stop_res;
+                //     if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
+                //         $Target->stop_id = $stop_res['orderId'];
+                //         $Target->stop_status = $stop_res['status'];
+                //     }
+                // }
+                // $Target->save();
+                unset($Target);
+                // continue;
+                // break;
+            }
+        } else {
+            $this->message('時間段是否有任務：無', 'error');
+        }
+        
+        $this->message('# 0.結束' . time(), 'question');
+
+        $this->message('', 'newLine');
+        $this->message($this->description . '：結束', 'alert');
     }
 
     // 自訂輸出，為了在Controller跑時不用刪除輸出
-    protected function message($message)
+    protected function message($message, $ty = 'info')
     {
-        $this->info(sprintf('[UTC:%s]%s', date('Y-m-d H:i:s'), $message));
+        $string = sprintf('[UTC:%s]%s', date('Y-m-d H:i:s'), $message);
+        switch ( $ty ) {
+            case 'newLine':
+                $this->newLine($count = 1);// 空一行
+                break;
+            case 'alert':
+                $this->alert($string, $verbosity = null);// 圖文字
+                break;
+            case 'warn':
+                $this->warn($string, $verbosity = null);// 黃字
+                break;
+            case 'error':
+                $this->error($string, $verbosity = null);// 紅底白字
+                break;
+            case 'question':
+                $this->question($string, $verbosity = null);// 藍底黑字
+                break;
+            case 'comment':
+                $this->comment($string, $verbosity = null);// 黃字
+                break;
+            case 'line':
+                $this->line($string, $style = null, $verbosity = null);// 亮綠字
+                break;
+            default:
+                $this->info($string, $verbosity = null);// 深綠字
+        }
     }
 }
