@@ -67,8 +67,8 @@ class CryptoBinanceJustinStrategyTwo extends Command
             }
             if (Cache::has($redis['run']['key'])) {
                 // 未超過9分鍾
-                $this->message('時間間隔太短上次建立時間：' . $run_time);
-                $run_time = Cache::get($redis['run']['key']);
+                $time = Cache::get($redis['run']['key']);
+                $this->message('時間間隔太短上次建立時間：' . $time);
                 exit();
             }
             Cache::put($redis['run']['key'], $time, 60 * $redis['run']['time']);// 更新緩存9分鐘
