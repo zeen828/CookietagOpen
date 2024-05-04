@@ -288,19 +288,23 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 $m = $JS->sendMarginType();
                 $l = $JS->sendLeverage();
 
-                    // BTC CDR漲幅超過5%才做多 以下都是做空 (2024-04-30 line 改策略)
-                if ($refer_hour['cdr'] >5 ) {
+                    // BTC CDR漲幅超過5%才做多 以下都是做空 
+                    //(2024-04-30 line 改策略參考BTC5%以上多以下空)
+                // $btc_where = 5;
+                    //(2024-05-04 line 改策略5%=>1%)
+                $btc_where = 1;
+                if ($refer_hour['cdr'] > $btc_where ) {
                     # BTC的CRD正值(5%以上做多)
                     $JS->setSide('BUY');
                     $Target->side = 'BUY';
-                    $remark['msg'][] = ['message' => sprintf("5%%以上做多：%2.02f％", $refer_hour['cdr'])];
+                    $remark['msg'][] = ['message' => sprintf("%d％以上做多：%2.02f％", $btc_where, $refer_hour['cdr'])];
                     $Target->remark = json_encode($remark);
                     $Target->save();
                 } else {
                     # BTC的CRD負值(5%以下做空)
                     $JS->setSide('SELL');
                     $Target->side = 'SELL';
-                    $remark['msg'][] = ['message' => sprintf("5%%以下做空：%2.02f％", $refer_hour['cdr'])];
+                    $remark['msg'][] = ['message' => sprintf("%d％以下做空：%2.02f％", $btc_where, $refer_hour['cdr'])];
                     $Target->remark = json_encode($remark);
                     $Target->save();
                 }
