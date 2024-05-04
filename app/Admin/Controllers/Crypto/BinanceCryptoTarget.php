@@ -34,11 +34,11 @@ class BinanceCryptoTarget extends AdminController
 
         $grid->column('id', __('field.id'));
         $grid->column('title', __('field.crypto_target.title'));
-        $grid->column('side', __('field.crypto_target.side'))->using(['BUY' => '做多', 'SELL' => '做空']);
-        $grid->column('margintype', __('field.crypto_target.margintype'))->using(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
-        $grid->column('leverage', __('field.crypto_target.leverage'))->display(function ($leverage) {
-            return $leverage . ' X';
-        });
+        // $grid->column('side', __('field.crypto_target.side'))->using(['BUY' => '做多', 'SELL' => '做空']);
+        // $grid->column('margintype', __('field.crypto_target.margintype'))->using(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
+        // $grid->column('leverage', __('field.crypto_target.leverage'))->display(function ($leverage) {
+        //     return $leverage . ' X';
+        // });
         $grid->column('value', __('field.crypto_target.value'))->display(function ($value) {
             return '約 ' . $value / 10 . ' U';
         });
@@ -69,18 +69,18 @@ class BinanceCryptoTarget extends AdminController
             return $box;
         });
 
-        $grid->column('one', __('field.crypto_target.one'))->display(function ($one) {
-            return $one . '％';
-        });
-        $grid->column('two', __('field.crypto_target.two'))->display(function ($two) {
-            return $two . '％';
-        });
-        $grid->column('three', __('field.crypto_target.three'))->display(function ($three) {
-            return $three . '％';
-        });
-        $grid->column('four', __('field.crypto_target.four'))->display(function ($four) {
-            return $four . '％';
-        });
+        // $grid->column('one', __('field.crypto_target.one'))->display(function ($one) {
+        //     return $one . '％';
+        // });
+        // $grid->column('two', __('field.crypto_target.two'))->display(function ($two) {
+        //     return $two . '％';
+        // });
+        // $grid->column('three', __('field.crypto_target.three'))->display(function ($three) {
+        //     return $three . '％';
+        // });
+        // $grid->column('four', __('field.crypto_target.four'))->display(function ($four) {
+        //     return $four . '％';
+        // });
         $grid->column('profit', __('field.crypto_target.profit'))->display(function ($profit) {
             return $profit . '％';
         });
@@ -104,8 +104,8 @@ class BinanceCryptoTarget extends AdminController
         $grid->column('end_time', __('field.crypto_target.end_time'));
         $grid->column('status', __('field.status'))->bool();
         $grid->column('created_at', __('field.created_at'));
-        $grid->column('updated_at', __('field.updated_at'));
-        $grid->column('deleted_at', __('field.deleted_at'));
+        // $grid->column('updated_at', __('field.updated_at'));
+        // $grid->column('deleted_at', __('field.deleted_at'));
 
         return $grid;
     }

@@ -30,6 +30,19 @@ class BinanceCryptoTargetLog extends AdminController
         $grid = new Grid(new CryptoTargetLog());
         $grid->model()->orderBy('id', 'desc');
 
+        $grid->selector(function (Grid\Tools\Selector $selector) {
+            $selector->select('way', '方式', [
+                1 => '策略一',
+                2 => '策略二',
+                3 => '補倉',
+            ]);
+            $selector->select('contract', '合約', [
+                0 => '無',
+                1 => '開單',
+            ]);
+
+        });
+
         $grid->column('id', __('field.id'));
         // $grid->column('target_id', __('field.crypto_target_log.target_id'));
         $grid->column('crypto', __('field.crypto_target_log.crypto'))->expand(function ($model) {
@@ -66,7 +79,14 @@ class BinanceCryptoTargetLog extends AdminController
 
             return $box;
         });
-        $grid->column('side', __('field.crypto_target_log.side'))->using(['BUY' => '做多', 'SELL' => '做空']);
+        $grid->column('side', __('field.crypto_target_log.side'))->display(function () {
+            if ( $this->contract )
+                return '未開';
+            if ( $this->side == 'BUY')
+                return "<span class='label label-success'>多</span>";
+            else
+                return "<span class='label label-error'>空</span>";
+        });//->using(['BUY' => '做多', 'SELL' => '做空']);
         $grid->column('way', __('field.crypto_target_log.way'));
         $grid->column('round', __('field.crypto_target_log.round'));
         // $grid->column('quantity', __('field.crypto_target_log.quantity'));
@@ -121,9 +141,9 @@ class BinanceCryptoTargetLog extends AdminController
         // $grid->column('two_val', __('field.crypto_target_log.two_val'));
         $grid->column('two_term', __('field.crypto_target_log.two_term'))->bool();
         // $grid->column('three_val', __('field.crypto_target_log.three_val'));
-        $grid->column('three_term', __('field.crypto_target_log.three_term'))->bool();
+        // $grid->column('three_term', __('field.crypto_target_log.three_term'))->bool();
         // $grid->column('four_val', __('field.crypto_target_log.four_val'));
-        $grid->column('four_term', __('field.crypto_target_log.four_term'))->bool();
+        // $grid->column('four_term', __('field.crypto_target_log.four_term'))->bool();
         $grid->column('contract', __('field.crypto_target_log.contract'))->bool();
         // $grid->column('order_data', __('field.crypto_target_log.order_data'));
         // $grid->column('order_response', __('field.crypto_target_log.order_response'));
