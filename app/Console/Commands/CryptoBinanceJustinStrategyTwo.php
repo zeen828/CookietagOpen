@@ -181,7 +181,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     //     'status' => 'NEW',
                     // ];
                     $Target->order_response = $order_res;
-                    $Target->save();
+                    $Target->remark = json_encode($remark);
                     if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
                         $Target->order_id = $order_res['orderId'];
                         $Target->order_status = $order_res['status'];
