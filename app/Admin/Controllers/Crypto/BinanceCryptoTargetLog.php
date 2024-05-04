@@ -40,7 +40,6 @@ class BinanceCryptoTargetLog extends AdminController
                 0 => '無',
                 1 => '開單',
             ]);
-
         });
 
         $grid->column('id', __('field.id'));
@@ -79,14 +78,16 @@ class BinanceCryptoTargetLog extends AdminController
 
             return $box;
         });
-        $grid->column('side', __('field.crypto_target_log.side'))->display(function () {
-            if ( $this->contract )
-                return '未開';
-            if ( $this->side == 'BUY')
-                return "<span class='label label-success'>多</span>";
-            else
-                return "<span class='label label-error'>空</span>";
-        });//->using(['BUY' => '做多', 'SELL' => '做空']);
+        $grid->column('side', __('field.crypto_target_log.side'))
+        // ->display(function () {
+        //     if ( $this->contract )
+        //         return '未開';
+        //     if ( $this->side == 'BUY')
+        //         return "<span class='success'>多</span>";
+        //     else
+        //         return "<span class='error'>空</span>";
+        // });
+        ->using(['BUY' => '做多', 'SELL' => '做空']);
         $grid->column('way', __('field.crypto_target_log.way'));
         $grid->column('round', __('field.crypto_target_log.round'));
         // $grid->column('quantity', __('field.crypto_target_log.quantity'));
