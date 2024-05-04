@@ -286,11 +286,11 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 if ($refer_hour['cdr'] >5 ) {
                     # BTC的CRD正值(5%以上做多)
                     $JS->setSide('BUY');
-                    $remark['msg'][] = ['message' => sprintf("5%以上做多：%2.02f％", $refer_hour['cdr'])];
+                    $remark['msg'][] = ['message' => sprintf("5%%以上做多：%2.02f％", $refer_hour['cdr'])];
                 } else {
                     # BTC的CRD負值(5%以下做空)
                     $JS->setSide('SELL');
-                    $remark['msg'][] = ['message' => sprintf("5%以下做空：%2.02f％", $refer_hour['cdr'])];
+                    $remark['msg'][] = ['message' => sprintf("5%%以下做空：%2.02f％", $refer_hour['cdr'])];
                 }
 
                 $JS->setValue($cron_data->value);
