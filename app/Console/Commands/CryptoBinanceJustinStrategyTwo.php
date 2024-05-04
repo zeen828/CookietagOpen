@@ -309,11 +309,23 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $Target->save();
                 }
 
+                // 浮動獲利
+                $refer_hour['cdr'] = -6.4;
+                $cdr_x = abs($refer_hour['cdr']);
+                if ( $cdr_x < 1 ) {
+                    $cdr_x = 1;
+                } else if ( $cdr_x > 5 ) {
+                    $cdr_x = 5;
+                }
+                $btc_profit = intval($cdr_x * pow(1.1, $cdr_x) * 10);
+                $remark['msg'][] = ['message' => sprintf("BTC的CDR%f％：浮動獲利%d％", $refer_hour['cdr'], $btc_profit)];
+                // $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
+                $JS->setProfit($btc_profit)->setStop($cron_data->stop);
+
                 $JS->setValue($cron_data->value);
                 $JS->setQuantityPrecision($sort['quantityPrecision']);
                 $JS->setPricePrecision($sort['pricePrecision']);
                 $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
-                $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
 
                 $order_data = $JS->tidyMarketOrderApiData();// 市價整理
                 // $order_data = $JS->tidyLimitOrderApiData();// 現價整理

@@ -51,6 +51,17 @@ class CryptoBinanceTest extends Command
         // $binance = new BinanceApiOrder();
         $justinStrategy = new JustinUSDTStrategy();
 
+        // 浮動獲利
+        // $refer_hour['cdr'] = -6.4;
+        // $cdr_x = abs($refer_hour['cdr']);
+        // if ( $cdr_x < 1 ) {
+        //     $cdr_x = 1;
+        // } else if ( $cdr_x > 5 ) {
+        //     $cdr_x = 5;
+        // }
+        // $btc_profit = intval($cdr_x * pow(1.1, $cdr_x) * 10);
+        var_dump($profit);
+
         // 查合約訂單
         // $symbol = 'GLMUSDT';
         // $orderId = '288683741';
