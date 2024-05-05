@@ -310,7 +310,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 }
 
                 // 浮動獲利
-                $refer_hour['cdr'] = -6.4;
+                // $refer_hour['cdr'] = -6.4;
                 $cdr_x = abs($refer_hour['cdr']);
                 if ( $cdr_x < 1 ) {
                     $cdr_x = 1;
