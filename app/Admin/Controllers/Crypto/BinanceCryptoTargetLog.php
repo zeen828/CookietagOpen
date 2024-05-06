@@ -20,6 +20,19 @@ class BinanceCryptoTargetLog extends AdminController
      */
     protected $title = 'CryptoTargetLog';
 
+    private $parameter_arr = [
+        'way' => [
+            1 => '策略一',
+            2 => '策略二',
+            3 => '策略一-補倉',
+            4 => '策略二-補倉',
+        ],
+        'contract' => [
+            0 => '無',
+            1 => '有開單',
+        ],
+    ];
+
     /**
      * Make a grid builder.
      *
@@ -31,15 +44,8 @@ class BinanceCryptoTargetLog extends AdminController
         $grid->model()->orderBy('id', 'desc');
 
         $grid->selector(function (Grid\Tools\Selector $selector) {
-            $selector->select('way', '方式', [
-                1 => '策略一',
-                2 => '策略二',
-                3 => '補倉',
-            ]);
-            $selector->select('contract', '合約', [
-                0 => '無',
-                1 => '開單',
-            ]);
+            $selector->select('way', '方式', $this->parameter_arr['way']);
+            $selector->select('contract', '合約', $this->parameter_arr['contract']);
         });
 
         $grid->column('id', __('field.id'));
@@ -88,7 +94,7 @@ class BinanceCryptoTargetLog extends AdminController
         //         return "<span class='error'>空</span>";
         // });
         ->using(['BUY' => '做多', 'SELL' => '做空']);
-        $grid->column('way', __('field.crypto_target_log.way'));
+        $grid->column('way', __('field.crypto_target_log.way'))->using($this->parameter_arr['way']);
         $grid->column('round', __('field.crypto_target_log.round'));
         // $grid->column('quantity', __('field.crypto_target_log.quantity'));
         $grid->column('cdr', __('field.crypto_target_log.cdr'))->expand(function ($model) {

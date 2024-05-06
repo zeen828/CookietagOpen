@@ -38,10 +38,12 @@ Route::group([
     $router->resource('telegram/dramas', Telegram\TelegramDramaController::class);
     $router->resource('telegram/drama/messages', Telegram\TelegramDramaMessageController::class);
 
-    // GCS檔案
-    $router->resource('google/gcs/files', GoogleCloud\GcsFilesController::class);
-
     // 加密貨幣
     $router->resource('crypto/binance/cron', Crypto\BinanceCryptoTarget::class);
-    $router->resource('crypto/binance/cronlog', Crypto\BinanceCryptoTargetLog::class);
+    $router->resource('crypto/binance/log', Crypto\BinanceCryptoTargetLog::class);
+    $router->resource('crypto/binance/onelogs', Crypto\BinanceCryptoTargetOneLog::class);
+    $router->resource('crypto/binance/twologs', Crypto\BinanceCryptoTargetTwoLog::class);
+
+    // GCS檔案
+    $router->resource('google/gcs/files', GoogleCloud\GcsFilesController::class);
 });
