@@ -303,8 +303,9 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     // 符合反轉
                     $symbol_side = ($side == 'SELL')? 'BUY' : 'SELL';
                     $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s=%s >= %s：多空反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
-                    $Target->side = $symbol_side;
                 }
+                $Target->side = $symbol_side;
+                $Target->save();
 
                 // 購買合約設定
                 $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
