@@ -187,9 +187,9 @@ class BinanceCryptoTarget extends AdminController
         //     ],
         // ];
 
-        $form->embeds('strategy', function ($form) {
+        $form->embeds('strategy', __('Strategy'), function ($form) {
 
-            $form->text('refer')->rules('required');
+            $form->text('refer')->rules('required')->default('BTCUSDT')->help('策略二參考幣種');
 
             $form->embeds('list', function ($form) {
                 $form->embeds('a', function ($form) {
@@ -234,7 +234,7 @@ class BinanceCryptoTarget extends AdminController
                         $form->text('3')->rules('required');
                     });
                 });
-            })->help('策略一用');
+            });
         });
 
         $form->text('one', __('field.crypto_target.one'))->default(40)->rules('max:4')->help('40代表40%，沒用了改去策略');
