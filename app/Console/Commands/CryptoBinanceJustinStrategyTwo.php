@@ -23,7 +23,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
      *
      * @var string
      */
-    protected $signature = 'crypto-binance:justin-strategy-two';
+    protected $signature = 'crypto-binance:justin-strategy-two-old';
 
     /**
      * The console command description.
