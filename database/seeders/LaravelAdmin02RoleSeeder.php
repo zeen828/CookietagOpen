@@ -40,6 +40,8 @@ class LaravelAdmin02RoleSeeder extends Seeder
             ['role_id' => '1', 'menu_id' => '150', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '1', 'menu_id' => '200', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '1', 'menu_id' => '300', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '1', 'menu_id' => '350', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '1', 'menu_id' => '700', 'created_at' => $now_date, 'updated_at' => $now_date],
             // webadmin
             ['role_id' => '2', 'menu_id' => '1', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '2', 'menu_id' => '2', 'created_at' => $now_date, 'updated_at' => $now_date],
@@ -47,14 +49,19 @@ class LaravelAdmin02RoleSeeder extends Seeder
             ['role_id' => '2', 'menu_id' => '150', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '2', 'menu_id' => '200', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '2', 'menu_id' => '300', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '2', 'menu_id' => '350', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '2', 'menu_id' => '700', 'created_at' => $now_date, 'updated_at' => $now_date],
             // product
             ['role_id' => '3', 'menu_id' => '1', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '3', 'menu_id' => '150', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '3', 'menu_id' => '200', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '3', 'menu_id' => '300', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '3', 'menu_id' => '350', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '3', 'menu_id' => '700', 'created_at' => $now_date, 'updated_at' => $now_date],
             // zorro
             ['role_id' => '4', 'menu_id' => '1', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'menu_id' => '100', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '4', 'menu_id' => '350', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'menu_id' => '700', 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
 
@@ -82,6 +89,7 @@ class LaravelAdmin02RoleSeeder extends Seeder
             ['role_id' => '4', 'permission_id' => '104', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'permission_id' => '105', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'permission_id' => '106', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '4', 'permission_id' => '354', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'permission_id' => '701', 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
 

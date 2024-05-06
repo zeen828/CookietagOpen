@@ -40,6 +40,8 @@ class LaravelAdmin03PermissionsSeeder extends Seeder
             // 加密貨幣-幣安
             ['id' => '351', 'name' => '加密貨幣-幣安-任務設定', 'slug' => 'crypto.binance.cron', 'http_method' => '', 'http_path' => "/crypto/binance/cron\r\n/crypto/binance/cron/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '352', 'name' => '加密貨幣-幣安-檢測紀錄', 'slug' => 'crypto.binance.log', 'http_method' => '', 'http_path' => "/crypto/binance/log\r\n/crypto/binance/log/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '353', 'name' => '加密貨幣-幣安-策略一紀錄', 'slug' => 'crypto.binance.onelog', 'http_method' => '', 'http_path' => "/crypto/binance/onelogs\r\n/crypto/binance/onelogs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '354', 'name' => '加密貨幣-幣安-策略二紀錄', 'slug' => 'crypto.binance.twolog', 'http_method' => '', 'http_path' => "/crypto/binance/twologs\r\n/crypto/binance/twologs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             // GCS檔案
             ['id' => '701', 'name' => 'GoogleCloud-GCS-檔案', 'slug' => 'google.cloud.gcs.files', 'http_method' => '', 'http_path' => "/google/gcs/files\r\n/google/gcs/files/*", 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
