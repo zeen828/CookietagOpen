@@ -56,6 +56,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
         $this->message('現在日期時間：' . $now);
         $this->message('現在時間：' . $time);
 
+        # 任務時段
         $records = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
         if ($records->isNotEmpty()) {
             $this->message('時間段是否有任務：有');
@@ -73,9 +74,9 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             }
             Cache::put($redis['run']['key'], $time, 60 * $redis['run']['time']);// 更新緩存9分鐘
 
-            // 取資料
+            // 取排程設定資料
             $cron_data = $records->first();
-            $opt['strategy'] = $cron_data->strategy;
+            $opt['strategy'] = $cron_data->strategy;// 轉換策略
             // print_r($opt);
 
             // lib
@@ -88,7 +89,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             $this->message('# 1.補倉' . time(), 'question');
             # 抓止損單
             foreach ( $symbols as $key=>$symbol ) {
-                break;
+                // break;
                 // print_r($symbol);
                 // $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('way', '=', '2')->where('contract', '=', true)->orderBy('id', 'desc');
                 $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('contract', '=', true)->orderBy('id', 'desc');
@@ -112,12 +113,14 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $old_stop = json_decode($targetLog->stop_response, true);
                     // print_r($old_stop);
                     // print_r($old_stop['stopPrice']);
-                    $symbol_hour = $JS->querySpotSymbol24Hour($targetLog->crypto);
+                    // $symbol_hour = $JS->querySpotSymbol24Hour($symbol['symbol']);// 現貨查詢
+                    $symbol_hour = $JS->queryUsdtSymbol24Hour($symbol['symbol']);// 合約查詢
                     // print_r($symbol_hour['price']);
                     // exit();
 
                     // $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr']];
-                    $remark['where'] = ['profit' => $cron_data->profit, 'stop' => $cron_data->stop];
+                    // $remark['where'] = ['profit' => $cron_data->profit, 'stop' => $cron_data->stop];
+                    $remark['where'] = ['profit' => $cron_data->profit, 'stop' => $cron_data->stop];// 獲利100%
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $symbol['symbol'],
@@ -131,6 +134,20 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         'remark' => json_encode($remark),
                     ];
                     $Target = CryptoTargetLog::create($data);
+
+                    // 確認交易對：未持單
+                    $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                    $logExecuted = $modelLog->exists();//->toSql();
+                    // $logExecuted = true;
+                    if ( $logExecuted ) {
+                        $this->message('[' . $symbol['symbol'] . ']查訂單資料：有');
+                        $remark['msg'][] = ['message' => '紀錄上該交易對尚有合約：不開單'];
+                        $Target->remark = json_encode($remark);
+                        $Target->save();
+                        continue;
+                    } else {
+                        $this->message('[' . $symbol['symbol'] . ']查訂單資料：無', 'warn');
+                    }
 
                     // $targetLog->side = 'BUY';
                     if ( $targetLog->side == 'BUY' ) {
@@ -174,8 +191,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
     
                     $order_data = $JS->tidyMarketOrderApiData();// 市價整理
-                    // print_r($order_data);
                     // $order_data = $JS->tidyLimitOrderApiData();// 現價整理
+                    // print_r($order_data);
                     $Target->order_data = $order_data;
                     $Target->remark = json_encode($remark);
                     if ($debug) {
@@ -265,7 +282,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             foreach ($sort_symbols as $key=>$sort) {
                 $remark = [];// 備註用
                 $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr'], 'x' => $refer_x];
-                $remark['where'] = ['profit' => $cron_data->profit, 'stop' => $cron_data->stop];
+                $remark['where'] = ['profit' => $refer_profit, 'stop' => $cron_data->stop];
                 $remark['msg'][] = ['message' => '開單策略'];
                 $remark['msg'][] = ( $side == 'BUY' )? ['message' => sprintf("前三排名第%d名", $key + 1)] : ['message' => sprintf("後三排名第%d名", abs($key - 3))];
                 $remark['msg'][] = ['message' => sprintf("[%s]的CDR=%f％：參考值X=%s：浮動獲利=%d％", $refer_hour['symbol'], $refer_hour['cdr'], $refer_x, $refer_profit)];
