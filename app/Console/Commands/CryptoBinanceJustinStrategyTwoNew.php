@@ -268,11 +268,19 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 $remark['msg'][] = ( $side == 'BUY' )? ['message' => sprintf("前三排名第%d名", $key + 1)] : ['message' => sprintf("後三排名第%d名", abs($key - 3))];
                 $remark['msg'][] = ['message' => sprintf("[%s]的CDR=%f％：參考值X=%s：浮動獲利=%d％", $refer_hour['symbol'], $refer_hour['cdr'], $refer_x, $refer_profit)];
 
+                // 多空反轉
+                $symbol_side = $side;
+                if ( ($sort['cdr'] - $refer_hour['cdr']) >= $reverse_where ) {
+                    // 符合反轉
+                    $symbol_side = ($side == 'SELL')? 'BUY' : 'SELL';
+                    $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s=%s >= %s：多空反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
+                }
+
                 // 建立紀錄
                 $data = [
                     'target_id' => $cron_data->id,
                     'crypto' => $sort['symbol'],
-                    // 'side' => ,
+                    'side' => $symbol_side,
                     'way' => 2,
                     'round' => 1,
                     'cdr' => $sort['cdr'],
@@ -296,16 +304,6 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 } else {
                     $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
                 }
-
-                // 多空反轉
-                $symbol_side = $side;
-                if ( ($sort['cdr'] - $refer_hour['cdr']) >= $reverse_where ) {
-                    // 符合反轉
-                    $symbol_side = ($side == 'SELL')? 'BUY' : 'SELL';
-                    $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s=%s >= %s：多空反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
-                }
-                $Target->side = $symbol_side;
-                $Target->save();
 
                 // 購買合約設定
                 $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
