@@ -98,7 +98,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     // print_r($targetLog);
 
                     $remark = [];// 備註用
-                    $remark['msg'][] = ['message' => '補倉策略'];    
+                    $remark['msg'][] = ['message' => '補倉檢查'];
 
                     // 非止損單紀錄排除
                     // $targetLog->stop_status = 'FILLED';
@@ -158,7 +158,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         $JS->setValue($cron_data->value * 2);
                     }
                     if ( $targetLog->round == 2 ) {
-                        $remark['msg'][] = ['message' => sprintf("第%d次補倉：價值變為%d", $targetLog->round, $cron_data->value * 2)];
+                        $remark['msg'][] = ['message' => sprintf("第%d次補倉：價值變為%d", $targetLog->round, $cron_data->value * 4)];
                         $JS->setValue($cron_data->value * 4);
                     }
 
