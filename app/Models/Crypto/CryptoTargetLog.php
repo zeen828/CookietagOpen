@@ -130,4 +130,11 @@ class CryptoTargetLog extends Model
     /**
      * 反向關係
      */
+    public function rbTarget()
+    {
+        return $this->belongsTo('App\Models\Crypto\CryptoTarget', 'target_id', 'id')
+            ->withDefault([
+                'title' => '不存在！',
+            ]);
+    }
 }

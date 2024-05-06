@@ -49,7 +49,7 @@ class BinanceCryptoTargetTwoLog extends AdminController
         });
 
         $grid->column('id', __('field.id'));
-        // $grid->column('target_id', __('field.crypto_target_log.target_id'));
+        $grid->column('rbTarget.title', __('field.crypto_target_log.target_id'));
         $grid->column('crypto', __('field.crypto_target_log.crypto'))->expand(function ($model) {
             $html = '';
             if (!empty($model->order_data)) {

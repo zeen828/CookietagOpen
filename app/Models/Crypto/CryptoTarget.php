@@ -110,6 +110,10 @@ class CryptoTarget extends Model
     /**
      * 關係
      */
+    public function rTargetLog()
+    {
+        return $this->hasOne('App\Models\Crypto\CryptoTargetLog', 'id', 'target_id');
+    }
 
     /**
      * 反向關係
