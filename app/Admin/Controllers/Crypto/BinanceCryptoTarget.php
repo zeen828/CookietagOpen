@@ -40,7 +40,7 @@ class BinanceCryptoTarget extends AdminController
         //     return $leverage . ' X';
         // });
         $grid->column('value', __('field.crypto_target.value'))->display(function ($value) {
-            return '約 ' . $value / 10 . ' U';
+            return '約 ' . $value / $this->leverage . ' U';
         });
 
         $grid->column('strategy', __('field.crypto_target.strategy'))->display(function ($strategy) {
@@ -160,7 +160,7 @@ class BinanceCryptoTarget extends AdminController
         $form->radio('side', __('field.crypto_target.side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
         $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
         $form->number('leverage', __('field.crypto_target.leverage'))->default(10)->help('槓桿倍數策略10X');
-        $form->number('value', __('field.crypto_target.value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10USS');
+        $form->number('value', __('field.crypto_target.value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10U');
         // $form->textarea('strategy', __('field.crypto_target.strategy'))->rows(10)->rules('json');
 
         // $a = [
@@ -234,15 +234,15 @@ class BinanceCryptoTarget extends AdminController
                         $form->text('3')->rules('required');
                     });
                 });
-            });
+            })->help('策略一用');
         });
 
-        $form->text('one', __('field.crypto_target.one'))->default(40)->rules('max:4')->help('40代表40%');
-        $form->text('two', __('field.crypto_target.two'))->default(50)->rules('max:4')->help('50代表50%');
-        $form->text('three', __('field.crypto_target.three'))->default(90)->rules('max:4')->help('90代表90%');
-        $form->text('four', __('field.crypto_target.four'))->default(30)->rules('max:4')->help('30代表30%');
-        $form->text('profit', __('field.crypto_target.profit'))->default(20)->rules('max:4')->help('20代表20%');
-        $form->text('stop', __('field.crypto_target.stop'))->default(70)->rules('max:4')->help('70代表70%');
+        $form->text('one', __('field.crypto_target.one'))->default(40)->rules('max:4')->help('40代表40%，沒用了改去策略');
+        $form->text('two', __('field.crypto_target.two'))->default(50)->rules('max:4')->help('50代表50%，沒用了改去策略');
+        $form->text('three', __('field.crypto_target.three'))->default(90)->rules('max:4')->help('90代表90%，沒用了改去策略');
+        $form->text('four', __('field.crypto_target.four'))->default(30)->rules('max:4')->help('30代表30%，沒用了改去策略');
+        $form->text('profit', __('field.crypto_target.profit'))->default(20)->rules('max:4')->help('20代表20%，補倉止盈');
+        $form->text('stop', __('field.crypto_target.stop'))->default(70)->rules('max:4')->help('70代表70%，策略一、策略二、補倉止損');
         $form->time('target_start_time', __('field.crypto_target.target_start_time'))->default(date('H:i:s'))->help('台灣時間');
         $form->time('target_end_time', __('field.crypto_target.target_end_time'))->default(date('H:i:s'))->help('台灣時間');
         $form->number('minutes_before', __('field.crypto_target.minutes_before'))->default('0')->help('提早幾分鐘');
