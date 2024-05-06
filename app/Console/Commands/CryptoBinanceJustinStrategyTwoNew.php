@@ -88,6 +88,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             $this->message('# 1.補倉' . time(), 'question');
             # 抓止損單
             foreach ( $symbols as $key=>$symbol ) {
+                break;
                 // print_r($symbol);
                 // $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('way', '=', '2')->where('contract', '=', true)->orderBy('id', 'desc');
                 $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('contract', '=', true)->orderBy('id', 'desc');
