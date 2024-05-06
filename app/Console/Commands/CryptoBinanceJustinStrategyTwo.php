@@ -19,7 +19,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
 {
     /**
      * The name and signature of the console command.
-     * php artisan crypto-binance:justin-strategy-two
+     * php artisan crypto-binance:justin-strategy-two-old
      *
      * @var string
      */
