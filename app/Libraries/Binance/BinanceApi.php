@@ -93,8 +93,12 @@ class BinanceApi extends BinanceConfig
             $spot_24hour = Cache::get($cacheKey);
         } else {
             // echo '取Api';
-            $response = $this->ApiClient->request('GET', '/api/v3/ticker/24hr');
-            $data = json_decode($response->getBody()->getContents(), true);
+            $method = 'GET';
+            $uri = '/api/v3/ticker/24hr';
+            $params = [];
+            $data = $this->SendGetRestApi($method, $uri, $params);
+            // $response = $this->ApiClient->request('GET', '/api/v3/ticker/24hr');
+            // $data = json_decode($response->getBody()->getContents(), true);
             $black = [];// 黑名單
             $spot_24hour = [];// 資料容器
             if ( count($data) > 1 ) {
@@ -213,6 +217,31 @@ class BinanceApi extends BinanceConfig
             'year_high' => $this->YearHigh,
             'year_low' => $this->YearLow,
         ];
+    }
+
+    private function SendGetRestApi($method, $uri, $params)
+    {
+        try {
+            $response = $this->ApiClient->request($method, $uri, [
+                'query' => $params,
+            ]);
+            // $this->ApiResponse = $response->getBody();
+            return json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            // echo "ExcApi-A-1\n";
+            // 捕獲 HTTP 錯誤響應
+            if ($e->hasResponse()) {
+                // echo "ExcApi-A-2\n";
+                // $errorResponse = $e->getResponse()->getBody()->getContents();
+                return json_decode($e->getResponse()->getBody()->getContents(), true);
+            } else {
+                // echo "ExcApi-A-3\n";
+                return $e->getMessage();
+            }
+        } catch (GuzzleException $e) {
+            // echo "ExcApi-B-1\n";
+            return $e->getMessage();
+        }
     }
 
     private function SendRestApi($method, $uri, $params)

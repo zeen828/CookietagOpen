@@ -35,6 +35,7 @@ class BinanceFApi extends BinanceApi
         $this->FApiSecretKey = env('BINANCE_ORDER_SECRET_KEY', '');
         $this->FApiClient = new Client(['base_uri' => $this->FApiBaseUrl]);
         $this->RedisKey['usdt_symbol'] = ['key' => 'binance_usdt_symbols', 'time'=> 60 * 60,];// 交易對
+        $this->RedisKey['usdt_24hour_all'] = ['key' => 'binance_usdt_24hour_all', 'time'=> 60 * 3,];
         $this->RedisKey['usdt_symbol_24hour'] = ['key' => 'binance_usdt_symbols_24hour', 'time'=> 60 * 6,];// 交易對 & 查CDR
     }
 
@@ -81,11 +82,11 @@ class BinanceFApi extends BinanceApi
             // print_r($data);
             // exit();
             $black = [
-                'DEFIUSDT', '1000SHIBUSDT', 'BTCDOMUSDT', '1000XECUSDT', '1000LUNCUSDT',
-                'LUNA2USDT', '1000PEPEUSDT', '1000FLOKIUSDT', 'DODOXUSDT', 'BIGTIMEUSDT',
-                'ORBSUSDT', 'BSVUSDT', 'TOKENUSDT', 'KASUSDT', '1000BONKUSDT',
-                'ETHWUSDT', '1000RATSUSDT', 'ONDOUSDT', 'ZETAUSDT', 'MAVIAUSDT',
-                'TONUSDT', 'MYROUSDT',
+                // 'DEFIUSDT', '1000SHIBUSDT', 'BTCDOMUSDT', '1000XECUSDT', '1000LUNCUSDT',
+                // 'LUNA2USDT', '1000PEPEUSDT', '1000FLOKIUSDT', 'DODOXUSDT', 'BIGTIMEUSDT',
+                // 'ORBSUSDT', 'BSVUSDT', 'TOKENUSDT', 'KASUSDT', '1000BONKUSDT',
+                // 'ETHWUSDT', '1000RATSUSDT', 'ONDOUSDT', 'ZETAUSDT', 'MAVIAUSDT',
+                // 'TONUSDT', 'MYROUSDT',
                 // 抓不到CDR
             ];// 黑名單
             $black = [];
@@ -125,9 +126,80 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 取得USDT合約交易對 & 24H資料取CDR
+     * 取得USDT合約交易對24hour資訊
      */
-    public function getUsdtSymbols24HourInfo()
+    public function getUsdtSymbols24Hour()
+    {
+        // https://fapi.binance.com/fapi/v1/ticker/24hr
+
+        $cacheKey = $this->RedisKey['usdt_24hour_all']['key'];
+        $cacheTime = $this->RedisKey['usdt_24hour_all']['time'];
+        // Cache::pull($cacheKey);// 清除
+        if ( Cache::has($cacheKey) ) {
+            // echo '取緩存';
+            $spot_24hour = Cache::get($cacheKey);
+        } else {
+            // echo '取Api';
+            $method = 'GET';
+            $uri = '/fapi/v1/ticker/24hr';
+            $params = [];
+            $data = $this->SendGetRestFApi($method, $uri, $params);
+            // $response = $this->FApiClient->request('GET', '/fapi/v1/ticker/24hr');
+            // $data = json_decode($response->getBody()->getContents(), true);
+            $black = [];// 黑名單
+            $spot_24hour = [];// 資料容器
+            if ( count($data) > 1 ) {
+                foreach ($data as $key=>$symbol) {
+                    $spot_24hour[$symbol['symbol']] = [
+                        'cdr' => $symbol['priceChangePercent'],// priceChangePercent：24小时内的价格变动百分比。
+                        'price' => $symbol['lastPrice'],// lastPrice：最新成交价格。
+                        'day_high' => $symbol['highPrice'],// highPrice：24小时内的最高价格。
+                        'day_low' => $symbol['lowPrice'],// lowPrice：24小时内的最低价格。
+                    ];    
+                }
+            }
+            Cache::put($cacheKey, $spot_24hour, $cacheTime);// 更新緩存
+        }
+
+        return $spot_24hour;
+    }
+
+    /**
+     * 查詢USDT合約交易對24hour資訊
+     */
+    public function queryUsdtSymbol24Hour($symbol)
+    {
+        // https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=ZETAUSDT
+
+        $method = 'GET';
+        $uri = '/fapi/v1/ticker/24hr';
+        $params = [
+            'symbol' => $symbol,
+        ];
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        $this->CDR = $data['priceChangePercent'];// priceChangePercent：24小时内的价格变动百分比。
+        $this->Price = $data['lastPrice'];// lastPrice：最新成交价格。
+        $this->DayHigh = $data['highPrice'];// highPrice：24小时内的最高价格。
+        $this->DayLow = $data['lowPrice'];// lowPrice：24小时内的最低价格。
+
+        return [
+            'symbol' => $data['symbol'],
+            'cdr' => $this->CDR,
+            'price' => $this->Price,
+            'day_high' => $this->DayHigh,
+            'day_low' => $this->DayLow,
+        ];
+    }
+    
+    /**
+     * 合併 USDT合約交易對 & 24H資料取CDR
+     */
+    public function mergeUsdtSymbols24HourInfo()
     {
         $cacheKey = $this->RedisKey['usdt_symbol_24hour']['key'];
         $cacheTime = $this->RedisKey['usdt_symbol_24hour']['time'];
@@ -139,7 +211,9 @@ class BinanceFApi extends BinanceApi
             // echo '取Api';
             $usdt_symol_hour = [];
             $usdt_symols = $this->getUsdtSymbolsInfo();// 取合約交易對資訊清單
-            $usdt_24hour = $this->getSpotSymbols24Hour();// 取現貨24小時走勢全部資料
+            // echo count($usdt_symols) , "：筆資訊\n";
+            $usdt_24hour = $this->getUsdtSymbols24Hour();// 取現貨24小時走勢全部資料
+            // echo count($usdt_24hour) , "：筆CDR\n";
             if ( count($usdt_symols) > 0 ) {
                 foreach ($usdt_symols as $key=>$symol) {
                     // echo 'key:'. $key;
@@ -149,7 +223,7 @@ class BinanceFApi extends BinanceApi
                         $usdt_symol_hour[] = array_merge($symol, $usdt_24hour[$symol['symbol']]);// 合併陣列
                     } else {
                         // 之前處理資料不存在重抓試試
-                        $hour = $this->querySpotSymbol24Hour($symol['symbol']);
+                        $hour = $this->queryUsdtSymbol24Hour($symol['symbol']);
                         // print_r($hour);
                         if ( isset($hour['code']) ) {
                             // 錯誤code跳過該次回圈
@@ -387,6 +461,34 @@ class BinanceFApi extends BinanceApi
         ];
 
         return $this->SendRestFApi($method, $uri, $params);
+    }
+
+    /**
+     * 發送「合約Rest Api」
+     */
+    private function SendGetRestFApi($method, $uri, $params)
+    {
+        try {
+            $response = $this->FApiClient->request($method, $uri, [
+                'query' => $params,
+            ]);
+            // $this->ApiResponse = $response->getBody();
+            return json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            // echo "ExcFApi-A-1\n";
+            // 捕獲 HTTP 錯誤響應
+            if ($e->hasResponse()) {
+                // echo "ExcFApi-A-2\n";
+                // $errorResponse = $e->getResponse()->getBody()->getContents();
+                return json_decode($e->getResponse()->getBody()->getContents(), true);
+            } else {
+                // echo "ExcFApi-A-3\n";
+                return $e->getMessage();
+            }
+        } catch (GuzzleException $e) {
+            // echo "ExcFApi-B-1\n";
+            return $e->getMessage();
+        }
     }
 
     /**
