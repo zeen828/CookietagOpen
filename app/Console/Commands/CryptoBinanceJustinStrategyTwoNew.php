@@ -162,6 +162,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         $JS->setValue($cron_data->value * 4);
                     }
 
+                    $JS->setSymbol($symbol['symbol']);
                     $JS->setMarginType($cron_data->margintype)->setLeverage($cron_data->leverage);
                     $m = $JS->sendMarginType();
                     $l = $JS->sendLeverage();
