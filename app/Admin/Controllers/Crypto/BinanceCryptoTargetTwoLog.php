@@ -31,6 +31,29 @@ class BinanceCryptoTargetTwoLog extends AdminController
             0 => '無',
             1 => '有開單',
         ],
+        'profit_status' => [
+            // 設置顏色，預設`success`,可選`danger`、`warning`、`info`、`primary`、`default`、`success`
+            'READY' => 'default',
+            'NEW' => 'warning',
+            'PARTIALLY_FILLED' => 'default',
+            'FILLED' => 'success',
+            'CANCELED' => 'warning',
+            'REJECTED' => 'default',
+            'EXPIRED' => 'default',
+            'EXPIRED_IN_MATCH' => 'default',
+            'OVER' => 'danger',
+        ],
+        'stop_status' => [
+            'READY' => 'default',
+            'NEW' => 'warning',
+            'PARTIALLY_FILLED' => 'default',
+            'FILLED' => 'danger',
+            'CANCELED' => 'warning',
+            'REJECTED' => 'default',
+            'EXPIRED' => 'default',
+            'EXPIRED_IN_MATCH' => 'default',
+            'OVER' => 'success',
+        ],
     ];
 
     /**
@@ -159,11 +182,11 @@ class BinanceCryptoTargetTwoLog extends AdminController
         // $grid->column('profit_data', __('field.crypto_target_log.profit_data'));
         // $grid->column('profit_response', __('field.crypto_target_log.profit_response'));
         // $grid->column('profit_id', __('field.crypto_target_log.profit_id'));
-        $grid->column('profit_status', __('field.crypto_target_log.profit_status'));
+        $grid->column('profit_status', __('field.crypto_target_log.profit_status'))->label($this->parameter_arr['profit_status']);
         // $grid->column('stop_data', __('field.crypto_target_log.stop_data'));
         // $grid->column('stop_response', __('field.crypto_target_log.stop_response'));
         // $grid->column('stop_id', __('field.crypto_target_log.stop_id'));
-        $grid->column('stop_status', __('field.crypto_target_log.stop_status'));
+        $grid->column('stop_status', __('field.crypto_target_log.stop_status'))->label($this->parameter_arr['stop_status']);
         $grid->column('remark', __('field.crypto_target_log.remark'))->display(function ($remark) {
             return '詳細';
         })->expand(function ($model) {
