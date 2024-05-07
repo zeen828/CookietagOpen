@@ -141,12 +141,13 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     // $logExecuted = true;
                     if ( $logExecuted ) {
                         $this->message('[' . $symbol['symbol'] . ']查訂單資料：有');
-                        $remark['msg'][] = ['message' => '紀錄上該交易對尚有合約：不開單'];
+                        $remark['msg'][] = ['message' => '紀錄上該交易對查到有合約：不開單'];
                         $Target->remark = json_encode($remark);
                         $Target->save();
                         continue;
                     } else {
                         $this->message('[' . $symbol['symbol'] . ']查訂單資料：無', 'warn');
+                        $remark['msg'][] = ['message' => '紀錄上該交易對查無合約：能開單'];
                     }
 
                     // $targetLog->side = 'BUY';
@@ -154,20 +155,24 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         # 多單止損：價錢低於止損價
                         if ( $symbol_hour['price'] > $old_stop['stopPrice'] ) {
                             $this->message('補倉：多單止損：價錢低於止損價：[高於]', 'warn');
-                            $remark['msg'][] = ['message' => sprintf("補倉：多單止損%s：價錢低於止損價：[%s高於]", $old_stop['stopPrice'], $symbol_hour['price'])];
+                            $remark['msg'][] = ['message' => sprintf("補倉：現價%s低於多單止損%s才開單：[高於]不開單", $symbol_hour['price'], $old_stop['stopPrice'])];
                             $Target->remark = json_encode($remark);
                             $Target->save();        
                             continue;
+                        } else {
+                            $remark['msg'][] = ['message' => sprintf("補倉：現價%s低於多單止損%s才開單：開單", $symbol_hour['price'], $old_stop['stopPrice'])];
                         }
                         $JS->setSide('BUY');
                     } else {
                         # 空單止損：價錢高於止損價
                         if ( $symbol_hour['price'] < $old_stop['stopPrice'] ) {
                             $this->message('補倉：空單止損：價錢高於止損價：[低於]', 'warn');
-                            $remark['msg'][] = ['message' => sprintf("補倉：空單止損%s：價錢高於止損價：[%s低於]", $old_stop['stopPrice'], $symbol_hour['price'])];
+                            $remark['msg'][] = ['message' => sprintf("補倉：現價%s高於空單止損%s才開單：[低於]不開單", $symbol_hour['price'], $old_stop['stopPrice'])];
                             $Target->remark = json_encode($remark);
                             $Target->save();        
                             continue;
+                        } else {
+                            $remark['msg'][] = ['message' => sprintf("補倉：現價%s高於空單止損%s才開單：開單", $symbol_hour['price'], $old_stop['stopPrice'])];
                         }
                         $JS->setSide('SELL');
                     }
@@ -293,6 +298,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     // 符合反轉
                     $symbol_side = ($side == 'SELL')? 'BUY' : 'SELL';
                     $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s=%s >= %s：多空反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
+                } else {
+                    $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s=%s >= %s：不反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
                 }
 
                 // 建立紀錄
@@ -316,12 +323,13 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 // $logExecuted = true;
                 if ( $logExecuted ) {
                     $this->message('[' . $sort['symbol'] . ']查訂單資料：有');
-                    $remark['msg'][] = ['message' => '紀錄上該交易對尚有合約：不開單'];
+                    $remark['msg'][] = ['message' => '紀錄上該交易對查到有合約：不開單'];
                     $Target->remark = json_encode($remark);
                     $Target->save();
                     continue;
                 } else {
                     $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
+                    $remark['msg'][] = ['message' => '紀錄上該交易對查無合約：能開單'];
                 }
 
                 // 購買合約設定
