@@ -165,6 +165,25 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
+     * 查詢個人合約資產
+     */
+    public function getUsdtUserBalance()
+    {
+        $method = 'GET';
+        $uri = '/fapi/v2/balance';
+        $params = [
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        $data = $this->SendRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        return $data;
+    }
+
+    /**
      * 查詢USDT合約交易對24hour資訊
      */
     public function queryUsdtSymbol24Hour($symbol)
