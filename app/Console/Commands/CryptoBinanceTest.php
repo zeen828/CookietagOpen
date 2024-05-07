@@ -51,16 +51,30 @@ class CryptoBinanceTest extends Command
         // $binance = new BinanceApiOrder();
         $justinStrategy = new JustinUSDTStrategy();
 
+
         // 浮動獲利
-        // $refer_hour['cdr'] = -6.4;
+        // $refer_hour['cdr'] = 1.207;
         // $cdr_x = abs($refer_hour['cdr']);
         // if ( $cdr_x < 1 ) {
         //     $cdr_x = 1;
         // } else if ( $cdr_x > 5 ) {
         //     $cdr_x = 5;
         // }
-        // $btc_profit = intval($cdr_x * pow(1.1, $cdr_x) * 10);
-        var_dump($profit);
+        // $btc_a = $cdr_x * pow(1.1, $cdr_x);
+        // $btc_profit = intval($btc_a * 10);
+        // var_dump($btc_profit);
+        // echo sprintf("BTC:%s， X:%s， 次方後:%s， 百分比:%s", $refer_hour['cdr'], $cdr_x, $btc_a, $btc_profit);
+
+        // 反轉
+        // $refer_hour['cdr'] = -0.4;
+        // $cdr_x = abs($refer_hour['cdr']);
+        // if ( $cdr_x < 1 ) {
+        //     $cdr_x = 1;
+        // } else if ( $cdr_x > 5 ) {
+        //     $cdr_x = 5;
+        // }
+        // $btc_profit = intval(pow(1.1, $cdr_x) * 28);
+        // echo sprintf("Btc:%s, X:%s, 1.1^X * 28 = %s", $refer_hour['cdr'], $cdr_x, $btc_profit);
 
         // 查合約訂單
         // $symbol = 'GLMUSDT';
@@ -99,7 +113,7 @@ class CryptoBinanceTest extends Command
         // print_r($UsdtPairs);
 
         // 合約交易對 & CDR資料
-        // $UsdtPairs = $justinStrategy->getUsdtSymbols24HourInfo();
+        // $UsdtPairs = $justinStrategy->mergeUsdtSymbols24HourInfo();
         // print_r($UsdtPairs);
 
         $this->message($this->description . '：結束');
