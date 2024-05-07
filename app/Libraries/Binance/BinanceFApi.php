@@ -169,6 +169,8 @@ class BinanceFApi extends BinanceApi
      */
     public function getUsdtUserBalance()
     {
+        // https://fapi.binance.com/fapi/v2/balance
+
         $method = 'GET';
         $uri = '/fapi/v2/balance';
         $params = [
@@ -214,7 +216,66 @@ class BinanceFApi extends BinanceApi
             'day_low' => $this->DayLow,
         ];
     }
-    
+
+    /**
+     * 查詢交易對掛單量
+     */
+    public function queryUsdtSymbolDepth($symbol)
+    {
+        // https://fapi.binance.com/fapi/v1/depth?symbol=ZETAUSDT&limit=100
+
+        $method = 'GET';
+        $uri = '/fapi/v1/depth';
+        $params = [
+            'symbol' => $symbol,
+            'limit' => 10,
+        ];
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        // print_r($data);
+        $totalAmount = 0;
+        $totalCount = 0;
+        $averageAmount = 0;
+        // bids,買單
+        $bidsAmount = 0;
+        $bidsCount = 0;
+        $bidsAverageAmount = 0;
+        if ( isset($data['bids']) ) {
+            $bidsCount = count($data['bids']);
+            foreach ($data['bids'] as $k=>$bids ) {
+                $bidsAmount += $bids[0] * $bids[1];
+                $totalAmount += $bids[0] * $bids[1];
+            }
+            $bidsAverageAmount = $bidsCount > 0 ? $bidsAmount / $bidsCount : 0;
+        }
+
+        // asks,賣單
+        $asksAmount = 0;
+        $asksCount = 0;
+        $askAverageAmount = 0;
+        if ( isset($data['asks']) ) {
+            $asksCount = count($data['asks']);
+            foreach ($data['asks'] as $k=>$asks ) {
+                $asksAmount += $asks[0] * $asks[1];
+                $totalAmount += $asks[0] * $asks[1];
+            }
+            $askAverageAmount = $asksCount > 0 ? $asksAmount / $asksCount : 0;
+        }
+        $totalCount = $bidsCount + $asksCount;
+        $averageAmount = $totalCount > 0 ? $totalAmount / $totalCount : 0;
+
+        return [
+            'symbol' => $symbol,
+            'bids_average_amount' => $bidsAverageAmount,
+            'asks_average_amount' => $askAverageAmount,
+            'average_amount' => $averageAmount,
+        ];
+    }
+
     /**
      * 合併 USDT合約交易對 & 24H資料取CDR
      */
@@ -444,6 +505,18 @@ class BinanceFApi extends BinanceApi
         $method = 'POST';
         $uri = '/fapi/v1/order';
         $params = $this->FStopData;
+
+        return $this->SendRestFApi($method, $uri, $params);
+    }
+
+    public function queryUsdtOrderAll()
+    {
+        // https://fapi.binance.com/fapi/v1/orders
+        $method = 'GET';
+        $uri = '/fapi/v1/allOrders';
+        $params = [
+            'timestamp' => round(microtime(true) * 1000),
+        ];
 
         return $this->SendRestFApi($method, $uri, $params);
     }

@@ -51,6 +51,12 @@ class CryptoBinanceTest extends Command
         // $binance = new BinanceApiOrder();
         $justinStrategy = new JustinUSDTStrategy();
 
+        // 取得合約交易對交易金額＆數量
+        $symbol = 'BTCUSDT';
+        $symbol = 'USTCUSDT';
+        $symbol = 'ARUSDT';
+        $depth = $justinStrategy->queryUsdtSymbolDepth($symbol);
+        print_r($depth);
 
         // 浮動獲利
         // $refer_hour['cdr'] = 1.207;
@@ -75,6 +81,10 @@ class CryptoBinanceTest extends Command
         // }
         // $btc_profit = intval(pow(1.1, $cdr_x) * 28);
         // echo sprintf("Btc:%s, X:%s, 1.1^X * 28 = %s", $refer_hour['cdr'], $cdr_x, $btc_profit);
+
+        // 查合約訂單
+        // $orders = $justinStrategy->queryUsdtOrderAll();
+        // print_r($orders);
 
         // 查合約訂單
         // $symbol = 'GLMUSDT';
