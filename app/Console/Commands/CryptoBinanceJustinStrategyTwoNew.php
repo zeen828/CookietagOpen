@@ -241,6 +241,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                             $Target->stop_status = $stop_res['status'];
                         }
                     }
+                    $Target->remark = json_encode($remark);
                     $Target->save();
                     unset($Target);
                 } else {
