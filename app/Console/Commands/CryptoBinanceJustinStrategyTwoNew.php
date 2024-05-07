@@ -294,12 +294,12 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
                 // 多空反轉
                 $symbol_side = $side;
-                if ( ($sort['cdr'] - $refer_hour['cdr']) >= $reverse_where ) {
+                if ( ( abs($sort['cdr'] - $refer_hour['cdr']) ) >= $reverse_where ) {
                     // 符合反轉
                     $symbol_side = ($side == 'SELL')? 'BUY' : 'SELL';
-                    $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s=%s >= %s：多空反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
+                    $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s = ｜%s｜ >= %s：多空反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
                 } else {
-                    $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s=%s >= %s：不反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
+                    $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s = ｜%s｜ >= %s：不反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
                 }
 
                 // 建立紀錄
