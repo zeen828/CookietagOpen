@@ -185,19 +185,23 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         $JS->setValue($cron_data->value * 4);
                     }
 
+                    // 購買合約設定
+                    $symbol_hour = $JS->queryUsdtSymbol24Hour($symbol['symbol']);// 查詢價錢整理數量
                     $JS->setSymbol($symbol['symbol']);
+                    // $JS->setSide();// 拉去樓上執行，反轉那邊
                     $JS->setMarginType($cron_data->margintype)->setLeverage($cron_data->leverage);
                     $m = $JS->sendMarginType();
                     $l = $JS->sendLeverage();
 
+                    $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
+
+                    // $JS->setValue($cron_data->value);// 拉去樓上執行，補倉倍數那邊
                     $JS->setQuantityPrecision($symbol['quantityPrecision']);
                     $JS->setPricePrecision($symbol['pricePrecision']);
                     $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
-                    $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
-    
+
                     $order_data = $JS->tidyMarketOrderApiData();// 市價整理
                     // $order_data = $JS->tidyLimitOrderApiData();// 現價整理
-                    // print_r($order_data);
                     $Target->order_data = $order_data;
                     $Target->remark = json_encode($remark);
                     if ($debug) {
@@ -212,10 +216,14 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     //     'status' => 'NEW',
                     // ];
                     $Target->order_response = $order_res;
+                    $Target->save();
                     if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
                         $Target->order_id = $order_res['orderId'];
                         $Target->order_status = $order_res['status'];
                         $Target->contract = true;
+                        $Target->profit_status = 'NEW';
+                        $Target->stop_status = 'NEW';
+                        $Target->save();    
                         // $usdtOrder = $JS->queryUsdtOrder('TRBUSDT', '20792535398');
                         $usdtOrder = $JS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
     
@@ -227,6 +235,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         $Target->profit_data = $profit_data;
                         $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
                         $Target->profit_response = $profit_res;
+                        $Target->save();
                         if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
                             $Target->profit_id = $profit_res['orderId'];
                             $Target->profit_status = $profit_res['status'];
@@ -236,6 +245,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         $Target->stop_data = $stop_data;
                         $stop_res = $JS->sendUsdtStop();// 止損合約訂單
                         $Target->stop_response = $stop_res;
+                        $Target->save();
                         if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
                             $Target->stop_id = $stop_res['orderId'];
                             $Target->stop_status = $stop_res['status'];
@@ -366,10 +376,14 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 //     'status' => 'NEW',
                 // ];    
                 $Target->order_response = $order_res;
+                $Target->save();
                 if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
                     $Target->order_id = $order_res['orderId'];
                     $Target->order_status = $order_res['status'];
                     $Target->contract = true;
+                    $Target->profit_status = 'NEW';
+                    $Target->stop_status = 'NEW';
+                    $Target->save();
                     // $usdtOrder = $JS->queryUsdtOrder('TRBUSDT', '20792535398');
                     $usdtOrder = $JS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
 
@@ -381,6 +395,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $Target->profit_data = $profit_data;
                     $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
                     $Target->profit_response = $profit_res;
+                    $Target->save();
                     if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
                         $Target->profit_id = $profit_res['orderId'];
                         $Target->profit_status = $profit_res['status'];
@@ -390,6 +405,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $Target->stop_data = $stop_data;
                     $stop_res = $JS->sendUsdtStop();// 止損合約訂單
                     $Target->stop_response = $stop_res;
+                    $Target->save();
                     if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
                         $Target->stop_id = $stop_res['orderId'];
                         $Target->stop_status = $stop_res['status'];
