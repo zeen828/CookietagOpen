@@ -62,6 +62,8 @@ class BinanceApi extends BinanceConfig
                             // quantityPrecision
                             // 意義: 量的小數位精度。在您的例子中，quantityPrecision 為 0，意味著交易數量必須是整數，不能有小數部分。這通常用於那些以整數單位交易的資產或合約。
                             'quantityPrecision' => ( isset($symbol['quantityPrecision']) )? $symbol['quantityPrecision'] : 0,
+                            // 最大移動訂單限制。
+                            'maxMoveOrderLimit' => ( isset($symbol['maxMoveOrderLimit']) )? $symbol['maxMoveOrderLimit'] : 0,
                             // 防呆，之前有用之後再刪除
                             'minQty' => 0,
                         ];

@@ -80,6 +80,32 @@ class BinanceFApi extends BinanceApi
             $response = $this->FApiClient->request('GET', '/fapi/v1/exchangeInfo');
             $data = json_decode($response->getBody()->getContents(), true);
             // print_r($data);
+            // 參考欄位資料
+            // (
+            //     [symbol] => BOMEUSDC                // 交易對的符號，例如 BOMEUSDC。
+            //     [pair] => BOMEUSDC                  // 交易對的匹配對，通常與 symbol 相同。
+            //     [contractType] => PERPETUAL         // 合約類型，例如 PERPETUAL 表示永續合約。
+            //     [deliveryDate] => 4133404800000
+            //     [onboardDate] => 1714028400000
+            //     [status] => TRADING                 // 交易對的狀態，例如 TRADING 表示正在交易。
+            //     [maintMarginPercent] => 2.5000      // 維持保證金百分比。
+            //     [requiredMarginPercent] => 5.0000   // 所需保證金百分比。
+            //     [baseAsset] => BOME
+            //     [quoteAsset] => USDC
+            //     [marginAsset] => USDC
+            //     [pricePrecision] => 7               // 價格精度，即小數點後的位數。
+            //     [quantityPrecision] => 0            // 數量精度，即小數點後的位數。
+            //     [baseAssetPrecision] => 8
+            //     [quotePrecision] => 8
+            //     [underlyingType] => COIN
+            //     [underlyingSubType] => Array
+            //     [settlePlan] => 0
+            //     [triggerProtect] => 0.1500
+            //     [liquidationFee] => 0.015000
+            //     [marketTakeBound] => 0.15
+            //     [maxMoveOrderLimit] => 10000        // 最大移動訂單限制。
+            // )
+
             // exit();
             $black = [
                 // 'DEFIUSDT', '1000SHIBUSDT', 'BTCDOMUSDT', '1000XECUSDT', '1000LUNCUSDT',
@@ -104,6 +130,8 @@ class BinanceFApi extends BinanceApi
                             // quantityPrecision
                             // 意義: 量的小數位精度。在您的例子中，quantityPrecision 為 0，意味著交易數量必須是整數，不能有小數部分。這通常用於那些以整數單位交易的資產或合約。
                             'quantityPrecision' => ( isset($symbol['quantityPrecision']) )? $symbol['quantityPrecision'] : 0,
+                            // 最大移動訂單限制。
+                            'maxMoveOrderLimit' => ( isset($symbol['maxMoveOrderLimit']) )? $symbol['maxMoveOrderLimit'] : 0,
                             // 防呆，之前有用之後再刪除
                             'minQty' => 0,
                         ];
@@ -146,6 +174,27 @@ class BinanceFApi extends BinanceApi
             $data = $this->SendGetRestFApi($method, $uri, $params);
             // $response = $this->FApiClient->request('GET', '/fapi/v1/ticker/24hr');
             // $data = json_decode($response->getBody()->getContents(), true);
+            // 參考欄位資料
+            // (
+            //     [symbol] => BTCUSDT              // 交易對的符號。
+            //     [priceChange] => -1099.70        // 價格變動，表示從上一個計算的價格到當前價格的變動量。
+            //     [priceChangePercent] => -1.731   // 價格變動百分比，表示價格變動的百分比。在這個例子中是 -1.731%，表示價格下跌了 1.731%。
+            //     [weightedAvgPrice] => 63278.02   // 加權平均價格，是指從開始到現在的交易加權平均價格。
+            //     [lastPrice] => 62424.60          // 最後成交價格，表示最後一筆成交的價格。
+            //     [lastQty] => 0.002               // 最後成交數量，表示最後一筆成交的數量。
+            //     [openPrice] => 63524.30          // 開盤價格，表示當日的開盤價格。
+            //     [highPrice] => 64392.20          // 最高價格，表示當日的最高價格。
+            //     [lowPrice] => 62055.00           // 最低價格，表示當日的最低價格。
+            //     [volume] => 229668.849           // 成交量，表示當日的總成交量。
+            //     [quoteVolume] => 14532989952.59  // 報價成交量，表示以報價貨幣計價的總成交量。
+            //     [openTime] => 1715062680000      // 開盤時間，表示開始記錄數據的時間。
+            //     [closeTime] => 1715149097294     // 收盤時間，表示停止記錄數據的時間。
+            //     [firstId] => 4982035492          // 第一筆交易的 ID。
+            //     [lastId] => 4985483741           // 最後一筆交易的 ID。
+            //     [count] => 3448221               // 交易數量，表示當日的總交易數量。
+            // )
+
+            // exit();
             $black = [];// 黑名單
             $spot_24hour = [];// 資料容器
             if ( count($data) > 1 ) {
@@ -190,7 +239,7 @@ class BinanceFApi extends BinanceApi
      */
     public function queryUsdtSymbol24Hour($symbol)
     {
-        // https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=ZETAUSDT
+        // https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=BTCUSDT
 
         $method = 'GET';
         $uri = '/fapi/v1/ticker/24hr';
@@ -222,7 +271,7 @@ class BinanceFApi extends BinanceApi
      */
     public function queryUsdtSymbolDepth($symbol)
     {
-        // https://fapi.binance.com/fapi/v1/depth?symbol=ZETAUSDT&limit=100
+        // https://fapi.binance.com/fapi/v1/depth?symbol=BTCUSDT&limit=100
 
         $method = 'GET';
         $uri = '/fapi/v1/depth';
