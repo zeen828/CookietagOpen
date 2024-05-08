@@ -44,6 +44,8 @@ return [
         'margintype' => '倉位',
         'leverage' => '槓桿',
         'value' => '價值',
+        'value_min' => '最小價值',
+        'value_max' => '最大價值',
         'strategy' => '多條件',
         'one' => 'One',
         'two' => 'Two',

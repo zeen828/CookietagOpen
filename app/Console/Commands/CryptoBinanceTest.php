@@ -51,12 +51,17 @@ class CryptoBinanceTest extends Command
         // $binance = new BinanceApiOrder();
         $justinStrategy = new JustinUSDTStrategy();
 
+        // 查24Hour
+        // $symbol = 'BTCUSDT';
+        // $data = $justinStrategy->queryUsdtSymbol24Hour($symbol);
+        // print_r($data);
+
         // 取得合約交易對交易金額＆數量
-        $symbol = 'BTCUSDT';
-        $symbol = 'USTCUSDT';
-        $symbol = 'ARUSDT';
-        $depth = $justinStrategy->queryUsdtSymbolDepth($symbol);
-        print_r($depth);
+        // $symbol = 'BTCUSDT';
+        // $symbol = 'USTCUSDT';
+        // $symbol = 'ARUSDT';
+        // $depth = $justinStrategy->queryUsdtSymbolDepth($symbol);
+        // print_r($depth);
 
         // 浮動獲利
         // $refer_hour['cdr'] = 1.207;

@@ -44,6 +44,8 @@ return [
         'margintype' => 'Margintype',
         'leverage' => 'Leverage',
         'value' => 'Value',
+        'value_min' => 'Min Value',
+        'value_max' => 'Max Value',
         'strategy' => 'Strategy',
         'one' => 'One',
         'two' => 'Two',
