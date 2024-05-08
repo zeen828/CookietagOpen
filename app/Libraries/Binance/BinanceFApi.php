@@ -41,8 +41,8 @@ class BinanceFApi extends BinanceApi
 
     public function setFPrice($price)
     {
+        // 小數點位數 格式化
         $this->setPrice($price);
-
         // [價錢 * 1單位(預設)] 小於 [設定價值 / 槓桿倍數]
         if ( ( $this->Price * $this->Quantity ) < ( $this->Value / $this->Leverage ) ) {
             // 價錢小於1的交易對，幣安api最小訂單價錢要達到5U價值
@@ -57,7 +57,7 @@ class BinanceFApi extends BinanceApi
             // $this->Quantity = $this->Value / $this->Price / $this->Leverage;
             $this->Quantity = $this->Value / $this->Price;
         }
-
+        // 小數點位數 跟 最大上限 格式化
         $this->setPrice($this->Quantity);
     }
 
@@ -198,6 +198,7 @@ class BinanceFApi extends BinanceApi
             if ( count($data) > 1 ) {
                 foreach ($data as $key=>$symbol) {
                     $spot_24hour[$symbol['symbol']] = [
+                        'symbol' => $symbol['symbol'],
                         'cdr' => $symbol['priceChangePercent'],// priceChangePercent：24小时内的价格变动百分比。
                         'price' => $symbol['lastPrice'],// lastPrice：最新成交价格。
                         'day_high' => $symbol['highPrice'],// highPrice：24小时内的最高价格。
