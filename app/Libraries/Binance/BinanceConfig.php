@@ -19,6 +19,7 @@ class BinanceConfig
     protected $Value = 100;// 價值
     protected $Quantity = 1;// 單位
     protected $QuantityPrecision = 0;
+    protected $QuantityMax = 10000;// 最大單位數量
     protected $Price;// 價錢
     protected $PricePrecision = 0;
     protected $Profit = 200;// 止盈%
@@ -92,8 +93,7 @@ class BinanceConfig
     {
         $quantityKey = "%." . $this->QuantityPrecision . "f";
         $this->Quantity = sprintf($quantityKey , $val);// 浮點數正規劃，避免資料庫塞不下
-
-        $this->Quantity = $val;
+        $this->Quantity = ( $this->Quantity > $this->QuantityMax )? $this->QuantityMax : $this->Quantity;// 最大訂單限制10000單位
 
         return $this;
     }
@@ -101,6 +101,13 @@ class BinanceConfig
     public function setQuantityPrecision($val)
     {
         $this->QuantityPrecision = $val;
+
+        return $this;
+    }
+
+    public function setQuantityMax($val)
+    {
+        $this->QuantityMax = $val;
 
         return $this;
     }

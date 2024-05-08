@@ -41,8 +41,7 @@ class BinanceFApi extends BinanceApi
 
     public function setFPrice($price)
     {
-        $priceKey = "%0." . $this->PricePrecision . "f";
-        $this->Price = sprintf($priceKey, $price);// 浮點數正規劃，避免資料庫塞不下
+        $this->setPrice($price);
 
         // [價錢 * 1單位(預設)] 小於 [設定價值 / 槓桿倍數]
         if ( ( $this->Price * $this->Quantity ) < ( $this->Value / $this->Leverage ) ) {
@@ -58,9 +57,8 @@ class BinanceFApi extends BinanceApi
             // $this->Quantity = $this->Value / $this->Price / $this->Leverage;
             $this->Quantity = $this->Value / $this->Price;
         }
-        // 小數點位數
-        $quantityKey = "%0." . $this->QuantityPrecision . "f";
-        $this->Quantity = sprintf($quantityKey, $this->Quantity);// 浮點數正規劃，避免資料庫塞不下
+
+        $this->setPrice($this->Quantity);
     }
 
     /**
