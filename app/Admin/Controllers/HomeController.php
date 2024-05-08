@@ -17,7 +17,8 @@ use Carbon\Carbon;
 
 class HomeController extends Controller
 {
-    public function index(Content $content)
+    // 圓餅圖統計版本
+    public function index2(Content $content)
     {
         $hour24 = Carbon::now()->subHours(24);// 24小時內
         $oneWeekAgo = Carbon::now()->subWeeks(1);// 一週前
@@ -141,7 +142,8 @@ class HomeController extends Controller
         ->row(view('chart.pie', compact('pieChartData1', 'pieChartData2', 'pieChartData3', 'pieChartData4', 'pieChartData5', 'pieChartData6', 'pieChartData7', 'pieChartData8')));
     }
 
-    public function index2(Content $content)
+    // 區塊統計版本
+    public function index(Content $content)
     {
         return $content
             ->title(__('menu.dashboard.title'))
@@ -154,7 +156,7 @@ class HomeController extends Controller
                     $hour24 = Carbon::now()->subHours(24);
                     $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<', $hour24)->count();
 
-                    $infoBox = new InfoBox('「24H前」舊單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
+                    $infoBox = new InfoBox('「24H前」還在舊單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
                     $column->append($infoBox->render());
                     // default（默認）: 默認主題，可能是一個簡潔的白色或淺色調主題。
                     // dark（暗黑）: 深色主題，通常背景是黑色或深色調，適合在低光環境下使用或者對於喜歡深色介面的用戶。
@@ -175,7 +177,7 @@ class HomeController extends Controller
 
                 $row->column(3, function (Column $column) {
                     $hour24 = Carbon::now()->subHours(24);
-                    $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('profit_status', '=', 'FILLED')->where('created_at', '>=', $hour24)->count();
+                    $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('stop_status', '=', 'OVER')->where('created_at', '>=', $hour24)->count();
 
                     $infoBox = new InfoBox('24H內獲利', 'chevron-up', 'green', '/admin/crypto/binance/twologs', $count);
                     $column->append($infoBox->render());
@@ -183,7 +185,7 @@ class HomeController extends Controller
 
                 $row->column(3, function (Column $column) {
                     $hour24 = Carbon::now()->subHours(24);
-                    $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('stop_status', '=', 'FILLED')->where('created_at', '>=', $hour24)->count();
+                    $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('profit_status', '=', 'OVER')->where('created_at', '>=', $hour24)->count();
 
                     $infoBox = new InfoBox('24H內虧損', 'chevron-down', 'red', '/admin/crypto/binance/twologs', $count);
                     $column->append($infoBox->render());
