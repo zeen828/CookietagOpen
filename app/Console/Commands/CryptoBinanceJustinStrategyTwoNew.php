@@ -193,11 +193,13 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $m = $JS->sendMarginType();
                     $l = $JS->sendLeverage();
 
-                    $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
-
-                    // $JS->setValue($cron_data->value);// 拉去樓上執行，補倉倍數那邊
+                    // 誤差設定
+                    $JS->setQuantityMax($symbol['maxMoveOrderLimit']);
                     $JS->setQuantityPrecision($symbol['quantityPrecision']);
                     $JS->setPricePrecision($symbol['pricePrecision']);
+
+                    // $JS->setValue($cron_data->value);// 拉去樓上執行，補倉倍數那邊
+                    $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);// 排程的設定止損止盈％
                     $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
 
                     $order_data = $JS->tidyMarketOrderApiData();// 市價整理
@@ -221,8 +223,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         $Target->order_id = $order_res['orderId'];
                         $Target->order_status = $order_res['status'];
                         $Target->contract = true;
-                        $Target->profit_status = 'NEW';
-                        $Target->stop_status = 'NEW';
+                        // $Target->profit_status = 'NEW';
+                        // $Target->stop_status = 'NEW';
                         $Target->save();    
                         // $usdtOrder = $JS->queryUsdtOrder('TRBUSDT', '20792535398');
                         $usdtOrder = $JS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
@@ -351,12 +353,14 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 $m = $JS->sendMarginType();
                 $l = $JS->sendLeverage();
 
-                // $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
-                $JS->setProfit($refer_profit)->setStop($cron_data->stop);
-
-                $JS->setValue($cron_data->value);
+                // 誤差設定
+                $JS->setQuantityMax($sort['maxMoveOrderLimit']);
                 $JS->setQuantityPrecision($sort['quantityPrecision']);
                 $JS->setPricePrecision($sort['pricePrecision']);
+
+                $JS->setValue($cron_data->value);
+                // $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);// 排程的設定止損止盈％
+                $JS->setProfit($refer_profit)->setStop($cron_data->stop);// 參考CDR公式彈性止盈％，止損一樣看排程
                 $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
 
                 $order_data = $JS->tidyMarketOrderApiData();// 市價整理
@@ -381,8 +385,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $Target->order_id = $order_res['orderId'];
                     $Target->order_status = $order_res['status'];
                     $Target->contract = true;
-                    $Target->profit_status = 'NEW';
-                    $Target->stop_status = 'NEW';
+                    // $Target->profit_status = 'NEW';
+                    // $Target->stop_status = 'NEW';
                     $Target->save();
                     // $usdtOrder = $JS->queryUsdtOrder('TRBUSDT', '20792535398');
                     $usdtOrder = $JS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
