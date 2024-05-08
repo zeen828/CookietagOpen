@@ -232,7 +232,7 @@ class HomeController extends Controller
                     $hour24 = Carbon::now()->subHours(24);
                     $count = CryptoTargetLog::where('way', '=', '4')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<', $hour24)->count();
 
-                    $infoBox = new InfoBox('「24H前」舊單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
+                    $infoBox = new InfoBox('「24H前」還在舊單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
                     $column->append($infoBox->render());
                 });
 
@@ -267,7 +267,7 @@ class HomeController extends Controller
                     $today = Carbon::today();
                     $count = CryptoTargetLog::where('way', '=', '4')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $today)->count();
 
-                    $infoBox = new InfoBox('「今日」開單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
+                    $infoBox = new InfoBox('「今日」在線單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
                     $column->append($infoBox->render());
                 });
 
