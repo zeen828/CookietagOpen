@@ -17,8 +17,76 @@ use Carbon\Carbon;
 
 class HomeController extends Controller
 {
-
     public function index(Content $content)
+    {
+        $hour24 = Carbon::now()->subHours(24);// 24小時內
+        $oneWeekAgo = Carbon::now()->subWeeks(1);// 一週前
+        $oneMonthAgo = Carbon::now()->subMonths(1);// 一月前
+
+        $H_model = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('created_at', '>=', $hour24)->get();
+        $H_open = (clone $H_model)->count();
+        $H_run = (clone $H_model)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->count();
+        $H_profit = (clone $H_model)->where('stop_status', '=', 'OVER')->count();
+        $H_stop = (clone $H_model)->where('profit_status', '=', 'OVER')->count();
+
+        $W_model = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('created_at', '>=', $oneWeekAgo);
+        $W_open = (clone $W_model)->count();
+        $W_run = (clone $W_model)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->count();
+        $W_profit = (clone $W_model)->where('stop_status', '=', 'OVER')->count();
+        $W_stop = (clone $W_model)->where('profit_status', '=', 'OVER')->count();
+
+        $M_model = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('created_at', '>=', $oneMonthAgo);
+        $M_open = (clone $M_model)->count();
+        $M_run = (clone $M_model)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->count();
+        $M_profit = (clone $M_model)->where('stop_status', '=', 'OVER')->count();
+        $M_stop = (clone $M_model)->where('profit_status', '=', 'OVER')->count();
+
+        $A_model = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->get();
+        $A_open = (clone $A_model)->count();
+        $A_run = (clone $A_model)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->count();
+        $A_profit = (clone $A_model)->where('stop_status', '=', 'OVER')->count();
+        $A_stop = (clone $A_model)->where('profit_status', '=', 'OVER')->count();
+
+        $pieChartData1 = [
+            'title' => '',
+            'labels' => ['運作', '獲利', '虧損'],
+            'data' => [$H_run, $H_profit, $H_stop],
+            'backgroundColor' => ['#FFCE56', '#02C874', '#FF6384'],
+            'hoverBackgroundColor' => ['#FFCE56', '#02C874', '#FF6384'],
+        ];
+
+        $pieChartData2 = [
+            'title' => '',
+            'labels' => ['運作', '獲利', '虧損'],
+            'data' => [$W_run, $W_profit, $W_stop],
+            'backgroundColor' => ['#FFCE56', '#02C874', '#FF6384'],
+            'hoverBackgroundColor' => ['#FFCE56', '#02C874', '#FF6384'],
+        ];
+
+        $pieChartData3 = [
+            'title' => '',
+            'labels' => ['運作', '獲利', '虧損'],
+            'data' => [$M_run, $M_profit, $M_stop],
+            'backgroundColor' => ['#FFCE56', '#02C874', '#FF6384'],
+            'hoverBackgroundColor' => ['#FFCE56', '#02C874', '#FF6384'],
+        ];
+
+        $pieChartData4 = [
+            'title' => '',
+            'labels' => ['運作', '獲利', '虧損'],
+            'data' => [$M_run, $M_profit, $M_stop],
+            'backgroundColor' => ['#FFCE56', '#02C874', '#FF6384'],
+            'hoverBackgroundColor' => ['#FFCE56', '#02C874', '#FF6384'],
+        ];
+
+        return $content
+        ->title(__('menu.dashboard.title'))
+        ->description('Description...')
+        ->row('策略二分析')
+        ->row(view('chart.pie', compact('pieChartData1', 'pieChartData2', 'pieChartData3', 'pieChartData4')));
+    }
+
+    public function index2(Content $content)
     {
         return $content
             ->title(__('menu.dashboard.title'))
