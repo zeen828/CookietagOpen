@@ -153,25 +153,33 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     // $targetLog->side = 'BUY';
                     if ( $targetLog->side == 'BUY' ) {
                         # 多單止損：價錢低於止損價
-                        if ( $symbol_hour['price'] > $old_stop['stopPrice'] ) {
+                        if ( isset($old_stop['stopPrice']) && $symbol_hour['price'] > $old_stop['stopPrice'] ) {
                             $this->message('補倉：多單止損：價錢低於止損價：[高於]', 'warn');
                             $remark['msg'][] = ['message' => sprintf("補倉：現價%s低於多單止損%s才開單：[高於]不開單", $symbol_hour['price'], $old_stop['stopPrice'])];
                             $Target->remark = json_encode($remark);
                             $Target->save();        
                             continue;
                         } else {
+                            // 為了測試順利加的
+                            if ( !isset($old_stop['stopPrice']) ) {
+                                $old_stop['stopPrice'] = '0 測試無舊價錢 0';
+                            }
                             $remark['msg'][] = ['message' => sprintf("補倉：現價%s低於多單止損%s才開單：開單", $symbol_hour['price'], $old_stop['stopPrice'])];
                         }
                         $JS->setSide('BUY');
                     } else {
                         # 空單止損：價錢高於止損價
-                        if ( $symbol_hour['price'] < $old_stop['stopPrice'] ) {
+                        if ( isset($old_stop['stopPrice']) && $symbol_hour['price'] < $old_stop['stopPrice'] ) {
                             $this->message('補倉：空單止損：價錢高於止損價：[低於]', 'warn');
                             $remark['msg'][] = ['message' => sprintf("補倉：現價%s高於空單止損%s才開單：[低於]不開單", $symbol_hour['price'], $old_stop['stopPrice'])];
                             $Target->remark = json_encode($remark);
                             $Target->save();        
                             continue;
                         } else {
+                            // 為了測試順利加的
+                            if ( !isset($old_stop['stopPrice']) ) {
+                                $old_stop['stopPrice'] = '0 測試無舊價錢 0';
+                            }
                             $remark['msg'][] = ['message' => sprintf("補倉：現價%s高於空單止損%s才開單：開單", $symbol_hour['price'], $old_stop['stopPrice'])];
                         }
                         $JS->setSide('SELL');
@@ -204,7 +212,11 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
                     $order_data = $JS->tidyMarketOrderApiData();// 市價整理
                     // $order_data = $JS->tidyLimitOrderApiData();// 現價整理
+                    // print_r($order_data);
                     $Target->order_data = $order_data;
+
+                    // 價錢精度紀錄
+                    $remark['msg'][] = ['message' => sprintf("目標幣種最大交易量：%s，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $symbol['maxMoveOrderLimit'], $symbol['quantityPrecision'], $symbol['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
                     $Target->remark = json_encode($remark);
                     if ($debug) {
                         $this->message('DEBUG模式：只跑過程不做訂單處理', 'question');
@@ -365,7 +377,11 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
                 $order_data = $JS->tidyMarketOrderApiData();// 市價整理
                 // $order_data = $JS->tidyLimitOrderApiData();// 現價整理
+                // print_r($order_data);
                 $Target->order_data = $order_data;
+
+                // 價錢精度紀錄
+                $remark['msg'][] = ['message' => sprintf("目標幣種最大交易量：%s，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $sort['maxMoveOrderLimit'], $sort['quantityPrecision'], $sort['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
                 $Target->remark = json_encode($remark);
                 if ($debug) {
                     $this->message('DEBUG模式：只跑過程不做訂單處理', 'question');
