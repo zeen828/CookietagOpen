@@ -90,7 +90,7 @@ class CryptoBinanceJustinStrategyOne extends Command
             $refer_hour = $JS->querySpotSymbol24Hour($opt['strategy']['refer']);
             # 查詢api永續合約交易對清單
                 # 交易對查詢api的CRD跟價錢
-            $symbols = $JS->getUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
+            $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
                 # 全部交易對做CRD大到小排名，取前3名
             $sort_symbols = array_slice($symbols, 0, 3);// 取前三筆（陣列，開始筆數，取幾筆）
             foreach ($sort_symbols as $key=>$sort) {
