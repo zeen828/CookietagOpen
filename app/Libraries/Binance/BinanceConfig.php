@@ -93,7 +93,7 @@ class BinanceConfig
     {
         $quantityKey = "%." . $this->QuantityPrecision . "f";
         $this->Quantity = sprintf($quantityKey , $val);// 浮點數正規劃，避免資料庫塞不下
-        // $this->Quantity = ( $this->Quantity > $this->QuantityMax )? $this->QuantityMax : $this->Quantity;// 最大訂單限制10000單位
+        $this->Quantity = ( $this->Quantity > ($this->QuantityMax * $this->Leverage) )? $this->QuantityMax * $this->Leverage : $this->Quantity;// 最大訂單限制10000單位
 
         return $this;
     }

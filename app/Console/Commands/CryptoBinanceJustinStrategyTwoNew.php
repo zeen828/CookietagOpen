@@ -216,7 +216,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $Target->order_data = $order_data;
 
                     // 價錢精度紀錄
-                    $remark['msg'][] = ['message' => sprintf("目標幣種最大交易量：%s，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $symbol['maxMoveOrderLimit'], $symbol['quantityPrecision'], $symbol['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
+                    $remark['msg'][] = ['message' => sprintf("目標幣種最大交易量：%s(要乘槓桿)，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $symbol['maxMoveOrderLimit'], $symbol['quantityPrecision'], $symbol['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
                     $Target->remark = json_encode($remark);
                     if ($debug) {
                         $this->message('DEBUG模式：只跑過程不做訂單處理', 'question');
@@ -381,7 +381,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 $Target->order_data = $order_data;
 
                 // 價錢精度紀錄
-                $remark['msg'][] = ['message' => sprintf("目標幣種最大交易量：%s，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $sort['maxMoveOrderLimit'], $sort['quantityPrecision'], $sort['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
+                $remark['msg'][] = ['message' => sprintf("目標幣種最大交易量：%s(要乘槓桿)，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $sort['maxMoveOrderLimit'], $sort['quantityPrecision'], $sort['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
                 $Target->remark = json_encode($remark);
                 if ($debug) {
                     $this->message('DEBUG模式：只跑過程不做訂單處理', 'question');
