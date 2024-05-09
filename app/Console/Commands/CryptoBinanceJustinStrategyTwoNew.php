@@ -42,8 +42,9 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
         // 變數整理
         $debug = env('BINANCE_DEBUG', true);// 除錯
+        $app = env('APP_NAME');
         $redis = [];// 緩存用
-        $redis['run'] = ['key' => 'run_9month_two', 'time' => 9,];
+        $redis['run'] = ['key' => $app . '_run_9month_two', 'time' => 9,];
         $def = [];// 預設值
         $opt = [];// 設定
         $remark = [];// 寫資料庫備註json用
