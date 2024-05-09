@@ -16,11 +16,11 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('telegram:cron')->everyMinute();
 
-        $schedule->command('crypto:sol-1h-cron')->hourlyAt(1);
+        // $schedule->command('crypto:sol-1h-cron')->hourlyAt(1);
 
-        $schedule->command('crypto:btc-1h-cron')->hourlyAt(2);
+        // $schedule->command('crypto:btc-1h-cron')->hourlyAt(2);
 
-        $schedule->command('crypto:eth-1h-cron')->hourlyAt(3);
+        // $schedule->command('crypto:eth-1h-cron')->hourlyAt(3);
 
         // 每五分鐘執行加密貨幣策略一
         // $schedule->command('crypto-binance:justin-route')->everyFiveMinutes();
