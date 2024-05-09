@@ -62,7 +62,10 @@ class BinanceCryptoTarget extends AdminController
             $arr = $model->strategy;// Model設定json
             // print_r($arr);
 
-            $html = '參考' . $arr['refer'] . '<br/>';
+            $html = '';
+            $html .= '參考' . $arr['refer'] . '<br/>';
+            $html .= '補倉：「保證金模式：' . $arr['remedy']['margintype'] . ' , 槓桿倍數：' . $arr['remedy']['leverage'] . 'X」<br/>';
+            $html .= '最小掛單：' . $arr['depth']['min'] . ' , 最大掛單：' . $arr['depth']['max'] . '<br/>';
             $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['a']['min'], $arr['refer'], $arr['list']['a']['max'], $arr['list']['a']['x'], $arr['list']['a']['y'], $arr['list']['a']['z'], $arr['list']['a']['profit'], $arr['list']['a']['stop']);
             $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['b']['min'], $arr['refer'], $arr['list']['b']['max'], $arr['list']['b']['x'], $arr['list']['b']['y'], $arr['list']['b']['z'], $arr['list']['b']['profit'], $arr['list']['b']['stop']);
             $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['c']['min'], $arr['refer'], $arr['list']['c']['max'], $arr['list']['c']['x'], $arr['list']['c']['y'], $arr['list']['c']['z'], $arr['list']['c']['profit'], $arr['list']['c']['stop']);
@@ -167,7 +170,7 @@ class BinanceCryptoTarget extends AdminController
         $form->text('title', __('field.crypto_target.title'))->rules('required');
         // $form->text('side', __('field.crypto_target.side'))->default('SELL');
         $form->radio('side', __('field.crypto_target.side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
-        $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
+        $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉'])->help('保證金模式');
         $form->number('leverage', __('field.crypto_target.leverage'))->default(10)->help('槓桿倍數策略10X');
         $form->number('value', __('field.crypto_target.value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10U');
         $form->number('value_min', __('field.crypto_target.value_min'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10U');
@@ -176,23 +179,24 @@ class BinanceCryptoTarget extends AdminController
 
         // $a = [
         //     'refer' => 'BTCUSDT',
-        //     'depth' => ['min' => 1000, 'max' => 25000],
+        //     'remedy' => [ 'margintype' => 'ISOLATED', 'leverage' => 20 ],
+        //     'depth' => [ 'min' => 1000, 'max' => 25000 ],
         //     'list' => [
         //         'a' => [
         //             'max' => 10, 'min' => 900,
-        //             'x' => 50, 'y' => 60, 'z' =>90,
+        //             'x' => 50, 'y' => 60, 'z' =>20,
         //             'profit' => 200, 'stop'=> 70,
         //             'round' => [ '1' => 1, '2' => 3, '3' => 9 ],
         //         ],
         //         'b' => [
         //             'max' => -10, 'min' => 10,
-        //             'x' => 30, 'y' => 40, 'z' =>80,
+        //             'x' => 30, 'y' => 40, 'z' =>20,
         //             'profit' => 200, 'stop'=> 70,
         //             'round' => [ '1' => 1, '2' => 2, '3' => 4 ],
         //         ],
         //         'c' => [
         //             'max' => -900, 'min' => -10,
-        //             'x' => 15, 'y' => 20, 'z' =>70,
+        //             'x' => 15, 'y' => 20, 'z' =>20,
         //             'profit' => 200, 'stop'=> 70,
         //             'round' => [ '1' => 1, '2' => 1, '3' => 2 ],
         //         ],
@@ -202,6 +206,11 @@ class BinanceCryptoTarget extends AdminController
         $form->embeds('strategy', __('Strategy'), function ($form) {
 
             $form->text('refer')->rules('required')->default('BTCUSDT')->help('[策略一]、[策略二]參考幣種CDR');
+
+            $form->embeds('remedy', function ($form) {
+                $form->text('margintype')->rules('required')->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉'])->help('[策略二]補倉-保證金模式');
+                $form->text('leverage')->rules('required')->default(20)->help('[策略二]補倉-槓桿倍數策略20X');
+            });
 
             $form->embeds('depth', function ($form) {
                 $form->text('min')->rules('required')->default(1000)->help('[策略二]掛單最小');
@@ -214,7 +223,7 @@ class BinanceCryptoTarget extends AdminController
                     $form->text('min')->rules('required')->default(900)->help('[策略一]參考幣範圍條件');
                     $form->text('x')->rules('required')->default(50)->help('[策略一]條件一');
                     $form->text('y')->rules('required')->default(60)->help('[策略一]條件二');
-                    $form->text('z')->rules('required')->default(90)->help('[策略一]條件三');
+                    $form->text('z')->rules('required')->default(20)->help('[策略一]條件三');
                     $form->text('profit')->rules('required')->default(200)->help('[策略一]止盈');
                     $form->text('stop')->rules('required')->default(70)->help('[策略一]止損');
                     $form->embeds('round', function ($form) {
@@ -228,7 +237,7 @@ class BinanceCryptoTarget extends AdminController
                     $form->text('min')->rules('required')->default(10)->help('[策略一]參考幣範圍條件');
                     $form->text('x')->rules('required')->default(30)->help('[策略一]條件一');
                     $form->text('y')->rules('required')->default(40)->help('[策略一]條件二');
-                    $form->text('z')->rules('required')->default(80)->help('[策略一]條件三');
+                    $form->text('z')->rules('required')->default(20)->help('[策略一]條件三');
                     $form->text('profit')->rules('required')->default(200)->help('[策略一]止盈');
                     $form->text('stop')->rules('required')->default(70)->help('[策略一]止損');
                     $form->embeds('round', function ($form) {
@@ -242,7 +251,7 @@ class BinanceCryptoTarget extends AdminController
                     $form->text('min')->rules('required')->default(-10)->help('[策略一]參考幣範圍條件');
                     $form->text('x')->rules('required')->default(15)->help('[策略一]條件一');
                     $form->text('y')->rules('required')->default(20)->help('[策略一]條件二');
-                    $form->text('z')->rules('required')->default(70)->help('[策略一]條件三');
+                    $form->text('z')->rules('required')->default(20)->help('[策略一]條件三');
                     $form->text('profit')->rules('required')->default(200)->help('[策略一]止盈');
                     $form->text('stop')->rules('required')->default(70)->help('[策略一]止損');
                     $form->embeds('round', function ($form) {
