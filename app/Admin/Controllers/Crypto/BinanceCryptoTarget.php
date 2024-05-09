@@ -42,9 +42,9 @@ class BinanceCryptoTarget extends AdminController
         $grid->column('value', __('field.crypto_target.value'))->display(function ($value) {
             // return '約 ' . $value / $this->leverage . ' U';
             $html = '';
-            $html .= '約 ' . $value / $this->leverage . ' U<br/>';
-            $html .= 'min約 ' . $this->value_min / $this->leverage . ' U<br/>';
-            $html .= 'max約 ' . $this->value_max / $this->leverage . ' U<br/>';
+            $html .= '約 ' . $value . ' U<br/>';
+            $html .= 'min約 ' . $this->value_min . ' U<br/>';
+            $html .= 'max約 ' . $this->value_max . ' U<br/>';
             return $html;
         });
         // $grid->column('value_min', __('field.crypto_target.value_min'));
@@ -172,9 +172,9 @@ class BinanceCryptoTarget extends AdminController
         $form->radio('side', __('field.crypto_target.side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
         $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉'])->help('保證金模式');
         $form->number('leverage', __('field.crypto_target.leverage'))->default(10)->help('槓桿倍數策略10X');
-        $form->number('value', __('field.crypto_target.value'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10U');
-        $form->number('value_min', __('field.crypto_target.value_min'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10U');
-        $form->number('value_max', __('field.crypto_target.value_max'))->default(100)->rules('max:9')->help('價值要除槓桿倍數,10X下100約10U');
+        $form->number('value', __('field.crypto_target.value'))->default(10)->rules('max:9')->help('目標價錢');
+        $form->number('value_min', __('field.crypto_target.value_min'))->default(10)->rules('max:9')->help('最小目標價錢');
+        $form->number('value_max', __('field.crypto_target.value_max'))->default(10)->rules('max:9')->help('最大目標價錢');
         // $form->textarea('strategy', __('field.crypto_target.strategy'))->rows(10)->rules('json');
 
         // $a = [

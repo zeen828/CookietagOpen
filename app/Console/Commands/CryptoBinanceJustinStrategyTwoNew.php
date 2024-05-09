@@ -372,7 +372,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 $JS->setValue($newValue);
                 $Target->value = $newValue;
                 // 浮動價值備註
-                $remark['msg'][] = ['message' => sprintf("「浮動價值」掛單平均：%s，最小平均：%s，最大平均：%s，最小輸出價值：%s，價值輸出價值：%s，浮動價值：%s", $symbol_depth['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max, $newValue)];
+                $remark['msg'][] = ['message' => sprintf("「浮動價值」掛單平均：%s，最小平均：%s，最大平均：%s，最小價錢：%s，最大價錢：%s，浮動價值：%s", $symbol_depth['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max, $newValue)];
 
 
                 // 購買合約設定

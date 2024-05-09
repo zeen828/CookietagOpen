@@ -46,20 +46,8 @@ class BinanceFApi extends BinanceApi
         // $priceKey = "%." . $this->PricePrecision . "f";
         // $this->Price = sprintf($priceKey , $price);// 浮點數正規劃，避免資料庫塞不下
 
-        // [價錢 * 1單位(預設)] 小於 [設定價值 / 槓桿倍數]
-        if ( ( $this->Price * $this->Quantity ) < ( $this->Value / $this->Leverage ) ) {
-            // 價錢小於1的交易對，幣安api最小訂單價錢要達到5U價值
-            // (價錢小於目標價值10U X 10)單位 = 目標價值 / 價錢
-            // $this->Quantity = ( $this->Value / $this->Leverage ) / $this->Price;
-            // $this->Quantity = $this->Value / $this->Price / $this->Leverage;
-            $this->Quantity = $this->Value / $this->Price;
-        } else {
-            // 大於價值的，要算出來買多少錢
-            // (價錢大於於目標價值10U X 10)單位 = 目標價值 / 價錢
-            // $this->Quantity = 1 / ( $this->Price / ( $this->Value / $this->Leverage ) );
-            // $this->Quantity = $this->Value / $this->Price / $this->Leverage;
-            $this->Quantity = $this->Value / $this->Price;
-        }
+        // 要購買單位 = ( 目標價錢 * 槓桿 ) / 交易對價錢
+        $this->Quantity = ( $this->Value * $this->Leverage ) / $this->Price;
 
         // 小數點位數 跟 最大上限 格式化
         $this->setQuantity($this->Quantity);

@@ -42,9 +42,9 @@ return new class extends Migration
                 $table->enum('side', ['BUY', 'SELL'])->default('SELL')->comment('做單方向(BUY:做多,SELL:做空');
                 $table->enum('margintype', ['ISOLATED', 'CROSSED'])->default('ISOLATED')->comment('保證金模式(ISOLATED:逐倉,CROSSED:全倉');
                 $table->tinyInteger('leverage')->default(10)->comment('槓桿0~127');
-                $table->integer('value')->default(100)->comment('價值,要除槓桿倍數');
-                $table->integer('value_min')->default(100)->comment('最小價值');
-                $table->integer('value_max')->default(100)->comment('最大價值');
+                $table->integer('value')->default(10)->comment('目標價錢');
+                $table->integer('value_min')->default(10)->comment('最小目標價錢');
+                $table->integer('value_max')->default(30)->comment('最大目標價錢');
                 // 策略壓縮
                 $table->json('strategy')->nullable()->comment('策略JSON');
                 // 條件一：CDR(現階段漲幅)>40%
@@ -80,7 +80,8 @@ return new class extends Migration
                 $table->enum('side', ['BUY', 'SELL'])->default('SELL')->comment('做單方向(BUY:做多,SELL:做空');
                 $table->tinyInteger('way')->default(1)->comment('方式(1:策略一,2:策略二,3:策略三)');
                 $table->tinyInteger('round')->default(1)->comment('回合');
-                $table->integer('value')->default(100)->comment('排程目標價值');
+                $table->tinyInteger('leverage')->default(10)->comment('槓桿0~127');
+                $table->integer('value')->default(10)->comment('目標價錢');
                 $table->integer('quantity')->default(0)->comment('購買數量');
                 $table->float('cdr')->default(0)->comment('現階段漲幅CDR');
                 $table->float('price')->default(0)->comment('當下價錢');
