@@ -208,8 +208,8 @@ class BinanceCryptoTarget extends AdminController
             $form->text('refer')->rules('required')->default('BTCUSDT')->help('[策略一]、[策略二]參考幣種CDR');
 
             $form->embeds('remedy', function ($form) {
-                $form->text('margintype')->rules('required')->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉'])->help('[策略二]補倉-保證金模式');
-                $form->text('leverage')->rules('required')->default(20)->help('[策略二]補倉-槓桿倍數策略20X');
+                $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉'])->help('[策略二]補倉-保證金模式');
+                $form->number('leverage', __('field.crypto_target.leverage'))->default(20)->help('[策略二]補倉-槓桿倍數策略20X');
             });
 
             $form->embeds('depth', function ($form) {
