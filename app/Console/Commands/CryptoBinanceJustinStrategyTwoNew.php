@@ -379,6 +379,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 // $sort['symbol'] = 'BTCUSDT';
                 $symbol_depth = $JS->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
                 // 浮動價值
+                // $symbol_depth['average_amount'] = 500;// 測試數值用
                 $newValue = $JS->mapExponential($symbol_depth['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max);
                 $JS->setValue($newValue);
                 $Target->value = $newValue;

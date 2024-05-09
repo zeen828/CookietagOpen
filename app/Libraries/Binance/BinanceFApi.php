@@ -63,6 +63,14 @@ class BinanceFApi extends BinanceApi
     // 浮動價值換算
     function mapExponential($value, $minInput, $maxInput, $minOutput, $maxOutput)
     {
+        // 11:21 酷奇鐵克：Justin.TMC 1000以下就以1000計
+        // 11:21 酷奇鐵克：Justin.TMC 25000以上就以25000計
+        if ($value <= $minInput) {
+            $value = $minInput;
+        } else if ($value >= $maxInput) {
+            $value = $maxInput;
+        }
+
         // 计算输入值在输入范围内的百分比
         $percentage = ($value - $minInput) / ($maxInput - $minInput);
         // 计算指数映射
