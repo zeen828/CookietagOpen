@@ -91,6 +91,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             foreach ( $symbols as $key=>$symbol ) {
                 // break;
                 // print_r($symbol);
+                // 查詢交易對的最後一筆成立訂單
                 // $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('way', '=', '2')->where('contract', '=', true)->orderBy('id', 'desc');
                 $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('contract', '=', true)->orderBy('id', 'desc');
                 $logExecuted = $modelLog->exists();//->toSql();
@@ -150,6 +151,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     } else {
                         $this->message('[' . $symbol['symbol'] . ']查訂單資料：無', 'warn');
                         $remark['msg'][] = ['message' => '紀錄上該交易對查無合約：能開單'];
+                        $Target->remark = json_encode($remark);
                     }
 
                     // $targetLog->side = 'BUY';
@@ -167,6 +169,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                                 $old_stop['stopPrice'] = '0 測試無舊價錢 0';
                             }
                             $remark['msg'][] = ['message' => sprintf("補倉：現價%s低於多單止損%s才開單：開單", $symbol_hour['price'], $old_stop['stopPrice'])];
+                            $Target->remark = json_encode($remark);
                         }
                         $JS->setSide('BUY');
                     } else {
@@ -183,6 +186,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                                 $old_stop['stopPrice'] = '0 測試無舊價錢 0';
                             }
                             $remark['msg'][] = ['message' => sprintf("「補倉」現價%s高於空單止損%s才開單：開單", $symbol_hour['price'], $old_stop['stopPrice'])];
+                            $Target->remark = json_encode($remark);
                         }
                         $JS->setSide('SELL');
                     }
@@ -190,6 +194,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         // $remark['msg'][] = ['message' => sprintf("「補倉」第%d次，價值變為%d", $targetLog->round, $cron_data->value * 2)];
                         // $JS->setValue($cron_data->value * 2);// 排成的
                         $remark['msg'][] = ['message' => sprintf("「補倉」第%d次，價值變為%d", $targetLog->round, $targetLog->value * 2)];
+                        $Target->remark = json_encode($remark);
                         $JS->setValue($targetLog->value * 2);// 跟前單
                         $Target->value = $targetLog->value * 2;
                     }
@@ -197,6 +202,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         // $remark['msg'][] = ['message' => sprintf("「補倉」第%d次，價值變為%d", $targetLog->round, $cron_data->value * 4)];
                         // $JS->setValue($cron_data->value * 4);// 排成的
                         $remark['msg'][] = ['message' => sprintf("「補倉」第%d次，價值變為%d", $targetLog->round, $targetLog->value * 4)];
+                        $Target->remark = json_encode($remark);
                         $JS->setValue($targetLog->value * 4);// 跟前單
                         $Target->value = $targetLog->value * 4;
                     }
@@ -206,13 +212,16 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $JS->setSymbol($symbol['symbol']);
                     // $JS->setSide();// 拉去樓上執行，反轉那邊
                     // $opt['strategy']['remedy']['leverage'] = 10;
-                    // if ( isset($opt['strategy']['remedy']['leverage']) ) {
-                        // $JS->setMarginType($cron_data->margintype)->setLeverage($opt['strategy']['remedy']['leverage']);// 改變補倉槓桿倍數
-                        // $remark['msg'][] = ['message' => sprintf("「補倉」保證金模式：%s, 槓桿倍數：%s", $cron_data->margintype, $opt['strategy']['remedy']['leverage'])];
-                    // } else {
+                    if ( isset($opt['strategy']['remedy']['leverage']) ) {
+                        $Target->leverage = $opt['strategy']['remedy']['leverage'];// 排程上規則的json
+                        $JS->setMarginType($cron_data->margintype)->setLeverage($Target->leverage);// 改變補倉槓桿倍數
+                        $remark['msg'][] = ['message' => sprintf("「補倉」保證金模式：%s, 槓桿倍數：%s", $cron_data->margintype, $Target->leverage)];
+                        $Target->remark = json_encode($remark);
+                    } else {
                         $JS->setMarginType($cron_data->margintype)->setLeverage($cron_data->leverage);// 跟排成一樣倍數
                         $remark['msg'][] = ['message' => sprintf("「補倉」保證金模式：%s, 槓桿倍數：%s", $cron_data->margintype, $cron_data->leverage)];
-                    // }
+                        $Target->remark = json_encode($remark);
+                    }
                     $m = $JS->sendMarginType();
                     $l = $JS->sendLeverage();
 
@@ -234,6 +243,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     // 價錢精度紀錄
                     $remark['msg'][] = ['message' => sprintf("目標幣種最大交易量：%s(要乘槓桿)，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $symbol['maxMoveOrderLimit'], $symbol['quantityPrecision'], $symbol['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
                     $Target->remark = json_encode($remark);
+                    // 除錯標記到購買合約跳離
                     if ($debug) {
                         $this->message('DEBUG模式：只跑過程不做訂單處理', 'question');
                         $Target->save();
@@ -246,6 +256,11 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     //     'status' => 'NEW',
                     // ];
                     $Target->order_response = $order_res;
+                    // 錯誤紀錄
+                    if ( isset($order_res['code']) ) {
+                        $remark['msg'][] = ['message' => sprintf("送API發生錯誤：%s", $order_res['msg'])];
+                        $Target->remark = json_encode($remark);
+                    }
                     $Target->save();
                     if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
                         $Target->order_id = $order_res['orderId'];
@@ -373,6 +388,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 } else {
                     $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
                     $remark['msg'][] = ['message' => '紀錄上該交易對查無合約：能開單'];
+                    $Target->remark = json_encode($remark);
                 }
 
                 // 查詢交易對掛單資料算平均
@@ -385,6 +401,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 $Target->value = $newValue;
                 // 浮動價值備註
                 $remark['msg'][] = ['message' => sprintf("「浮動價值」掛單平均：%s，最小平均：%s，最大平均：%s，最小價錢：%s，最大價錢：%s，浮動價值：%s", $symbol_depth['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max, $newValue)];
+                $Target->remark = json_encode($remark);
 
                 // 購買合約設定
                 $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
@@ -413,6 +430,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 // 價錢精度紀錄做備註
                 $remark['msg'][] = ['message' => sprintf("「開單精準度」目標幣種最大交易量：%s(要乘槓桿)，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $sort['maxMoveOrderLimit'], $sort['quantityPrecision'], $sort['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
                 $Target->remark = json_encode($remark);
+                // 除錯標記到購買合約跳離
                 if ($debug) {
                     $this->message('DEBUG模式：只跑過程不做訂單處理', 'question');
                     $Target->save();
@@ -426,6 +444,11 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 //     'status' => 'NEW',
                 // ];    
                 $Target->order_response = $order_res;
+                // 錯誤紀錄
+                if ( isset($order_res['code']) ) {
+                    $remark['msg'][] = ['message' => sprintf("送API發生錯誤：%s", $order_res['msg'])];
+                    $Target->remark = json_encode($remark);
+                }
                 $Target->save();
                 if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
                     $Target->order_id = $order_res['orderId'];
