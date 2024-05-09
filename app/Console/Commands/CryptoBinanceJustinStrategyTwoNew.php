@@ -187,12 +187,18 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         $JS->setSide('SELL');
                     }
                     if ( $targetLog->round == 1 ) {
-                        $remark['msg'][] = ['message' => sprintf("「補倉」第%d次，價值變為%d", $targetLog->round, $cron_data->value * 2)];
-                        $JS->setValue($cron_data->value * 2);
+                        // $remark['msg'][] = ['message' => sprintf("「補倉」第%d次，價值變為%d", $targetLog->round, $cron_data->value * 2)];
+                        // $JS->setValue($cron_data->value * 2);// 排成的
+                        $remark['msg'][] = ['message' => sprintf("「補倉」第%d次，價值變為%d", $targetLog->round, $targetLog->value * 2)];
+                        $JS->setValue($targetLog->value * 2);// 跟前單
+                        $Target->value = $targetLog->value * 2;
                     }
                     if ( $targetLog->round == 2 ) {
-                        $remark['msg'][] = ['message' => sprintf("「補倉」第%d次，價值變為%d", $targetLog->round, $cron_data->value * 4)];
-                        $JS->setValue($cron_data->value * 4);
+                        // $remark['msg'][] = ['message' => sprintf("「補倉」第%d次，價值變為%d", $targetLog->round, $cron_data->value * 4)];
+                        // $JS->setValue($cron_data->value * 4);// 排成的
+                        $remark['msg'][] = ['message' => sprintf("「補倉」第%d次，價值變為%d", $targetLog->round, $targetLog->value * 4)];
+                        $JS->setValue($targetLog->value * 4);// 跟前單
+                        $Target->value = $targetLog->value * 4;
                     }
 
                     // 購買合約設定
