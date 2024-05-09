@@ -21,6 +21,14 @@ class BinanceCryptoTargetTwoLog extends AdminController
     protected $title = 'CryptoTargetLog';
 
     private $parameter_arr = [
+        'side' => [
+            'BUY' => '做多',
+            'SELL' => '做空',
+        ],
+        'side_color' => [
+            'BUY' => 'success',
+            'SELL' => 'danger',
+        ],
         'way' => [
             // 1 => '策略一',
             2 => '策略二',
@@ -32,6 +40,17 @@ class BinanceCryptoTargetTwoLog extends AdminController
             1 => '有開單',
         ],
         'profit_status' => [
+            'READY' => 'READY',
+            'NEW' => 'NEW',
+            'PARTIALLY_FILLED' => 'PARTIALLY_FILLED',
+            'FILLED' => 'FILLED',
+            'CANCELED' => 'CANCELED',
+            'REJECTED' => 'REJECTED',
+            'EXPIRED' => 'EXPIRED',
+            'EXPIRED_IN_MATCH' => 'EXPIRED_IN_MATCH',
+            'OVER' => 'OVER',
+        ],
+        'profit_color' => [
             // 設置顏色，預設`success`,可選`danger`、`warning`、`info`、`primary`、`default`、`success`
             'READY' => 'default',
             'NEW' => 'warning',
@@ -44,6 +63,17 @@ class BinanceCryptoTargetTwoLog extends AdminController
             'OVER' => 'danger',
         ],
         'stop_status' => [
+            'READY' => 'READY',
+            'NEW' => 'NEW',
+            'PARTIALLY_FILLED' => 'PARTIALLY_FILLED',
+            'FILLED' => 'FILLED',
+            'CANCELED' => 'CANCELED',
+            'REJECTED' => 'REJECTED',
+            'EXPIRED' => 'EXPIRED',
+            'EXPIRED_IN_MATCH' => 'EXPIRED_IN_MATCH',
+            'OVER' => 'OVER',
+        ],
+        'stop_color' => [
             'READY' => 'default',
             'NEW' => 'warning',
             'PARTIALLY_FILLED' => 'default',
@@ -107,22 +137,18 @@ class BinanceCryptoTargetTwoLog extends AdminController
 
             return $box;
         });
-        $grid->column('side', __('field.crypto_target_log.side'))
-        // ->display(function () {
-        //     if ( $this->contract )
-        //         return '未開';
-        //     if ( $this->side == 'BUY')
-        //         return "<span class='success'>多</span>";
-        //     else
-        //         return "<span class='error'>空</span>";
-        // });
-        ->using(['BUY' => '做多', 'SELL' => '做空']);
+        $grid->column('side', __('field.crypto_target_log.side'))->using($this->parameter_arr['side'])->label($this->parameter_arr['side_color']);
         $grid->column('way', __('field.crypto_target_log.way'))->using($this->parameter_arr['way']);
         $grid->column('round', __('field.crypto_target_log.round'));
+        // $grid->column('leverage', __('field.crypto_target_log.leverage'));
+        // $grid->column('value', __('field.crypto_target_log.value'));
         // $grid->column('quantity', __('field.crypto_target_log.quantity'));
         $grid->column('cdr', __('field.crypto_target_log.cdr'))->expand(function ($model) {
             $html = '';
             $html .= new Table([
+                'Leverage',
+                'Value',
+                'Quantity',
                 'CDR',
                 'Price',
                 'Dat High',
@@ -138,6 +164,9 @@ class BinanceCryptoTargetTwoLog extends AdminController
                 'Four Val',
                 'Four Term',
             ], [[
+                $model->leverage,
+                $model->value,
+                $model->quantity,
                 $model->cdr,
                 $model->price,
                 $model->day_high,
@@ -182,11 +211,11 @@ class BinanceCryptoTargetTwoLog extends AdminController
         // $grid->column('profit_data', __('field.crypto_target_log.profit_data'));
         // $grid->column('profit_response', __('field.crypto_target_log.profit_response'));
         // $grid->column('profit_id', __('field.crypto_target_log.profit_id'));
-        $grid->column('profit_status', __('field.crypto_target_log.profit_status'))->label($this->parameter_arr['profit_status']);
+        $grid->column('profit_status', __('field.crypto_target_log.profit_status'))->label($this->parameter_arr['profit_color']);
         // $grid->column('stop_data', __('field.crypto_target_log.stop_data'));
         // $grid->column('stop_response', __('field.crypto_target_log.stop_response'));
         // $grid->column('stop_id', __('field.crypto_target_log.stop_id'));
-        $grid->column('stop_status', __('field.crypto_target_log.stop_status'))->label($this->parameter_arr['stop_status']);
+        $grid->column('stop_status', __('field.crypto_target_log.stop_status'))->label($this->parameter_arr['stop_color']);
         $grid->column('remark', __('field.crypto_target_log.remark'))->display(function ($remark) {
             return '詳細';
         })->expand(function ($model) {
@@ -248,6 +277,8 @@ class BinanceCryptoTargetTwoLog extends AdminController
         $show->field('side', __('field.crypto_target_log.side'));
         $show->field('way', __('field.crypto_target_log.way'));
         $show->field('round', __('field.crypto_target_log.round'));
+        $show->field('leverage', __('field.crypto_target_log.leverage'));
+        $show->field('value', __('field.crypto_target_log.value'));
         $show->field('quantity', __('field.crypto_target_log.quantity'));
         $show->field('cdr', __('field.crypto_target_log.cdr'));
         $show->field('price', __('field.crypto_target_log.price'));
@@ -297,6 +328,8 @@ class BinanceCryptoTargetTwoLog extends AdminController
         $form->radio('side', __('field.crypto_target_log.side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
         $form->radio('way', __('field.crypto_target_log.way'))->default('1')->options(['1' => '策略一', '2' => '策略二', '3' => '策略三']);
         $form->radio('round', __('field.crypto_target_log.round'))->default('1')->options(['1' => '1', '2' => '2', '3' => '3']);
+        $form->number('leverage', __('field.crypto_target_log.leverage'))->default(10)->help('槓桿倍數策略10X');
+        $form->number('value', __('field.crypto_target_log.value'))->default(10)->rules('max:9')->help('目標價錢');
         $form->number('quantity', __('field.crypto_target_log.quantity'));
         $form->decimal('cdr', __('field.crypto_target_log.cdr'))->default(0.00);
         $form->decimal('price', __('field.crypto_target_log.price'))->default(0.00);

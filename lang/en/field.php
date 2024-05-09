@@ -67,6 +67,8 @@ return [
         'side' => 'Side',
         'way' => 'Way',
         'round' => 'Round',
+        'leverage' => 'Leverage',
+        'value' => 'Value',
         'quantity' => 'Quantity',
         'cdr' => 'CDR',
         'price' => 'Price',

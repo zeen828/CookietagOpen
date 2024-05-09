@@ -53,6 +53,11 @@ class BinanceFApi extends BinanceApi
         $this->setQuantity($this->Quantity);
         // $quantityKey = "%." . $this->QuantityPrecision . "f";
         // $this->Quantity = sprintf($quantityKey , $this->Quantity);// 浮點數正規劃，避免資料庫塞不下
+
+        return [
+            'price' => $this->Price,
+            'quantity' => $this->Quantity,
+        ];
     }
 
     // 浮動價值換算

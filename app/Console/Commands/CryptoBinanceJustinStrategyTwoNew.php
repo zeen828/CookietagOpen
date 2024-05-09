@@ -223,7 +223,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
                     // $JS->setValue($cron_data->value);// 拉去樓上執行，補倉倍數那邊
                     $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);// 排程的設定止損止盈％
-                    $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
+                    $tmpQ = $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
+                    $Target->quantity = $tmpQ['quantity'];
 
                     $order_data = $JS->tidyMarketOrderApiData();// 市價整理
                     // $order_data = $JS->tidyLimitOrderApiData();// 現價整理
@@ -255,11 +256,11 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         $Target->save();    
                         // $usdtOrder = $JS->queryUsdtOrder('TRBUSDT', '20792535398');
                         $usdtOrder = $JS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
-    
+
                         // $JS->setSymbol($usdtOrder['symbol'])->setSide($usdtOrder['side']);
                         // $JS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
                         $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
-    
+
                         $profit_data = $JS->tidyProfitMarketOrderApiData();
                         $Target->profit_data = $profit_data;
                         $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
@@ -269,7 +270,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                             $Target->profit_id = $profit_res['orderId'];
                             $Target->profit_status = $profit_res['status'];
                         }
-    
+
                         $stop_data = $JS->tidyStorMarketOrderApiData();
                         $Target->stop_data = $stop_data;
                         $stop_res = $JS->sendUsdtStop();// 止損合約訂單
@@ -384,7 +385,6 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 // 浮動價值備註
                 $remark['msg'][] = ['message' => sprintf("「浮動價值」掛單平均：%s，最小平均：%s，最大平均：%s，最小價錢：%s，最大價錢：%s，浮動價值：%s", $symbol_depth['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max, $newValue)];
 
-
                 // 購買合約設定
                 $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
                 $JS->setSymbol($sort['symbol']);
@@ -401,7 +401,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 // $JS->setValue($cron_data->value);// 上面使用掛單平均值換算浮動價值
                 // $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);// 排程的設定止損止盈％
                 $JS->setProfit($refer_profit)->setStop($cron_data->stop);// 參考CDR公式彈性止盈％，止損一樣看排程
-                $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
+                $tmpQ = $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
+                $Target->quantity = $tmpQ['quantity'];
 
                 $order_data = $JS->tidyMarketOrderApiData();// 市價整理
                 // $order_data = $JS->tidyLimitOrderApiData();// 現價整理
