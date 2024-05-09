@@ -113,17 +113,17 @@ class CryptoTargetLog extends Model
         'updated_at',
     ];
 
-    public function getCreatedAtAttribute($value)
-    {
-        return Carbon::createFromTimestamp(strtotime($value))
-                     ->timezone('Asia/Taipei');
-    }
+    // public function getCreatedAtAttribute($value)
+    // {
+    //     return Carbon::createFromTimestamp(strtotime($value))
+    //                  ->timezone('Asia/Taipei');
+    // }
 
-    public function getUpdatedAtAttribute($value)
-    {
-        return Carbon::createFromTimestamp(strtotime($value))
-                     ->timezone('Asia/Taipei');
-    }
+    // public function getUpdatedAtAttribute($value)
+    // {
+    //     return Carbon::createFromTimestamp(strtotime($value))
+    //                  ->timezone('Asia/Taipei');
+    // }
 
     /**
      * 關係
