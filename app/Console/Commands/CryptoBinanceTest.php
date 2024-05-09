@@ -51,6 +51,23 @@ class CryptoBinanceTest extends Command
         // $binance = new BinanceApiOrder();
         $justinStrategy = new JustinUSDTStrategy();
 
+
+        $sort['symbol'] = 'BTCUSDT';
+        $sort['symbol'] = 'USTCUSDT';
+        $sort['symbol'] = 'ARUSDT';
+        $symbol_depth = $justinStrategy->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
+        print_r($symbol_depth);
+        $value = $symbol_depth['average_amount'];
+
+        $minInput = 1000;  // 输入范围最小值
+        $maxInput = 25000;  // 输入范围最大值
+        $minOutput = 300;  // 输出范围最小值
+        $maxOutput = 500;  // 输出范围最大值
+        // $value = 15000;  // 待映射的输入值
+        
+        $a = $justinStrategy->mapExponential($value, $minInput, $maxInput, $minOutput, $maxOutput);
+        print_r($a);
+
         // 查24Hour
         // $symbol = 'BTCUSDT';
         // $data = $justinStrategy->queryUsdtSymbol24Hour($symbol);

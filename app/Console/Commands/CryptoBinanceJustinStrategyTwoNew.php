@@ -180,16 +180,16 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                             if ( !isset($old_stop['stopPrice']) ) {
                                 $old_stop['stopPrice'] = '0 測試無舊價錢 0';
                             }
-                            $remark['msg'][] = ['message' => sprintf("補倉：現價%s高於空單止損%s才開單：開單", $symbol_hour['price'], $old_stop['stopPrice'])];
+                            $remark['msg'][] = ['message' => sprintf("「補倉」現價%s高於空單止損%s才開單：開單", $symbol_hour['price'], $old_stop['stopPrice'])];
                         }
                         $JS->setSide('SELL');
                     }
                     if ( $targetLog->round == 1 ) {
-                        $remark['msg'][] = ['message' => sprintf("第%d次補倉：價值變為%d", $targetLog->round, $cron_data->value * 2)];
+                        $remark['msg'][] = ['message' => sprintf("「補倉」第%d次，價值變為%d", $targetLog->round, $cron_data->value * 2)];
                         $JS->setValue($cron_data->value * 2);
                     }
                     if ( $targetLog->round == 2 ) {
-                        $remark['msg'][] = ['message' => sprintf("第%d次補倉：價值變為%d", $targetLog->round, $cron_data->value * 4)];
+                        $remark['msg'][] = ['message' => sprintf("「補倉」第%d次，價值變為%d", $targetLog->round, $cron_data->value * 4)];
                         $JS->setValue($cron_data->value * 4);
                     }
 
@@ -197,7 +197,14 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $symbol_hour = $JS->queryUsdtSymbol24Hour($symbol['symbol']);// 查詢價錢整理數量
                     $JS->setSymbol($symbol['symbol']);
                     // $JS->setSide();// 拉去樓上執行，反轉那邊
-                    $JS->setMarginType($cron_data->margintype)->setLeverage($cron_data->leverage);
+                    // $opt['strategy']['remedy']['leverage'] = 10;
+                    // if ( isset($opt['strategy']['remedy']['leverage']) ) {
+                        // $JS->setMarginType($cron_data->margintype)->setLeverage($opt['strategy']['remedy']['leverage']);// 改變補倉槓桿倍數
+                        // $remark['msg'][] = ['message' => sprintf("「補倉」保證金模式：%s, 槓桿倍數：%s", $cron_data->margintype, $opt['strategy']['remedy']['leverage'])];
+                    // } else {
+                        $JS->setMarginType($cron_data->margintype)->setLeverage($cron_data->leverage);// 跟排成一樣倍數
+                        $remark['msg'][] = ['message' => sprintf("「補倉」保證金模式：%s, 槓桿倍數：%s", $cron_data->margintype, $cron_data->leverage)];
+                    // }
                     $m = $JS->sendMarginType();
                     $l = $JS->sendLeverage();
 
@@ -357,6 +364,17 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $remark['msg'][] = ['message' => '紀錄上該交易對查無合約：能開單'];
                 }
 
+                // 查詢交易對掛單資料算平均
+                // $sort['symbol'] = 'BTCUSDT';
+                $symbol_depth = $JS->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
+                // 浮動價值
+                $newValue = $JS->mapExponential($symbol_depth['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max);
+                $JS->setValue($newValue);
+                $Target->value = $newValue;
+                // 浮動價值備註
+                $remark['msg'][] = ['message' => sprintf("「浮動價值」掛單平均：%s，最小平均：%s，最大平均：%s，最小輸出價值：%s，價值輸出價值：%s，浮動價值：%s", $symbol_depth['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max, $newValue)];
+
+
                 // 購買合約設定
                 $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
                 $JS->setSymbol($sort['symbol']);
@@ -370,7 +388,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 $JS->setQuantityPrecision($sort['quantityPrecision']);
                 $JS->setPricePrecision($sort['pricePrecision']);
 
-                $JS->setValue($cron_data->value);
+                // $JS->setValue($cron_data->value);// 上面使用掛單平均值換算浮動價值
                 // $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);// 排程的設定止損止盈％
                 $JS->setProfit($refer_profit)->setStop($cron_data->stop);// 參考CDR公式彈性止盈％，止損一樣看排程
                 $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
@@ -380,8 +398,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 // print_r($order_data);
                 $Target->order_data = $order_data;
 
-                // 價錢精度紀錄
-                $remark['msg'][] = ['message' => sprintf("目標幣種最大交易量：%s(要乘槓桿)，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $sort['maxMoveOrderLimit'], $sort['quantityPrecision'], $sort['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
+                // 價錢精度紀錄做備註
+                $remark['msg'][] = ['message' => sprintf("「開單精準度」目標幣種最大交易量：%s(要乘槓桿)，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $sort['maxMoveOrderLimit'], $sort['quantityPrecision'], $sort['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
                 $Target->remark = json_encode($remark);
                 if ($debug) {
                     $this->message('DEBUG模式：只跑過程不做訂單處理', 'question');

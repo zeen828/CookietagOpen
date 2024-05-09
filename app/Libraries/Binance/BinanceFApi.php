@@ -67,6 +67,16 @@ class BinanceFApi extends BinanceApi
         // $this->Quantity = sprintf($quantityKey , $this->Quantity);// 浮點數正規劃，避免資料庫塞不下
     }
 
+    // 浮動價值換算
+    function mapExponential($value, $minInput, $maxInput, $minOutput, $maxOutput)
+    {
+        // 计算输入值在输入范围内的百分比
+        $percentage = ($value - $minInput) / ($maxInput - $minInput);
+        // 计算指数映射
+        $mappedValue = $minOutput + ($maxOutput - $minOutput) * log(1 + $percentage * (exp(1) - 1));
+        return intval($mappedValue);
+    }
+
     /**
      * 取得USDT合約交易對(貨幣)資訊
      */
