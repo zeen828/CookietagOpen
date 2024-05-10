@@ -342,6 +342,42 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
+     * 查詢交易對掛單量
+     */
+    public function queryUsdtSymbolTrades($symbol)
+    {
+        // https://fapi.binance.com/fapi/v1/trades?symbol=PHBUSDT&limit=100
+
+        $method = 'GET';
+        $uri = '/fapi/v1/trades';
+        $params = [
+            'symbol' => $symbol,
+            'limit' => 10,
+        ];
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        $totalAmount = 0;
+        $totalCount = 0;
+        $averageAmount = 0;
+        if ( count($data) >= 1 ) {
+            $totalCount = count($data);
+            foreach ($data as $k=>$trade ) {
+                $totalAmount += $trade['quoteQty'];
+            }
+            $averageAmount = $totalAmount / $totalCount;
+        }
+
+        return [
+            'symbol' => $symbol,
+            'average_amount' => $averageAmount,
+        ];
+    }
+
+    /**
      * 合併 USDT合約交易對 & 24H資料取CDR
      */
     public function mergeUsdtSymbols24HourInfo()

@@ -354,7 +354,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             // 判斷多空方向
             if ( $refer_hour['cdr'] >= $formula['cdr_where'] ) {
                 // 做多
-                $this->message('[BTC-CDR:' . $refer_hour['cdr'] . ']做多取排前' . $formula['items']);
+                // sprintf("[判斷]", )
+                $this->message('[BTC-CDR:' . $refer_hour['cdr'] . '>=]做多取排前' . $formula['items']);
                 $side = 'BUY';
                 // $sort_symbols = array_slice($symbols, 0, 3);// 取前三個元素
                 $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
@@ -420,14 +421,16 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
                 // 查詢交易對掛單資料算平均
                 // $sort['symbol'] = 'BTCUSDT';
-                $symbol_depth = $JS->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
+                // $symbol_depth = $JS->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
+                $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
+                // print_r($symbol_Trades);
                 // 浮動價值
-                // $symbol_depth['average_amount'] = 500;// 測試數值用
-                $newValue = $JS->mapExponential($symbol_depth['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max);
+                // $symbol_Trades['average_amount'] = 500;// 測試數值用
+                $newValue = $JS->mapExponential($symbol_Trades['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max);
                 $JS->setValue($newValue);
                 $Target->value = $newValue;
                 // 浮動價值備註
-                $remark['msg'][] = ['message' => sprintf("「浮動價值」掛單平均：%s，最小平均：%s，最大平均：%s，最小價錢：%s，最大價錢：%s，浮動價值：%s", $symbol_depth['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max, $newValue)];
+                $remark['msg'][] = ['message' => sprintf("「浮動價值」掛單平均：%s，最小平均：%s，最大平均：%s，最小價錢：%s，最大價錢：%s，浮動價值：%s", $symbol_Trades['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max, $newValue)];
                 $Target->remark = json_encode($remark);
 
                 // 購買合約設定
