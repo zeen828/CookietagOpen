@@ -133,23 +133,24 @@ class CryptoBinanceTest extends Command
 
         // 查合約訂單
         // $symbol = 'GLMUSDT';
+        $symbol = 'IDEXUSDT';
         // $orderId = '288683741';
-        // $justinStrategy->setSymbol($symbol);
+        $justinStrategy->setSymbol($symbol);
         // $order = $justinStrategy->queryUsdtOrder($symbol, $orderId);
         // print_r($order);
 
         // 保證金模式
-        // $marginType = 'ISOLATED';// ISOLATED:逐倉
+        $marginType = 'ISOLATED';// ISOLATED:逐倉
         // $marginType = 'CROSSED';// CROSSED:全倉
-        // $justinStrategy->setMarginType($marginType);
-        // $m = $justinStrategy->sendMarginType();
-        // print_r($m);
+        $justinStrategy->setMarginType($marginType);
+        $m = $justinStrategy->sendMarginType();
+        print_r($m);
 
         // 槓桿
-        // $leverage = 10;
-        // $justinStrategy->sendLeverage($leverage);
-        // $l = $justinStrategy->sendLeverage();
-        // print_r($l);
+        $leverage = 10;
+        $justinStrategy->sendLeverage($leverage);
+        $l = $justinStrategy->sendLeverage();
+        print_r($l);
 
         // 取的所有CDR
         // $a = $justinStrategy->getSpot24HourAll();
