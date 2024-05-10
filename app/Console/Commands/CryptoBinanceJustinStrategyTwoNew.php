@@ -319,6 +319,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             // 公式變數區
             // Array
             // (
+            //     $formula['cdr_where'] => 1
             //     $formula['items'] => 3
             //     $formula['max_x'] => 5
             //     $formula['min_x'] => 1
@@ -326,6 +327,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             //     $formula['reverse'] => 1.1
             // )
             // 公式前防呆預設值
+            (isset($formula['cdr_where']))? $formula['cdr_where'] = 1 : null;
             (isset($formula['items']))? $formula['items'] = 3 : null;
             (isset($formula['max_x']))? $formula['max_x'] = 5 : null;
             (isset($formula['min_x']))? $formula['min_x'] = 1 : null;
@@ -350,8 +352,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
 
             // 判斷多空方向
-            $btc_where = 1;
-            if ( $refer_hour['cdr'] >= $btc_where ) {
+            if ( $refer_hour['cdr'] >= $formula['cdr_where'] ) {
                 // 做多
                 $this->message('[BTC-CDR:' . $refer_hour['cdr'] . ']做多取排前' . $formula['items']);
                 $side = 'BUY';
