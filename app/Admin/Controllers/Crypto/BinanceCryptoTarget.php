@@ -64,8 +64,9 @@ class BinanceCryptoTarget extends AdminController
 
             $html = '';
             $html .= '參考' . $arr['refer'] . '<br/>';
-            $html .= '補倉：「保證金模式：' . $arr['remedy']['margintype'] . ' , 槓桿倍數：' . $arr['remedy']['leverage'] . 'X」<br/>';
-            $html .= '最小掛單：' . $arr['depth']['min'] . ' , 最大掛單：' . $arr['depth']['max'] . '<br/>';
+            $html .= '「公式變數」：獲取的排名筆數：' . $arr['formula']['items'] . ' , X最小值：' . $arr['formula']['min_x'] . ' , X最大值：' . $arr['formula']['max_x'] . ' , 獲利1.1這個值：' . $arr['formula']['prime'] . ' , 逆轉1.1這個值：' . $arr['formula']['reverse'] . 'X<br/>';
+            $html .= '「補倉」：保證金模式：' . $arr['remedy']['margintype'] . ' , 槓桿倍數：' . $arr['remedy']['leverage'] . 'X<br/>';
+            $html .= '「掛單浮動獲利」：最小掛單：' . $arr['depth']['min'] . ' , 最大掛單：' . $arr['depth']['max'] . '<br/>';
             $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['a']['min'], $arr['refer'], $arr['list']['a']['max'], $arr['list']['a']['x'], $arr['list']['a']['y'], $arr['list']['a']['z'], $arr['list']['a']['profit'], $arr['list']['a']['stop']);
             $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['b']['min'], $arr['refer'], $arr['list']['b']['max'], $arr['list']['b']['x'], $arr['list']['b']['y'], $arr['list']['b']['z'], $arr['list']['b']['profit'], $arr['list']['b']['stop']);
             $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['c']['min'], $arr['refer'], $arr['list']['c']['max'], $arr['list']['c']['x'], $arr['list']['c']['y'], $arr['list']['c']['z'], $arr['list']['c']['profit'], $arr['list']['c']['stop']);
@@ -179,8 +180,18 @@ class BinanceCryptoTarget extends AdminController
 
         // $a = [
         //     'refer' => 'BTCUSDT',
-        //     'remedy' => [ 'margintype' => 'ISOLATED', 'leverage' => 20 ],
-        //     'depth' => [ 'min' => 1000, 'max' => 25000 ],
+        //     'formula' => [
+        //         'items' => 3,
+        //         'min_x' => 1,
+        //         'max_x' => 5,
+        //         'prime' => 1.1,
+        //         'reverse' => 1.1,
+        //     ],
+        //     'remedy' => [
+        //         'margintype' => 'ISOLATED',
+        //         'leverage' => 20,
+        //     ],
+        //     'depth' => ['min' => 1000, 'max' => 25000],
         //     'list' => [
         //         'a' => [
         //             'max' => 10, 'min' => 900,
@@ -207,11 +218,22 @@ class BinanceCryptoTarget extends AdminController
 
             $form->text('refer')->rules('required')->default('BTCUSDT')->help('[策略一]、[策略二]參考幣種CDR');
 
+            // 公式變數
+            $form->embeds('formula', function ($form) {
+                $form->text('items')->default(3)->help('[公式變數]獲取的排名筆數');
+                $form->text('min_x')->default(1)->help('[公式變數]浮動獲利：X * 1.1^X，公式X最小值');
+                $form->text('max_x')->default(5)->help('[公式變數]浮動獲利：X * 1.1^X，公式X最大值');
+                $form->text('prime')->default(1.1)->help('[公式變數]浮動獲利：X * 1.1^X，公式1.1這個值');
+                $form->text('reverse')->default(1.1)->help('[公式變數]逆轉條件：1.1^X*28，公式1.1這個值');
+            });
+
+            // 補倉
             $form->embeds('remedy', function ($form) {
                 $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉'])->help('[策略二]補倉-保證金模式');
                 $form->number('leverage', __('field.crypto_target.leverage'))->default(20)->help('[策略二]補倉-槓桿倍數策略20X');
             });
 
+            // 掛單浮動獲利
             $form->embeds('depth', function ($form) {
                 $form->text('min')->rules('required')->default(1000)->help('[策略二]掛單最小');
                 $form->text('max')->rules('required')->default(25000)->help('[策略二]掛單最大');

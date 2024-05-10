@@ -47,6 +47,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
         $redis['run'] = ['key' => $app . '_run_9month_two', 'time' => 9,];
         $def = [];// 預設值
         $opt = [];// 設定
+        $formula = [];// 公式用變數
         $remark = [];// 寫資料庫備註json用
 
         # 在策略時段
@@ -79,6 +80,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             $cron_data = $records->first();
             $opt['strategy'] = $cron_data->strategy;// 轉換策略
             // print_r($opt);
+            $formula = $opt['strategy']['formula'];// 獨立出公式用變數
+            // print_r($formula);
 
             // lib
             $JS = new JustinUSDTStrategy();// Lib創建
@@ -313,17 +316,35 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             // BTC查詢api的CRD
             $refer_hour = $JS->querySpotSymbol24Hour($opt['strategy']['refer']);
 
+            // 公式變數區
+            // Array
+            // (
+            //     $formula['items'] => 3
+            //     $formula['max_x'] => 5
+            //     $formula['min_x'] => 1
+            //     $formula['prime'] => 1.1
+            //     $formula['reverse'] => 1.1
+            // )
+            // 公式前防呆預設值
+            (isset($formula['items']))? $formula['items'] = 3 : null;
+            (isset($formula['max_x']))? $formula['max_x'] = 5 : null;
+            (isset($formula['min_x']))? $formula['min_x'] = 1 : null;
+            (isset($formula['prime']))? $formula['prime'] = 1.1 : null;
+            (isset($formula['reverse']))? $formula['reverse'] = 1.1 : null;
+
             // 公式需要Ｘ值
-            $refer_x = abs($refer_hour['cdr']);// abs()絕對值
-            if ( $refer_x <= 1 ) {
-                $refer_x = 1;
-            } else if ( $refer_x >= 5 ) {
-                $refer_x = 5;
+            $refer_x = abs($refer_hour['cdr']);// abs()絕對值，算出來最小1最大5
+            if ( $refer_x <= $formula['min_x'] ) {
+                $refer_x = $formula['min_x'];
+            } else if ( $refer_x >= $formula['max_x'] ) {
+                $refer_x = $formula['max_x'];
             }
             // 浮動獲利%
-            $refer_profit = intval($refer_x * pow(1.1, $refer_x) * 10);// intval()取整數
+            // $refer_profit = intval($refer_x * pow(1.1, $refer_x) * 10);// intval()取整數
+            $refer_profit = intval($refer_x * pow($formula['prime'], $refer_x) * 10);// intval()取整數
             // 逆轉比對條件，放這邊是因為不需要重複計算
-            $reverse_where = intval(pow(1.1, $refer_x) * 28);
+            // $reverse_where = intval(pow(1.1, $refer_x) * 28);
+            $reverse_where = intval(pow($formula['reverse'], $refer_x) * 28);
 
             // 幣種資訊 & 24hour資訊
             $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
@@ -332,12 +353,16 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             $btc_where = 1;
             if ( $refer_hour['cdr'] >= $btc_where ) {
                 // 做多
+                $this->message('[BTC-CDR:' . $refer_hour['cdr'] . ']做多取排前' . $formula['items']);
                 $side = 'BUY';
-                $sort_symbols = array_slice($symbols, 0, 3);// 取前三個元素
+                // $sort_symbols = array_slice($symbols, 0, 3);// 取前三個元素
+                $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
             } else {
                 // 做空
+                $this->message('[BTC-CDR:' . $refer_hour['cdr'] . ']做空取排後' . $formula['items']);
                 $side = 'SELL';
-                $sort_symbols = array_slice($symbols, -3);// 取後三個元素
+                // $sort_symbols = array_slice($symbols, -3);// 取後三個元素
+                $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
             }
 
             // 目標回圈
