@@ -55,7 +55,7 @@ class CryptoBinanceTest extends Command
         $X_input = 50000;
         $X_input = 350000;
         $X_input = 4000000;
-        $X_input = 253213.01533;
+        $X_input = 115778.08469;
         $Y_output = $justinStrategy->mapNewExponential($X_input, 50000, 4000000);
         // $Y_output = $justinStrategy->polynomial_func($X_input);
         
@@ -73,6 +73,9 @@ class CryptoBinanceTest extends Command
         // $sort['symbol'] = 'PHBUSDT';
         // $symbol_Trades = $justinStrategy->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
         // print_r($symbol_Trades);
+        $sort['symbol'] = 'TRUUSDT';
+        $symbol_Trades = $justinStrategy->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
+        print_r($symbol_Trades);
 
 
         // $sort['symbol'] = 'BTCUSDT';
@@ -143,14 +146,14 @@ class CryptoBinanceTest extends Command
         $marginType = 'ISOLATED';// ISOLATED:逐倉
         // $marginType = 'CROSSED';// CROSSED:全倉
         $justinStrategy->setMarginType($marginType);
-        $m = $justinStrategy->sendMarginType();
-        print_r($m);
+        // $m = $justinStrategy->sendMarginType();
+        // print_r($m);
 
         // 槓桿
         $leverage = 10;
         $justinStrategy->sendLeverage($leverage);
-        $l = $justinStrategy->sendLeverage();
-        print_r($l);
+        // $l = $justinStrategy->sendLeverage();
+        // print_r($l);
 
         // 取的所有CDR
         // $a = $justinStrategy->getSpot24HourAll();

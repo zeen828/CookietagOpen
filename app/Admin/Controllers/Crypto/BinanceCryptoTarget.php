@@ -193,7 +193,8 @@ class BinanceCryptoTarget extends AdminController
         //         'margintype' => 'ISOLATED',
         //         'leverage' => 20,
         //     ],
-        //     'depth' => ['min' => 1000, 'max' => 25000],
+        //     'depth' => ['min' => -1.8322640309809E-10, 'mid' => 0.00090662389457257,'max' => 205.12687127911],
+        //     'pass' => ['min' => 50000, 'max' => 4000000],
         //     'list' => [
         //         'a' => [
         //             'max' => 10, 'min' => 900,
