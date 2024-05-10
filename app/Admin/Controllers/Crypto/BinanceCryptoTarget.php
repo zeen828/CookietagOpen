@@ -42,8 +42,8 @@ class BinanceCryptoTarget extends AdminController
         $grid->column('value', __('field.crypto_target.value'))->display(function ($value) {
             // return '約 ' . $value / $this->leverage . ' U';
             $html = '';
-            $html .= '約 ' . $value . ' U<br/>';
             $html .= 'min約 ' . $this->value_min . ' U<br/>';
+            $html .= 'mid約 ' . $value . ' U<br/>';
             $html .= 'max約 ' . $this->value_max . ' U<br/>';
             return $html;
         });
@@ -66,7 +66,8 @@ class BinanceCryptoTarget extends AdminController
             $html .= '參考幣：' . $arr['refer'] . '<br/>';
             $html .= '「公式變數」：參考幣多空條件：' . $arr['formula']['cdr_where'] . ' , 獲取的排名筆數：' . $arr['formula']['items'] . ' , X最小值：' . $arr['formula']['min_x'] . ' , X最大值：' . $arr['formula']['max_x'] . ' , 獲利1.1這個值：' . $arr['formula']['prime'] . ' , 逆轉1.1這個值：' . $arr['formula']['reverse'] . 'X<br/>';
             $html .= '「補倉」：保證金模式：' . $arr['remedy']['margintype'] . ' , 槓桿倍數：' . $arr['remedy']['leverage'] . 'X<br/>';
-            $html .= '「掛單浮動獲利」：最小掛單：' . $arr['depth']['min'] . ' , 最大掛單：' . $arr['depth']['max'] . '<br/>';
+            $html .= '「掛單浮動獲利」：最小：' . $arr['depth']['min'] . ' , 中間：' . $arr['depth']['mid'] . ' , 最大：' . $arr['depth']['max'] . '<br/>';
+            $html .= '「避開不做」：最小：' . $arr['depth']['min'] . ' , 最大：' . $arr['depth']['max'] . '<br/>';
             $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['a']['min'], $arr['refer'], $arr['list']['a']['max'], $arr['list']['a']['x'], $arr['list']['a']['y'], $arr['list']['a']['z'], $arr['list']['a']['profit'], $arr['list']['a']['stop']);
             $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['b']['min'], $arr['refer'], $arr['list']['b']['max'], $arr['list']['b']['x'], $arr['list']['b']['y'], $arr['list']['b']['z'], $arr['list']['b']['profit'], $arr['list']['b']['stop']);
             $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['c']['min'], $arr['refer'], $arr['list']['c']['max'], $arr['list']['c']['x'], $arr['list']['c']['y'], $arr['list']['c']['z'], $arr['list']['c']['profit'], $arr['list']['c']['stop']);
@@ -237,8 +238,15 @@ class BinanceCryptoTarget extends AdminController
 
             // 掛單浮動獲利
             $form->embeds('depth', function ($form) {
-                $form->text('min')->rules('required')->default(1000)->help('[策略二]掛單最小');
-                $form->text('max')->rules('required')->default(25000)->help('[策略二]掛單最大');
+                $form->text('min')->rules('required')->default(50000)->help('[策略二]最小');
+                $form->text('mid')->rules('required')->default(350000)->help('[策略二]中間');
+                $form->text('max')->rules('required')->default(4000000)->help('[策略二]最大');
+            });
+
+            // 避開的幣種
+            $form->embeds('pass', function ($form) {
+                $form->text('min')->rules('required')->default(50000)->help('[策略二]避開的幣種最小');
+                $form->text('max')->rules('required')->default(4000000)->help('[策略二]避開的幣種最大');
             });
 
             $form->embeds('list', function ($form) {

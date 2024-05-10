@@ -78,6 +78,31 @@ class BinanceFApi extends BinanceApi
         return intval($mappedValue);
     }
 
+    // 第二版，浮動價值換算
+    function mapNewExponential($value, $minInput, $maxInput)
+    {
+        if ($value <= $minInput) {
+            $value = $minInput;
+        } else if ($value >= $maxInput) {
+            $value = $maxInput;
+        }
+        $mappedValue = $this->polynomial_func($value);
+        return intval($mappedValue);
+
+    }
+    function polynomial_func($X) {
+        // 拟合的二次多项式为: Y = -1.8322640309809E-10 * X^2 + 0.00090662389457257 * X + 205.12687127911
+        // 二次多项式的系数
+        $a = -1.8322640309809E-10;
+        $b = 0.00090662389457257;
+        $c = 205.12687127911;
+        
+        // 计算 Y 值
+        $Y = $a * pow($X, 2) + $b * $X + $c;
+        
+        return $Y;
+    }
+
     /**
      * 取得USDT合約交易對(貨幣)資訊
      */
@@ -217,6 +242,7 @@ class BinanceFApi extends BinanceApi
                     $spot_24hour[$symbol['symbol']] = [
                         'symbol' => $symbol['symbol'],
                         'cdr' => $symbol['priceChangePercent'],// priceChangePercent：24小时内的价格变动百分比。
+                        'quoteVolume' => $symbol['quoteVolume'],// quoteVolume：24小时成交额
                         'price' => $symbol['lastPrice'],// lastPrice：最新成交价格。
                         'day_high' => $symbol['highPrice'],// highPrice：24小时内的最高价格。
                         'day_low' => $symbol['lowPrice'],// lowPrice：24小时内的最低价格。
@@ -269,6 +295,7 @@ class BinanceFApi extends BinanceApi
         }
 
         $this->CDR = $data['priceChangePercent'];// priceChangePercent：24小时内的价格变动百分比。
+        // $this->quoteVolume = $data['quoteVolume'];// quoteVolume：24小时成交额
         $this->Price = $data['lastPrice'];// lastPrice：最新成交价格。
         $this->DayHigh = $data['highPrice'];// highPrice：24小时内的最高价格。
         $this->DayLow = $data['lowPrice'];// lowPrice：24小时内的最低价格。
@@ -276,6 +303,7 @@ class BinanceFApi extends BinanceApi
         return [
             'symbol' => $data['symbol'],
             'cdr' => $this->CDR,
+            'quoteVolume' => $data['quoteVolume'],
             'price' => $this->Price,
             'day_high' => $this->DayHigh,
             'day_low' => $this->DayLow,
@@ -352,28 +380,46 @@ class BinanceFApi extends BinanceApi
         $uri = '/fapi/v1/trades';
         $params = [
             'symbol' => $symbol,
-            'limit' => 10,
+            'limit' => 1000,
         ];
 
         $data = $this->SendGetRestFApi($method, $uri, $params);
         if ( isset($data['code']) ) {
             return $data;
         }
+        // print_r($data);
 
+        $amount = 0;
         $totalAmount = 0;
+        $totalQty = 0;
+        $totalAmountQty = 0;
         $totalCount = 0;
         $averageAmount = 0;
+        $averageQty = 0;
+        $averageAmountQty = 0;
         if ( count($data) >= 1 ) {
             $totalCount = count($data);
+            // $amount = $data['0']['price'];//
             foreach ($data as $k=>$trade ) {
-                $totalAmount += $trade['quoteQty'];
+                // $totalAmount += $trade['price'];
+                // $totalQty += $trade['qty'];
+                $totalAmountQty += $trade['quoteQty'];
             }
-            $averageAmount = $totalAmount / $totalCount;
+            // $averageAmount = $totalAmount / $totalCount;
+            // $averageQty = $totalQty / $totalCount;
+            // $averageAmountQty = $totalQty / $totalCount;
         }
 
         return [
             'symbol' => $symbol,
-            'average_amount' => $averageAmount,
+            'totalCount' => $totalCount,
+            // 'average_amount' => $averageAmount,
+            // 'totalAmount' => $totalAmount,
+            // 'totalQty' => $totalQty,
+            'totalAmountQty' => $totalAmountQty,
+            // 'averageAmount' => $averageAmount,
+            // 'averageQty' => $averageQty,
+            // 'averageAmountQty' => $averageAmountQty,
         ];
     }
 

@@ -424,13 +424,14 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 // $symbol_depth = $JS->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
                 $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
                 // print_r($symbol_Trades);
+                // exit();
                 // 浮動價值
                 // $symbol_Trades['average_amount'] = 500;// 測試數值用
-                $newValue = $JS->mapExponential($symbol_Trades['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max);
+                $newValue = $JS->mapNewExponential($symbol_Trades['totalAmountQty'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max']);
                 $JS->setValue($newValue);
                 $Target->value = $newValue;
                 // 浮動價值備註
-                $remark['msg'][] = ['message' => sprintf("「浮動價值」掛單平均：%s，最小平均：%s，最大平均：%s，最小價錢：%s，最大價錢：%s，浮動價值：%s", $symbol_Trades['average_amount'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $cron_data->value_min, $cron_data->value_max, $newValue)];
+                $remark['msg'][] = ['message' => sprintf("「浮動價值」24H成交額：%s，最小平均：%s，最大平均：%s，浮動價值：%s", $symbol_Trades['totalAmountQty'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $newValue)];
                 $Target->remark = json_encode($remark);
 
                 // 購買合約設定
