@@ -40,17 +40,86 @@ class CryptoBinanceJustinUpdateStatus extends Command
         Log::info($this->description);
         $this->message($this->description . '：開始', 'alert');
 
-        // 已有購買查詢
-        $logExecuted = CryptoTargetLog::where('contract', '=', true)->where(function ($query) {
+        // 變數整理
+        $app = env('APP_NAME');
+        $redis = [];// 緩存用
+        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止盈第二次後12小時後才能開單
+
+        // 開立合約訂單記錄NEW需要更新
+        $targetLogs = CryptoTargetLog::where('contract', '=', true)->where(function ($query) {
             $query->where('order_status', '=', 'NEW')->orWhere('profit_status', '=', 'NEW')->orWhere('stop_status', '=', 'NEW');
-        })->exists();//->toSql();
-        if ( $logExecuted ) {
+        })->get();//->toSql();
+
+        if ( $targetLogs->isNotEmpty() ) {
             $this->message('查詢有無需更新資料：有');
+
+            // lib
+            $JS = new JustinUSDTStrategy();// Lib創建
+
+            foreach ( $targetLogs as $key=>$target ) {
+                // print_r($target);
+                $data = [];
+
+                $data['Order'] = $JS->queryUsdtOrder($target->crypto, $target->order_id);
+                $target->order_response = $data['Order'];
+                $target->order_status = $data['Order']['status'];
+                $data['Profit'] = $JS->queryUsdtOrder($target->crypto, $target->profit_id);
+                $target->profit_response = $data['Profit'];
+                $target->profit_status = $data['Profit']['status'];
+                $data['Stop'] = $JS->queryUsdtOrder($target->crypto, $target->stop_id);
+                $target->stop_response = $data['Stop'];
+                $target->stop_status = $data['Stop']['status'];
+
+                // print_r($data);
+
+                if ($data['Profit']['status'] != 'NEW' || $data['Stop']['status'] != 'NEW') {
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈：殘缺');
+
+                    if ($data['Profit']['status'] == 'FILLED') {
+                        $this->message('止盈單：撤單：止損');
+
+                        $data['DelStop'] = $JS->deleteUsdtOrder($target->crypto, $target->stop_id);
+                        $target->stop_response = $data['DelStop'];
+                        $target->stop_status = 'OVER';
+                    }
+
+                    if ($data['Stop']['status'] == 'FILLED') {
+                        $this->message('止損單：撤單：止盈');
+
+                        $data['DelProfit'] = $JS->deleteUsdtOrder($target->crypto, $target->profit_id);
+                        $target->profit_response = $data['DelProfit'];
+                        $target->profit_status = 'OVER';
+                        if ( $target->way == 2 ) {
+                            $this->message('限定策略二，止盈單計數第二次止盈後12小時才能再開單');
+
+                            $redisKey = sprintf($redis['stop_count']['key'], $target->crypto);
+                            // $this->message('KEY：' . $redisKey);
+                            // Cache::pull($redisKey);// 清除
+                            if ( Cache::has($redisKey) ) {
+                                $this->message('緩存：有');
+
+                                $count = Cache::get($redisKey);
+                                // var_dump($count);
+                                $count++;
+                                Cache::put($redisKey, $count, 60 * $redis['stop_count']['time']);
+                            } else {
+                                $this->message('緩存：無');
+
+                                $count = 1;
+                                Cache::put($redisKey, $count, 60 * $redis['stop_count']['time']);
+                            }
+                        }
+                    }
+                } else {
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈：都在');
+                }
+                $target->save();
+                unset($data);
+                // exit();
+            }
         } else {
             $this->message('查詢有無需更新資料：無', 'warn');
         }
-
-        $this->message('# 0.結束' . time(), 'question');
 
         $this->message('', 'newLine');
         $this->message($this->description . '：結束', 'alert');

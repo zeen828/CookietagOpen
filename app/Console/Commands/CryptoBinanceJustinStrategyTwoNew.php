@@ -45,6 +45,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
         $app = env('APP_NAME');
         $redis = [];// 緩存用
         $redis['run'] = ['key' => $app . '_run_9month_two', 'time' => 9,];
+        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止盈第二次後12小時後才能開單
         $def = [];// 預設值
         $opt = [];// 設定
         $formula = [];// 公式用變數
@@ -503,6 +504,21 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         'remark' => json_encode($remark),
                     ];
                     $Target = CryptoTargetLog::create($data);
+
+                    // 限定策略二，止盈單計數第二次止盈後12小時才能再開單
+                    $redisKey = sprintf($redis['stop_count']['key'], $target->crypto);
+                    // $this->message('KEY：' . $redisKey);
+                    // Cache::pull($redisKey);// 清除
+                    if ( Cache::has($redisKey) ) {
+                        $count = Cache::get($redisKey);
+                        if ( $count >= 2 ) {
+                            $this->message('止盈二次未超過12小時：不開單');
+                            $remark['msg'][] = ['message' => '止盈二次未超過12小時：不開單'];
+                            $Target->remark = json_encode($remark);
+                            $Target->save();
+                            continue;    
+                        }
+                    }
 
                     // 確認交易對：未持單
                     $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');

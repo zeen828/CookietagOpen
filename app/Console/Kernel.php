@@ -14,20 +14,21 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
 
-        $schedule->command('telegram:cron')->everyMinute();
+        // $schedule->command('telegram:cron')->everyMinute();// zoo社群
 
-        // $schedule->command('crypto:sol-1h-cron')->hourlyAt(1);
+        // $schedule->command('crypto:sol-1h-cron')->hourlyAt(1);// SOL十字星
 
-        // $schedule->command('crypto:btc-1h-cron')->hourlyAt(2);
+        // $schedule->command('crypto:btc-1h-cron')->hourlyAt(2);// BTC十字星
 
-        // $schedule->command('crypto:eth-1h-cron')->hourlyAt(3);
+        // $schedule->command('crypto:eth-1h-cron')->hourlyAt(3);// ETH十字星
 
         // 每五分鐘執行加密貨幣策略一
         // $schedule->command('crypto-binance:justin-route')->everyFiveMinutes();
         // 每五分鐘執行加密貨幣策略二
         $schedule->command('crypto-binance:justin-strategy-two-new')->everyFiveMinutes();
-        // 每分鐘執行加密貨幣策略
-        $schedule->command('crypto-binance:justin-check')->everyMinute();
+        // 每分鐘執行加密貨幣更新開單訂單狀態
+        // $schedule->command('crypto-binance:justin-check')->everyMinute();// 舊版
+        $schedule->command('crypto-binance:justin-update-status')->everyMinute();// 新版
     }
 
     /**
