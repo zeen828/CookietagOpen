@@ -387,6 +387,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             // $refer_hour['price'] = 100;
             if ( (($refer_hour['day_high'] + $refer_hour['day_low']) / 2) < $refer_hour['price'] && $refer_hour['cdr'] > 0 ) {
                 // echo '1:不動作';
+                $this->message('最大＆最小值相加/2 < 現在BTC價值，且最大值在後：不動作');
                 $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s)＋最小值(%s)／２小於目前價格(%s)，ＣＤＲ(%s)正向對大值在後：不動作", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['price'], $refer_hour['cdr'])];
                 $data = [
                     'target_id' => $cron_data->id,
@@ -406,6 +407,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
             if ( (($refer_hour['day_high'] + $refer_hour['day_low']) / 2) < $refer_hour['price'] && $refer_hour['cdr'] < 0 ) {
                 // echo '2:做空後3';
+                $this->message('最大＆最小值相加/2 < 現在BTC價值，且最大值在前：做空後三');
                 $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s)＋最小值(%s)／２小於目前價格(%s)，ＣＤＲ(%s)負向對大值在前：做空後三", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['price'], $refer_hour['cdr'])];
                 $side = 'SELL';
                 $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
@@ -414,6 +416,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
             if ( (($refer_hour['day_high'] + $refer_hour['day_low']) / 2) > $refer_hour['price'] && $refer_hour['cdr'] > 0 ) {
                 // echo '3:做多前3';
+                $this->message('最大＆最小值相加/2 > 現在BTC價值，且最大值在後：做多前三');
                 $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s)＋最小值(%s)／２大於目前價格(%s)，ＣＤＲ(%s)正向對大值在後：做多前三", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['price'], $refer_hour['cdr'])];
                 $side = 'BUY';
                 $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
@@ -422,6 +425,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
             if ( (($refer_hour['day_high'] + $refer_hour['day_low']) / 2) > $refer_hour['price'] && $refer_hour['cdr'] < 0 ) {
                 // echo '4:不動作';
+                $this->message('最大＆最小值相加/2 > 現在BTC價值，且最大值在前：不動作');
                 $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s)＋最小值(%s)／２大於目前價格(%s)，ＣＤＲ(%s)正向對大值在前：不動作", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['price'], $refer_hour['cdr'])];
                 $data = [
                     'target_id' => $cron_data->id,
@@ -522,15 +526,32 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     }
 
                     // 確認交易對：未持單
-                    $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                    // $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                    // 改策略，有需要補單的狀態不進策略二需調整這段
+                    $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->orderBy('id', 'desc');
                     $logExecuted = $modelLog->exists();//->toSql();
                     // $logExecuted = true;
                     if ( $logExecuted ) {
                         $this->message('[' . $sort['symbol'] . ']查訂單資料：有');
-                        $remark['msg'][] = ['message' => '紀錄上該交易對查到有合約：不開單'];
-                        $Target->remark = json_encode($remark);
-                        $Target->save();
-                        continue;
+
+                        $targetStatus = $modelLog->first();
+                        // print_r($targetStatus);
+                        if ( $targetStatus->profit_status == 'NEW' || $targetStatus->stop_status == 'NEW') {
+                            // 線上有單
+                            $remark['msg'][] = ['message' => '紀錄上該交易對查到有合約：不開單'];
+                            $Target->remark = json_encode($remark);
+                            $Target->save();
+                            continue;    
+                        }
+
+                        if ( $targetStatus->profit_status == 'OVER' || $targetStatus->stop_status == 'FILLED') {
+                            // 止損單
+                            $remark['msg'][] = ['message' => '止損單等待補單：不開單'];
+                            $Target->remark = json_encode($remark);
+                            $Target->save();
+                            continue;    
+                        }
+                        unset($targetStatus);
                     } else {
                         $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
                         $remark['msg'][] = ['message' => '紀錄上該交易對查無合約：能開單'];
