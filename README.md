@@ -13,6 +13,19 @@ openai-php/laravel
 ```bash
 # mac上使用建議env設定Nginx網站8801、44301
 
+#停止所有運行中的容器
+docker stop $(docker ps -aq)
+# 刪除所有容器
+docker rm $(docker ps -aq)
+# 刪除所有 Docker 映像文件
+docker rmi $(docker images -q)
+
+# 安裝
+git clone https://github.com/Laradock/laradock.git Laradock
+
+vi .env
+MYSQL_VERSION=8.3
+
 # 啟動服務器
 docker-compose up -d nginx mysql redis workspace phpmyadmin
 # 進入工作區，並到達bash命令互動介面

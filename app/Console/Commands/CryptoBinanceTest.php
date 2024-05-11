@@ -168,6 +168,11 @@ class CryptoBinanceTest extends Command
 
         // 算老闆公式換算出來3參數
         // 给定的数据点
+        $dataPoints = [
+            [50000, 20],
+            [350000, 20],
+            [4000000, 20]
+        ];
         // $dataPoints = [
         //     [50000, 250],
         //     [350000, 500],
@@ -188,13 +193,14 @@ class CryptoBinanceTest extends Command
         $opt['strategy'] = $cron_data->strategy;// 轉換策略
         $trade = $opt['strategy']['trade'];
         // print_r($trade);
-        // $X_input = 50000;
-        $X_input = 60000;
+        $X_input = 50000;
+        // $X_input = 60000;
         // $X_input = 350000;
         // $X_input = 4000000;
         // $X_input = 40000000.08469;
+        $Y_output = $justinStrategy->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_20');
         // $Y_output = $justinStrategy->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '250_900');
-        $Y_output = $justinStrategy->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '300_1600');
+        // $Y_output = $justinStrategy->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '300_1600');
         echo "當 X = $X_input 時，對應的 Y = $Y_output";
 
         $this->message($this->description . '：結束');

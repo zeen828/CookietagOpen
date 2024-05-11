@@ -95,6 +95,12 @@ class BinanceFApi extends BinanceApi
     function polynomial_func($X, $dynamically = '250_900') {
         // 二次多项式的系数
         $formula = [
+            // 20~20
+            '20_20' => [
+                'a' => 1.4217166778255E-25,
+                'b' => 05.4210108624275E-20,
+                'c' => 20,
+            ],
             // 250~900
             '250_900' => [
                 'a' => -1.8322640309809E-10,
