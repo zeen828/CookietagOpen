@@ -318,38 +318,27 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
         # 2.策略開單
             $this->message('# 2.策略開單' . time(), 'question');
             $remark_main = [];
+
             // BTC查詢api的CRD
             $refer_hour = $JS->querySpotSymbol24Hour($opt['strategy']['refer']);
 
-            // 公式變數區
-            // Array
-            // (
-            //     $formula['k_where'] => 2
-            //     $formula['cdr_where'] => 1
-            //     $formula['items'] => 3
-            //     $formula['min_x'] => 1
-            //     $formula['max_x'] => 5
-            //     $formula['prime_buy'] => 1.05
-            //     $formula['prime_sell'] => 1.1
-            //     $formula['reverse'] => 1.1
-            // )
-            // 忽略
-            // Array
-            // (
-            //     $trade['pass_min'] => 100
-            //     $trade['pass_max'] => 999999999999
-            //     $trade['min'] => 50000
-            //     $trade['max'] => 4000000
-            //     $trade['dynamically'] => '250_900'
-            // )
+            // 幣種資訊 & 24hour資訊
+            $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
+
             // 公式前防呆預設值
-            (!isset($formula['k_where']))? $formula['k_where'] = 2 : null;
-            (!isset($formula['cdr_where']))? $formula['cdr_where'] = 1 : null;
+            (!isset($formula['one_sub']))? $formula['one_sub'] = 60000 : null;
+            (!isset($formula['one_div']))? $formula['one_div'] = 60000 : null;
+            (!isset($formula['a_min']))? $formula['a_min'] = 1 : null;
+            (!isset($formula['a_max']))? $formula['a_max'] = 30 : null;
+            (!isset($formula['two_refer']))? $formula['two_refer'] = 1.02 : null;
+            (!isset($formula['three_refer']))? $formula['three_refer'] = 0.5 : null;
+            (!isset($formula['three_add_where']))? $formula['three_add_where'] = 60000 : null;
+            // (!isset($formula['three_sub_where']))? $formula['three_sub_where'] = 60000 : null;
             (!isset($formula['items']))? $formula['items'] = 3 : null;
-            (!isset($formula['min_x']))? $formula['min_x'] = 1 : null;
-            (!!isset($formula['max_x']))? $formula['max_x'] = 5 : null;
-            (!isset($formula['prime_buy']))? $formula['prime'] = 1.05 : null;
-            (!isset($formula['prime_sell']))? $formula['prime'] = 1.1 : null;
+            (!isset($formula['x_min']))? $formula['x_min'] = 1 : null;
+            (!!isset($formula['x_max']))? $formula['x_max'] = 5 : null;
+            (!isset($formula['prime_buy']))? $formula['prime_buy'] = 1.05 : null;
+            (!isset($formula['prime_sell']))? $formula['prime_sell'] = 1.1 : null;
             (!isset($formula['reverse']))? $formula['reverse'] = 1.1 : null;
             // 忽略
             (!isset($trade['pass_min']))? $trade['pass_min'] = 100 : null;
@@ -360,109 +349,97 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
             // 公式需要Ｘ值
             $refer_x = abs($refer_hour['cdr']);// abs()絕對值，算出來最小1最大5
-            if ( $refer_x <= $formula['min_x'] ) {
-                $refer_x = $formula['min_x'];
-            } else if ( $refer_x >= $formula['max_x'] ) {
-                $refer_x = $formula['max_x'];
-            }
+            ( $refer_x <= $formula['x_min'] )? $refer_x = $formula['x_min'] : null;
+            ( $refer_x >= $formula['x_max'] )? $refer_x = $formula['x_max'] : null;
 
             // 浮動獲利%
             $refer_buy_profit = intval($refer_x * pow($formula['prime_buy'], $refer_x) * 10);// intval()取整數
             $refer_sell_profit = intval($refer_x * pow($formula['prime_sell'], $refer_x) * 10);// intval()取整數
 
+            // 2024-05-11 Line 調整新策略第二版本
+            // 開倉公式
+            // $refer_hour['cdr'] = -5;
+            // $refer_hour['price'] = 100000;
+            // (參考幣(BTC)目前價 - 60000) / 60000 = A : 取絕對值,介於1-30
+            $openA = abs( ( $refer_hour['price'] - $formula['one_sub'] ) / $formula['one_div'] );
+            ( $openA <= $formula['a_min'] )? $openA = $formula['a_min'] : null;
+            ( $openA >= $formula['a_max'] )? $openA = $formula['a_max'] : null;
+
+            // A * ([1.02]^A) = B
+            $openB = $openA * ( pow( $formula['two_refer'], $openA ) );
+
+            if ( $formula['one_sub'] < $formula['three_add_where'] ) {
+                // (24h最大值 + 24h最小值) * 0.5 * (1 + (B / 100)) = C : 低於[60000] : 1 + (B / 100)
+                $openC = ( $refer_hour['day_high'] + $refer_hour['day_low'] ) * $formula['three_refer'] * ( 1 + ( $openB / 100 ));
+            } else {
+                // (24h最大值 + 24h最小值) * 0.5 * (1 - (B / 100)) = C : 高於[60000] : 1 - (B / 100)
+                $openC = ( $refer_hour['day_high'] + $refer_hour['day_low'] ) * $formula['three_refer'] * ( 1 - ( $openB / 100 ));
+            }
+            // echo 'A:', $openA, 'B:', $openB, 'C:', $openC;
+            
+            if ( $openC > $refer_hour['price'] ) {
+                if ( $refer_hour['cdr'] > 0) {
+                    // C > Btc, Btc CDR > 0 做多前三
+                    $this->message('1:C > Btc, Btc CDR > 0 做多前三');
+                    $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s),最小值(%s),C(%s) > 目前價格(%s):CDR(%s)正向：做多前三", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $openC, $refer_hour['price'], $refer_hour['cdr'])];
+                    $side = 'BUY';
+                    $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
+                    $refer_profit = $refer_buy_profit;
+
+                } else {
+                    // C > Btc, Btc CDR < 0 不動作
+                    $this->message('2:C > Btc, Btc CDR < 0 不動作');
+                    $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s),最小值(%s),C(%s) > 目前價格(%s):CDR(%s)負向：不動作", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $openC, $refer_hour['price'], $refer_hour['cdr'])];
+                    $data = [
+                        'target_id' => $cron_data->id,
+                        'crypto' => $refer_hour['symbol'],
+                        'way' => 2,
+                        'round' => 1,
+                        'leverage' => $cron_data->leverage,
+                        'value' => $cron_data->value,
+                        'cdr' => $refer_hour['cdr'],
+                        'price' => $refer_hour['price'],
+                        'day_high' => $refer_hour['day_high'],
+                        'day_low' => $refer_hour['day_low'],
+                        'remark' => json_encode($remark_main),
+                    ];
+                    $Target = CryptoTargetLog::create($data);
+    
+                }
+            } else {
+                if ( $refer_hour['cdr'] > 0) {
+                    // C < Btc, Btc CDR > 0 不動作
+                    $this->message('3:C < Btc, Btc CDR > 0 不動作');
+                    $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s),最小值(%s),C(%s) < 目前價格(%s):CDR(%s)正向：不動作", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $openC, $refer_hour['price'], $refer_hour['cdr'])];
+                    $data = [
+                        'target_id' => $cron_data->id,
+                        'crypto' => $refer_hour['symbol'],
+                        'way' => 2,
+                        'round' => 1,
+                        'leverage' => $cron_data->leverage,
+                        'value' => $cron_data->value,
+                        'cdr' => $refer_hour['cdr'],
+                        'price' => $refer_hour['price'],
+                        'day_high' => $refer_hour['day_high'],
+                        'day_low' => $refer_hour['day_low'],
+                        'remark' => json_encode($remark_main),
+                    ];
+                    $Target = CryptoTargetLog::create($data);
+    
+                } else {
+                    // C < Btc, Btc CDR < 0 做空後三
+                    $this->message('4:C < Btc, Btc CDR < 0 做空後三');
+
+                    $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s),最小值(%s),C(%s) < 目前價格(%s):CDR(%s)負向：做空後三", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $openC, $refer_hour['price'], $refer_hour['cdr'])];
+                    $side = 'SELL';
+                    $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
+                    $refer_profit = $refer_sell_profit;
+
+                }
+            }
+
             // 逆轉比對條件，放這邊是因為不需要重複計算
             $reverse_where = intval(pow($formula['reverse'], $refer_x) * 28);
-
-            // 幣種資訊 & 24hour資訊
-            $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
-
-            // 2024-05-11 Line 調整新策略
-            // 最大＆最小值相加/2 < 現在BTC價值，且最大值在後，不動作
-            // 最大＆最小值相加/2 < 現在BTC價值，且最大值在前，做空後三
-            // 最大＆最小值相加/2 > 現在BTC價值，且最大值在後，做多前三
-            // 最大＆最小值相加/2 > 現在BTC價值，且最大值在前，不動作
-            // $refer_hour['cdr'] = -5;
-            // $refer_hour['price'] = 500000;
-            // $refer_hour['cdr'] = 5;
-            // $refer_hour['price'] = 100;
-            if ( (($refer_hour['day_high'] + $refer_hour['day_low']) / 2) < $refer_hour['price'] && $refer_hour['cdr'] > 0 ) {
-                // echo '1:不動作';
-                $this->message('最大＆最小值相加/2 < 現在BTC價值，且最大值在後：不動作');
-                $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s)＋最小值(%s)／２小於目前價格(%s)，ＣＤＲ(%s)正向對大值在後：不動作", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['price'], $refer_hour['cdr'])];
-                $data = [
-                    'target_id' => $cron_data->id,
-                    'crypto' => $refer_hour['symbol'],
-                    'way' => 2,
-                    'round' => 1,
-                    'leverage' => $cron_data->leverage,
-                    'value' => $cron_data->value,
-                    'cdr' => $refer_hour['cdr'],
-                    'price' => $refer_hour['price'],
-                    'day_high' => $refer_hour['day_high'],
-                    'day_low' => $refer_hour['day_low'],
-                    'remark' => json_encode($remark_main),
-                ];
-                $Target = CryptoTargetLog::create($data);
-            }
-
-            if ( (($refer_hour['day_high'] + $refer_hour['day_low']) / 2) < $refer_hour['price'] && $refer_hour['cdr'] < 0 ) {
-                // echo '2:做空後3';
-                $this->message('最大＆最小值相加/2 < 現在BTC價值，且最大值在前：做空後三');
-                $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s)＋最小值(%s)／２小於目前價格(%s)，ＣＤＲ(%s)負向對大值在前：做空後三", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['price'], $refer_hour['cdr'])];
-                $side = 'SELL';
-                $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
-                $refer_profit = $refer_sell_profit;
-            }
-
-            if ( (($refer_hour['day_high'] + $refer_hour['day_low']) / 2) > $refer_hour['price'] && $refer_hour['cdr'] > 0 ) {
-                // echo '3:做多前3';
-                $this->message('最大＆最小值相加/2 > 現在BTC價值，且最大值在後：做多前三');
-                $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s)＋最小值(%s)／２大於目前價格(%s)，ＣＤＲ(%s)正向對大值在後：做多前三", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['price'], $refer_hour['cdr'])];
-                $side = 'BUY';
-                $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
-                $refer_profit = $refer_buy_profit;
-            }
-
-            if ( (($refer_hour['day_high'] + $refer_hour['day_low']) / 2) > $refer_hour['price'] && $refer_hour['cdr'] < 0 ) {
-                // echo '4:不動作';
-                $this->message('最大＆最小值相加/2 > 現在BTC價值，且最大值在前：不動作');
-                $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s)＋最小值(%s)／２大於目前價格(%s)，ＣＤＲ(%s)正向對大值在前：不動作", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['price'], $refer_hour['cdr'])];
-                $data = [
-                    'target_id' => $cron_data->id,
-                    'crypto' => $refer_hour['symbol'],
-                    'way' => 2,
-                    'round' => 1,
-                    'leverage' => $cron_data->leverage,
-                    'value' => $cron_data->value,
-                    'cdr' => $refer_hour['cdr'],
-                    'price' => $refer_hour['price'],
-                    'day_high' => $refer_hour['day_high'],
-                    'day_low' => $refer_hour['day_low'],
-                    'remark' => json_encode($remark_main),
-                ];
-                $Target = CryptoTargetLog::create($data);
-            }
-            // print_r($refer_hour);
-            // exit();
-
-
-            // 判斷多空方向
-            // if ( $refer_hour['cdr'] >= $formula['cdr_where'] ) {
-            //     // 做多
-            //     // sprintf("[判斷]", )
-            //     $this->message('[BTC-CDR:' . $refer_hour['cdr'] . '>=]做多取排前' . $formula['items']);
-            //     $side = 'BUY';
-            //     // $sort_symbols = array_slice($symbols, 0, 3);// 取前三個元素
-            //     $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
-            //     $refer_profit = $refer_buy_profit;
-            // } else {
-            //     // 做空
-            //     $this->message('[BTC-CDR:' . $refer_hour['cdr'] . ']做空取排後' . $formula['items']);
-            //     $side = 'SELL';
-            //     // $sort_symbols = array_slice($symbols, -3);// 取後三個元素
-            //     $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
-            //     $refer_profit = $refer_sell_profit;
-            // }
 
             // 目標回圈
             if ( isset($sort_symbols) && count($sort_symbols) >= 1 ) {

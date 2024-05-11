@@ -64,8 +64,8 @@ class BinanceCryptoTarget extends AdminController
 
             $html = '';
             $html .= '參考幣：' . $arr['refer'] . '<br/>';
-            $html .= '「公式變數-多空取樣」參考K線多空條件：' . $arr['formula']['k_where'] . '％ , 參考CDR取樣前三後三：' . $arr['formula']['cdr_where'] . '％ , 取樣筆數：' . $arr['formula']['items'] . '<br/>';
-            $html .= '「公式變數-」X最小值：' . $arr['formula']['min_x'] . ' , X最大值：' . $arr['formula']['max_x'] . ' , 多獲利1.05這個值：' . $arr['formula']['prime_buy'] . ' , 空獲利1.1這個值：' . $arr['formula']['prime_sell'] . ' , 逆轉1.1這個值：' . $arr['formula']['reverse'] . '<br/>';
+            // $html .= '「公式變數-多空取樣」參考K線多空條件：' . $arr['formula']['k_where'] . '％ , 參考CDR取樣前三後三：' . $arr['formula']['cdr_where'] . '％ , 取樣筆數：' . $arr['formula']['items'] . '<br/>';
+            // $html .= '「公式變數-」X最小值：' . $arr['formula']['min_x'] . ' , X最大值：' . $arr['formula']['max_x'] . ' , 多獲利1.05這個值：' . $arr['formula']['prime_buy'] . ' , 空獲利1.1這個值：' . $arr['formula']['prime_sell'] . ' , 逆轉1.1這個值：' . $arr['formula']['reverse'] . '<br/>';
             $html .= '「成交量-不做單」最小作單：' . $arr['trade']['pass_min'] . ' , 最大作單：' . $arr['trade']['pass_max'] . ' , 最小：' . $arr['trade']['min'] . ' , 最大：' . $arr['trade']['max'] . '<br/>';
             $html .= '「成交量-浮動價值」跑的區間：' . $arr['trade']['dynamically'] . '<br/>';
             $html .= '「補倉」保證金模式：' . $arr['remedy']['margintype'] . ' , 槓桿倍數：' . $arr['remedy']['leverage'] . 'X<br/>';
@@ -180,66 +180,26 @@ class BinanceCryptoTarget extends AdminController
         $form->number('value_max', __('field.crypto_target.value_max'))->default(10)->rules('max:9')->help('最大目標價錢');
         // $form->textarea('strategy', __('field.crypto_target.strategy'))->rows(10)->rules('json');
 
-        // $a = [
-        //     'refer' => 'BTCUSDT',// 參考
-        //     'formula' => [// 變數
-        //         'k_where' => 2,
-        //         'cdr_where' => 1,
-        //         'items' => 3,
-        //         'min_x' => 1,
-        //         'max_x' => 5,
-        //         'prime_buy' => 1.05,
-        //         'prime_sell' => 1.1,
-        //         'reverse' => 1.1,
-        //     ],
-        //     'trade' => [// 成交量判斷浮動價值
-        //         'pass_min' => 50000,
-        //         'pass_max' => 999999999999,
-        //         'min' => 50000,
-        //         'max' => 4000000,
-        //         'dynamically' => '250_900',
-        //     ],
-        //     'remedy' => [// 補單
-        //         'margintype' => 'ISOLATED',
-        //         'leverage' => 20,
-        //     ],
-        //     'list' => [
-        //         'a' => [
-        //             'max' => 10, 'min' => 900,
-        //             'x' => 50, 'y' => 60, 'z' =>20,
-        //             'profit' => 200, 'stop'=> 70,
-        //             'round' => [ '1' => 1, '2' => 3, '3' => 9 ],
-        //         ],
-        //         'b' => [
-        //             'max' => -10, 'min' => 10,
-        //             'x' => 30, 'y' => 40, 'z' =>20,
-        //             'profit' => 200, 'stop'=> 70,
-        //             'round' => [ '1' => 1, '2' => 2, '3' => 4 ],
-        //         ],
-        //         'c' => [
-        //             'max' => -900, 'min' => -10,
-        //             'x' => 15, 'y' => 20, 'z' =>20,
-        //             'profit' => 200, 'stop'=> 70,
-        //             'round' => [ '1' => 1, '2' => 1, '3' => 2 ],
-        //         ],
-        //     ],
-        // ];
-        // echo json_encode($a);
-
         $form->embeds('strategy', __('Strategy'), function ($form) {
 
             $form->text('refer')->rules('required')->default('BTCUSDT')->help('[策略一]、[策略二]參考幣種CDR');
 
             // 公式變數
             $form->embeds('formula', function ($form) {
-                $form->text('k_where')->default(2)->help('[公式變數]參考幣多空條件，三根小時Ｋ線差距％，大於2%作多、小於2%作空');
-                $form->text('cdr_where')->default(1)->help('[公式變數]參考幣取樣條件，CDR大於1%前三小於1%後三');
+                $form->text('one_sub')->default(60000)->help('[開單](參考幣(BTC)目前價 - [60000]) / 60000 = A : 取絕對值,介於1-30');
+                $form->text('one_div')->default(60000)->help('[開單](參考幣(BTC)目前價 - 60000) / [60000] = A : 取絕對值,介於1-30');
+                $form->text('a_min')->default(1)->help('[開單](參考幣(BTC)目前價 - 60000) / 60000 = A : 取絕對值,介於[1]-30 : 最小');
+                $form->text('a_max')->default(30)->help('[開單](參考幣(BTC)目前價 - 60000) / 60000 = A : 取絕對值,介於1-[30] : 最大');
+                $form->text('two_refer')->default(1.02)->help('[開單]A * ([1.02]^A) = B');
+                $form->text('three_refer')->default(0.5)->help('[開單](24h最大值 + 24h最小值) * [0.5] * (1 - (B / 100)) = C');
+                $form->text('three_add_where')->default(60000)->help('[開單](24h最大值 + 24h最小值) * 0.5 * (1 + (B / 100)) = C : 低於[60000] : 1 + (B / 100)');
+                $form->text('three_sub_where')->default(60000)->help('[開單](24h最大值 + 24h最小值) * 0.5 * (1 - (B / 100)) = C : 高於[60000] : 1 - (B / 100)');
                 $form->text('items')->default(3)->help('[公式變數]獲取的排名筆數');
-                $form->text('min_x')->default(1)->help('[公式變數]浮動獲利：X * 1.1^X，公式X最小值');
-                $form->text('max_x')->default(5)->help('[公式變數]浮動獲利：X * 1.1^X，公式X最大值');
+                $form->text('x_min')->default(1)->help('[公式變數]浮動獲利：X * 1.1^X，公式X最小值');
+                $form->text('x_max')->default(5)->help('[公式變數]浮動獲利：X * 1.1^X，公式X最大值');
                 $form->text('prime_buy')->default(1.05)->help('[公式變數]浮動獲利：X * 1.1^X，公式1.1這個值');
                 $form->text('prime_sell')->default(1.1)->help('[公式變數]浮動獲利：X * 1.1^X，公式1.1這個值');
-                $form->text('reverse')->default(1.1)->help('[公式變數]逆轉條件：1.1^X*28，公式1.1這個值');
+                $form->text('reverse')->default(1.1)->help('[公式變數]反轉條件：1.1^X*28，公式1.1這個值');
             });
 
             // 成交量判斷浮動價值
