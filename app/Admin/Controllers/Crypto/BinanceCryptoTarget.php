@@ -64,10 +64,12 @@ class BinanceCryptoTarget extends AdminController
 
             $html = '';
             $html .= '參考幣：' . $arr['refer'] . '<br/>';
-            $html .= '「公式變數」：參考幣多空條件：' . $arr['formula']['cdr_where'] . ' , 獲取的排名筆數：' . $arr['formula']['items'] . ' , X最小值：' . $arr['formula']['min_x'] . ' , X最大值：' . $arr['formula']['max_x'] . ' , 獲利1.1這個值：' . $arr['formula']['prime'] . ' , 逆轉1.1這個值：' . $arr['formula']['reverse'] . 'X<br/>';
-            $html .= '「補倉」：保證金模式：' . $arr['remedy']['margintype'] . ' , 槓桿倍數：' . $arr['remedy']['leverage'] . 'X<br/>';
-            $html .= '「掛單浮動獲利」：最小：' . $arr['depth']['min'] . ' , 中間：' . $arr['depth']['mid'] . ' , 最大：' . $arr['depth']['max'] . '<br/>';
-            $html .= '「避開不做」：最小：' . $arr['depth']['min'] . ' , 最大：' . $arr['depth']['max'] . '<br/>';
+            $html .= '「公式變數-多空取樣」參考K線多空條件：' . $arr['formula']['k_where'] . '％ , 參考CDR取樣前三後三：' . $arr['formula']['cdr_where'] . '％ , 取樣筆數：' . $arr['formula']['items'] . '<br/>';
+            $html .= '「公式變數-」X最小值：' . $arr['formula']['min_x'] . ' , X最大值：' . $arr['formula']['max_x'] . ' , 獲利1.1這個值：' . $arr['formula']['prime'] . ' , 逆轉1.1這個值：' . $arr['formula']['reverse'] . '<br/>';
+            $html .= '「成交量-不做單」最小作單：' . $arr['trade']['pass_min'] . ' , 最大作單：' . $arr['trade']['pass_max'] . ' , 最小：' . $arr['trade']['min'] . ' , 最大：' . $arr['trade']['max'] . '<br/>';
+            $html .= '「成交量-浮動價值」參數Ａ：' . $arr['trade']['formula_a'] . ' , 參數Ｂ：' . $arr['trade']['formula_b'] . ' , 參數Ｃ：' . $arr['trade']['formula_c'] . '<br/>';
+            $html .= '「成交量-浮動價值」演算價值Ａ：' . $arr['trade']['value_a'] . ' , 演算價值Ｂ：' . $arr['trade']['value_b'] . ' , 演算價值Ｃ：' . $arr['trade']['value_c'] . '<br/>';
+            $html .= '「補倉」保證金模式：' . $arr['remedy']['margintype'] . ' , 槓桿倍數：' . $arr['remedy']['leverage'] . 'X<br/>';
             $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['a']['min'], $arr['refer'], $arr['list']['a']['max'], $arr['list']['a']['x'], $arr['list']['a']['y'], $arr['list']['a']['z'], $arr['list']['a']['profit'], $arr['list']['a']['stop']);
             $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['b']['min'], $arr['refer'], $arr['list']['b']['max'], $arr['list']['b']['x'], $arr['list']['b']['y'], $arr['list']['b']['z'], $arr['list']['b']['profit'], $arr['list']['b']['stop']);
             $html .= sprintf('%s > %s >= %s , X:%s Y:%s Z:%s , profit:%s stop:%s <br/>', $arr['list']['c']['min'], $arr['refer'], $arr['list']['c']['max'], $arr['list']['c']['x'], $arr['list']['c']['y'], $arr['list']['c']['z'], $arr['list']['c']['profit'], $arr['list']['c']['stop']);
@@ -180,8 +182,9 @@ class BinanceCryptoTarget extends AdminController
         // $form->textarea('strategy', __('field.crypto_target.strategy'))->rows(10)->rules('json');
 
         // $a = [
-        //     'refer' => 'BTCUSDT',
-        //     'formula' => [
+        //     'refer' => 'BTCUSDT',// 參考
+        //     'formula' => [// 變數
+        //         'k_where' => 2,
         //         'cdr_where' => 1,
         //         'items' => 3,
         //         'min_x' => 1,
@@ -189,12 +192,22 @@ class BinanceCryptoTarget extends AdminController
         //         'prime' => 1.1,
         //         'reverse' => 1.1,
         //     ],
-        //     'remedy' => [
+        //     'trade' => [// 成交量判斷浮動價值
+        //         'pass_min' => 100,
+        //         'pass_max' => 999999999999,
+        //         'min' => 50000,
+        //         'max' => 4000000,
+        //         'formula_a' => -1.8322640309809E-10,
+        //         'formula_b' => 0.00090662389457257,
+        //         'formula_c' => 205.12687127911,
+        //         'value_a' => 250,
+        //         'value_b' => 500,
+        //         'value_c' => 900,
+        //     ],
+        //     'remedy' => [// 補單
         //         'margintype' => 'ISOLATED',
         //         'leverage' => 20,
         //     ],
-        //     'depth' => ['min' => -1.8322640309809E-10, 'mid' => 0.00090662389457257,'max' => 205.12687127911],
-        //     'pass' => ['min' => 50000, 'max' => 4000000],
         //     'list' => [
         //         'a' => [
         //             'max' => 10, 'min' => 900,
@@ -216,6 +229,7 @@ class BinanceCryptoTarget extends AdminController
         //         ],
         //     ],
         // ];
+        // echo json_encode($a);
 
         $form->embeds('strategy', __('Strategy'), function ($form) {
 
@@ -223,7 +237,8 @@ class BinanceCryptoTarget extends AdminController
 
             // 公式變數
             $form->embeds('formula', function ($form) {
-                $form->text('cdr_where')->default(1)->help('[公式變數]參考幣多空條件');
+                $form->text('k_where')->default(2)->help('[公式變數]參考幣多空條件，三根小時Ｋ線差距％，大於2%作多、小於2%作空');
+                $form->text('cdr_where')->default(1)->help('[公式變數]參考幣取樣條件，CDR大於1%前三小於1%後三');
                 $form->text('items')->default(3)->help('[公式變數]獲取的排名筆數');
                 $form->text('min_x')->default(1)->help('[公式變數]浮動獲利：X * 1.1^X，公式X最小值');
                 $form->text('max_x')->default(5)->help('[公式變數]浮動獲利：X * 1.1^X，公式X最大值');
@@ -231,23 +246,24 @@ class BinanceCryptoTarget extends AdminController
                 $form->text('reverse')->default(1.1)->help('[公式變數]逆轉條件：1.1^X*28，公式1.1這個值');
             });
 
+            // 成交量判斷浮動價值
+            $form->embeds('trade', function ($form) {
+                $form->text('pass_min')->rules('required')->default(100)->help('[成交量]小於不開單');
+                $form->text('pass_max')->rules('required')->default(999999999999)->help('[成交量]大小於不開單');
+                $form->text('min')->rules('required')->default(50000)->help('[成交量]最小限制');
+                $form->text('max')->rules('required')->default(4000000)->help('[成交量]最大限制');
+                $form->text('formula_a')->rules('required')->default(-1.8322640309809E-10)->help('[成交量]參數A');
+                $form->text('formula_b')->rules('required')->default(0.00090662389457257)->help('[成交量]參數B');
+                $form->text('formula_c')->rules('required')->default(205.12687127911)->help('[成交量]參數C');
+                $form->text('value_a')->rules('required')->default(250)->help('[成交量]演算價值A');
+                $form->text('value_b')->rules('required')->default(500)->help('[成交量]演算價值B');
+                $form->text('value_c')->rules('required')->default(900)->help('[成交量]演算價值C');
+            });
+
             // 補倉
             $form->embeds('remedy', function ($form) {
                 $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉'])->help('[策略二]補倉-保證金模式');
                 $form->number('leverage', __('field.crypto_target.leverage'))->default(20)->help('[策略二]補倉-槓桿倍數策略20X');
-            });
-
-            // 掛單浮動獲利
-            $form->embeds('depth', function ($form) {
-                $form->text('min')->rules('required')->default(50000)->help('[策略二]最小');
-                $form->text('mid')->rules('required')->default(350000)->help('[策略二]中間');
-                $form->text('max')->rules('required')->default(4000000)->help('[策略二]最大');
-            });
-
-            // 避開的幣種
-            $form->embeds('pass', function ($form) {
-                $form->text('min')->rules('required')->default(50000)->help('[策略二]避開的幣種最小');
-                $form->text('max')->rules('required')->default(4000000)->help('[策略二]避開的幣種最大');
             });
 
             $form->embeds('list', function ($form) {

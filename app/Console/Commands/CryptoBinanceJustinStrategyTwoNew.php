@@ -48,6 +48,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
         $def = [];// 預設值
         $opt = [];// 設定
         $formula = [];// 公式用變數
+        $trade = [];// 交易量
         $remark = [];// 寫資料庫備註json用
 
         # 在策略時段
@@ -82,6 +83,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             // print_r($opt);
             $formula = $opt['strategy']['formula'];// 獨立出公式用變數
             // print_r($formula);
+            $trade = $opt['strategy']['trade'];// 交易量
+            // print_r($trade);
 
             // lib
             $JS = new JustinUSDTStrategy();// Lib創建
@@ -319,20 +322,47 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             // 公式變數區
             // Array
             // (
+            //     $formula['k_where'] => 2
             //     $formula['cdr_where'] => 1
             //     $formula['items'] => 3
-            //     $formula['max_x'] => 5
             //     $formula['min_x'] => 1
+            //     $formula['max_x'] => 5
             //     $formula['prime'] => 1.1
             //     $formula['reverse'] => 1.1
             // )
+            // 忽略
+            // Array
+            // (
+            //     $trade['pass_min'] => 100
+            //     $trade['pass_max'] => 999999999999
+            //     $trade['min'] => 50000
+            //     $trade['max'] => 4000000
+            //     $trade['formula_a'] => -1.8322640309809E-10
+            //     $trade['formula_b'] => 0.00090662389457257
+            //     $trade['formula_c'] => 205.12687127911
+            //     $trade['value_a'] => 250
+            //     $trade['value_b'] => 500
+            //     $trade['value_c'] => 900
+            // )
             // 公式前防呆預設值
+            (isset($formula['k_where']))? $formula['k_where'] = 2 : null;
             (isset($formula['cdr_where']))? $formula['cdr_where'] = 1 : null;
             (isset($formula['items']))? $formula['items'] = 3 : null;
-            (isset($formula['max_x']))? $formula['max_x'] = 5 : null;
             (isset($formula['min_x']))? $formula['min_x'] = 1 : null;
+            (isset($formula['max_x']))? $formula['max_x'] = 5 : null;
             (isset($formula['prime']))? $formula['prime'] = 1.1 : null;
             (isset($formula['reverse']))? $formula['reverse'] = 1.1 : null;
+            // 忽略
+            (isset($trade['pass_min']))? $trade['pass_min'] = 100 : null;
+            (isset($trade['pass_max']))? $trade['pass_max'] = 999999999999 : null;
+            (isset($trade['min']))? $trade['min'] = 50000 : null;
+            (isset($trade['max']))? $trade['max'] = 4000000 : null;
+            (isset($trade['formula_a']))? $trade['formula_a'] = -1.8322640309809E-10 : null;
+            (isset($trade['formula_b']))? $trade['formula_b'] = 0.00090662389457257 : null;
+            (isset($trade['formula_c']))? $trade['formula_c'] = 205.12687127911 : null;
+            (isset($trade['value_a']))? $trade['value_a'] = 250 : null;
+            (isset($trade['value_b']))? $trade['value_b'] = 500 : null;
+            (isset($trade['value_c']))? $trade['value_c'] = 900 : null;
 
             // 公式需要Ｘ值
             $refer_x = abs($refer_hour['cdr']);// abs()絕對值，算出來最小1最大5
@@ -427,11 +457,11 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 // exit();
                 // 浮動價值
                 // $symbol_Trades['average_amount'] = 500;// 測試數值用
-                $newValue = $JS->mapNewExponential($symbol_Trades['totalAmountQty'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max']);
+                $newValue = $JS->adjustValueDynamically($symbol_Trades['totalAmountQty'], $trade['min'], $trade['max'], $trade['formula_a'], $trade['formula_b'], $trade['formula_c']);
                 $JS->setValue($newValue);
                 $Target->value = $newValue;
                 // 浮動價值備註
-                $remark['msg'][] = ['message' => sprintf("「浮動價值」24H成交額：%s，最小平均：%s，最大平均：%s，浮動價值：%s", $symbol_Trades['totalAmountQty'], $opt['strategy']['depth']['min'], $opt['strategy']['depth']['max'], $newValue)];
+                $remark['msg'][] = ['message' => sprintf("「浮動價值」24H成交額：%s，最小平均：%s，最大平均：%s，浮動價值：%s", $symbol_Trades['totalAmountQty'], $trade['min'], $trade['max'], $newValue)];
                 $Target->remark = json_encode($remark);
 
                 // 購買合約設定

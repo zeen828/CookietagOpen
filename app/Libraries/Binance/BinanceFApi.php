@@ -78,15 +78,16 @@ class BinanceFApi extends BinanceApi
         return intval($mappedValue);
     }
 
-    // 第二版，浮動價值換算
-    function mapNewExponential($value, $minInput, $maxInput)
+    // 動態調整價值
+    function adjustValueDynamically($value, $minInput, $maxInput, $a, $b, $c)
     {
         if ($value <= $minInput) {
             $value = $minInput;
         } else if ($value >= $maxInput) {
             $value = $maxInput;
         }
-        $mappedValue = $this->polynomial_func($value);
+        // $mappedValue = $this->polynomial_func($value, $a, $b, $c);
+        $mappedValue = $a * pow($value, 2) + $b * $value + $c;
         return intval($mappedValue);
 
     }
@@ -370,7 +371,7 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 查詢交易對掛單量
+     * 查詢交易對掛成交單
      */
     public function queryUsdtSymbolTrades($symbol)
     {
