@@ -116,6 +116,8 @@ class BinanceCryptoTargetTwoLog extends AdminController
     protected function grid()
     {
         $grid = new Grid(new CryptoTargetLog());
+
+        $grid->quickSearch('crypto');// 搜尋
         $grid->model()->whereIn('way', [2, 4])->orderBy('id', 'desc');
 
         $grid->selector(function (Grid\Tools\Selector $selector) {
