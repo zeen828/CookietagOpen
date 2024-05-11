@@ -506,8 +506,9 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $Target = CryptoTargetLog::create($data);
 
                     // 限定策略二，止盈單計數第二次止盈後12小時才能再開單
-                    $redisKey = sprintf($redis['stop_count']['key'], $target->crypto);
+                    $redisKey = sprintf($redis['stop_count']['key'], $sort['symbol']);
                     // $this->message('KEY：' . $redisKey);
+                    // Cache::put($redisKey, 2, 60 * $redis['stop_count']['time']);
                     // Cache::pull($redisKey);// 清除
                     if ( Cache::has($redisKey) ) {
                         $count = Cache::get($redisKey);
