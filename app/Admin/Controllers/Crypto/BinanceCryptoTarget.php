@@ -64,8 +64,12 @@ class BinanceCryptoTarget extends AdminController
 
             $html = '';
             $html .= '參考幣：' . $arr['refer'] . '<br/>';
-            // $html .= '「公式變數-多空取樣」參考K線多空條件：' . $arr['formula']['k_where'] . '％ , 參考CDR取樣前三後三：' . $arr['formula']['cdr_where'] . '％ , 取樣筆數：' . $arr['formula']['items'] . '<br/>';
-            // $html .= '「公式變數-」X最小值：' . $arr['formula']['min_x'] . ' , X最大值：' . $arr['formula']['max_x'] . ' , 多獲利1.05這個值：' . $arr['formula']['prime_buy'] . ' , 空獲利1.1這個值：' . $arr['formula']['prime_sell'] . ' , 逆轉1.1這個值：' . $arr['formula']['reverse'] . '<br/>';
+
+            if (!empty($arr['formula'])) {
+                // $data = json_decode($arr['formula'], true);
+                $html .= new Table(array_keys($arr['formula']), [$arr['formula']]);
+            }
+
             $html .= '「成交量-不做單」最小作單：' . $arr['trade']['pass_min'] . ' , 最大作單：' . $arr['trade']['pass_max'] . ' , 最小：' . $arr['trade']['min'] . ' , 最大：' . $arr['trade']['max'] . '<br/>';
             $html .= '「成交量-浮動價值」跑的區間：' . $arr['trade']['dynamically'] . '<br/>';
             $html .= '「補倉」保證金模式：' . $arr['remedy']['margintype'] . ' , 槓桿倍數：' . $arr['remedy']['leverage'] . 'X<br/>';
