@@ -52,15 +52,6 @@ class CryptoBinanceTest extends Command
         $justinStrategy = new JustinUSDTStrategy();
 
 
-        $X_input = 50000;
-        $X_input = 350000;
-        $X_input = 4000000;
-        $X_input = 115778.08469;
-        $Y_output = $justinStrategy->mapNewExponential($X_input, 50000, 4000000);
-        // $Y_output = $justinStrategy->polynomial_func($X_input);
-        
-        echo "當 X = $X_input 時，對應的 Y = $Y_output";
-
         // $sort['symbol'] = 'BTCUSDT';
         // $symbol_Trades = $justinStrategy->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
         // print_r($symbol_Trades);
@@ -73,9 +64,9 @@ class CryptoBinanceTest extends Command
         // $sort['symbol'] = 'PHBUSDT';
         // $symbol_Trades = $justinStrategy->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
         // print_r($symbol_Trades);
-        $sort['symbol'] = 'TRUUSDT';
-        $symbol_Trades = $justinStrategy->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
-        print_r($symbol_Trades);
+        // $sort['symbol'] = 'TRUUSDT';
+        // $symbol_Trades = $justinStrategy->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
+        // print_r($symbol_Trades);
 
 
         // $sort['symbol'] = 'BTCUSDT';
@@ -136,22 +127,22 @@ class CryptoBinanceTest extends Command
 
         // 查合約訂單
         // $symbol = 'GLMUSDT';
-        $symbol = 'IDEXUSDT';
+        // $symbol = 'IDEXUSDT';
         // $orderId = '288683741';
-        $justinStrategy->setSymbol($symbol);
+        // $justinStrategy->setSymbol($symbol);
         // $order = $justinStrategy->queryUsdtOrder($symbol, $orderId);
         // print_r($order);
 
         // 保證金模式
-        $marginType = 'ISOLATED';// ISOLATED:逐倉
+        // $marginType = 'ISOLATED';// ISOLATED:逐倉
         // $marginType = 'CROSSED';// CROSSED:全倉
-        $justinStrategy->setMarginType($marginType);
+        // $justinStrategy->setMarginType($marginType);
         // $m = $justinStrategy->sendMarginType();
         // print_r($m);
 
         // 槓桿
-        $leverage = 10;
-        $justinStrategy->sendLeverage($leverage);
+        // $leverage = 10;
+        // $justinStrategy->sendLeverage($leverage);
         // $l = $justinStrategy->sendLeverage();
         // print_r($l);
 
@@ -175,20 +166,36 @@ class CryptoBinanceTest extends Command
         // $UsdtPairs = $justinStrategy->mergeUsdtSymbols24HourInfo();
         // print_r($UsdtPairs);
 
-
-            
+        // 算老闆公式換算出來3參數
         // 给定的数据点
         // $dataPoints = [
         //     [50000, 250],
         //     [350000, 500],
         //     [4000000, 900]
         // ];
-        
-        // // 拟合二次多项式并计算系数
-        // list($a, $b, $c) = $this->fitQuadratic($dataPoints);
-        
+        // $dataPoints = [
+        //     [60000, 300],
+        //     [500000, 800],
+        //     [4000000, 1600]
+        // ];
+        // 拟合二次多项式并计算系数
+        // list($a, $b, $c) = $this->fitQuadratic($dataPoints);        
         // echo "拟合的二次多项式为: Y = $a * X^2 + $b * X + $c";
 
+        // 用來驗算三餐數用
+        $cron_data = CryptoTarget::find(1);
+        // print_r($cron_data);
+        $opt['strategy'] = $cron_data->strategy;// 轉換策略
+        $trade = $opt['strategy']['trade'];
+        // print_r($trade);
+        // $X_input = 50000;
+        $X_input = 60000;
+        // $X_input = 350000;
+        // $X_input = 4000000;
+        // $X_input = 40000000.08469;
+        // $Y_output = $justinStrategy->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '250_900');
+        $Y_output = $justinStrategy->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '300_1600');
+        echo "當 X = $X_input 時，對應的 Y = $Y_output";
 
         $this->message($this->description . '：結束');
     }

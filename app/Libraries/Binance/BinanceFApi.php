@@ -79,28 +79,39 @@ class BinanceFApi extends BinanceApi
     }
 
     // 動態調整價值
-    function adjustValueDynamically($value, $minInput, $maxInput, $a, $b, $c)
+    function adjustValueDynamically($value, $minInput, $maxInput, $dynamically = '250_900')
     {
         if ($value <= $minInput) {
             $value = $minInput;
         } else if ($value >= $maxInput) {
             $value = $maxInput;
         }
-        // $mappedValue = $this->polynomial_func($value, $a, $b, $c);
-        $mappedValue = $a * pow($value, 2) + $b * $value + $c;
-        return intval($mappedValue);
+        $mappedValue = $this->polynomial_func($value, $dynamically);
 
+        return intval($mappedValue);
     }
-    function polynomial_func($X) {
-        // 拟合的二次多项式为: Y = -1.8322640309809E-10 * X^2 + 0.00090662389457257 * X + 205.12687127911
+
+    // 浮動價值公式
+    function polynomial_func($X, $dynamically = '250_900') {
         // 二次多项式的系数
-        $a = -1.8322640309809E-10;
-        $b = 0.00090662389457257;
-        $c = 205.12687127911;
-        
+        $formula = [
+            // 250~900
+            '250_900' => [
+                'a' => -1.8322640309809E-10,
+                'b' => 0.00090662389457257,
+                'c' => 205.12687127911,
+            ],
+            // 300~1600
+            '300_1600' => [
+                'a' => -2.3040411365285E-10,
+                'b' => 0.0012653899400092,
+                'c' => 224.9060584086,        
+            ],
+        ];
+
         // 计算 Y 值
-        $Y = $a * pow($X, 2) + $b * $X + $c;
-        
+        $Y = $formula[$dynamically]['a'] * pow($X, 2) + $formula[$dynamically]['b'] * $X + $formula[$dynamically]['c'];
+
         return $Y;
     }
 

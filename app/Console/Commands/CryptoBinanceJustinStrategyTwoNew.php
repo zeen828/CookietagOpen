@@ -327,7 +327,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             //     $formula['items'] => 3
             //     $formula['min_x'] => 1
             //     $formula['max_x'] => 5
-            //     $formula['prime'] => 1.1
+            //     $formula['prime_buy'] => 1.05
+            //     $formula['prime_sell'] => 1.1
             //     $formula['reverse'] => 1.1
             // )
             // 忽略
@@ -337,32 +338,23 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             //     $trade['pass_max'] => 999999999999
             //     $trade['min'] => 50000
             //     $trade['max'] => 4000000
-            //     $trade['formula_a'] => -1.8322640309809E-10
-            //     $trade['formula_b'] => 0.00090662389457257
-            //     $trade['formula_c'] => 205.12687127911
-            //     $trade['value_a'] => 250
-            //     $trade['value_b'] => 500
-            //     $trade['value_c'] => 900
+            //     $trade['dynamically'] => '250_900'
             // )
             // 公式前防呆預設值
-            (isset($formula['k_where']))? $formula['k_where'] = 2 : null;
-            (isset($formula['cdr_where']))? $formula['cdr_where'] = 1 : null;
-            (isset($formula['items']))? $formula['items'] = 3 : null;
-            (isset($formula['min_x']))? $formula['min_x'] = 1 : null;
-            (isset($formula['max_x']))? $formula['max_x'] = 5 : null;
-            (isset($formula['prime']))? $formula['prime'] = 1.1 : null;
-            (isset($formula['reverse']))? $formula['reverse'] = 1.1 : null;
+            (!isset($formula['k_where']))? $formula['k_where'] = 2 : null;
+            (!isset($formula['cdr_where']))? $formula['cdr_where'] = 1 : null;
+            (!isset($formula['items']))? $formula['items'] = 3 : null;
+            (!isset($formula['min_x']))? $formula['min_x'] = 1 : null;
+            (!!isset($formula['max_x']))? $formula['max_x'] = 5 : null;
+            (!isset($formula['prime_buy']))? $formula['prime'] = 1.05 : null;
+            (!isset($formula['prime_sell']))? $formula['prime'] = 1.1 : null;
+            (!isset($formula['reverse']))? $formula['reverse'] = 1.1 : null;
             // 忽略
-            (isset($trade['pass_min']))? $trade['pass_min'] = 100 : null;
-            (isset($trade['pass_max']))? $trade['pass_max'] = 999999999999 : null;
-            (isset($trade['min']))? $trade['min'] = 50000 : null;
-            (isset($trade['max']))? $trade['max'] = 4000000 : null;
-            (isset($trade['formula_a']))? $trade['formula_a'] = -1.8322640309809E-10 : null;
-            (isset($trade['formula_b']))? $trade['formula_b'] = 0.00090662389457257 : null;
-            (isset($trade['formula_c']))? $trade['formula_c'] = 205.12687127911 : null;
-            (isset($trade['value_a']))? $trade['value_a'] = 250 : null;
-            (isset($trade['value_b']))? $trade['value_b'] = 500 : null;
-            (isset($trade['value_c']))? $trade['value_c'] = 900 : null;
+            (!isset($trade['pass_min']))? $trade['pass_min'] = 100 : null;
+            (!isset($trade['pass_max']))? $trade['pass_max'] = 999999999999 : null;
+            (!isset($trade['min']))? $trade['min'] = 50000 : null;
+            (!isset($trade['max']))? $trade['max'] = 4000000 : null;
+            (!isset($trade['dynamically']))? $trade['dynamically'] = '250_900' : null;
 
             // 公式需要Ｘ值
             $refer_x = abs($refer_hour['cdr']);// abs()絕對值，算出來最小1最大5
@@ -373,7 +365,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             }
             // 浮動獲利%
             // $refer_profit = intval($refer_x * pow(1.1, $refer_x) * 10);// intval()取整數
-            $refer_profit = intval($refer_x * pow($formula['prime'], $refer_x) * 10);// intval()取整數
+            $refer_buy_profit = intval($refer_x * pow($formula['prime_buy'], $refer_x) * 10);// intval()取整數
+            $refer_sell_profit = intval($refer_x * pow($formula['prime_sell'], $refer_x) * 10);// intval()取整數
             // 逆轉比對條件，放這邊是因為不需要重複計算
             // $reverse_where = intval(pow(1.1, $refer_x) * 28);
             $reverse_where = intval(pow($formula['reverse'], $refer_x) * 28);
@@ -389,19 +382,21 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 $side = 'BUY';
                 // $sort_symbols = array_slice($symbols, 0, 3);// 取前三個元素
                 $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
+                $refer_profit = $refer_buy_profit;
             } else {
                 // 做空
                 $this->message('[BTC-CDR:' . $refer_hour['cdr'] . ']做空取排後' . $formula['items']);
                 $side = 'SELL';
                 // $sort_symbols = array_slice($symbols, -3);// 取後三個元素
                 $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
+                $refer_profit = $refer_sell_profit;
             }
 
             // 目標回圈
             foreach ($sort_symbols as $key=>$sort) {
                 $remark = [];// 備註用
                 $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr'], 'x' => $refer_x];
-                $remark['where'] = ['profit' => $refer_profit, 'stop' => $cron_data->stop];
+                $remark['where'] = ['buy_profit' => $refer_buy_profit, 'sell_profit' => $refer_sell_profit, 'stop' => $cron_data->stop];
                 $remark['msg'][] = ['message' => '開單策略'];
                 $remark['msg'][] = ( $side == 'BUY' )? ['message' => sprintf("前三排名第%d名", $key + 1)] : ['message' => sprintf("後三排名第%d名", abs($key - 3))];
                 $remark['msg'][] = ['message' => sprintf("[%s]的CDR=%f％：參考值X=%s：浮動獲利=%d％", $refer_hour['symbol'], $refer_hour['cdr'], $refer_x, $refer_profit)];
@@ -410,7 +405,14 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 $symbol_side = $side;
                 if ( ( abs($sort['cdr'] - $refer_hour['cdr']) ) >= $reverse_where ) {
                     // 符合反轉
-                    $symbol_side = ($side == 'SELL')? 'BUY' : 'SELL';
+                    // $symbol_side = ($side == 'SELL')? 'BUY' : 'SELL';
+                    if ($side == 'SELL') {
+                        $symbol_side = 'BUY';
+                        $refer_profit = $refer_buy_profit;
+                    } else {
+                        $symbol_side = 'SELL';
+                        $refer_profit = $refer_sell_profit;
+                    }
                     $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s = ｜%s｜ >= %s：多空反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
                 } else {
                     $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s = ｜%s｜ >= %s：不反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
@@ -452,16 +454,25 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 // 查詢交易對掛單資料算平均
                 // $sort['symbol'] = 'BTCUSDT';
                 // $symbol_depth = $JS->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
-                $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
+                // 查詢交易對成交量
+                $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢成交量
                 // print_r($symbol_Trades);
                 // exit();
+                // 成交量不做單條件
+                if ( $symbol_Trades['totalAmountQty'] < $trade['pass_min'] || $symbol_Trades['totalAmountQty'] > $trade['pass_max'] ) {
+                    $this->message('[' . $sort['symbol'] . ']成交量未達標：避開幣種');
+                    $remark['msg'][] = ['message' => sprintf('「避開幣種」成交量%s，小於%s，大於%s：不做', $symbol_Trades['totalAmountQty'], $trade['pass_min'], $trade['pass_max'])];
+                    $Target->remark = json_encode($remark);
+                    $Target->save();
+                    continue;
+                }
                 // 浮動價值
                 // $symbol_Trades['average_amount'] = 500;// 測試數值用
-                $newValue = $JS->adjustValueDynamically($symbol_Trades['totalAmountQty'], $trade['min'], $trade['max'], $trade['formula_a'], $trade['formula_b'], $trade['formula_c']);
+                $newValue = $JS->adjustValueDynamically($symbol_Trades['totalAmountQty'], $trade['min'], $trade['max'], $trade['dynamically']);
                 $JS->setValue($newValue);
                 $Target->value = $newValue;
                 // 浮動價值備註
-                $remark['msg'][] = ['message' => sprintf("「浮動價值」24H成交額：%s，最小平均：%s，最大平均：%s，浮動價值：%s", $symbol_Trades['totalAmountQty'], $trade['min'], $trade['max'], $newValue)];
+                $remark['msg'][] = ['message' => sprintf("「浮動價值」24H成交額：%s，最小平均：%s，最大平均：%s，浮動價值：%s，運算區間：%s", $symbol_Trades['totalAmountQty'], $trade['min'], $trade['max'], $newValue, $trade['dynamically'])];
                 $Target->remark = json_encode($remark);
 
                 // 購買合約設定
