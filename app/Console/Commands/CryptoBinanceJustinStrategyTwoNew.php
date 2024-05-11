@@ -316,6 +316,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
         # 2.策略開單
             $this->message('# 2.策略開單' . time(), 'question');
+            $remark_main = [];
             // BTC查詢api的CRD
             $refer_hour = $JS->querySpotSymbol24Hour($opt['strategy']['refer']);
 
@@ -363,204 +364,273 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             } else if ( $refer_x >= $formula['max_x'] ) {
                 $refer_x = $formula['max_x'];
             }
+
             // 浮動獲利%
-            // $refer_profit = intval($refer_x * pow(1.1, $refer_x) * 10);// intval()取整數
             $refer_buy_profit = intval($refer_x * pow($formula['prime_buy'], $refer_x) * 10);// intval()取整數
             $refer_sell_profit = intval($refer_x * pow($formula['prime_sell'], $refer_x) * 10);// intval()取整數
+
             // 逆轉比對條件，放這邊是因為不需要重複計算
-            // $reverse_where = intval(pow(1.1, $refer_x) * 28);
             $reverse_where = intval(pow($formula['reverse'], $refer_x) * 28);
 
             // 幣種資訊 & 24hour資訊
             $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
 
-            // 判斷多空方向
-            if ( $refer_hour['cdr'] >= $formula['cdr_where'] ) {
-                // 做多
-                // sprintf("[判斷]", )
-                $this->message('[BTC-CDR:' . $refer_hour['cdr'] . '>=]做多取排前' . $formula['items']);
-                $side = 'BUY';
-                // $sort_symbols = array_slice($symbols, 0, 3);// 取前三個元素
-                $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
-                $refer_profit = $refer_buy_profit;
-            } else {
-                // 做空
-                $this->message('[BTC-CDR:' . $refer_hour['cdr'] . ']做空取排後' . $formula['items']);
-                $side = 'SELL';
-                // $sort_symbols = array_slice($symbols, -3);// 取後三個元素
-                $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
-                $refer_profit = $refer_sell_profit;
-            }
-
-            // 目標回圈
-            foreach ($sort_symbols as $key=>$sort) {
-                $remark = [];// 備註用
-                $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr'], 'x' => $refer_x];
-                $remark['where'] = ['buy_profit' => $refer_buy_profit, 'sell_profit' => $refer_sell_profit, 'stop' => $cron_data->stop];
-                $remark['msg'][] = ['message' => '開單策略'];
-                $remark['msg'][] = ( $side == 'BUY' )? ['message' => sprintf("前三排名第%d名", $key + 1)] : ['message' => sprintf("後三排名第%d名", abs($key - 3))];
-                $remark['msg'][] = ['message' => sprintf("[%s]的CDR=%f％：參考值X=%s：浮動獲利=%d％", $refer_hour['symbol'], $refer_hour['cdr'], $refer_x, $refer_profit)];
-
-                // 多空反轉
-                $symbol_side = $side;
-                if ( ( abs($sort['cdr'] - $refer_hour['cdr']) ) >= $reverse_where ) {
-                    // 符合反轉
-                    // $symbol_side = ($side == 'SELL')? 'BUY' : 'SELL';
-                    if ($side == 'SELL') {
-                        $symbol_side = 'BUY';
-                        $refer_profit = $refer_buy_profit;
-                    } else {
-                        $symbol_side = 'SELL';
-                        $refer_profit = $refer_sell_profit;
-                    }
-                    $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s = ｜%s｜ >= %s：多空反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
-                } else {
-                    $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s = ｜%s｜ >= %s：不反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
-                }
-
-                // 建立紀錄
+            // 2024-05-11 Line 調整新策略
+            // 最大＆最小值相加/2 < 現在BTC價值，且最大值在後，不動作
+            // 最大＆最小值相加/2 < 現在BTC價值，且最大值在前，做空後三
+            // 最大＆最小值相加/2 > 現在BTC價值，且最大值在後，做多前三
+            // 最大＆最小值相加/2 > 現在BTC價值，且最大值在前，不動作
+            // $refer_hour['cdr'] = -5;
+            // $refer_hour['price'] = 500000;
+            // $refer_hour['cdr'] = 5;
+            // $refer_hour['price'] = 100;
+            if ( (($refer_hour['day_high'] + $refer_hour['day_low']) / 2) < $refer_hour['price'] && $refer_hour['cdr'] > 0 ) {
+                // echo '1:不動作';
+                $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s)＋最小值(%s)／２小於目前價格(%s)，ＣＤＲ(%s)正向對大值在後：不動作", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['price'], $refer_hour['cdr'])];
                 $data = [
                     'target_id' => $cron_data->id,
-                    'crypto' => $sort['symbol'],
-                    'side' => $symbol_side,
+                    'crypto' => $refer_hour['symbol'],
                     'way' => 2,
                     'round' => 1,
                     'leverage' => $cron_data->leverage,
                     'value' => $cron_data->value,
-                    'cdr' => $sort['cdr'],
-                    'price' => $sort['price'],
-                    'day_high' => $sort['day_high'],
-                    'day_low' => $sort['day_low'],
-                    'remark' => json_encode($remark),
+                    'cdr' => $refer_hour['cdr'],
+                    'price' => $refer_hour['price'],
+                    'day_high' => $refer_hour['day_high'],
+                    'day_low' => $refer_hour['day_low'],
+                    'remark' => json_encode($remark_main),
                 ];
                 $Target = CryptoTargetLog::create($data);
+            }
 
-                // 確認交易對：未持單
-                $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
-                $logExecuted = $modelLog->exists();//->toSql();
-                // $logExecuted = true;
-                if ( $logExecuted ) {
-                    $this->message('[' . $sort['symbol'] . ']查訂單資料：有');
-                    $remark['msg'][] = ['message' => '紀錄上該交易對查到有合約：不開單'];
-                    $Target->remark = json_encode($remark);
-                    $Target->save();
-                    continue;
-                } else {
-                    $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
-                    $remark['msg'][] = ['message' => '紀錄上該交易對查無合約：能開單'];
-                    $Target->remark = json_encode($remark);
-                }
+            if ( (($refer_hour['day_high'] + $refer_hour['day_low']) / 2) < $refer_hour['price'] && $refer_hour['cdr'] < 0 ) {
+                // echo '2:做空後3';
+                $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s)＋最小值(%s)／２小於目前價格(%s)，ＣＤＲ(%s)負向對大值在前：做空後三", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['price'], $refer_hour['cdr'])];
+                $side = 'SELL';
+                $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
+                $refer_profit = $refer_sell_profit;
+            }
 
-                // 查詢交易對掛單資料算平均
-                // $sort['symbol'] = 'BTCUSDT';
-                // $symbol_depth = $JS->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
-                // 查詢交易對成交量
-                $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢成交量
-                // print_r($symbol_Trades);
-                // exit();
-                // 成交量不做單條件
-                if ( $symbol_Trades['totalAmountQty'] < $trade['pass_min'] || $symbol_Trades['totalAmountQty'] > $trade['pass_max'] ) {
-                    $this->message('[' . $sort['symbol'] . ']成交量未達標：避開幣種');
-                    $remark['msg'][] = ['message' => sprintf('「避開幣種」成交量%s，小於%s，大於%s：不做', $symbol_Trades['totalAmountQty'], $trade['pass_min'], $trade['pass_max'])];
-                    $Target->remark = json_encode($remark);
-                    $Target->save();
-                    continue;
-                }
-                // 浮動價值
-                // $symbol_Trades['average_amount'] = 500;// 測試數值用
-                $newValue = $JS->adjustValueDynamically($symbol_Trades['totalAmountQty'], $trade['min'], $trade['max'], $trade['dynamically']);
-                $JS->setValue($newValue);
-                $Target->value = $newValue;
-                // 浮動價值備註
-                $remark['msg'][] = ['message' => sprintf("「浮動價值」24H成交額：%s，最小平均：%s，最大平均：%s，浮動價值：%s，運算區間：%s", $symbol_Trades['totalAmountQty'], $trade['min'], $trade['max'], $newValue, $trade['dynamically'])];
-                $Target->remark = json_encode($remark);
+            if ( (($refer_hour['day_high'] + $refer_hour['day_low']) / 2) > $refer_hour['price'] && $refer_hour['cdr'] > 0 ) {
+                // echo '3:做多前3';
+                $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s)＋最小值(%s)／２大於目前價格(%s)，ＣＤＲ(%s)正向對大值在後：做多前三", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['price'], $refer_hour['cdr'])];
+                $side = 'BUY';
+                $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
+                $refer_profit = $refer_buy_profit;
+            }
 
-                // 購買合約設定
-                $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
-                $JS->setSymbol($sort['symbol']);
-                $JS->setSide($symbol_side);
-                $JS->setMarginType($cron_data->margintype)->setLeverage($cron_data->leverage);
-                $m = $JS->sendMarginType();
-                $l = $JS->sendLeverage();
+            if ( (($refer_hour['day_high'] + $refer_hour['day_low']) / 2) > $refer_hour['price'] && $refer_hour['cdr'] < 0 ) {
+                // echo '4:不動作';
+                $remark_main['msg'][] = ['message' => sprintf("[%s]最大值(%s)＋最小值(%s)／２大於目前價格(%s)，ＣＤＲ(%s)正向對大值在前：不動作", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['price'], $refer_hour['cdr'])];
+                $data = [
+                    'target_id' => $cron_data->id,
+                    'crypto' => $refer_hour['symbol'],
+                    'way' => 2,
+                    'round' => 1,
+                    'leverage' => $cron_data->leverage,
+                    'value' => $cron_data->value,
+                    'cdr' => $refer_hour['cdr'],
+                    'price' => $refer_hour['price'],
+                    'day_high' => $refer_hour['day_high'],
+                    'day_low' => $refer_hour['day_low'],
+                    'remark' => json_encode($remark_main),
+                ];
+                $Target = CryptoTargetLog::create($data);
+            }
+            // print_r($refer_hour);
+            // exit();
 
-                // 誤差設定
-                $JS->setQuantityMax($sort['maxMoveOrderLimit']);
-                $JS->setQuantityPrecision($sort['quantityPrecision']);
-                $JS->setPricePrecision($sort['pricePrecision']);
 
-                // $JS->setValue($cron_data->value);// 上面使用掛單平均值換算浮動價值
-                // $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);// 排程的設定止損止盈％
-                $JS->setProfit($refer_profit)->setStop($cron_data->stop);// 參考CDR公式彈性止盈％，止損一樣看排程
-                $tmpQ = $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
-                $Target->quantity = $tmpQ['quantity'];
+            // 判斷多空方向
+            // if ( $refer_hour['cdr'] >= $formula['cdr_where'] ) {
+            //     // 做多
+            //     // sprintf("[判斷]", )
+            //     $this->message('[BTC-CDR:' . $refer_hour['cdr'] . '>=]做多取排前' . $formula['items']);
+            //     $side = 'BUY';
+            //     // $sort_symbols = array_slice($symbols, 0, 3);// 取前三個元素
+            //     $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
+            //     $refer_profit = $refer_buy_profit;
+            // } else {
+            //     // 做空
+            //     $this->message('[BTC-CDR:' . $refer_hour['cdr'] . ']做空取排後' . $formula['items']);
+            //     $side = 'SELL';
+            //     // $sort_symbols = array_slice($symbols, -3);// 取後三個元素
+            //     $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
+            //     $refer_profit = $refer_sell_profit;
+            // }
 
-                $order_data = $JS->tidyMarketOrderApiData();// 市價整理
-                // $order_data = $JS->tidyLimitOrderApiData();// 現價整理
-                // print_r($order_data);
-                $Target->order_data = $order_data;
+            // 目標回圈
+            if ( isset($sort_symbols) && count($sort_symbols) >= 1 ) {
+                foreach ($sort_symbols as $key=>$sort) {
+                    // $remark = [];// 備註用
+                    $remark = $remark_main;// 主備註延續
+                    $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr'], 'x' => $refer_x];
+                    $remark['where'] = ['buy_profit' => $refer_buy_profit, 'sell_profit' => $refer_sell_profit, 'stop' => $cron_data->stop];
+                    $remark['msg'][] = ['message' => '開單策略'];
+                    $remark['msg'][] = ( $side == 'BUY' )? ['message' => sprintf("前三排名第%d名", $key + 1)] : ['message' => sprintf("後三排名第%d名", abs($key - 3))];
+                    $remark['msg'][] = ['message' => sprintf("[%s]的CDR=%f％：參考值X=%s：浮動獲利=%d％", $refer_hour['symbol'], $refer_hour['cdr'], $refer_x, $refer_profit)];
 
-                // 價錢精度紀錄做備註
-                $remark['msg'][] = ['message' => sprintf("「開單精準度」目標幣種最大交易量：%s(要乘槓桿)，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $sort['maxMoveOrderLimit'], $sort['quantityPrecision'], $sort['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
-                $Target->remark = json_encode($remark);
-                // 除錯標記到購買合約跳離
-                if ($debug) {
-                    $this->message('DEBUG模式：只跑過程不做訂單處理', 'question');
-                    $Target->save();
-                    continue;
-                }
-                $order_res = $JS->sendUsdtOrder();// 合約訂單
-                // $order_res = [
-                //     'orderId' => '20792535398',
-                //     'symbol' => 'TRBUSDT',
-                //     'side' => 'SELL',
-                //     'status' => 'NEW',
-                // ];    
-                $Target->order_response = $order_res;
-                // 錯誤紀錄
-                if ( isset($order_res['code']) ) {
-                    $remark['msg'][] = ['message' => sprintf("送API發生錯誤：%s", $order_res['msg'])];
-                    $Target->remark = json_encode($remark);
-                }
-                $Target->save();
-                if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
-                    $Target->order_id = $order_res['orderId'];
-                    $Target->order_status = $order_res['status'];
-                    $Target->contract = true;
-                    // $Target->profit_status = 'NEW';
-                    // $Target->stop_status = 'NEW';
-                    $Target->save();
-                    // $usdtOrder = $JS->queryUsdtOrder('TRBUSDT', '20792535398');
-                    $usdtOrder = $JS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
-
-                    // $JS->setSymbol($usdtOrder['symbol'])->setSide($usdtOrder['side']);
-                    // $JS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
-                    $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
-
-                    $profit_data = $JS->tidyProfitMarketOrderApiData();
-                    $Target->profit_data = $profit_data;
-                    $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
-                    $Target->profit_response = $profit_res;
-                    $Target->save();
-                    if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
-                        $Target->profit_id = $profit_res['orderId'];
-                        $Target->profit_status = $profit_res['status'];
+                    // 多空反轉
+                    $symbol_side = $side;
+                    if ( ( abs($sort['cdr'] - $refer_hour['cdr']) ) >= $reverse_where ) {
+                        // 符合反轉
+                        // $symbol_side = ($side == 'SELL')? 'BUY' : 'SELL';
+                        if ($side == 'SELL') {
+                            $symbol_side = 'BUY';
+                            $refer_profit = $refer_buy_profit;
+                        } else {
+                            $symbol_side = 'SELL';
+                            $refer_profit = $refer_sell_profit;
+                        }
+                        $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s = ｜%s｜ >= %s：多空反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
+                    } else {
+                        $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s = ｜%s｜ >= %s：不反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
                     }
 
-                    $stop_data = $JS->tidyStorMarketOrderApiData();
-                    $Target->stop_data = $stop_data;
-                    $stop_res = $JS->sendUsdtStop();// 止損合約訂單
-                    $Target->stop_response = $stop_res;
-                    $Target->save();
-                    if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
-                        $Target->stop_id = $stop_res['orderId'];
-                        $Target->stop_status = $stop_res['status'];
+                    // 建立紀錄
+                    $data = [
+                        'target_id' => $cron_data->id,
+                        'crypto' => $sort['symbol'],
+                        'side' => $symbol_side,
+                        'way' => 2,
+                        'round' => 1,
+                        'leverage' => $cron_data->leverage,
+                        'value' => $cron_data->value,
+                        'cdr' => $sort['cdr'],
+                        'price' => $sort['price'],
+                        'day_high' => $sort['day_high'],
+                        'day_low' => $sort['day_low'],
+                        'remark' => json_encode($remark),
+                    ];
+                    $Target = CryptoTargetLog::create($data);
+
+                    // 確認交易對：未持單
+                    $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                    $logExecuted = $modelLog->exists();//->toSql();
+                    // $logExecuted = true;
+                    if ( $logExecuted ) {
+                        $this->message('[' . $sort['symbol'] . ']查訂單資料：有');
+                        $remark['msg'][] = ['message' => '紀錄上該交易對查到有合約：不開單'];
+                        $Target->remark = json_encode($remark);
+                        $Target->save();
+                        continue;
+                    } else {
+                        $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
+                        $remark['msg'][] = ['message' => '紀錄上該交易對查無合約：能開單'];
+                        $Target->remark = json_encode($remark);
                     }
+
+                    // 查詢交易對掛單資料算平均
+                    // $sort['symbol'] = 'BTCUSDT';
+                    // $symbol_depth = $JS->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
+                    // 查詢交易對成交量
+                    $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢成交量
+                    // print_r($symbol_Trades);
+                    // exit();
+                    // 成交量不做單條件
+                    if ( $symbol_Trades['totalAmountQty'] < $trade['pass_min'] || $symbol_Trades['totalAmountQty'] > $trade['pass_max'] ) {
+                        $this->message('[' . $sort['symbol'] . ']成交量未達標：避開幣種');
+                        $remark['msg'][] = ['message' => sprintf('「避開幣種」成交量%s，小於%s，大於%s：不做', $symbol_Trades['totalAmountQty'], $trade['pass_min'], $trade['pass_max'])];
+                        $Target->remark = json_encode($remark);
+                        $Target->save();
+                        continue;
+                    }
+                    // 浮動價值
+                    // $symbol_Trades['average_amount'] = 500;// 測試數值用
+                    $newValue = $JS->adjustValueDynamically($symbol_Trades['totalAmountQty'], $trade['min'], $trade['max'], $trade['dynamically']);
+                    $JS->setValue($newValue);
+                    $Target->value = $newValue;
+                    // 浮動價值備註
+                    $remark['msg'][] = ['message' => sprintf("「浮動價值」24H成交額：%s，最小平均：%s，最大平均：%s，浮動價值：%s，運算區間：%s", $symbol_Trades['totalAmountQty'], $trade['min'], $trade['max'], $newValue, $trade['dynamically'])];
+                    $Target->remark = json_encode($remark);
+
+                    // 購買合約設定
+                    $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
+                    $JS->setSymbol($sort['symbol']);
+                    $JS->setSide($symbol_side);
+                    $JS->setMarginType($cron_data->margintype)->setLeverage($cron_data->leverage);
+                    $m = $JS->sendMarginType();
+                    $l = $JS->sendLeverage();
+
+                    // 誤差設定
+                    $JS->setQuantityMax($sort['maxMoveOrderLimit']);
+                    $JS->setQuantityPrecision($sort['quantityPrecision']);
+                    $JS->setPricePrecision($sort['pricePrecision']);
+
+                    // $JS->setValue($cron_data->value);// 上面使用掛單平均值換算浮動價值
+                    // $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);// 排程的設定止損止盈％
+                    $JS->setProfit($refer_profit)->setStop($cron_data->stop);// 參考CDR公式彈性止盈％，止損一樣看排程
+                    $tmpQ = $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
+                    $Target->quantity = $tmpQ['quantity'];
+
+                    $order_data = $JS->tidyMarketOrderApiData();// 市價整理
+                    // $order_data = $JS->tidyLimitOrderApiData();// 現價整理
+                    // print_r($order_data);
+                    $Target->order_data = $order_data;
+
+                    // 價錢精度紀錄做備註
+                    $remark['msg'][] = ['message' => sprintf("「開單精準度」目標幣種最大交易量：%s(要乘槓桿)，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $sort['maxMoveOrderLimit'], $sort['quantityPrecision'], $sort['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
+                    $Target->remark = json_encode($remark);
+                    // 除錯標記到購買合約跳離
+                    if ($debug) {
+                        $this->message('DEBUG模式：只跑過程不做訂單處理', 'question');
+                        $Target->save();
+                        continue;
+                    }
+                    $order_res = $JS->sendUsdtOrder();// 合約訂單
+                    // $order_res = [
+                    //     'orderId' => '20792535398',
+                    //     'symbol' => 'TRBUSDT',
+                    //     'side' => 'SELL',
+                    //     'status' => 'NEW',
+                    // ];    
+                    $Target->order_response = $order_res;
+                    // 錯誤紀錄
+                    if ( isset($order_res['code']) ) {
+                        $remark['msg'][] = ['message' => sprintf("送API發生錯誤：%s", $order_res['msg'])];
+                        $Target->remark = json_encode($remark);
+                    }
+                    $Target->save();
+                    if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
+                        $Target->order_id = $order_res['orderId'];
+                        $Target->order_status = $order_res['status'];
+                        $Target->contract = true;
+                        // $Target->profit_status = 'NEW';
+                        // $Target->stop_status = 'NEW';
+                        $Target->save();
+                        // $usdtOrder = $JS->queryUsdtOrder('TRBUSDT', '20792535398');
+                        $usdtOrder = $JS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
+
+                        // $JS->setSymbol($usdtOrder['symbol'])->setSide($usdtOrder['side']);
+                        // $JS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
+                        $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+
+                        $profit_data = $JS->tidyProfitMarketOrderApiData();
+                        $Target->profit_data = $profit_data;
+                        $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
+                        $Target->profit_response = $profit_res;
+                        $Target->save();
+                        if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
+                            $Target->profit_id = $profit_res['orderId'];
+                            $Target->profit_status = $profit_res['status'];
+                        }
+
+                        $stop_data = $JS->tidyStorMarketOrderApiData();
+                        $Target->stop_data = $stop_data;
+                        $stop_res = $JS->sendUsdtStop();// 止損合約訂單
+                        $Target->stop_response = $stop_res;
+                        $Target->save();
+                        if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
+                            $Target->stop_id = $stop_res['orderId'];
+                            $Target->stop_status = $stop_res['status'];
+                        }
+                    }
+                    $Target->remark = json_encode($remark);
+                    $Target->save();
+                    unset($Target);
+                    // continue;
+                    // break;
                 }
-                $Target->remark = json_encode($remark);
-                $Target->save();
-                unset($Target);
-                // continue;
-                // break;
             }
         } else {
             $this->message('時間段是否有任務：無', 'error');
