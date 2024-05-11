@@ -39,6 +39,17 @@ class BinanceCryptoTargetTwoLog extends AdminController
             0 => '無',
             1 => '有開單',
         ],
+        'profit' => [
+            'READY' => 'READY',
+            // 'NEW' => 'NEW',
+            // 'PARTIALLY_FILLED' => 'PARTIALLY_FILLED',
+            // 'FILLED' => 'FILLED',
+            // 'CANCELED' => 'CANCELED',
+            // 'REJECTED' => 'REJECTED',
+            // 'EXPIRED' => 'EXPIRED',
+            // 'EXPIRED_IN_MATCH' => 'EXPIRED_IN_MATCH',
+            'OVER' => '虧損',
+        ],
         'profit_status' => [
             'READY' => 'READY',
             'NEW' => 'NEW',
@@ -61,6 +72,17 @@ class BinanceCryptoTargetTwoLog extends AdminController
             'EXPIRED' => 'default',
             'EXPIRED_IN_MATCH' => 'default',
             'OVER' => 'danger',
+        ],
+        'stop' => [
+            'READY' => 'READY',
+            // 'NEW' => 'NEW',
+            // 'PARTIALLY_FILLED' => 'PARTIALLY_FILLED',
+            // 'FILLED' => 'FILLED',
+            // 'CANCELED' => 'CANCELED',
+            // 'REJECTED' => 'REJECTED',
+            // 'EXPIRED' => 'EXPIRED',
+            // 'EXPIRED_IN_MATCH' => 'EXPIRED_IN_MATCH',
+            'OVER' => '獲利',
         ],
         'stop_status' => [
             'READY' => 'READY',
@@ -99,6 +121,8 @@ class BinanceCryptoTargetTwoLog extends AdminController
         $grid->selector(function (Grid\Tools\Selector $selector) {
             $selector->select('way', '方式', $this->parameter_arr['way']);
             $selector->select('contract', '合約', $this->parameter_arr['contract']);
+            $selector->select('profit_status', '狀態', $this->parameter_arr['profit']);
+            $selector->select('stop_status', '狀態', $this->parameter_arr['stop']);
         });
 
         $grid->column('id', __('field.id'));
