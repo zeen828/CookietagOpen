@@ -416,12 +416,21 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             // A * ([1.02]^A) = B
             $openB = $openA * ( pow( $formula['two_refer'], $openA ) );
 
-            if ( $formula['one_sub'] < $formula['three_add_where'] ) {
-                // (24h最大值 + 24h最小值) * 0.5 * (1 + (B / 100)) = C : 低於[60000] : 1 + (B / 100)
-                $openC = ( $refer_hour['day_high'] + $refer_hour['day_low'] ) * $formula['three_refer'] * ( 1 + ( $openB / 100 ));
+            // if ( $formula['one_sub'] < $formula['three_add_where'] ) {
+            //     // (24h最大值 + 24h最小值) * 0.5 * (1 + (B / 100)) = C : 低於[60000] : 1 + (B / 100)
+            //     $openC = ( $refer_hour['day_high'] + $refer_hour['day_low'] ) * $formula['three_refer'] * ( 1 + ( $openB / 100 ));
+            // } else {
+            //     // (24h最大值 + 24h最小值) * 0.5 * (1 - (B / 100)) = C : 高於[60000] : 1 - (B / 100)
+            //     $openC = ( $refer_hour['day_high'] + $refer_hour['day_low'] ) * $formula['three_refer'] * ( 1 - ( $openB / 100 ));
+            // }
+
+            // 2024-05-12 line說公式錯了改
+            if ( $refer_hour['price'] > $formula['three_add_where'] ) {
+                // ((24h最大值 - 24h最小值) * (1 + (B / 100)) * 0.5 ) + 24h最小值 = C : 參考幣(BTC)目前價 高於[60000] : 1 + (B / 100)
+                $openC = ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 + ( $openB / 100 ) * $formula['three_refer'] ) + $refer_hour['day_low'];
             } else {
-                // (24h最大值 + 24h最小值) * 0.5 * (1 - (B / 100)) = C : 高於[60000] : 1 - (B / 100)
-                $openC = ( $refer_hour['day_high'] + $refer_hour['day_low'] ) * $formula['three_refer'] * ( 1 - ( $openB / 100 ));
+                // ((24h最大值 - 24h最小值) * (1 - (B / 100)) * 0.5 ) + 24h最小值 = C : 參考幣(BTC)目前價 低於[60000] : 1 - (B / 100)
+                $openC = ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 - ( $openB / 100 ) * $formula['three_refer'] ) + $refer_hour['day_low'];
             }
             // echo 'A:', $openA, 'B:', $openB, 'C:', $openC;
             
