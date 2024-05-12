@@ -426,11 +426,11 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
             // 2024-05-12 line說公式錯了改
             if ( $refer_hour['price'] > $formula['three_add_where'] ) {
-                // ((24h最大值 - 24h最小值) * (1 + (B / 100)) * 0.5 ) + 24h最小值 = C : 參考幣(BTC)目前價 高於[60000] : 1 + (B / 100)
-                $openC = ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 + ( $openB / 100 ) * $formula['three_refer'] ) + $refer_hour['day_low'];
+                // [ (24h最大值 - 24h最小值) * (1 + (B / 100)) * 0.5 ] + 24h最小值 = C : 參考幣(BTC)目前價 高於[60000] : 1 + (B / 100)
+                $openC = ( ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 + ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_hour['day_low'];
             } else {
-                // ((24h最大值 - 24h最小值) * (1 - (B / 100)) * 0.5 ) + 24h最小值 = C : 參考幣(BTC)目前價 低於[60000] : 1 - (B / 100)
-                $openC = ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 - ( $openB / 100 ) * $formula['three_refer'] ) + $refer_hour['day_low'];
+                // [ (24h最大值 - 24h最小值) * (1 - (B / 100)) * 0.5 ] + 24h最小值 = C : 參考幣(BTC)目前價 低於[60000] : 1 - (B / 100)
+                $openC = ( ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 - ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_hour['day_low'];
             }
             // echo 'A:', $openA, 'B:', $openB, 'C:', $openC;
             
