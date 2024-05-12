@@ -268,6 +268,54 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     if ( isset($order_res['code']) ) {
                         $remark['msg'][] = ['message' => sprintf("送API發生錯誤：%s", $order_res['msg'])];
                         $Target->remark = json_encode($remark);
+
+                        // 改10X倍署重送一次
+                        if ( $targetLog->round == 1 ) {
+                            $remark['msg'][] = ['message' => sprintf("「重新10X補倉」第%d次，價值變為%d", $targetLog->round, $targetLog->value * 2)];
+                            $Target->remark = json_encode($remark);
+                            $JS->setValue($targetLog->value * 2);// 跟前單
+                            $Target->value = $targetLog->value * 2;
+                        }
+                        if ( $targetLog->round == 2 ) {
+                            $remark['msg'][] = ['message' => sprintf("「重新10X補倉」第%d次，價值變為%d", $targetLog->round, $targetLog->value * 4)];
+                            $Target->remark = json_encode($remark);
+                            $JS->setValue($targetLog->value * 4);// 跟前單
+                            $Target->value = $targetLog->value * 4;
+                        }
+
+                        $JS->setLeverage($cron_data->leverage);// 跟排成一樣倍數
+                        $remark['msg'][] = ['message' => sprintf("「重新10X補倉」保證金模式：%s, 槓桿倍數：%s", $cron_data->margintype, $cron_data->leverage)];
+                        $Target->remark = json_encode($remark);
+                        $l = $JS->sendLeverage();
+
+                        $tmpQ = $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
+                        $Target->quantity = $tmpQ['quantity'];
+    
+                        $order_data = $JS->tidyMarketOrderApiData();// 市價整理
+                        // $order_data = $JS->tidyLimitOrderApiData();// 現價整理
+                        // print_r($order_data);
+                        $Target->order_data = $order_data;
+    
+                        // 價錢精度紀錄
+                        $remark['msg'][] = ['message' => sprintf("「重新10X補倉」目標幣種最大交易量：%s(要乘槓桿)，單位精度：%s，價錢精度：%s，開倉估價：%s，開倉單位：%s，預估價值：%s", $symbol['maxMoveOrderLimit'], $symbol['quantityPrecision'], $symbol['pricePrecision'], $symbol_hour['price'], $order_data['quantity'], $symbol_hour['price'] * $order_data['quantity'])];
+                        $Target->remark = json_encode($remark);
+                        // 除錯標記到購買合約跳離
+                        if ($debug) {
+                            $this->message('DEBUG模式：「重新10X補倉」只跑過程不做訂單處理', 'question');
+                            $Target->save();
+                            continue;
+                        }
+                        $order_res = $JS->sendUsdtOrder();// 合約訂單
+                        // $order_res = [
+                        //     'symbol' => 'TRBUSDT',
+                        //     'orderId' => '20792535398',
+                        //     'status' => 'NEW',
+                        // ];
+                        $Target->order_response = $order_res;
+                        if ( isset($order_res['code']) ) {
+                            $remark['msg'][] = ['message' => sprintf("「重新10X補倉」送API發生錯誤：%s", $order_res['msg'])];
+                            $Target->remark = json_encode($remark);
+                        }    
                     }
                     $Target->save();
                     if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
