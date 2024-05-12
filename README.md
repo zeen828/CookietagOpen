@@ -351,8 +351,11 @@ php artisan make:seeder TelegramBotSetSeeder
 php artisan make:seeder TelegramBotSeeder
 # 加密貨幣
 php artisan make:seeder DemoCryptoTargetSeeder
+php artisan make:seeder DemoCryptoTargetHourSeeder
 php artisan make:seeder JustinCryptoTargetSeeder
+php artisan make:seeder JustinCryptoTargetHourSeeder
 php artisan make:seeder AllDateCryptoTargetSeeder
+php artisan make:seeder AllDateCryptoTargetHourSeeder
 ```
 
 #### Seeding：範例

@@ -450,6 +450,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
+                        'side' => 'PAUSE',
                         'way' => 2,
                         'round' => 1,
                         'leverage' => $cron_data->leverage,
@@ -471,6 +472,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
+                        'side' => 'PAUSE',
                         'way' => 2,
                         'round' => 1,
                         'leverage' => $cron_data->leverage,

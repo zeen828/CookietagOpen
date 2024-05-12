@@ -77,7 +77,7 @@ return new class extends Migration
                 $table->id();
                 $table->unsignedBigInteger('target_id')->comment('目標ID');
                 $table->string('crypto', 20)->comment('交易對(貨幣代號)');
-                $table->enum('side', ['BUY', 'SELL'])->default('SELL')->comment('做單方向(BUY:做多,SELL:做空');
+                $table->enum('side', ['PAUSE', 'BUY', 'SELL'])->default('PAUSE')->comment('做單方向(PAUSE:暫停,BUY:做多,SELL:做空');
                 $table->tinyInteger('way')->default(1)->comment('方式(1:策略一,2:策略二,3:策略一補倉,4:策略二補倉)');
                 $table->tinyInteger('round')->default(1)->comment('回合');
                 $table->tinyInteger('leverage')->default(10)->comment('槓桿0~127');

@@ -22,10 +22,12 @@ class BinanceCryptoTargetTwoLog extends AdminController
 
     private $parameter_arr = [
         'side' => [
+            'PAUSE' => '暫停',
             'BUY' => '做多',
             'SELL' => '做空',
         ],
         'side_color' => [
+            'PAUSE' => 'warning',
             'BUY' => 'success',
             'SELL' => 'danger',
         ],
@@ -351,8 +353,8 @@ class BinanceCryptoTargetTwoLog extends AdminController
 
         $form->number('target_id', __('field.crypto_target_log.target_id'))->required();
         $form->text('crypto', __('field.crypto_target_log.crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
-        $form->radio('side', __('field.crypto_target_log.side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
-        $form->radio('way', __('field.crypto_target_log.way'))->default('1')->options(['1' => '策略一', '2' => '策略二', '3' => '策略三']);
+        $form->radio('side', __('field.crypto_target_log.side'))->default('SELL')->options($this->parameter_arr['side']);
+        $form->radio('way', __('field.crypto_target_log.way'))->default('1')->options($this->parameter_arr['way']);
         $form->radio('round', __('field.crypto_target_log.round'))->default('1')->options(['1' => '1', '2' => '2', '3' => '3']);
         $form->number('leverage', __('field.crypto_target_log.leverage'))->default(10)->help('槓桿倍數策略10X');
         $form->number('value', __('field.crypto_target_log.value'))->default(10)->rules('max:9')->help('目標價錢');
