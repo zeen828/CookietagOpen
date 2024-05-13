@@ -76,19 +76,12 @@ class CryptoBinanceJustinUpdateStatus extends Command
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈：殘缺');
 
                     if ($data['Profit']['status'] == 'FILLED') {
-                        $this->message('止盈單：撤單：止損');
+                        $this->message('止盈單：撤單：止盈');
 
                         $data['DelStop'] = $JS->deleteUsdtOrder($target->crypto, $target->stop_id);
                         $target->stop_response = $data['DelStop'];
                         $target->stop_status = 'OVER';
-                    }
 
-                    if ($data['Stop']['status'] == 'FILLED') {
-                        $this->message('止損單：撤單：止盈');
-
-                        $data['DelProfit'] = $JS->deleteUsdtOrder($target->crypto, $target->profit_id);
-                        $target->profit_response = $data['DelProfit'];
-                        $target->profit_status = 'OVER';
                         if ( $target->way == 2 ) {
                             $this->message('限定策略二，止盈單計數第二次止盈後12小時才能再開單');
 
@@ -109,6 +102,14 @@ class CryptoBinanceJustinUpdateStatus extends Command
                                 Cache::put($redisKey, $count, 60 * $redis['stop_count']['time']);
                             }
                         }
+                    }
+
+                    if ($data['Stop']['status'] == 'FILLED') {
+                        $this->message('止損單：撤單：止損');
+
+                        $data['DelProfit'] = $JS->deleteUsdtOrder($target->crypto, $target->profit_id);
+                        $target->profit_response = $data['DelProfit'];
+                        $target->profit_status = 'OVER';
                     }
                 } else {
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈：都在');
