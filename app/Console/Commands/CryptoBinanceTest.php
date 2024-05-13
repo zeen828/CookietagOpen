@@ -45,56 +45,177 @@ class CryptoBinanceTest extends Command
 
         // 基礎資料預設
         $debug = env('BINANCE_DEBUG', true);// 除錯
+        $app = env('APP_NAME');
 
         // 老闆策略開始
         // $justinRoute = new BinanceJustinRoute();
         // $binance = new BinanceApiOrder();
-        $justinStrategy = new JustinUSDTStrategy();
+        $JS = new JustinUSDTStrategy();
 
+        $no = 4;
 
+        switch ($no) {
+            case '1':
+                $this->message('執行[' . $no . ']：算止盈止損');
+                $symbol = 'POWRUSDT';
+                $side = 'BUY';
+                $leverage = 10;// 槓桿
+                $value = 649;// 目標價值
+                $price = 0.3234;// 預估價
+                $profit = 10;// 10%(浮動)
+                $stop = 70;// 70%
+                $quantity = 20068;// 數量
+                $order_price = 0.3233384;// 訂單價格
+
+                $JS->setSymbol($symbol);
+                $JS->setSide($side);
+                $JS->setLeverage($leverage);
+
+                $JS->setQuantityMax(10000);
+                $JS->setQuantityPrecision(0);
+                $JS->setPricePrecision(7);
+
+                $JS->setValue($value);
+
+                $JS->setProfit($profit)->setStop($stop);
+                $tmpQ = $JS->setFPrice($price);// 合約版客制設定
+                print_r($tmpQ);
+                $order_data = $JS->tidyMarketOrderApiData();// 市價整理
+                print_r($order_data);
+
+                // $order_res = [
+                //     'symbol' => 'POWRUSDT',
+                //     'orderId' => 986558300,
+                // ];
+                // $usdtOrder = $JS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
+                // print_r($usdtOrder);
+                // (
+                //     [orderId] => 986558300
+                //     [symbol] => POWRUSDT
+                //     [status] => FILLED
+                //     [clientOrderId] => HBWja3t1XJ2oPUiGxUgqYB
+                //     [price] => 0.0000000
+                //     [avgPrice] => 0.3231000
+                //     [origQty] => 15589
+                //     [executedQty] => 15589
+                //     [cumQuote] => 5036.8059000
+                //     [timeInForce] => GTC
+                //     [type] => MARKET
+                //     [reduceOnly] => 
+                //     [closePosition] => 
+                //     [side] => BUY
+                //     [positionSide] => BOTH
+                //     [stopPrice] => 0.0000000
+                //     [workingType] => CONTRACT_PRICE
+                //     [priceProtect] => 
+                //     [origType] => MARKET
+                //     [priceMatch] => NONE
+                //     [selfTradePreventionMode] => NONE
+                //     [goodTillDate] => 0
+                //     [time] => 1715568303299
+                //     [updateTime] => 1715568303299
+                // )
+
+                $usdtOrder = [
+                    'avgPrice' => 0.3233385,
+                    'executedQty' => 20068,
+                    'cumQuote' => 6488.7562000,
+                ];
+                // $JS->setSymbol($usdtOrder['symbol'])->setSide($usdtOrder['side']);
+                // $JS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
+                $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+                print_r($t);
+
+                $profit_data = $JS->tidyProfitMarketOrderApiData();
+                print_r($profit_data);
+
+                $stop_data = $JS->tidyStorMarketOrderApiData();
+                print_r($stop_data);
+
+                break;
+            case '2':
+                $this->message('執行[' . $no . ']：測試發送止損訂單');
+                // POWRUSDT	SELL	STOP_MARKET	15589	0.3004830	1715568303410
+                $method = 'POST';
+                $uri = '/fapi/v1/order';
+                $params = [
+                    'symbol' => 'POWRUSDT',
+                    'side' => 'SELL',
+                    'type' => 'STOP_MARKET',                            // STOP_MARKET：止損市價單
+                    'quantity' => 15589,
+                    'stopPrice' => 0.3004830,
+                    'timestamp' => round(microtime(true) * 1000),
+                ];
+        
+                // 要測試要把lib的私有改成公開
+                $data = $JS->SendRestFApi($method, $uri, $params);
+
+                print_r($data);
+                break;
+            case '3':
+                $this->message('執行[' . $no . ']：獲利2次後12小時內不購買');
+                $redis = [];// 緩存用
+                $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止盈第二次後12小時後才能開單
+                $symbol = 'POWRUSDT';
+                $redisKey = sprintf($redis['stop_count']['key'], $symbol);
+                $count = 2;
+                Cache::put($redisKey, $count, 60 * $redis['stop_count']['time']);
+                break;
+            case '4':
+                $this->message('執行[' . $no . ']：獲利2次後12小時內不購買');
+                $data = $JS->queryUsdtOrderAll();
+                print_r($data);
+                break;
+    
+            default:
+                $this->message('執行[default]：');
+        }
+
+        // 拉交易量
         // $sort['symbol'] = 'BTCUSDT';
-        // $symbol_Trades = $justinStrategy->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
+        // $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
         // print_r($symbol_Trades);
         // $sort['symbol'] = 'TWTUSDT';
-        // $symbol_Trades = $justinStrategy->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
+        // $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
         // print_r($symbol_Trades);
         // $sort['symbol'] = 'ORDIUSDT';
-        // $symbol_Trades = $justinStrategy->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
+        // $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
         // print_r($symbol_Trades);
         // $sort['symbol'] = 'PHBUSDT';
-        // $symbol_Trades = $justinStrategy->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
+        // $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
         // print_r($symbol_Trades);
         // $sort['symbol'] = 'TRUUSDT';
-        // $symbol_Trades = $justinStrategy->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
+        // $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
         // print_r($symbol_Trades);
 
 
+        // 拉掛單量
         // $sort['symbol'] = 'BTCUSDT';
         // $sort['symbol'] = 'USTCUSDT';
         // $sort['symbol'] = 'ARUSDT';
-        // $symbol_depth = $justinStrategy->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
+        // $symbol_depth = $JS->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
         // print_r($symbol_depth);
         // $value = $symbol_depth['average_amount'];
 
+        // 第一版浮動價值
         // $minInput = 1000;  // 输入范围最小值
         // $maxInput = 25000;  // 输入范围最大值
         // $minOutput = 300;  // 输出范围最小值
         // $maxOutput = 500;  // 输出范围最大值
         // // $value = 15000;  // 待映射的输入值
-        
-        // $a = $justinStrategy->mapExponential($value, $minInput, $maxInput, $minOutput, $maxOutput);
+        // $a = $JS->mapExponential($value, $minInput, $maxInput, $minOutput, $maxOutput);
         // print_r($a);
 
         // 查24Hour
         // $symbol = 'BTCUSDT';
-        // $data = $justinStrategy->queryUsdtSymbol24Hour($symbol);
+        // $data = $JS->queryUsdtSymbol24Hour($symbol);
         // print_r($data);
 
         // 取得合約交易對交易金額＆數量
         // $symbol = 'BTCUSDT';
         // $symbol = 'USTCUSDT';
         // $symbol = 'ARUSDT';
-        // $depth = $justinStrategy->queryUsdtSymbolDepth($symbol);
+        // $depth = $JS->queryUsdtSymbolDepth($symbol);
         // print_r($depth);
 
         // 浮動獲利
@@ -122,57 +243,57 @@ class CryptoBinanceTest extends Command
         // echo sprintf("Btc:%s, X:%s, 1.1^X * 28 = %s", $refer_hour['cdr'], $cdr_x, $btc_profit);
 
         // 查合約訂單
-        // $orders = $justinStrategy->queryUsdtOrderAll();
+        // $orders = $JS->queryUsdtOrderAll();
         // print_r($orders);
 
         // 查合約訂單
         // $symbol = 'GLMUSDT';
         // $symbol = 'IDEXUSDT';
         // $orderId = '288683741';
-        // $justinStrategy->setSymbol($symbol);
-        // $order = $justinStrategy->queryUsdtOrder($symbol, $orderId);
+        // $JS->setSymbol($symbol);
+        // $order = $JS->queryUsdtOrder($symbol, $orderId);
         // print_r($order);
 
         // 保證金模式
         // $marginType = 'ISOLATED';// ISOLATED:逐倉
         // $marginType = 'CROSSED';// CROSSED:全倉
-        // $justinStrategy->setMarginType($marginType);
-        // $m = $justinStrategy->sendMarginType();
+        // $JS->setMarginType($marginType);
+        // $m = $JS->sendMarginType();
         // print_r($m);
 
         // 槓桿
         // $leverage = 10;
-        // $justinStrategy->sendLeverage($leverage);
-        // $l = $justinStrategy->sendLeverage();
+        // $JS->sendLeverage($leverage);
+        // $l = $JS->sendLeverage();
         // print_r($l);
 
         // 取的所有CDR
-        // $a = $justinStrategy->getSpot24HourAll();
+        // $a = $JS->getSpot24HourAll();
         // print_r($a);
 
         // 查ＣＤＲ
-        // $a = $justinStrategy->querySpotSymbol24Hour('ETHFIUSDT');
+        // $a = $JS->querySpotSymbol24Hour('ETHFIUSDT');
         // print_r($a);
 
         // 幣安交易對
-        // $SpotPairs = $justinStrategy->getSpotSymbolsInfo();
+        // $SpotPairs = $JS->getSpotSymbolsInfo();
         // print_r($SpotPairs);
 
         // 合約交易對
-        // $UsdtPairs = $justinStrategy->getUsdtSymbolsInfo();
+        // $UsdtPairs = $JS->getUsdtSymbolsInfo();
         // print_r($UsdtPairs);
 
         // 合約交易對 & CDR資料
-        // $UsdtPairs = $justinStrategy->mergeUsdtSymbols24HourInfo();
+        // $UsdtPairs = $JS->mergeUsdtSymbols24HourInfo();
         // print_r($UsdtPairs);
 
         // 算老闆公式換算出來3參數
         // 给定的数据点
-        $dataPoints = [
-            [50000, 20],
-            [350000, 20],
-            [4000000, 20]
-        ];
+        // $dataPoints = [
+        //     [50000, 20],
+        //     [350000, 20],
+        //     [4000000, 20]
+        // ];
         // $dataPoints = [
         //     [50000, 250],
         //     [350000, 500],
@@ -188,20 +309,20 @@ class CryptoBinanceTest extends Command
         // echo "拟合的二次多项式为: Y = $a * X^2 + $b * X + $c";
 
         // 用來驗算三餐數用
-        $cron_data = CryptoTarget::find(1);
+        // $cron_data = CryptoTarget::find(1);
         // print_r($cron_data);
-        $opt['strategy'] = $cron_data->strategy;// 轉換策略
-        $trade = $opt['strategy']['trade'];
+        // $opt['strategy'] = $cron_data->strategy;// 轉換策略
+        // $trade = $opt['strategy']['trade'];
         // print_r($trade);
-        $X_input = 50000;
+        // $X_input = 50000;
         // $X_input = 60000;
         // $X_input = 350000;
         // $X_input = 4000000;
         // $X_input = 40000000.08469;
-        $Y_output = $justinStrategy->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_20');
-        // $Y_output = $justinStrategy->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '250_900');
-        // $Y_output = $justinStrategy->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '300_1600');
-        echo "當 X = $X_input 時，對應的 Y = $Y_output";
+        // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_20');
+        // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '250_900');
+        // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '300_1600');
+        // echo "當 X = $X_input 時，對應的 Y = $Y_output";
 
         $this->message($this->description . '：結束');
     }

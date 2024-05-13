@@ -11,8 +11,8 @@ class AllDateCryptoTargetHourSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * 展示：全時段策略
-     * 指令:: php artisan db:seed --class=AllDateCryptoTargetHourSeeder
+     * 展示: 全時段策略
+     * 指令: php artisan db:seed --class=AllDateCryptoTargetHourSeeder
      */
     public function run(): void
     {

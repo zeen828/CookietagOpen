@@ -11,8 +11,8 @@ class JustinCryptoTargetSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * 展示：老闆運作策略設定
-     * php artisan db:seed --class=JustinCryptoTargetSeeder
+     * 展示: 老闆運作策略設定
+     * 指令: php artisan db:seed --class=JustinCryptoTargetSeeder
      */
     public function run(): void
     {

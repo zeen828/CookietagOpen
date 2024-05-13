@@ -11,8 +11,8 @@ class DemoCryptoTargetSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * 展示：老闆時段策略
-     * 指令:: php artisan db:seed --class=DemoCryptoTargetSeeder
+     * 展示: 老闆時段策略
+     * 指令: php artisan db:seed --class=DemoCryptoTargetSeeder
      */
     public function run(): void
     {

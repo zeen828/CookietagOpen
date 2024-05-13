@@ -11,8 +11,8 @@ class JustinCryptoTargetHourSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * 展示：老闆運作策略設定
-     * 指令:: php artisan db:seed --class=JustinCryptoTargetHourSeeder
+     * 展示: 老闆運作策略設定
+     * 指令: php artisan db:seed --class=JustinCryptoTargetHourSeeder
      */
     public function run(): void
     {
