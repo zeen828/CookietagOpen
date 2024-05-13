@@ -52,8 +52,8 @@ class DemoCryptoTargetSeeder extends Seeder
         //         'items' => 3,// 取得名次筆數
         //         'x_min' => 1,// X的最小
         //         'x_max' => 5,// X的最大
-        //         'prime_buy' => 1.05,// 作多浮動獲利：X*(1.05^X)*10
-        //         'prime_sell' => 1.1,// 作空浮動獲利：X*(1.1^X)*10
+        //         'prime_buy' => 1.05,// 作多浮動獲利：Y = X * (1.05^X) * 10
+        //         'prime_sell' => 1.1,// 作空浮動獲利：Y = X * (1.1^X) * 10
         //         'reverse' => 1.1,// 反轉條件：1.1^X*28
         //     ],
         //     'trade' => [// 成交量判斷浮動價值
