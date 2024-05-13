@@ -335,6 +335,10 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         $profit_data = $JS->tidyProfitMarketOrderApiData();
                         $Target->profit_data = $profit_data;
                         $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
+                        if ( isset($profit_res['code'] )) {
+                            // 發生錯誤就在執行一次看看
+                            $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
+                        }
                         $Target->profit_response = $profit_res;
                         $Target->save();
                         if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
@@ -345,6 +349,10 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         $stop_data = $JS->tidyStorMarketOrderApiData();
                         $Target->stop_data = $stop_data;
                         $stop_res = $JS->sendUsdtStop();// 止損合約訂單
+                        if ( isset($stop_res['code'] )) {
+                            // 發生錯誤就在執行一次看看
+                            $stop_res = $JS->sendUsdtStop();// 止損合約訂單
+                        }
                         $Target->stop_response = $stop_res;
                         $Target->save();
                         if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
@@ -692,6 +700,10 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         $profit_data = $JS->tidyProfitMarketOrderApiData();
                         $Target->profit_data = $profit_data;
                         $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
+                        if ( isset($profit_res['code'] )) {
+                            // 發生錯誤就在執行一次看看
+                            $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
+                        }
                         $Target->profit_response = $profit_res;
                         $Target->save();
                         if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
@@ -702,6 +714,10 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         $stop_data = $JS->tidyStorMarketOrderApiData();
                         $Target->stop_data = $stop_data;
                         $stop_res = $JS->sendUsdtStop();// 止損合約訂單
+                        if ( isset($stop_res['code'] )) {
+                            // 發生錯誤就在執行一次看看
+                            $stop_res = $JS->sendUsdtStop();// 止損合約訂單
+                        }
                         $Target->stop_response = $stop_res;
                         $Target->save();
                         if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
