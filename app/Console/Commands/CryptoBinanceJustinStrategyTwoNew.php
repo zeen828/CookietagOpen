@@ -433,8 +433,9 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             $remark_main['msg'][] = ['message' => sprintf("A(%s), B(%s), C(%s)", $openA, $openB, $openC)];
 
             # 浮動獲利％公式參數計算
+            // 2024-05-13 16:18 酷奇鐵克：Justin.TMC 這個改成/200
             // 2024-05-13 09:07 酷奇鐵克：Justin.TMC (Current BTC - C)/100 = X，X介於1~5
-            $refer_x = abs(($refer_price['price'] - $openC) / 100);// abs()絕對值，算出來最小1最大5
+            $refer_x = abs(($refer_price['price'] - $openC) / 200);// abs()絕對值，算出來最小1最大5
             // $refer_x = abs($refer_hour['cdr']);// abs()絕對值，算出來最小1最大5
             ( $refer_x <= $formula['x_min'] )? $refer_x = $formula['x_min'] : null;
             ( $refer_x >= $formula['x_max'] )? $refer_x = $formula['x_max'] : null;
