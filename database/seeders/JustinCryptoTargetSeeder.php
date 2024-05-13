@@ -70,6 +70,9 @@ class JustinCryptoTargetSeeder extends Seeder
 
         $strategy = '{"refer":"BTCUSDT","formula":{"one_sub":60000,"one_div":60000,"a_min":1,"a_max":30,"two_refer":1.02,"three_refer":0.5,"three_add_where":60000,"three_sub_where":60000,"items":3,"x_min":1,"x_max":5,"prime_buy":1.05,"prime_sell":1.1,"reverse":1.1},"trade":{"pass_min":60000,"pass_max":999999999999,"min":60000,"max":4000000,"dynamically":"300_1600"},"remedy":{"margintype":"ISOLATED","leverage":20},"list":{"a":{"max":10,"min":900,"x":50,"y":60,"z":20,"profit":200,"stop":70,"round":{"1":1,"2":3,"3":9}},"b":{"max":-10,"min":10,"x":30,"y":40,"z":20,"profit":200,"stop":70,"round":{"1":1,"2":2,"3":4}},"c":{"max":-900,"min":-10,"x":15,"y":20,"z":20,"profit":200,"stop":70,"round":{"1":1,"2":1,"3":2}}}}';
 
+        $profit = 100;
+        $stop = 50;
+
         // $now_date = date('Y-m-d h:i:s');
         CryptoTarget::truncate();
         CryptoTarget::insert([
@@ -86,8 +89,8 @@ class JustinCryptoTargetSeeder extends Seeder
                 'two' => '30',
                 'three' => '80',
                 'four' => '30',
-                'profit' => '100',
-                'stop' => '70',
+                'profit' => $profit,
+                'stop' => $stop,
                 'target_start_time' => '00:00:01',
                 'target_end_time' => '23:59:59',
                 'minutes_before' => '0',
@@ -109,8 +112,8 @@ class JustinCryptoTargetSeeder extends Seeder
                 'two' => '30',
                 'three' => '80',
                 'four' => '30',
-                'profit' => '100',
-                'stop' => '70',
+                'profit' => $profit,
+                'stop' => $stop,
                 'target_start_time' => '03:45:00',
                 'target_end_time' => '04:16:00',
                 'minutes_before' => '0',
@@ -132,8 +135,8 @@ class JustinCryptoTargetSeeder extends Seeder
                 'two' => '30',
                 'three' => '80',
                 'four' => '30',
-                'profit' => '100',
-                'stop' => '70',
+                'profit' => $profit,
+                'stop' => $stop,
                 'target_start_time' => '10:45:00',
                 'target_end_time' => '11:16:00',
                 'minutes_before' => '0',
@@ -155,8 +158,8 @@ class JustinCryptoTargetSeeder extends Seeder
                 'two' => '30',
                 'three' => '80',
                 'four' => '30',
-                'profit' => '100',
-                'stop' => '70',
+                'profit' => $profit,
+                'stop' => $stop,
                 'target_start_time' => '16:30:00',
                 'target_end_time' => '17:01:00',
                 'minutes_before' => '0',
@@ -178,8 +181,8 @@ class JustinCryptoTargetSeeder extends Seeder
                 'two' => '50',
                 'three' => '80',
                 'four' => '30',
-                'profit' => '100',
-                'stop' => '70',
+                'profit' => $profit,
+                'stop' => $stop,
                 'target_start_time' => '20:00:00',
                 'target_end_time' => '20:31:00',
                 'minutes_before' => '0',
