@@ -371,7 +371,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             $refer_hour = $JS->querySpotSymbol24Hour($opt['strategy']['refer']);
             $remark_main['msg'][] = ['message' => sprintf("[%s]抓24H資料：最新成交價錢(%s)：time(%s)", $opt['strategy']['refer'], $refer_hour['price'], time())];
             $refer_price = $JS->queryUsdtSymbolPrice($opt['strategy']['refer']);
-            $remark_main['msg'][] = ['message' => sprintf("[%s]抓價錢資料：最新價錢(%s)：time(%s)", $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'])];
+            $remark_main['msg'][] = ['message' => sprintf("[%s]抓價錢資料：最新價錢(%s)：api-time(%s)：time(%s)", $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'], time())];
             
 
             // 幣種資訊 & 24hour資訊
