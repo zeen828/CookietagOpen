@@ -408,10 +408,10 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             (!isset($trade['dynamically']))? $trade['dynamically'] = '250_900' : null;
 
             # 開倉判斷用公式參數計算
-            // $refer_hour['cdr'] = -5;
-            // $refer_hour['cdr'] = 5;
-            // $refer_price['price'] = 5000;
-            // $refer_price['price'] = 100000;
+            // $refer_hour['cdr'] = -5;// 空
+            // $refer_hour['cdr'] = 5;// 多
+            // $refer_price['price'] = 5000;// 多
+            // $refer_price['price'] = 100000;// 空
             // 2024-05-11 Line 調整新策略第二版本
             // (參考幣(BTC)目前價 - 60000) / 60000 = A : 取絕對值,介於1-30
             $openA = abs( ( $refer_price['price'] - $formula['one_sub'] ) / $formula['one_div'] );
@@ -520,21 +520,39 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $remark['where'] = ['buy_profit' => $refer_buy_profit, 'sell_profit' => $refer_sell_profit, 'stop' => $cron_data->stop];
                     $remark['msg'][] = ( $side == 'BUY' )? ['message' => sprintf("[%s]前三排名第%d名", $sort['symbol'], $key + 1)] : ['message' => sprintf("[%s]後三排名第%d名", $sort['symbol'], abs($key - 3))];
 
+                    // 14:45 酷奇鐵克：Justin.TMC 把做多的反轉條件改成這個
+                    // 14:46 酷奇鐵克：Justin.TMC (最大值-最小值）/最小值- CDR >5%，則做多反轉
+                    // 14:46 酷奇鐵克：Justin.TMC 該幣種(最大值-最小值）/最小值- 該幣種CDR >5%，則做多反轉
+                    // 14:46 酷奇鐵克：Justin.TMC 做空造舊
                     // 多空反轉
                     $symbol_side = $side;
-                    if ( ( abs($sort['cdr'] - $refer_hour['cdr']) ) >= $reverse_where ) {
-                        // 符合反轉
-                        // $symbol_side = ($side == 'SELL')? 'BUY' : 'SELL';
-                        if ($side == 'SELL') {
-                            $symbol_side = 'BUY';
-                            $refer_profit = $refer_buy_profit;
-                        } else {
+                    if ( $side == 'BUY' ) {
+                        // 多的反轉條件
+                        // | ((該幣24h最大 - 該幣24h最小) / 該幣24h最小) - 該幣CDR |  > 5%
+                        $reverse_buy = abs(( ( $sort['day_high'] - $sort['day_low'] ) / $sort['day_low'] ) - $sort['cdr']);
+                        // $reverse_buy = 1;
+                        $remark['msg'][] = ['message' => sprintf("做多反轉條件：[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) ] - 該幣CDR(%s) = %s％：大於5％才反轉", $sort['day_high'], $sort['day_low'], $sort['day_low'], $sort['cdr'], $reverse_buy)];
+                        if ( $reverse_buy > 5 ) {
                             $symbol_side = 'SELL';
                             $refer_profit = $refer_sell_profit;
+                            $remark['msg'][] = ['message' => sprintf("反轉：%s to %s：獲益%s％", $side, $symbol_side, $refer_profit)];
+                        } else {
+                            $remark['msg'][] = ['message' => sprintf("不反轉：%s to %s：獲益%s％", $side, $symbol_side, $refer_profit)];
                         }
-                        $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s = ｜%s｜ >= %s：多空反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
                     } else {
-                        $remark['msg'][] = ['message' => sprintf("幣種:%s - BTC:%s = ｜%s｜ >= %s：不反轉：%s", $sort['cdr'], $refer_hour['cdr'], ($sort['cdr'] - $refer_hour['cdr']), $reverse_where, $symbol_side)];
+                        // 空的反轉條件
+                        // | 該幣[CDR] - BTC[cdr] | >= 1.1^X * 28 (比對值放到迴圈外算不用一直重算)
+                        $reverse_sell = abs($sort['cdr'] - $refer_hour['cdr']);
+                        // $reverse_sell = 60;
+                        $remark['msg'][] = ['message' => sprintf("做空反轉條件：｜ 該幣CDR(%s) - BTC-CDR(%s) ｜ = %s％：大於 1.1^%s * 28 = %s％才反轉", $sort['cdr'], $refer_hour['cdr'], $reverse_sell, $refer_x, $reverse_where)];
+                        if ( $reverse_sell > $reverse_where ) {
+                            // $remark['msg'][] = ['message' => sprintf("做空反轉條件：｜ 該幣CDR(%s) - BTC-CDR(%s) ｜ = %s", $sort['cdr'], $refer_hour['cdr'], $reverse_sell)];
+                            $symbol_side = 'BUY';
+                            $refer_profit = $refer_buy_profit;
+                            $remark['msg'][] = ['message' => sprintf("反轉：%s to %s：獲益%s％", $side, $symbol_side, $refer_profit)];
+                        } else {
+                            $remark['msg'][] = ['message' => sprintf("不反轉：%s to %s：獲益%s％", $side, $symbol_side, $refer_profit)];
+                        }
                     }
 
                     // 建立紀錄
