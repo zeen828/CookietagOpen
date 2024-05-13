@@ -329,6 +329,33 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
+     * 查詢USDT合約交易對價錢
+     */
+    public function queryUsdtSymbolPrice($symbol)
+    {
+        // https://fapi.binance.com/fapi/v1/ticker/price?symbol=BTCUSDT
+
+        $method = 'GET';
+        $uri = '/fapi/v1/ticker/price';
+        $params = [
+            'symbol' => $symbol,
+        ];
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        // {
+        //     "symbol": "BTCUSDT",
+        //     "price": "61546.70",
+        //     "time": 1715558576697
+        // }
+
+        return $data;
+    }
+
+    /**
      * 查詢交易對掛單量
      */
     public function queryUsdtSymbolDepth($symbol)

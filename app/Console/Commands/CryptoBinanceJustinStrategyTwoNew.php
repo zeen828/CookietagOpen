@@ -369,7 +369,10 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
             // BTC查詢api的CRD
             $refer_hour = $JS->querySpotSymbol24Hour($opt['strategy']['refer']);
-            $remark_main['msg'][] = ['message' => sprintf("[%s]抓24H資料：time(%s)", $opt['strategy']['refer'], time())];
+            $remark_main['msg'][] = ['message' => sprintf("[%s]抓24H資料：最新成交價錢(%s)：time(%s)", $opt['strategy']['refer'], $refer_hour['price'], time())];
+            $refer_price = $JS->queryUsdtSymbolPrice($opt['strategy']['refer']);
+            $remark_main['msg'][] = ['message' => sprintf("[%s]抓價錢資料：最新價錢(%s)：time(%s)", $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'])];
+            
 
             // 幣種資訊 & 24hour資訊
             $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
@@ -409,8 +412,9 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             // 開倉公式
             // $refer_hour['cdr'] = -5;
             // $refer_hour['price'] = 100000;
+            // $refer_price['price'] = 100000;
             // (參考幣(BTC)目前價 - 60000) / 60000 = A : 取絕對值,介於1-30
-            $openA = abs( ( $refer_hour['price'] - $formula['one_sub'] ) / $formula['one_div'] );
+            $openA = abs( ( $refer_price['price'] - $formula['one_sub'] ) / $formula['one_div'] );
             ( $openA <= $formula['a_min'] )? $openA = $formula['a_min'] : null;
             ( $openA >= $formula['a_max'] )? $openA = $formula['a_max'] : null;
 
@@ -426,7 +430,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             // }
 
             // 2024-05-12 line說公式錯了改
-            if ( $refer_hour['price'] > $formula['three_add_where'] ) {
+            if ( $refer_price['price'] > $formula['three_add_where'] ) {
                 // [ (24h最大值 - 24h最小值) * (1 + (B / 100)) * 0.5 ] + 24h最小值 = C : 參考幣(BTC)目前價 高於[60000] : 1 + (B / 100)
                 $openC = ( ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 + ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_hour['day_low'];
             } else {
@@ -435,11 +439,12 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             }
             // echo 'A:', $openA, 'B:', $openB, 'C:', $openC;
             
-            if ( $openC > $refer_hour['price'] ) {
+            // if ( $openC > $refer_hour['price'] ) {
+            if ( $openC > $refer_price['price'] ) {
                 if ( $refer_hour['cdr'] > 0) {
                     // C > Btc, Btc CDR > 0 做多前三
                     $this->message('1:C > Btc, Btc CDR > 0 做多前三');
-                    $remark_main['msg'][] = ['message' => sprintf("[%s]24最高(%s),24最低(%s),A(%s)B(%s)C(%s) 大於 目前價格(%s):CDR(%s)正向：做多前三：time(%s)", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $openA, $openB, $openC, $refer_hour['price'], $refer_hour['cdr'], time())];
+                    $remark_main['msg'][] = ['message' => sprintf("[%s]24最高(%s),24最低(%s),A(%s)B(%s)C(%s) 大於 目前價格(%s):CDR(%s)正向：做多前三：time(%s)", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $openA, $openB, $openC, $refer_price['price'], $refer_hour['cdr'], time())];
                     $side = 'BUY';
                     $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
                     $refer_profit = $refer_buy_profit;
@@ -447,7 +452,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 } else {
                     // C > Btc, Btc CDR < 0 不動作
                     $this->message('2:C > Btc, Btc CDR < 0 不動作');
-                    $remark_main['msg'][] = ['message' => sprintf("[%s]24最高(%s),24最低(%s),A(%s)B(%s)C(%s) 大於 目前價格(%s):CDR(%s)負向：不動作：time(%s)", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $openA, $openB, $openC, $refer_hour['price'], $refer_hour['cdr'], time())];
+                    $remark_main['msg'][] = ['message' => sprintf("[%s]24最高(%s),24最低(%s),A(%s)B(%s)C(%s) 大於 目前價格(%s):CDR(%s)負向：不動作：time(%s)", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $openA, $openB, $openC, $refer_price['price'], $refer_hour['cdr'], time())];
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
@@ -457,7 +462,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         'leverage' => $cron_data->leverage,
                         'value' => $cron_data->value,
                         'cdr' => $refer_hour['cdr'],
-                        'price' => $refer_hour['price'],
+                        'price' => $refer_price['price'],
                         'day_high' => $refer_hour['day_high'],
                         'day_low' => $refer_hour['day_low'],
                         'remark' => json_encode($remark_main),
@@ -469,7 +474,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 if ( $refer_hour['cdr'] > 0) {
                     // C < Btc, Btc CDR > 0 不動作
                     $this->message('3:C < Btc, Btc CDR > 0 不動作');
-                    $remark_main['msg'][] = ['message' => sprintf("[%s]24最高(%s),24最低(%s),A(%s)B(%s)C(%s) 小於 目前價格(%s):CDR(%s)正向：不動作：time(%s)", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $openA, $openB, $openC, $refer_hour['price'], $refer_hour['cdr'], time())];
+                    $remark_main['msg'][] = ['message' => sprintf("[%s]24最高(%s),24最低(%s),A(%s)B(%s)C(%s) 小於 目前價格(%s):CDR(%s)正向：不動作：time(%s)", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $openA, $openB, $openC, $refer_price['price'], $refer_hour['cdr'], time())];
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
@@ -479,7 +484,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         'leverage' => $cron_data->leverage,
                         'value' => $cron_data->value,
                         'cdr' => $refer_hour['cdr'],
-                        'price' => $refer_hour['price'],
+                        'price' => $refer_price['price'],
                         'day_high' => $refer_hour['day_high'],
                         'day_low' => $refer_hour['day_low'],
                         'remark' => json_encode($remark_main),
@@ -490,7 +495,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     // C < Btc, Btc CDR < 0 做空後三
                     $this->message('4:C < Btc, Btc CDR < 0 做空後三');
 
-                    $remark_main['msg'][] = ['message' => sprintf("[%s]24最高(%s),24最低(%s),A(%s)B(%s)C(%s) 小於 目前價格(%s):CDR(%s)負向：做空後三：time(%s)", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $openA, $openB, $openC, $refer_hour['price'], $refer_hour['cdr'], time())];
+                    $remark_main['msg'][] = ['message' => sprintf("[%s]24最高(%s),24最低(%s),A(%s)B(%s)C(%s) 小於 目前價格(%s):CDR(%s)負向：做空後三：time(%s)", $refer_hour['symbol'], $refer_hour['day_high'], $refer_hour['day_low'], $openA, $openB, $openC, $refer_price['price'], $refer_hour['cdr'], time())];
                     $side = 'SELL';
                     $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
                     $refer_profit = $refer_sell_profit;
