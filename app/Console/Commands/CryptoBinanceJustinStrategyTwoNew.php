@@ -98,7 +98,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             # 抓止損單
             foreach ( $symbols as $key=>$symbol ) {
                 // break;
-                // print_r($symbol);
+                // print_r($symbol);break;
                 // 查詢交易對的最後一筆成立訂單
                 // $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('way', '=', '2')->where('contract', '=', true)->orderBy('id', 'desc');
                 $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('contract', '=', true)->orderBy('id', 'desc');
@@ -332,7 +332,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         // $JS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
                         $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
 
-                        $profit_data = $JS->tidyProfitMarketOrderApiData();
+                        $profit_data = $JS->tidyProfitMarketOrderApiData($symbol['tickSize']);
                         $Target->profit_data = $profit_data;
                         $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
                         if ( isset($profit_res['code'] )) {
@@ -346,7 +346,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                             $Target->profit_status = $profit_res['status'];
                         }
 
-                        $stop_data = $JS->tidyStorMarketOrderApiData();
+                        $stop_data = $JS->tidyStorMarketOrderApiData($symbol['tickSize']);
                         $Target->stop_data = $stop_data;
                         $stop_res = $JS->sendUsdtStop();// 止損合約訂單
                         if ( isset($stop_res['code'] )) {
@@ -516,6 +516,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             // 目標回圈
             if ( isset($sort_symbols) && count($sort_symbols) >= 1 ) {
                 foreach ($sort_symbols as $key=>$sort) {
+                    // print_r($sort);break;
                     $remark = $remark_main;// 主備註延續
                     $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr'], 'x' => $refer_x];
                     $remark['where'] = ['buy_profit' => $refer_buy_profit, 'sell_profit' => $refer_sell_profit, 'stop' => $cron_data->stop];
@@ -716,7 +717,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         // $JS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
                         $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
 
-                        $profit_data = $JS->tidyProfitMarketOrderApiData();
+                        $profit_data = $JS->tidyProfitMarketOrderApiData($sort['tickSize']);
                         $Target->profit_data = $profit_data;
                         $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
                         if ( isset($profit_res['code'] )) {
@@ -730,7 +731,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                             $Target->profit_status = $profit_res['status'];
                         }
 
-                        $stop_data = $JS->tidyStorMarketOrderApiData();
+                        $stop_data = $JS->tidyStorMarketOrderApiData($sort['tickSize']);
                         $Target->stop_data = $stop_data;
                         $stop_res = $JS->sendUsdtStop();// 止損合約訂單
                         if ( isset($stop_res['code'] )) {

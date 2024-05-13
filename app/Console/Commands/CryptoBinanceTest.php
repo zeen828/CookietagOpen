@@ -19,6 +19,8 @@ use App\Libraries\Binance\JustinUSDTStrategy;
 
 class CryptoBinanceTest extends Command
 {
+    protected $RedisKey;
+
     /**
      * The name and signature of the console command.
      * php artisan crypto-binance:test
@@ -52,9 +54,18 @@ class CryptoBinanceTest extends Command
         // $binance = new BinanceApiOrder();
         $JS = new JustinUSDTStrategy();
 
-        $no = 4;
+        $no = 'USDT_CACHE_CLEAR';
 
         switch ($no) {
+            case 'USDT_CACHE_CLEAR':
+                $this->message('執行[' . $no . ']：清除USDT合約緩存資料');
+                $this->RedisKey['usdt_symbol'] = ['key' => 'binance_usdt_symbols', 'time'=> 60 * 60,];// 交易對
+                $this->RedisKey['usdt_24hour_all'] = ['key' => 'binance_usdt_24hour_all', 'time'=> 60 * 3,];
+                $this->RedisKey['usdt_symbol_24hour'] = ['key' => 'binance_usdt_symbols_24hour', 'time'=> 60 * 6,];// 交易對 & 查CDR
+                Cache::pull($this->RedisKey['usdt_symbol']['key']);// 清除
+                Cache::pull($this->RedisKey['usdt_24hour_all']['key']);// 清除
+                Cache::pull($this->RedisKey['usdt_symbol_24hour']['key']);// 清除
+                break;
             case '1':
                 $this->message('執行[' . $no . ']：算止盈止損');
                 $symbol = 'POWRUSDT';
@@ -162,11 +173,88 @@ class CryptoBinanceTest extends Command
                 Cache::put($redisKey, $count, 60 * $redis['stop_count']['time']);
                 break;
             case '4':
-                $this->message('執行[' . $no . ']：獲利2次後12小時內不購買');
+                $this->message('執行[' . $no . ']：模擬獲利2次後12小時內不購買');
                 $data = $JS->queryUsdtOrderAll();
                 print_r($data);
                 break;
+            case '5':
+                $this->message('執行[' . $no . ']：購買合約');
+
+                $symbols = $JS->mergeUsdtSymbols24HourInfo();
+                // (
+                //     [symbol] => SOLUSDT
+                //     [baseAsset] => SOL
+                //     [pricePrecision] => 4
+                //     [quantityPrecision] => 0
+                //     [maxMoveOrderLimit] => 10000
+                //     [minQty] => 0
+                //     [cdr] => 0.078
+                //     [quoteVolume] => 2147629348.4180
+                //     [price] => 145.3570
+                //     [day_high] => 147.4440
+                //     [day_low] => 137.7800
+                // )
+                foreach ($symbols as $key=>$symbol) {
+                    if ( $symbol['symbol'] == 'SOLUSDT') {
+
+                        print_r($symbol);exit();
+
+                        $side = 'BUY';
+                        $JS->setSymbol($symbol['symbol'])->setSide($side);
+
+                        $value = 10;// 10 = 10U價值
+                        $profit = 15;// 止盈15%
+                        $stop = 30;// 止損30%
+                        $JS->setValue($value)->setProfit($profit)->setStop($stop);
+
+                        $marginType = 'ISOLATED';// ISOLATED:逐倉
+                        // $marginType = 'CROSSED';// CROSSED:全倉
+                        $leverage = 10;
+                        $JS->setMarginType($marginType)->sendLeverage($leverage);
+                        $m = $JS->sendMarginType();
+                        $JS->sendLeverage($leverage);
+
+                        $JS->setQuantityMax($symbol['maxMoveOrderLimit']);
+                        $JS->setQuantityPrecision($symbol['quantityPrecision']);
+                        $JS->setPricePrecision($symbol['pricePrecision']);
+
+                        $tmpQ = $JS->setFPrice($symbol['price']);// 合約版客制設定
+                        $order_data = $JS->tidyMarketOrderApiData();// 市價整理
+                        print_r($order_data);
+
+                        $order_res = $JS->sendUsdtOrder();// 合約訂單
+                        // $order_res = [
+                        //     'symbol' => $symbol['symbol'],
+                        //     'orderId' => '51118226017'
+                        // ];
+                        // print_r($order_res);
+                        if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
+                            // $usdtOrder = $JS->queryUsdtOrder($symbol['symbol'], '51118226017');
+                            $usdtOrder = $JS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
+                            print_r($usdtOrder);
     
+                            $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+                            print_r($t);
+    
+                            $profit_data = $JS->tidyProfitMarketOrderApiData($symbol['tickSize']);
+                            print_r($profit_data);
+                            $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
+                            print_r($profit_res);
+    
+                            $stop_data = $JS->tidyStorMarketOrderApiData($symbol['tickSize']);
+                            print_r($stop_data);
+                            $stop_res = $JS->sendUsdtStop();// 止損合約訂單
+                            print_r($stop_res);
+                        }
+
+
+
+                        break;
+                    } else {
+                        continue;
+                    }
+                }
+                break;    
             default:
                 $this->message('執行[default]：');
         }

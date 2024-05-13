@@ -193,6 +193,13 @@ class BinanceFApi extends BinanceApi
                             // 防呆，之前有用之後再刪除
                             'minQty' => 0,
                         ];
+                        // 收集幣安最小單位資料,(2024/03/27:算不出來沒必要整理)
+                        foreach ( $symbol['filters'] as $kf=>$filter ) {
+                            if ($filter['filterType'] === 'PRICE_FILTER') {
+                                $tmp['tickSize'] = $filter['tickSize'];
+                                continue;
+                            }
+                        }
                         // 額外找某一個交易對
                         // if ( $symbol['symbol'] == 'ATAUSDT' ) {
                         // if ( $symbol['symbol'] == 'TRBUSDT' ) {
@@ -200,6 +207,7 @@ class BinanceFApi extends BinanceApi
                         //     print_r($tmp);
                         //     exit();
                         // }
+                        // $usdt_symol[] = $symbol;
                         $usdt_symol[] = $tmp;
                         unset($tmp);
                     }
@@ -637,20 +645,51 @@ class BinanceFApi extends BinanceApi
         ];
     }
 
-    public function tidyProfitMarketOrderApiData()
+    // 幣安止損止盈的價錢規則，要參考交易對info filters 中 PRICE_FILTER 的 tickSize
+    public function formatPriceTickSize($price, $tickSize)
     {
+        // 计算价格与tickSize的倍数
+        $multiplier = 1 / $tickSize;
+        // 四舍五入价格到最近的tickSize
+        $adjustedPrice = round($price * $multiplier) / $multiplier;
+
+        return $adjustedPrice;
+    }
+
+    public function tidyProfitMarketOrderApiData($tickSize)
+    {
+        // {
+        //     "symbol": "SOLUSDT",
+        //     "side": "SELL",
+        //     "type": "TAKE_PROFIT",
+        //     "quantity": 1,
+        //     "stopPrice": "188.3206",  // 止盈触发价格
+        //     "price": "188.3206",  // 止盈执行价格
+        //     "timestamp": <current_timestamp>
+        //   }
         $this->FProfitData = [
             'symbol' => $this->Symbol,                          // 交易對：幣種
             'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',  // BUY：多，SELL：空
             'type' => 'TAKE_PROFIT',                            // TAKE_PROFIT: 止盈限價單, TAKE_PROFIT_MARKET: 止盈市價單
             // 'type' => 'TAKE_PROFIT_MARKET',                     // TAKE_PROFIT: 止盈限價單, TAKE_PROFIT_MARKET: 止盈市價單
             'quantity' => $this->Quantity,                      // 訂單數
+            'price' => ($this->Side == 'SELL')? $this->PriceLow : $this->PriceHigh,// 设置止损价格
             'stopPrice' => ($this->Side == 'SELL')? $this->PriceLow : $this->PriceHigh,// 设置止损价格
+            // 'reduceOnly' => false,// true, false; 非双开模式下默认false；双开模式下不接受此参数； 使用closePosition不支持此参数。
+            // 'closeposition' => 1,// true, false；触发后全部平仓，仅支持STOP_MARKET和TAKE_PROFIT_MARKET；不与quantity合用；自带只平仓效果，不与reduceOnly 合用
+            // 'workingType' => 'MARK_PRICE',
+            // 'timeInForce' => 'GTE_GTC',
+            'timeInForce' => 'GTC',
             'timestamp' => round(microtime(true) * 1000),
         ];
         // 小數點線位處理
-        $priceKey = "%0." . $this->PricePrecision . "f";
-        $this->FProfitData['stopPrice'] = sprintf($priceKey, $this->FProfitData['stopPrice']);// 浮點數正規劃，避免資料庫塞不下
+        // $priceKey = "%0." . $this->PricePrecision . "f";
+        // $this->FProfitData['price'] = sprintf($priceKey, $this->FProfitData['price']);// 浮點數正規劃，避免資料庫塞不下
+        // $this->FProfitData['stopPrice'] = sprintf($priceKey, $this->FProfitData['stopPrice']);// 浮點數正規劃，避免資料庫塞不下
+        // 格式化
+        $this->FProfitData['price'] = $this->formatPriceTickSize($this->FProfitData['price'], $tickSize);
+        $this->FProfitData['stopPrice'] = $this->formatPriceTickSize($this->FProfitData['stopPrice'], $tickSize);
+        // 數量小數點
         $quantityKey = "%0." . $this->QuantityPrecision . "f";
         $this->FProfitData['quantity'] = sprintf($quantityKey, $this->FProfitData['quantity']);// 浮點數正規劃，避免資料庫塞不下
 
@@ -670,7 +709,7 @@ class BinanceFApi extends BinanceApi
         return $this->SendRestFApi($method, $uri, $params);
     }
 
-    public function tidyStorMarketOrderApiData()
+    public function tidyStorMarketOrderApiData($tickSize)
     {
         $this->FStopData = [
             'symbol' => $this->Symbol,                          // 交易對：幣種
@@ -678,12 +717,23 @@ class BinanceFApi extends BinanceApi
             'type' => 'STOP',                                   // STOP: 止損限價單, STOP_MARKET: 止損市價單
             // 'type' => 'STOP_MARKET',                            // STOP: 止損限價單, STOP_MARKET: 止損市價單
             'quantity' => $this->Quantity,                      // 訂單數
+            'price' => ($this->Side == 'SELL')? $this->PriceHigh : $this->PriceLow,// 设置止损价格
             'stopPrice' => ($this->Side == 'SELL')? $this->PriceHigh : $this->PriceLow,// 设置止损价格
+            // 'reduceOnly' => false,// true, false; 非双开模式下默认false；双开模式下不接受此参数； 使用closePosition不支持此参数。
+            // 'closeposition' => true,// true, false；触发后全部平仓，仅支持STOP_MARKET和TAKE_PROFIT_MARKET；不与quantity合用；自带只平仓效果，不与reduceOnly 合用
+            // 'workingType' => 'MARK_PRICE',
+            // 'timeInForce' => 'GTE_GTC',
+            'timeInForce' => 'GTC',
             'timestamp' => round(microtime(true) * 1000),
         ];
         // 小數點線位處理
-        $priceKey = "%0." . $this->PricePrecision . "f";
-        $this->FStopData['stopPrice'] = sprintf($priceKey, $this->FStopData['stopPrice']);// 浮點數正規劃，避免資料庫塞不下
+        // $priceKey = "%0." . $this->PricePrecision . "f";
+        // $this->FStopData['price'] = sprintf($priceKey, $this->FStopData['price']);// 浮點數正規劃，避免資料庫塞不下
+        // $this->FStopData['stopPrice'] = sprintf($priceKey, $this->FStopData['stopPrice']);// 浮點數正規劃，避免資料庫塞不下
+        // 格式化
+        $this->FStopData['price'] = $this->formatPriceTickSize($this->FStopData['price'], $tickSize);
+        $this->FStopData['stopPrice'] = $this->formatPriceTickSize($this->FStopData['stopPrice'], $tickSize);
+        // 數量小數點
         $quantityKey = "%0." . $this->QuantityPrecision . "f";
         $this->FStopData['quantity'] = sprintf($quantityKey, $this->FStopData['quantity']);// 浮點數正規劃，避免資料庫塞不下
 
