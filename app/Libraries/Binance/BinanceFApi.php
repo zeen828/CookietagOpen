@@ -642,7 +642,8 @@ class BinanceFApi extends BinanceApi
         $this->FProfitData = [
             'symbol' => $this->Symbol,                          // 交易對：幣種
             'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',  // BUY：多，SELL：空
-            'type' => 'TAKE_PROFIT_MARKET',                     // TAKE_PROFIT_MARKET：止盈市價單
+            'type' => 'TAKE_PROFIT',                            // TAKE_PROFIT: 止盈限價單, TAKE_PROFIT_MARKET: 止盈市價單
+            // 'type' => 'TAKE_PROFIT_MARKET',                     // TAKE_PROFIT: 止盈限價單, TAKE_PROFIT_MARKET: 止盈市價單
             'quantity' => $this->Quantity,                      // 訂單數
             'stopPrice' => ($this->Side == 'SELL')? $this->PriceLow : $this->PriceHigh,// 设置止损价格
             'timestamp' => round(microtime(true) * 1000),
@@ -674,7 +675,8 @@ class BinanceFApi extends BinanceApi
         $this->FStopData = [
             'symbol' => $this->Symbol,                          // 交易對：幣種
             'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',  // BUY：多，SELL：空
-            'type' => 'STOP_MARKET',                            // STOP_MARKET：止損市價單
+            'type' => 'STOP',                                   // STOP: 止損限價單, STOP_MARKET: 止損市價單
+            // 'type' => 'STOP_MARKET',                            // STOP: 止損限價單, STOP_MARKET: 止損市價單
             'quantity' => $this->Quantity,                      // 訂單數
             'stopPrice' => ($this->Side == 'SELL')? $this->PriceHigh : $this->PriceLow,// 设置止损价格
             'timestamp' => round(microtime(true) * 1000),
