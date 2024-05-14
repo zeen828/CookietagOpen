@@ -59,20 +59,42 @@ class CryptoBinanceJustinUpdateStatus extends Command
             foreach ( $targetLogs as $key=>$target ) {
                 // print_r($target);
                 $data = [];
+                $remark = json_decode($target->remark, true);
+                // print_r($remark);
 
                 $data['Order'] = $JS->queryUsdtOrder($target->crypto, $target->order_id);
                 $target->order_response = $data['Order'];
-                $target->order_status = $data['Order']['status'];
+                if ( isset($data['Order']['code']) ) {
+                    $target->order_status = 'REJECTED';
+                    $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤：%s", $data['Order']['msg'])];
+                    $target->remark = json_encode($remark);
+                } else {
+                    $target->order_status = $data['Order']['status'];
+                }
+                
                 $data['Profit'] = $JS->queryUsdtOrder($target->crypto, $target->profit_id);
                 $target->profit_response = $data['Profit'];
-                $target->profit_status = $data['Profit']['status'];
+                if ( isset($data['Profit']['code']) ) {
+                    $target->profit_status = 'REJECTED';
+                    $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤：%s", $data['Profit']['msg'])];
+                    $target->remark = json_encode($remark);
+                } else {
+                    $target->profit_status = $data['Profit']['status'];
+                }
+                
                 $data['Stop'] = $JS->queryUsdtOrder($target->crypto, $target->stop_id);
                 $target->stop_response = $data['Stop'];
-                $target->stop_status = $data['Stop']['status'];
+                if ( isset($data['Stop']['code']) ) {
+                    $target->stop_status = 'REJECTED';
+                    $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤：%s", $data['Stop']['msg'])];
+                    $target->remark = json_encode($remark);
+                } else {
+                    $target->stop_status = $data['Stop']['status'];
+                }
+                
 
                 // print_r($data);
-
-                if ($data['Profit']['status'] != 'NEW' || $data['Stop']['status'] != 'NEW') {
+                if ( ( isset($data['Profit']['status']) && $data['Profit']['status'] != 'NEW' ) || ( isset($data['Stop']['status']) && $data['Stop']['status'] != 'NEW' ) ) {
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈：殘缺');
 
                     if ($data['Profit']['status'] == 'FILLED') {
