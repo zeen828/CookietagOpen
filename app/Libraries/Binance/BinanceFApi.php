@@ -220,6 +220,21 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
+     * 查詢USDT合約交易對(貨幣)資訊
+     */
+    public function queryUsdtSymbolsInfo($symbol)
+    {
+        $datas = $this->getUsdtSymbolsInfo();
+        foreach ($datas as $k=>$data) {
+            if ( $symbol == $data['symbol'] ) {
+                return $data;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * 取得USDT合約交易對24hour資訊
      */
     public function getUsdtSymbols24Hour()
@@ -282,27 +297,6 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 查詢個人合約資產
-     */
-    public function getUsdtUserBalance()
-    {
-        // https://fapi.binance.com/fapi/v2/balance
-
-        $method = 'GET';
-        $uri = '/fapi/v2/balance';
-        $params = [
-            'timestamp' => round(microtime(true) * 1000),
-        ];
-
-        $data = $this->SendRestFApi($method, $uri, $params);
-        if ( isset($data['code']) ) {
-            return $data;
-        }
-
-        return $data;
-    }
-
-    /**
      * 查詢USDT合約交易對24hour資訊
      */
     public function queryUsdtSymbol24Hour($symbol)
@@ -334,6 +328,78 @@ class BinanceFApi extends BinanceApi
             'day_high' => $this->DayHigh,
             'day_low' => $this->DayLow,
         ];
+    }
+
+    /**
+     * 合併 USDT合約交易對 & 24H資料取CDR
+     */
+    public function mergeUsdtSymbols24HourInfo()
+    {
+        $cacheKey = $this->RedisKey['usdt_symbol_24hour']['key'];
+        $cacheTime = $this->RedisKey['usdt_symbol_24hour']['time'];
+        // Cache::pull($cacheKey);// 清除
+        if ( Cache::has($cacheKey) ) {
+            // echo '取緩存';
+            $usdt_symol_hour = Cache::get($cacheKey);
+        } else {
+            // echo '取Api';
+            $usdt_symol_hour = [];
+            $usdt_symols = $this->getUsdtSymbolsInfo();// 取合約交易對資訊清單
+            // echo count($usdt_symols) , "：筆資訊\n";
+            $usdt_24hour = $this->getUsdtSymbols24Hour();// 取現貨24小時走勢全部資料
+            // echo count($usdt_24hour) , "：筆CDR\n";
+            if ( count($usdt_symols) > 0 ) {
+                foreach ($usdt_symols as $key=>$symol) {
+                    // echo 'key:'. $key;
+                    // print_r($symol);
+                    if ( isset($usdt_24hour[$symol['symbol']]) ) {
+                        // 之前整理的全部資料比對
+                        $usdt_symol_hour[] = array_merge($symol, $usdt_24hour[$symol['symbol']]);// 合併陣列
+                    } else {
+                        // 之前處理資料不存在重抓試試
+                        $hour = $this->queryUsdtSymbol24Hour($symol['symbol']);
+                        // print_r($hour);
+                        if ( isset($hour['code']) ) {
+                            // 錯誤code跳過該次回圈
+                            continue;
+                        }
+                        $usdt_symol_hour[] = array_merge($symol, $hour);// 合併陣列
+                    }
+                }    
+            }
+            // 二維陣列排序
+            usort($usdt_symol_hour, function($a, $b) {
+                if ($a['cdr'] == $b['cdr']) {
+                    return 0;
+                }
+                return ($a['cdr'] > $b['cdr']) ? -1 : 1;
+            });
+
+            Cache::put($cacheKey, $usdt_symol_hour, $cacheTime);// 更新緩存
+        }
+
+        return $usdt_symol_hour;
+    }
+
+    /**
+     * 查詢個人合約資產
+     */
+    public function getUsdtUserBalance()
+    {
+        // https://fapi.binance.com/fapi/v2/balance
+
+        $method = 'GET';
+        $uri = '/fapi/v2/balance';
+        $params = [
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        $data = $this->SendRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        return $data;
     }
 
     public function queryUsdtSymbolKlinesHour($symbol)
@@ -558,57 +624,6 @@ class BinanceFApi extends BinanceApi
             // 'averageQty' => $averageQty,
             // 'averageAmountQty' => $averageAmountQty,
         ];
-    }
-
-    /**
-     * 合併 USDT合約交易對 & 24H資料取CDR
-     */
-    public function mergeUsdtSymbols24HourInfo()
-    {
-        $cacheKey = $this->RedisKey['usdt_symbol_24hour']['key'];
-        $cacheTime = $this->RedisKey['usdt_symbol_24hour']['time'];
-        // Cache::pull($cacheKey);// 清除
-        if ( Cache::has($cacheKey) ) {
-            // echo '取緩存';
-            $usdt_symol_hour = Cache::get($cacheKey);
-        } else {
-            // echo '取Api';
-            $usdt_symol_hour = [];
-            $usdt_symols = $this->getUsdtSymbolsInfo();// 取合約交易對資訊清單
-            // echo count($usdt_symols) , "：筆資訊\n";
-            $usdt_24hour = $this->getUsdtSymbols24Hour();// 取現貨24小時走勢全部資料
-            // echo count($usdt_24hour) , "：筆CDR\n";
-            if ( count($usdt_symols) > 0 ) {
-                foreach ($usdt_symols as $key=>$symol) {
-                    // echo 'key:'. $key;
-                    // print_r($symol);
-                    if ( isset($usdt_24hour[$symol['symbol']]) ) {
-                        // 之前整理的全部資料比對
-                        $usdt_symol_hour[] = array_merge($symol, $usdt_24hour[$symol['symbol']]);// 合併陣列
-                    } else {
-                        // 之前處理資料不存在重抓試試
-                        $hour = $this->queryUsdtSymbol24Hour($symol['symbol']);
-                        // print_r($hour);
-                        if ( isset($hour['code']) ) {
-                            // 錯誤code跳過該次回圈
-                            continue;
-                        }
-                        $usdt_symol_hour[] = array_merge($symol, $hour);// 合併陣列
-                    }
-                }    
-            }
-            // 二維陣列排序
-            usort($usdt_symol_hour, function($a, $b) {
-                if ($a['cdr'] == $b['cdr']) {
-                    return 0;
-                }
-                return ($a['cdr'] > $b['cdr']) ? -1 : 1;
-            });
-
-            Cache::put($cacheKey, $usdt_symol_hour, $cacheTime);// 更新緩存
-        }
-
-        return $usdt_symol_hour;
     }
 
     /**
