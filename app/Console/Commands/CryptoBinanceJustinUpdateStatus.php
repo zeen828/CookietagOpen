@@ -78,7 +78,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤:%s", $data['Order']['msg'])];
                         $target->remark = json_encode($remark);
                     } else {
-                        $target->order_response = $data['Order'];
+                        // $target->order_response = $data['Order'];
                         $target->order_status = $data['Order']['status'];
                     }    
                 } else {
