@@ -550,10 +550,10 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     if ( $side == 'BUY' ) {
                         // 多的反轉條件
                         // | ((該幣24h最大 - 該幣24h最小) / 該幣24h最小) - 該幣CDR |  > 5%
-                        $reverse_buy = abs(( ( $sort['day_high'] - $sort['day_low'] ) / $sort['day_low'] ) - $sort['cdr']);
+                        $reverse_buy = abs(( ( $sort['day_high'] - $sort['day_low'] ) / $sort['day_low'] * 100 ) - $sort['cdr']);
                         // $reverse_buy = 1;
                         $remark['msg'][] = ['message' => sprintf("做多反轉條件：[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) ] - 該幣CDR(%s) = %s％：大於5％才反轉", $sort['day_high'], $sort['day_low'], $sort['day_low'], $sort['cdr'], $reverse_buy)];
-                        if ( $reverse_buy > 5 ) {
+                        if ( $reverse_buy > 10 ) {
                             $symbol_side = 'SELL';
                             $refer_profit = $refer_sell_profit;
                             $remark['msg'][] = ['message' => sprintf("反轉：%s to %s：獲益%s％", $side, $symbol_side, $refer_profit)];

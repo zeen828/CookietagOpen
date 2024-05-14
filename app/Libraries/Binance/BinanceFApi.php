@@ -403,16 +403,18 @@ class BinanceFApi extends BinanceApi
                 $hour['close'] = $kline[4];
                 $hour['closeDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
             }
-            // CDR = (High - Low) / Open
-            if ($hour['open'] < $hour['close']) {
-                // 漲幅
-                // 涨幅CDR = ( High − Open ) / Open
-                $hour['cdr'] = ($hour['high'] - $hour['open']) / $hour['open'];
-            } else {
-                // 跌幅
-                // 跌幅CDR= ( Open − Low ) / Open
-                $hour['cdr'] = - ($hour['open'] - $hour['low']) / $hour['open'];
-            }
+            // 2024-05-14 J的公式 CDR = (收盤 - 開盤) / 開盤
+            $hour['cdr'] = ($hour['close'] - $hour['open']) / $hour['open'];
+            // // CDR = (High - Low) / Open
+            // if ($hour['open'] < $hour['close']) {
+            //     // 漲幅
+            //     // 涨幅CDR = ( High − Open ) / Open
+            //     $hour['cdr'] = ($hour['high'] - $hour['open']) / $hour['open'];
+            // } else {
+            //     // 跌幅
+            //     // 跌幅CDR= ( Open − Low ) / Open
+            //     $hour['cdr'] = - ($hour['open'] - $hour['low']) / $hour['open'];
+            // }
         }
 
         return $hour;
