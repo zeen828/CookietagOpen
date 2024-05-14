@@ -417,9 +417,9 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             (!isset($trade['dynamically']))? $trade['dynamically'] = '250_900' : null;
 
             if ( $envStrategy == '1HOUR' ) {
-                $remark_main['msg'][] = ['message' => '使用1H資料跑策略'];
-                $refer_hour['day_high'] = $refer_k['high'];
-                $refer_hour['day_low'] = $refer_k['low'];
+                $remark_main['msg'][] = ['message' => '使用1H資料跑策略,指沿用一小時CDR'];
+                // $refer_hour['day_high'] = $refer_k['high'];
+                // $refer_hour['day_low'] = $refer_k['low'];
                 $refer_hour['cdr'] = $refer_k['cdr'];
                 // $div_x = 100;
             } else {
