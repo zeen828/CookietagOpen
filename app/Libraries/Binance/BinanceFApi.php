@@ -336,6 +336,73 @@ class BinanceFApi extends BinanceApi
         ];
     }
 
+    public function queryUsdtSymbolKlinesHour($symbol)
+    {
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=2
+
+        $method = 'GET';
+        $uri = '/fapi/v1/klines';
+        $params = [
+            'symbol' => $symbol,
+            'interval' => '1m',
+            'limit' => (60 / 1) + 1,
+        ];
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+        // [
+        //     [
+        //       1499040000000,      // 开盘时间
+        //       "0.01634790",       // 开盘价
+        //       "0.80000000",       // 最高价
+        //       "0.01575800",       // 最低价
+        //       "0.01577100",       // 收盘价(当前K线未结束的即为最新价)
+        //       "148976.11427815",  // 成交量
+        //       1499644799999,      // 收盘时间
+        //       "2434.19055334",    // 成交额
+        //       308,                // 成交笔数
+        //       "1756.87402397",    // 主动买入成交量
+        //       "28.46694368",      // 主动买入成交额
+        //       "17928899.62484339" // 请忽略该参数
+        //     ]
+        //   ]
+
+        $hour = [];
+        $hour['symbol'] = $symbol;
+        $hour['openDate'] = '';
+        $hour['open'] = 0;
+        $hour['high'] = 0;
+        $hour['low'] = 0;
+        $hour['close'] = 0;
+        $hour['closeDate'] = '';
+        $hour['cdr'] = 0;
+        if ( count($data) >=1 ) {
+            $hour['openDate'] = date('Y-m-d H:i:s', $data[0][0] / 1000);
+            $hour['open'] = $data[0][1];
+            $hour['high'] = $data[0][2];
+            $hour['low'] = $data[0][3];    
+            foreach ( $data as $k=>$kline ) {
+                // $kline['openDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
+                // $kline['open'] = $kline[2];
+                // $kline['high'] = $kline[2];
+                // $kline['low'] = $kline[3];
+                // print_r($kline);
+                if ( $kline[2] > $hour['high'])
+                    $hour['high'] = $kline[2];
+                if ( $kline[3] < $hour['low'])
+                    $hour['low'] = $kline[3];
+                $hour['close'] = $kline[4];
+                $hour['closeDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
+            }
+            // CDR = (High - Low) / Open
+            $hour['cdr'] = ($hour['high'] - $hour['low']) / $hour['open'];
+        }
+
+        return $hour;
+    }
+
     /**
      * 查詢USDT合約交易對價錢
      */

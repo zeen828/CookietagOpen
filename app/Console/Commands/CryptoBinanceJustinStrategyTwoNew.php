@@ -379,9 +379,13 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
             // BTC查詢api的CRD
             $refer_hour = $JS->querySpotSymbol24Hour($opt['strategy']['refer']);
+// print_r($refer_hour);
             $remark_main['msg'][] = ['message' => sprintf("[%s]抓24H資料：24H最高(%s)，24H最低(%s)，CDR(%s)，最新成交價錢(%s)：time(%s)", $opt['strategy']['refer'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['cdr'], $refer_hour['price'], time())];
             $refer_price = $JS->queryUsdtSymbolPrice($opt['strategy']['refer']);
             $remark_main['msg'][] = ['message' => sprintf("[%s]抓價錢資料：最新價錢(%s)：api-time(%s)：time(%s)", $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'], time())];
+
+$refer_k = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer']);
+// print_r($refer_k);
 
             // 幣種資訊 & 24hour資訊
             $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
@@ -421,6 +425,36 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
 
             // A * ([1.02]^A) = B
             $openB = $openA * ( pow( $formula['two_refer'], $openA ) );
+
+// 2024-05-12 line說公式錯了改
+if ( $refer_price['price'] > $formula['three_add_where'] ) {
+    // [ (24h最大值 - 24h最小值) * (1 + (B / 100)) * 0.5 ] + 24h最小值 = C : 參考幣(BTC)目前價 高於[60000] : 1 + (B / 100)
+    $openC = ( ( $refer_k['high'] - $refer_k['low'] ) * ( 1 + ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_k['low'];
+} else {
+    // [ (24h最大值 - 24h最小值) * (1 - (B / 100)) * 0.5 ] + 24h最小值 = C : 參考幣(BTC)目前價 低於[60000] : 1 - (B / 100)
+    $openC = ( ( $refer_k['high'] - $refer_k['low'] ) * ( 1 - ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_k['low'];
+}
+// echo 'A:', $openA, 'B:', $openB, 'C:', $openC;
+$remark_main['msg'][] = ['message' => sprintf("一小時資料: A(%s), B(%s), C(%s)", $openA, $openB, $openC)];
+
+if ( $openC > $refer_price['price'] ) {
+    if ( $refer_hour['cdr'] > 0) {
+        // C > Btc, Btc CDR > 0 做多前三
+        $remark_main['msg'][] = ['message' => sprintf("一小時資料: C(%s) 大於 目前價格(%s):CDR(%s)正向：左下：做多前三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], '?%', time())];
+
+    } else {
+        // C > Btc, Btc CDR < 0 不動作
+        $remark_main['msg'][] = ['message' => sprintf("一小時資料: C(%s) 大於 目前價格(%s):CDR(%s)負向：右下：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
+    }
+} else {
+    if ( $refer_hour['cdr'] > 0) {
+        // C < Btc, Btc CDR > 0 不動作
+        $remark_main['msg'][] = ['message' => sprintf("一小時資料: C(%s) 小於 目前價格(%s):CDR(%s)正向：左上：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
+    } else {
+        // C < Btc, Btc CDR < 0 做空後三
+        $remark_main['msg'][] = ['message' => sprintf("一小時資料: C(%s) 小於 目前價格(%s):CDR(%s)負向：右上：做空後三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], '?%', time())];
+    }
+}
 
             // 2024-05-12 line說公式錯了改
             if ( $refer_price['price'] > $formula['three_add_where'] ) {
