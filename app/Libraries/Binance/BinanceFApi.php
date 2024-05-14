@@ -374,7 +374,9 @@ class BinanceFApi extends BinanceApi
         $hour['openDate'] = '';
         $hour['open'] = 0;
         $hour['high'] = 0;
+        $hour['high_k'] = 0;
         $hour['low'] = 0;
+        $hour['low_k'] = 0;
         $hour['close'] = 0;
         $hour['closeDate'] = '';
         $hour['cdr'] = 0;
@@ -389,15 +391,28 @@ class BinanceFApi extends BinanceApi
                 // $kline['high'] = $kline[2];
                 // $kline['low'] = $kline[3];
                 // print_r($kline);
-                if ( $kline[2] > $hour['high'])
+                if ( $kline[2] > $hour['high'] ){
                     $hour['high'] = $kline[2];
-                if ( $kline[3] < $hour['low'])
+                    $hour['high_k'] = $k;
+                }
+                    
+                if ( $kline[3] < $hour['low'] ){
                     $hour['low'] = $kline[3];
+                    $hour['low_k'] = $k;
+                }
                 $hour['close'] = $kline[4];
                 $hour['closeDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
             }
             // CDR = (High - Low) / Open
-            $hour['cdr'] = ($hour['high'] - $hour['low']) / $hour['open'];
+            if ($hour['open'] < $hour['close']) {
+                // 漲幅
+                // 涨幅CDR = ( High − Open ) / Open
+                $hour['cdr'] = ($hour['high'] - $hour['open']) / $hour['open'];
+            } else {
+                // 跌幅
+                // 跌幅CDR= ( Open − Low ) / Open
+                $hour['cdr'] = - ($hour['open'] - $hour['low']) / $hour['open'];
+            }
         }
 
         return $hour;
