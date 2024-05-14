@@ -64,7 +64,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                 // print_r($remark);
 
                 $data['Order'] = $JS->queryUsdtOrder($target->crypto, $target->order_id);
-                $target->order_response = $data['Order'];
+                // $target->order_response = $data['Order'];
                 if ( isset($data['Order']['code']) ) {
                     $target->order_status = 'REJECTED';
                     $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤：%s", $data['Order']['msg'])];
@@ -74,7 +74,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                 }
                 
                 $data['Profit'] = $JS->queryUsdtOrder($target->crypto, $target->profit_id);
-                $target->profit_response = $data['Profit'];
+                // $target->profit_response = $data['Profit'];
                 if ( isset($data['Profit']['code']) ) {
                     $target->profit_status = 'REJECTED';
                     $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤：%s", $data['Profit']['msg'])];
@@ -84,7 +84,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                 }
                 
                 $data['Stop'] = $JS->queryUsdtOrder($target->crypto, $target->stop_id);
-                $target->stop_response = $data['Stop'];
+                // $target->stop_response = $data['Stop'];
                 if ( isset($data['Stop']['code']) ) {
                     $target->stop_status = 'REJECTED';
                     $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤：%s", $data['Stop']['msg'])];
@@ -102,7 +102,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         $this->message('止盈單：撤單：止盈');
 
                         $data['DelStop'] = $JS->deleteUsdtOrder($target->crypto, $target->stop_id);
-                        $target->stop_response = $data['DelStop'];
+                        // $target->stop_response = $data['DelStop'];
                         $target->stop_status = 'OVER';
 
                         if ( $target->way == 2 ) {
@@ -131,7 +131,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         $this->message('止損單：撤單：止損');
 
                         $data['DelProfit'] = $JS->deleteUsdtOrder($target->crypto, $target->profit_id);
-                        $target->profit_response = $data['DelProfit'];
+                        // $target->profit_response = $data['DelProfit'];
                         $target->profit_status = 'OVER';
 
                         if ( $target->way == 2 ) {
