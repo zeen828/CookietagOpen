@@ -29,6 +29,8 @@ class Kernel extends ConsoleKernel
         // 每分鐘執行加密貨幣更新開單訂單狀態
         // $schedule->command('crypto-binance:justin-check')->everyMinute();// 舊版
         $schedule->command('crypto-binance:justin-update-status')->everyMinute();// 新版
+        // 每分鐘執行加密貨幣開單後如果沒開到止盈止損補開
+        $schedule->command('crypto-binance:justin-profit-stop')->everyMinute();// 新版
     }
 
     /**
