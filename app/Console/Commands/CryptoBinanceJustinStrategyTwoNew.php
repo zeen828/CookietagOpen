@@ -391,7 +391,6 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             // print_r($refer_price);
             $remark_main['msg'][] = ['message' => sprintf("[%s]抓價錢資料：最新價錢(%s)：api-time(%s)：time(%s)", $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'], time())];
 
-
             // 幣種資訊 & 24hour資訊
             $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
 
@@ -421,9 +420,17 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 $remark_main['msg'][] = ['message' => '使用1H資料跑策略'];
                 $refer_hour['day_high'] = $refer_k['high'];
                 $refer_hour['day_low'] = $refer_k['low'];
-                $refer_hour['cdr'] = $refer_k['cdr'];                
+                $refer_hour['cdr'] = $refer_k['cdr'];
+                // $div_x = 100;
             } else {
                 $remark_main['msg'][] = ['message' => '使用24H資料跑策略'];
+
+                // 回測假資料
+                // $refer_hour['day_high'] = 63450.00000000;
+                // $refer_hour['day_low'] = 61404.34000000;
+                // $refer_hour['cdr'] = 0.835;
+
+                // $refer_price['price'] = 62014.60;
             }
 
             # 開倉判斷用公式參數計算
@@ -496,6 +503,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         'remark' => json_encode($remark_main),
                     ];
                     $Target = CryptoTargetLog::create($data);
+                    echo 'Ｘ';
                 }
             } else {
                 if ( $refer_hour['cdr'] > 0) {
@@ -518,6 +526,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         'remark' => json_encode($remark_main),
                     ];
                     $Target = CryptoTargetLog::create($data);
+                    echo 'Ｘ';
                 } else {
                     // C < Btc, Btc CDR < 0 做空後三
                     $this->message('4:C < Btc, Btc CDR < 0 做空後三');
@@ -550,10 +559,11 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     if ( $side == 'BUY' ) {
                         // 多的反轉條件
                         // | ((該幣24h最大 - 該幣24h最小) / 該幣24h最小) - 該幣CDR |  > 5%
-                        $reverse_buy = abs(( ( $sort['day_high'] - $sort['day_low'] ) / $sort['day_low'] * 100 ) - $sort['cdr']);
+                        $reverse_buy = ( ( $sort['day_high'] - $sort['day_low'] ) / $sort['day_low'] * 100 ) - $sort['cdr'];
                         // $reverse_buy = 1;
-                        $remark['msg'][] = ['message' => sprintf("做多反轉條件：[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) ] - 該幣CDR(%s) = %s％：大於5％才反轉", $sort['day_high'], $sort['day_low'], $sort['day_low'], $sort['cdr'], $reverse_buy)];
-                        if ( $reverse_buy > 10 ) {
+                        $reverse_buy_where = 8;// 多單反轉條件
+                        $remark['msg'][] = ['message' => sprintf("做多反轉條件：[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) * 100 ] - 該幣CDR(%s) = %s％：大於%s％才反轉", $sort['day_high'], $sort['day_low'], $sort['day_low'], $sort['cdr'], $reverse_buy, $reverse_buy_where)];
+                        if ( $reverse_buy > $reverse_buy_where ) {
                             $symbol_side = 'SELL';
                             $refer_profit = $refer_sell_profit;
                             $remark['msg'][] = ['message' => sprintf("反轉：%s to %s：獲益%s％", $side, $symbol_side, $refer_profit)];
