@@ -217,24 +217,24 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     // C > Btc, Btc CDR > 0 做多前三
                     $this->message('1:C > Btc, Btc CDR > 0 做多前三');
                     $poenUSDT = true;
-                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 大於 目前價格(%s):CDR(%s)正向:左下:做多前三:獲利%s％:time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], $refer_profit, time())];
+                    $remark_main['msg'][] = ['message' => sprintf("「開單判斷」：C(%s) 大於 目前價格(%s):CDR(%s)正向:左下:做多前三:獲利%s％:time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], $refer_profit, time())];
                 } else {
                     // C > Btc, Btc CDR < 0 不動作
                     $this->message('2:C > Btc, Btc CDR < 0 不動作');
                     $poenUSDT = false;
-                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 大於 目前價格(%s):CDR(%s)負向:右下:不動作:time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
+                    $remark_main['msg'][] = ['message' => sprintf("「開單判斷」：C(%s) 大於 目前價格(%s):CDR(%s)負向:右下:不動作:time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
                 }
             } else {
                 if ( $refer_hour['cdr'] > 0) {
                     // C < Btc, Btc CDR > 0 不動作
                     $this->message('3:C < Btc, Btc CDR > 0 不動作');
                     $poenUSDT = false;
-                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 小於 目前價格(%s):CDR(%s)正向:左上:不動作:time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
+                    $remark_main['msg'][] = ['message' => sprintf("「開單判斷」：C(%s) 小於 目前價格(%s):CDR(%s)正向:左上:不動作:time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
                 } else {
                     // C < Btc, Btc CDR < 0 做空後三
                     $this->message('4:C < Btc, Btc CDR < 0 做空後三');
                     $poenUSDT = true;
-                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 小於 目前價格(%s):CDR(%s)負向:右上:做空後三:獲利%s％:time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], $refer_profit, time())];
+                    $remark_main['msg'][] = ['message' => sprintf("「開單判斷」：C(%s) 小於 目前價格(%s):CDR(%s)負向:右上:做空後三:獲利%s％:time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], $refer_profit, time())];
                 }
             }
 
@@ -257,6 +257,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 if ( $poenUSDT == false ) {
                     // 不能開單
                     $remark_main['msg'][] = ['message' => '「補倉」:開單判斷:不開倉(X)'];
+                    $remark['msg'][] = ['message' => '「補倉」開單判斷:開倉(O)'];
                     // 不開倉就直接跳掉全部，不要用跳出回合
                     break; 
                 } else {
@@ -552,13 +553,13 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
                     $refer_profit = $refer_buy_profit;
 
-                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 大於 目前價格(%s):CDR(%s)正向：左下：做多前三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], $refer_profit, time())];
+                    $remark_main['msg'][] = ['message' => sprintf("「策略二判斷」：C(%s) 大於 目前價格(%s):CDR(%s)正向：左下：做多前三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], $refer_profit, time())];
 
                 } else {
                     // C > Btc, Btc CDR < 0 不動作
                     $this->message('2:C > Btc, Btc CDR < 0 不動作');
                     $poenUSDT = false;
-                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 大於 目前價格(%s):CDR(%s)負向：右下：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
+                    $remark_main['msg'][] = ['message' => sprintf("「策略二判斷」：C(%s) 大於 目前價格(%s):CDR(%s)負向：右下：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
@@ -580,7 +581,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     // C < Btc, Btc CDR > 0 不動作
                     $this->message('3:C < Btc, Btc CDR > 0 不動作');
                     $poenUSDT = false;
-                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 小於 目前價格(%s):CDR(%s)正向：左上：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
+                    $remark_main['msg'][] = ['message' => sprintf("「策略二判斷」：C(%s) 小於 目前價格(%s):CDR(%s)正向：左上：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
@@ -604,7 +605,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
                     $refer_profit = $refer_sell_profit;
 
-                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 小於 目前價格(%s):CDR(%s)負向：右上：做空後三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], $refer_profit, time())];
+                    $remark_main['msg'][] = ['message' => sprintf("「策略二判斷」：C(%s) 小於 目前價格(%s):CDR(%s)負向：右上：做空後三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], $refer_profit, time())];
                 }
             }
 
