@@ -30,7 +30,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安：Justin-更新訂單狀態';
+    protected $description = '加密貨幣-幣安:Justin-更新訂單狀態';
 
     /**
      * Execute the console command.
@@ -38,7 +38,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
     public function handle(): void
     {
         Log::info($this->description);
-        $this->message($this->description . '：開始', 'alert');
+        $this->message($this->description . ':開始', 'alert');
 
         // 變數整理
         $app = env('APP_NAME');
@@ -52,54 +52,83 @@ class CryptoBinanceJustinUpdateStatus extends Command
         })->get();//->toSql();
 
         if ( $targetLogs->isNotEmpty() ) {
-            $this->message('查詢有無需更新資料：有');
+            $this->message('查詢有無需更新資料:有');
 
             // lib
             $JS = new JustinUSDTStrategy();// Lib創建
 
             foreach ( $targetLogs as $key=>$target ) {
                 // print_r($target);
-                $data = [];
+                $data = [
+                    'Order' => null,
+                    'Profit' => null,
+                    'Stop' => null,
+                ];
                 $remark = json_decode($target->remark, true);
                 // print_r($remark);
 
-                $data['Order'] = $JS->queryUsdtOrder($target->crypto, $target->order_id);
-                // $target->order_response = $data['Order'];
-                if ( isset($data['Order']['code']) ) {
-                    $target->order_status = 'REJECTED';
-                    $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤：%s", $data['Order']['msg'])];
-                    $target->remark = json_encode($remark);
+                $this->message(sprintf('U本位合約記錄[ID:%s]-交易對:%s', $target->id, $target->crypto));
+
+                $this->message('1.查詢訂單');
+                if ( !empty($target->order_id) ) {
+                    $data['Order'] = $JS->queryUsdtOrder($target->crypto, $target->order_id);
+                    // print_r($data['Order']);
+                    if ( isset($data['Order']['code']) ) {
+                        $target->order_status = 'REJECTED';
+                        $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤:%s", $data['Order']['msg'])];
+                        $target->remark = json_encode($remark);
+                    } else {
+                        $target->order_response = $data['Order'];
+                        $target->order_status = $data['Order']['status'];
+                    }    
                 } else {
-                    $target->order_status = $data['Order']['status'];
-                }
-                
-                $data['Profit'] = $JS->queryUsdtOrder($target->crypto, $target->profit_id);
-                // $target->profit_response = $data['Profit'];
-                if ( isset($data['Profit']['code']) ) {
-                    $target->profit_status = 'REJECTED';
-                    $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤：%s", $data['Profit']['msg'])];
+                    $this->message('沒訂單ID', 'error');
+                    $remark['msg'][] = ['message' => sprintf("[更新狀態]沒訂單ID:%s", date('Y-m-d H:i:s'))];
                     $target->remark = json_encode($remark);
-                } else {
-                    $target->profit_status = $data['Profit']['status'];
                 }
-                
-                $data['Stop'] = $JS->queryUsdtOrder($target->crypto, $target->stop_id);
-                // $target->stop_response = $data['Stop'];
-                if ( isset($data['Stop']['code']) ) {
-                    $target->stop_status = 'REJECTED';
-                    $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤：%s", $data['Stop']['msg'])];
+
+                $this->message('2.查詢止盈');
+                if ( !empty($target->profit_id) ) {
+                    $data['Profit'] = $JS->queryUsdtOrder($target->crypto, $target->profit_id);
+                    // print_r($data['Profit']);
+                    if ( isset($data['Profit']['code']) ) {
+                        $target->profit_status = 'REJECTED';
+                        $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤:%s", $data['Profit']['msg'])];
+                        $target->remark = json_encode($remark);
+                    } else {
+                        $target->profit_response = $data['Profit'];
+                        $target->profit_status = $data['Profit']['status'];
+                    }
+                } else {
+                    $this->message('沒止盈ID', 'error');
+                    $remark['msg'][] = ['message' => sprintf("[更新狀態]沒止盈ID:%s", date('Y-m-d H:i:s'))];
                     $target->remark = json_encode($remark);
-                } else {
-                    $target->stop_status = $data['Stop']['status'];
                 }
-                
+
+                $this->message('3.查詢止損');
+                if ( !empty($target->stop_id) ) {
+                    $data['Stop'] = $JS->queryUsdtOrder($target->crypto, $target->stop_id);
+                    // print_r($data['Stop']);
+                    if ( isset($data['Stop']['code']) ) {
+                        $target->stop_status = 'REJECTED';
+                        $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤:%s", $data['Stop']['msg'])];
+                        $target->remark = json_encode($remark);
+                    } else {
+                        $target->stop_response = $data['Stop'];
+                        $target->stop_status = $data['Stop']['status'];
+                    }
+                } else {
+                    $this->message('沒止損ID', 'error');
+                    $remark['msg'][] = ['message' => sprintf("[更新狀態]沒止損ID:%s", date('Y-m-d H:i:s'))];
+                    $target->remark = json_encode($remark);
+                }
 
                 // print_r($data);
                 if ( ( isset($data['Profit']['status']) && $data['Profit']['status'] != 'NEW' ) || ( isset($data['Stop']['status']) && $data['Stop']['status'] != 'NEW' ) ) {
-                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈：殘缺');
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:殘缺');
 
                     if ($data['Profit']['status'] == 'FILLED') {
-                        $this->message('止盈單：撤單：止盈');
+                        $this->message('止盈單:撤單:止盈');
 
                         $data['DelStop'] = $JS->deleteUsdtOrder($target->crypto, $target->stop_id);
                         // $target->stop_response = $data['DelStop'];
@@ -109,17 +138,17 @@ class CryptoBinanceJustinUpdateStatus extends Command
                             $this->message('限定策略二，止盈單計數第二次止盈後12小時才能再開單');
 
                             $redisKey = sprintf($redis['profit_count']['key'], $target->crypto);
-                            // $this->message('KEY：' . $redisKey);
+                            // $this->message('KEY:' . $redisKey);
                             // Cache::pull($redisKey);// 清除
                             if ( Cache::has($redisKey) ) {
-                                $this->message('緩存：有');
+                                $this->message('緩存:有');
 
                                 $count = Cache::get($redisKey);
                                 // var_dump($count);
                                 $count++;
                                 Cache::put($redisKey, $count, 60 * $redis['profit_count']['time']);
                             } else {
-                                $this->message('緩存：無');
+                                $this->message('緩存:無');
 
                                 $count = 1;
                                 Cache::put($redisKey, $count, 60 * $redis['profit_count']['time']);
@@ -128,7 +157,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                     }
 
                     if ($data['Stop']['status'] == 'FILLED') {
-                        $this->message('止損單：撤單：止損');
+                        $this->message('止損單:撤單:止損');
 
                         $data['DelProfit'] = $JS->deleteUsdtOrder($target->crypto, $target->profit_id);
                         // $target->profit_response = $data['DelProfit'];
@@ -138,17 +167,17 @@ class CryptoBinanceJustinUpdateStatus extends Command
                             $this->message('限定策略二，止盈單計數第二次止盈後12小時才能再開單');
 
                             $redisKey = sprintf($redis['stop_count']['key'], $target->crypto);
-                            // $this->message('KEY：' . $redisKey);
+                            // $this->message('KEY:' . $redisKey);
                             // Cache::pull($redisKey);// 清除
                             if ( Cache::has($redisKey) ) {
-                                $this->message('緩存：有');
+                                $this->message('緩存:有');
 
                                 $count = Cache::get($redisKey);
                                 // var_dump($count);
                                 $count++;
                                 Cache::put($redisKey, $count, 60 * $redis['stop_count']['time']);
                             } else {
-                                $this->message('緩存：無');
+                                $this->message('緩存:無');
 
                                 $count = 1;
                                 Cache::put($redisKey, $count, 60 * $redis['stop_count']['time']);
@@ -156,18 +185,18 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         }
                     }
                 } else {
-                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈：都在');
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:都在');
                 }
                 $target->save();
                 unset($data);
                 // exit();
             }
         } else {
-            $this->message('查詢有無需更新資料：無', 'warn');
+            $this->message('查詢有無需更新資料:無', 'warn');
         }
 
         $this->message('', 'newLine');
-        $this->message($this->description . '：結束', 'alert');
+        $this->message($this->description . ':結束', 'alert');
     }
 
     // 自訂輸出，為了在Controller跑時不用刪除輸出
