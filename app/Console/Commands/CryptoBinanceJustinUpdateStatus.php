@@ -43,7 +43,8 @@ class CryptoBinanceJustinUpdateStatus extends Command
         // 變數整理
         $app = env('APP_NAME');
         $redis = [];// 緩存用
-        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止盈第二次後12小時後才能開單
+        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
+        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
 
         // 開立合約訂單記錄NEW需要更新
         $targetLogs = CryptoTargetLog::where('contract', '=', true)->where(function ($query) {
@@ -107,6 +108,35 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         if ( $target->way == 2 ) {
                             $this->message('限定策略二，止盈單計數第二次止盈後12小時才能再開單');
 
+                            $redisKey = sprintf($redis['profit_count']['key'], $target->crypto);
+                            // $this->message('KEY：' . $redisKey);
+                            // Cache::pull($redisKey);// 清除
+                            if ( Cache::has($redisKey) ) {
+                                $this->message('緩存：有');
+
+                                $count = Cache::get($redisKey);
+                                // var_dump($count);
+                                $count++;
+                                Cache::put($redisKey, $count, 60 * $redis['profit_count']['time']);
+                            } else {
+                                $this->message('緩存：無');
+
+                                $count = 1;
+                                Cache::put($redisKey, $count, 60 * $redis['profit_count']['time']);
+                            }
+                        }
+                    }
+
+                    if ($data['Stop']['status'] == 'FILLED') {
+                        $this->message('止損單：撤單：止損');
+
+                        $data['DelProfit'] = $JS->deleteUsdtOrder($target->crypto, $target->profit_id);
+                        $target->profit_response = $data['DelProfit'];
+                        $target->profit_status = 'OVER';
+
+                        if ( $target->way == 2 ) {
+                            $this->message('限定策略二，止盈單計數第二次止盈後12小時才能再開單');
+
                             $redisKey = sprintf($redis['stop_count']['key'], $target->crypto);
                             // $this->message('KEY：' . $redisKey);
                             // Cache::pull($redisKey);// 清除
@@ -124,14 +154,6 @@ class CryptoBinanceJustinUpdateStatus extends Command
                                 Cache::put($redisKey, $count, 60 * $redis['stop_count']['time']);
                             }
                         }
-                    }
-
-                    if ($data['Stop']['status'] == 'FILLED') {
-                        $this->message('止損單：撤單：止損');
-
-                        $data['DelProfit'] = $JS->deleteUsdtOrder($target->crypto, $target->profit_id);
-                        $target->profit_response = $data['DelProfit'];
-                        $target->profit_status = 'OVER';
                     }
                 } else {
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈：都在');

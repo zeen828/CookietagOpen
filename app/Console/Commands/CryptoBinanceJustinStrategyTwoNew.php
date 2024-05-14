@@ -45,7 +45,8 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
         $app = env('APP_NAME');
         $redis = [];// 緩存用
         $redis['run'] = ['key' => $app . '_run_9month_two', 'time' => 9,];
-        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止盈第二次後12小時後才能開單
+        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
+        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
         $def = [];// 預設值
         $opt = [];// 設定
         $formula = [];// 公式用變數
@@ -575,9 +576,9 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $Target = CryptoTargetLog::create($data);
 
                     // 限定策略二，止盈單計數第二次止盈後12小時才能再開單
-                    $redisKey = sprintf($redis['stop_count']['key'], $sort['symbol']);
+                    $redisKey = sprintf($redis['profit_count']['key'], $sort['symbol']);
                     // $this->message('KEY：' . $redisKey);
-                    // Cache::put($redisKey, 2, 60 * $redis['stop_count']['time']);
+                    // Cache::put($redisKey, 2, 60 * $redis['profit_count']['time']);
                     // Cache::pull($redisKey);// 清除
                     if ( Cache::has($redisKey) ) {
                         $count = Cache::get($redisKey);

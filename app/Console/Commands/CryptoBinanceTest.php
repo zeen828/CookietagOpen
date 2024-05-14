@@ -27,7 +27,7 @@ class CryptoBinanceTest extends Command
      *
      * @var string
      */
-    protected $signature = 'crypto-binance:test';
+    protected $signature = 'crypto-binance:test {no} {symbol?} {orderId?} {value?}';
 
     /**
      * The console command description.
@@ -37,10 +37,31 @@ class CryptoBinanceTest extends Command
     protected $description = '加密貨幣-幣安：測試區';
 
     /**
+     * @var string
+     */
+    public static $logo = <<<LOGO
+    __                                __                __          _     
+   / /   ____ __________ __   _____  / /     ____ _____/ /___ ___  (_)___ 
+  / /   / __ `/ ___/ __ `/ | / / _ \/ /_____/ __ `/ __  / __ `__ \/ / __ \
+ / /___/ /_/ / /  / /_/ /| |/ /  __/ /_____/ /_/ / /_/ / / / / / / / / / /
+/_____/\__,_/_/   \__,_/ |___/\___/_/      \__,_/\__,_/_/ /_/ /_/_/_/ /_/ 
+                                                                          
+                                                                          
+__   ___   __   _    __   __            _____
+| | /   | / /  (_)  / /  / /   _____   / ___ \
+| |/ /| |/ /  __   / /  / /  /_____/  / /  / /
+|   / |   /  / /  / /  / /           / /__/ /
+|__/  |__/  /_/  /_/  /_/            \_________
+
+LOGO;
+
+// Will - Crypto
+    /**
      * Execute the console command.
      */
     public function handle(): void
     {
+        $this->line(static::$logo);
         Log::info($this->description);
 
         $this->message($this->description . '：開始');
@@ -49,16 +70,22 @@ class CryptoBinanceTest extends Command
         $debug = env('BINANCE_DEBUG', true);// 除錯
         $app = env('APP_NAME');
 
+        // 接收變數
+        // $no = 'USDT_CACHE_CLEAR';
+        $no = $this->argument('no');
+        $symbol = $this->argument('symbol');
+        $orderId = $this->argument('orderId');
+        $value = $this->argument('value');
+
         // 老闆策略開始
         // $justinRoute = new BinanceJustinRoute();
         // $binance = new BinanceApiOrder();
         $JS = new JustinUSDTStrategy();
 
-        $no = 'USDT_CACHE_CLEAR';
-
         switch ($no) {
             case 'USDT_CACHE_CLEAR':
-                $this->message('執行[' . $no . ']：清除USDT合約緩存資料');
+                // php artisan crypto-binance:test USDT_CACHE_CLEAR
+                $this->message('執行[' . $no . ']：清除U本位合約-緩存資料');
                 $this->RedisKey['usdt_symbol'] = ['key' => 'binance_usdt_symbols', 'time'=> 60 * 60,];// 交易對
                 $this->RedisKey['usdt_24hour_all'] = ['key' => 'binance_usdt_24hour_all', 'time'=> 60 * 3,];
                 $this->RedisKey['usdt_symbol_24hour'] = ['key' => 'binance_usdt_symbols_24hour', 'time'=> 60 * 6,];// 交易對 & 查CDR
@@ -66,7 +93,167 @@ class CryptoBinanceTest extends Command
                 Cache::pull($this->RedisKey['usdt_24hour_all']['key']);// 清除
                 Cache::pull($this->RedisKey['usdt_symbol_24hour']['key']);// 清除
                 break;
-            case '1':
+
+            case 'GET_USDT_ALL_SYMBOL_INFO':
+                // php artisan crypto-binance:test GET_USDT_ALL_SYMBOL_INFO
+                $this->message('執行[' . $no . ']：取得Ｕ本位合約-全部交易對-資訊');
+                $datas = $JS->getUsdtSymbolsInfo();
+                print_r($datas);
+                break;
+
+            case 'QUERY_USDT_SYMBOL_INFO':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_INFO SOLUSDT
+                $this->message('執行[' . $no . ']：查詢Ｕ本位合約-交易對-資訊');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $datas = $JS->getUsdtSymbolsInfo();
+                foreach ($datas as $k=>$data) {
+                    if ( $symbol == $data['symbol'] ) {
+                        print_r($data);
+                        break;
+                    }
+                }
+                break;
+
+            case 'GET_USDT_ALL_SYMBOL_HOUR':
+                // php artisan crypto-binance:test GET_USDT_ALL_SYMBOL_HOUR
+                $this->message('執行[' . $no . ']：取得Ｕ本位合約-全部交易對-24小時資料');
+                $datas = $JS->getUsdtSymbols24Hour();
+                print_r($datas);
+                break;
+
+            case 'QUERY_USDT_SYMBOL_HOUR':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_HOUR SOLUSDT
+                $this->message('執行[' . $no . ']：取得Ｕ本位合約-交易對-24小時資料');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $data = $JS->queryUsdtSymbol24Hour($symbol);
+                print_r($data);
+                break;
+
+            case 'QUERY_USDT_SYMBOL_PRICE':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_PRICE SOLUSDT
+                $this->message('執行[' . $no . ']：取得Ｕ本位合約-交易對-價錢');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $data = $JS->queryUsdtSymbolPrice($symbol);
+                print_r($data);
+                break;
+
+            case 'QUERY_USDT_SYMBOL_DEPTH':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_DEPTH SOLUSDT
+                $this->message('執行[' . $no . ']：取得Ｕ本位合約-交易對-掛單量');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $data = $JS->queryUsdtSymbolDepth($symbol);
+                print_r($data);
+                break;
+
+            case 'QUERY_USDT_SYMBOL_TRADES':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_TRADES SOLUSDT
+                $this->message('執行[' . $no . ']：取得Ｕ本位合約-交易對-交易量');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $data = $JS->queryUsdtSymbolTrades($symbol);
+                print_r($data);
+                break;
+
+            case 'GET_USDT_ALL_INFO_HOUER':
+                // php artisan crypto-binance:test GET_USDT_ALL_INFO_HOUER
+                $this->message('執行[' . $no . ']：取得Ｕ本位合約-全部-資訊跟24H資料');
+                $datas = $JS->mergeUsdtSymbols24HourInfo();
+                print_r($datas);
+                break;
+
+            case 'GET_USDT_ALL_ORDER':
+                // php artisan crypto-binance:test GET_USDT_ALL_ORDER
+                $this->message('執行[' . $no . ']：取得Ｕ本位合約-全部-訂單');
+                $datas = $JS->queryUsdtOrderAll();
+                print_r($datas);
+                break;
+
+            case 'QUERY_USDT_ORDER':
+                // php artisan crypto-binance:test QUERY_USDT_ORDER SOLUSDT 51128077613
+                $this->message('執行[' . $no . ']：取得Ｕ本位合約-交易對-訂單');
+                if ( empty($symbol) || empty($orderId) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    break;
+                }
+                $data = $JS->queryUsdtOrder($symbol, $orderId);
+                print_r($data);
+                break;
+
+            case 'QUERY_PROFIT_COUNT':
+                // php artisan crypto-binance:test QUERY_PROFIT_COUNT SOLUSDT
+                $this->message('執行[' . $no . ']：查詢交易對-止盈統計數');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $this->RedisKey['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
+                $redisKey = sprintf($this->RedisKey['profit_count']['key'], $symbol);
+                $count = Cache::get($redisKey);
+                var_dump($count);
+                break;
+
+            case 'SET_PROFIT_COUNT':
+                // php artisan crypto-binance:test SET_PROFIT_COUNT SOLUSDT oderid 2
+                $this->message('執行[' . $no . ']：設定交易對-止盈統計數');
+                if ( empty($symbol) || empty($value) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    $this->message('未設定選項: value', 'warn');
+                    break;
+                }
+                $this->RedisKey['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
+                $redisKey = sprintf($this->RedisKey['profit_count']['key'], $symbol);
+                $redisTime = sprintf($this->RedisKey['profit_count']['time'], $symbol);
+                $count = $value;
+                Cache::put($redisKey, $count, 60 * $redisTime);
+                break;
+    
+            case 'QUERY_STOP_COUNT':
+                // php artisan crypto-binance:test QUERY_STOP_COUNT SOLUSDT
+                $this->message('執行[' . $no . ']：查詢交易對-止盈統計數');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $this->RedisKey['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
+                $redisKey = sprintf($this->RedisKey['stop_count']['key'], $symbol);
+                $count = Cache::get($redisKey);
+                var_dump($count);
+                break;
+
+            case 'SET_STOP_COUNT':
+                // php artisan crypto-binance:test SET_STOP_COUNT SOLUSDT oderid 2
+                $this->message('執行[' . $no . ']：設定交易對-止盈統計數');
+                if ( empty($symbol) || empty($value) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    $this->message('未設定選項: value', 'warn');
+                    break;
+                }
+                $this->RedisKey['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
+                $redisKey = sprintf($this->RedisKey['stop_count']['key'], $symbol);
+                $redisTime = sprintf($this->RedisKey['stop_count']['time'], $symbol);
+                $count = $value;
+                Cache::put($redisKey, $count, 60 * $redisTime);
+                break;
+
+            case 'TEST1':
+                // php artisan crypto-binance:test TEST1
                 $this->message('執行[' . $no . ']：算止盈止損');
                 $symbol = 'POWRUSDT';
                 $side = 'BUY';
@@ -142,40 +329,6 @@ class CryptoBinanceTest extends Command
 
                 $stop_data = $JS->tidyStorMarketOrderApiData();
                 print_r($stop_data);
-
-                break;
-            case '2':
-                $this->message('執行[' . $no . ']：測試發送止損訂單');
-                // POWRUSDT	SELL	STOP_MARKET	15589	0.3004830	1715568303410
-                $method = 'POST';
-                $uri = '/fapi/v1/order';
-                $params = [
-                    'symbol' => 'POWRUSDT',
-                    'side' => 'SELL',
-                    'type' => 'STOP_MARKET',                            // STOP_MARKET：止損市價單
-                    'quantity' => 15589,
-                    'stopPrice' => 0.3004830,
-                    'timestamp' => round(microtime(true) * 1000),
-                ];
-        
-                // 要測試要把lib的私有改成公開
-                $data = $JS->SendRestFApi($method, $uri, $params);
-
-                print_r($data);
-                break;
-            case '3':
-                $this->message('執行[' . $no . ']：獲利2次後12小時內不購買');
-                $redis = [];// 緩存用
-                $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止盈第二次後12小時後才能開單
-                $symbol = 'POWRUSDT';
-                $redisKey = sprintf($redis['stop_count']['key'], $symbol);
-                $count = 2;
-                Cache::put($redisKey, $count, 60 * $redis['stop_count']['time']);
-                break;
-            case '4':
-                $this->message('執行[' . $no . ']：模擬獲利2次後12小時內不購買');
-                $data = $JS->queryUsdtOrderAll();
-                print_r($data);
                 break;
             case '5':
                 $this->message('執行[' . $no . ']：購買合約');
@@ -331,10 +484,6 @@ class CryptoBinanceTest extends Command
         // echo sprintf("Btc:%s, X:%s, 1.1^X * 28 = %s", $refer_hour['cdr'], $cdr_x, $btc_profit);
 
         // 查合約訂單
-        // $orders = $JS->queryUsdtOrderAll();
-        // print_r($orders);
-
-        // 查合約訂單
         // $symbol = 'GLMUSDT';
         // $symbol = 'IDEXUSDT';
         // $orderId = '288683741';
@@ -413,12 +562,6 @@ class CryptoBinanceTest extends Command
         // echo "當 X = $X_input 時，對應的 Y = $Y_output";
 
         $this->message($this->description . '：結束');
-    }
-
-    // 自訂輸出，為了在Controller跑時不用刪除輸出
-    protected function message($message)
-    {
-        $this->info(sprintf('[UTC:%s]%s', date('Y-m-d H:i:s'), $message));
     }
 
     function fitQuadratic($dataPoints) {
@@ -512,5 +655,36 @@ class CryptoBinanceTest extends Command
         }
     
         return $result;
+    }
+
+    // 自訂輸出，為了在Controller跑時不用刪除輸出
+    protected function message($message, $ty = 'info')
+    {
+        $string = sprintf('[UTC:%s]%s', date('Y-m-d H:i:s'), $message);
+        switch ( $ty ) {
+            case 'newLine':
+                $this->newLine($count = 1);// 空一行
+                break;
+            case 'alert':
+                $this->alert($string, $verbosity = null);// 圖文字
+                break;
+            case 'warn':
+                $this->warn($string, $verbosity = null);// 黃字
+                break;
+            case 'error':
+                $this->error($string, $verbosity = null);// 紅底白字
+                break;
+            case 'question':
+                $this->question($string, $verbosity = null);// 藍底黑字
+                break;
+            case 'comment':
+                $this->comment($string, $verbosity = null);// 黃字
+                break;
+            case 'line':
+                $this->line($string, $style = null, $verbosity = null);// 亮綠字
+                break;
+            default:
+                $this->info($string, $verbosity = null);// 深綠字
+        }
     }
 }
