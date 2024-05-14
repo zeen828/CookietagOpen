@@ -269,7 +269,7 @@ class BinanceCryptoTargetTwoLog extends AdminController
             }
 
             if (!empty($remark['msg'])) {
-                $html .= new Table(array_keys($remark['msg']), $remark['msg']);
+                $html .= new Table(['運作紀錄資訊'], $remark['msg']);
             }
 
             if (!empty($remark['pass'])) {
