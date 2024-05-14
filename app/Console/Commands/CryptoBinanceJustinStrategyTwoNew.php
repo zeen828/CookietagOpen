@@ -456,13 +456,13 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
                     $refer_profit = $refer_buy_profit;
 
-                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 大於 目前價格(%s):CDR(%s)正向：做多前三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], $refer_profit, time())];
+                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 大於 目前價格(%s):CDR(%s)正向：BTC價格在C的左下：做多前三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], $refer_profit, time())];
 
                 } else {
                     // C > Btc, Btc CDR < 0 不動作
                     $this->message('2:C > Btc, Btc CDR < 0 不動作');
 
-                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 大於 目前價格(%s):CDR(%s)負向：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
+                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 大於 目前價格(%s):CDR(%s)負向：：BTC價格在C的右下：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
@@ -484,7 +484,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     // C < Btc, Btc CDR > 0 不動作
                     $this->message('3:C < Btc, Btc CDR > 0 不動作');
 
-                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 小於 目前價格(%s):CDR(%s)正向：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
+                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 小於 目前價格(%s):CDR(%s)正向：：BTC價格在C的左上：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
@@ -507,7 +507,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
                     $refer_profit = $refer_sell_profit;
 
-                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 小於 目前價格(%s):CDR(%s)負向：做空後三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], $refer_profit, time())];
+                    $remark_main['msg'][] = ['message' => sprintf("C(%s) 小於 目前價格(%s):CDR(%s)負向：：BTC價格在C的右上：做空後三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], $refer_profit, time())];
                 }
             }
 
