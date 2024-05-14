@@ -60,7 +60,7 @@ class CryptoBinanceJustinProfitStop extends Command
 
             foreach ( $targetLogs as $k=>$target ) {
                 $this->message(sprintf('開始搶救ID:%s', $target->id));
-                print_r($target);
+                // print_r($target);
                 $symbolInfo = $JS->queryUsdtSymbolsInfo($target->crypto);// 查詢Symbols規則資訊
                 $cron_data = CryptoTarget::find($target->target_id);
                 // print_r($cron_data);
@@ -101,10 +101,12 @@ class CryptoBinanceJustinProfitStop extends Command
                     if ( empty($target->profit_id) ) {
                         $this->message('補止盈單');
                         $remark['msg'][] = ['message' => sprintf("「補止盈止損單」:補止盈單,UTC+0:%s", date('Y-m-d H:i:s'))];
-                        $profit_data = $JS->tidyProfitMarketOrderApiData($symbolInfo['tickSize']);
+                        $profit_data = $JS->tidyProfitMarketOrderApiData($usdtOrder['orderId'], $symbolInfo['tickSize']);
+                        // print_r($profit_data);
                         $target->profit_data = $profit_data;
-                        // $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
+                        $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
                         // print_r($profit_res);
+                        // exit();
                         if ( isset($profit_res['orderId']) ) {
                             $target->profit_response = $profit_res;
                             $target->profit_id = $profit_res['orderId'];
@@ -120,11 +122,11 @@ class CryptoBinanceJustinProfitStop extends Command
                         $this->message('補止損單');
                         $remark['msg'][] = ['message' => sprintf("「補止盈止損單」:補止損單,UTC+0:%s", date('Y-m-d H:i:s'))];
                         $stop_data = $JS->tidyStorMarketOrderApiData($usdtOrder['orderId'], $symbolInfo['tickSize']);
-                        print_r($stop_data);
+                        // print_r($stop_data);
                         $target->stop_data = $stop_data;
                         $stop_res = $JS->sendUsdtStop();// 止損合約訂單
-                        print_r($stop_res);
-                        exit();
+                        // print_r($stop_res);
+                        // exit();
                         if ( isset($stop_res['orderId']) ) {
                             $target->stop_response = $stop_res;
                             $target->stop_id = $stop_res['orderId'];

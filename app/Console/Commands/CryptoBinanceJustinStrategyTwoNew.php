@@ -494,7 +494,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         // $JS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
                         $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
 
-                        $profit_data = $JS->tidyProfitMarketOrderApiData($symbol['tickSize']);
+                        $profit_data = $JS->tidyProfitMarketOrderApiData($order_res['orderId'], $symbol['tickSize']);
                         $Target->profit_data = $profit_data;
                         $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
                         if ( isset($profit_res['code'] )) {
@@ -508,7 +508,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                             $Target->profit_status = $profit_res['status'];
                         }
 
-                        $stop_data = $JS->tidyStorMarketOrderApiData($symbol['tickSize']);
+                        $stop_data = $JS->tidyStorMarketOrderApiData($order_res['orderId'], $symbol['tickSize']);
                         $Target->stop_data = $stop_data;
                         $stop_res = $JS->sendUsdtStop();// 止損合約訂單
                         if ( isset($stop_res['code'] )) {
@@ -815,7 +815,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                         // $JS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
                         $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
 
-                        $profit_data = $JS->tidyProfitMarketOrderApiData($sort['tickSize']);
+                        $profit_data = $JS->tidyProfitMarketOrderApiData($order_res['orderId'], $sort['tickSize']);
                         $Target->profit_data = $profit_data;
                         $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
                         if ( isset($profit_res['code'] )) {
@@ -829,7 +829,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                             $Target->profit_status = $profit_res['status'];
                         }
 
-                        $stop_data = $JS->tidyStorMarketOrderApiData($sort['tickSize']);
+                        $stop_data = $JS->tidyStorMarketOrderApiData($order_res['orderId'], $sort['tickSize']);
                         $Target->stop_data = $stop_data;
                         $stop_res = $JS->sendUsdtStop();// 止損合約訂單
                         if ( isset($stop_res['code'] )) {

@@ -5,6 +5,8 @@ namespace App\Libraries\Binance;
 use App\Libraries\Binance\BinanceApi;
 // Cache
 use Illuminate\Support\Facades\Cache;
+// Str;
+use Illuminate\Support\Str;
 // http
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
@@ -759,7 +761,7 @@ class BinanceFApi extends BinanceApi
         return $adjustedPrice;
     }
 
-    public function tidyProfitMarketOrderApiData($tickSize)
+    public function tidyProfitMarketOrderApiData($orderId, $tickSize)
     {
         // {
         //     "symbol": "SOLUSDT",
@@ -770,7 +772,11 @@ class BinanceFApi extends BinanceApi
         //     "price": "188.3206",  // 止盈执行价格
         //     "timestamp": <current_timestamp>
         //   }
+        $strId = sprintf('ProfitForId%s_', $orderId);
+        $str = Str::random(36 - strlen($strId));
+
         $this->FProfitData = [
+            'newClientOrderId' => $strId . $str,
             'symbol' => $this->Symbol,                          // 交易對：幣種
             'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',  // BUY：多，SELL：空
             'type' => 'TAKE_PROFIT',                            // TAKE_PROFIT: 止盈限價單, TAKE_PROFIT_MARKET: 止盈市價單
@@ -812,9 +818,13 @@ class BinanceFApi extends BinanceApi
         return $this->SendRestFApi($method, $uri, $params);
     }
 
-    public function tidyStorMarketOrderApiData($tickSize)
+    public function tidyStorMarketOrderApiData($orderId, $tickSize)
     {
+        $strId = sprintf('StorForId%s_', $orderId);
+        $str = Str::random(36 - strlen($strId));
+
         $this->FStopData = [
+            'newClientOrderId' => $strId . $str,
             'symbol' => $this->Symbol,                          // 交易對：幣種
             'side' => ($this->Side == 'SELL')? 'BUY' : 'SELL',  // BUY：多，SELL：空
             'type' => 'STOP',                                   // STOP: 止損限價單, STOP_MARKET: 止損市價單
@@ -922,6 +932,19 @@ class BinanceFApi extends BinanceApi
         $uri = '/fapi/v1/order';
         $params = [
             'orderid' => $orderId,
+            'symbol' => $symbol,
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->SendRestFApi($method, $uri, $params);
+    }
+
+    public function queryUsdtUserTrades($symbol)
+    {
+        // https://fapi.binance.com/fapi/v1/userTrades
+        $method = 'GET';
+        $uri = '/fapi/v1/userTrades';
+        $params = [
             'symbol' => $symbol,
             'timestamp' => round(microtime(true) * 1000),
         ];
