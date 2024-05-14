@@ -253,6 +253,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                 // print_r($symbol);break;
 
                 $remark = [];// 備註用，獨立事件不紀錄主線劇情
+                $remark['where'] = ['buy_profit' => $cron_data->profit, 'sell_profit' => $cron_data->profit, 'stop' => $cron_data->stop];
 
                 if ( $poenUSDT == false ) {
                     // 不能開單
@@ -291,9 +292,6 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
                     // print_r($symbol_hour['price']);
                     // exit();
 
-                    // $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr']];
-                    // $remark['where'] = ['profit' => $cron_data->profit, 'stop' => $cron_data->stop];
-                    $remark['where'] = ['profit' => $cron_data->profit, 'stop' => $cron_data->stop];// 獲利100%
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $symbol['symbol'],
