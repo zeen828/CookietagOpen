@@ -30,7 +30,7 @@ class CryptoBinanceJustinProfitStop extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安：Justin-補止盈止損單';
+    protected $description = '加密貨幣-幣安:Justin-補止盈止損單';
 
     /**
      * Execute the console command.
@@ -38,7 +38,7 @@ class CryptoBinanceJustinProfitStop extends Command
     public function handle()
     {
         Log::info($this->description);
-        $this->message($this->description . '：開始', 'alert');
+        $this->message($this->description . ':開始', 'alert');
 
         // 變數整理
         $app = env('APP_NAME');
@@ -60,7 +60,7 @@ class CryptoBinanceJustinProfitStop extends Command
 
             foreach ( $targetLogs as $k=>$target ) {
                 $this->message(sprintf('開始搶救ID:%s', $target->id));
-                // print_r($target);
+                print_r($target);
                 $symbolInfo = $JS->queryUsdtSymbolsInfo($target->crypto);// 查詢Symbols規則資訊
                 $cron_data = CryptoTarget::find($target->target_id);
                 // print_r($cron_data);
@@ -100,10 +100,10 @@ class CryptoBinanceJustinProfitStop extends Command
 
                     if ( empty($target->profit_id) ) {
                         $this->message('補止盈單');
-                        $remark['msg'][] = ['message' => sprintf("「補止盈止損單」：補止盈單,UTC+0:%s", date('Y-m-d H:i:s'))];
+                        $remark['msg'][] = ['message' => sprintf("「補止盈止損單」:補止盈單,UTC+0:%s", date('Y-m-d H:i:s'))];
                         $profit_data = $JS->tidyProfitMarketOrderApiData($symbolInfo['tickSize']);
                         $target->profit_data = $profit_data;
-                        $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
+                        // $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
                         // print_r($profit_res);
                         if ( isset($profit_res['orderId']) ) {
                             $target->profit_response = $profit_res;
@@ -118,11 +118,13 @@ class CryptoBinanceJustinProfitStop extends Command
 
                     if ( empty($target->stop_id) ) {
                         $this->message('補止損單');
-                        $remark['msg'][] = ['message' => sprintf("「補止盈止損單」：補止損單,UTC+0:%s", date('Y-m-d H:i:s'))];
-                        $stop_data = $JS->tidyStorMarketOrderApiData($symbolInfo['tickSize']);
+                        $remark['msg'][] = ['message' => sprintf("「補止盈止損單」:補止損單,UTC+0:%s", date('Y-m-d H:i:s'))];
+                        $stop_data = $JS->tidyStorMarketOrderApiData($usdtOrder['orderId'], $symbolInfo['tickSize']);
+                        print_r($stop_data);
                         $target->stop_data = $stop_data;
                         $stop_res = $JS->sendUsdtStop();// 止損合約訂單
-                        // print_r($stop_res);
+                        print_r($stop_res);
+                        exit();
                         if ( isset($stop_res['orderId']) ) {
                             $target->stop_response = $stop_res;
                             $target->stop_id = $stop_res['orderId'];
@@ -142,7 +144,7 @@ class CryptoBinanceJustinProfitStop extends Command
         }
 
         $this->message('', 'newLine');
-        $this->message($this->description . '：結束', 'alert');
+        $this->message($this->description . ':結束', 'alert');
     }
 
     // 自訂輸出，為了在Controller跑時不用刪除輸出

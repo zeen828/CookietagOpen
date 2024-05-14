@@ -19,7 +19,7 @@ class CryptoBinanceJustinMarginCall extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安：Justin-';
+    protected $description = '加密貨幣-幣安:Justin-';
 
     /**
      * Execute the console command.

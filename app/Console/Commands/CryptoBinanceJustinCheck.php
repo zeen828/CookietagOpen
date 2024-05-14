@@ -29,7 +29,7 @@ class CryptoBinanceJustinCheck extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安：Justin-檢查';
+    protected $description = '加密貨幣-幣安:Justin-檢查';
 
     /**
      * Execute the console command.
@@ -38,12 +38,12 @@ class CryptoBinanceJustinCheck extends Command
     {
         Log::info($this->description);
 
-        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $this->description . '：開始');
+        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $this->description . ':開始');
 
         // $records = CryptoTargetLog::where('contract', '=', true)->where('order_status', '=', 'NEW')->where('profit_status' , '=', 'NEW')->where('stop_status' , '=', 'NEW')->get();
         $records = CryptoTargetLog::where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status' , '=', 'NEW')->where('stop_status' , '=', 'NEW')->get();
         if ($records->isNotEmpty()) {
-            $this->info('[UTC:' . date('Y-m-d H:i:s') . ']運行中訂單：有');
+            $this->info('[UTC:' . date('Y-m-d H:i:s') . ']運行中訂單:有');
 
             $binance = new BinanceApiOrder();
 
@@ -61,19 +61,19 @@ class CryptoBinanceJustinCheck extends Command
                 $target->stop_status = $data['Stop']['status'];
 
                 if ($data['Profit']['status'] != 'NEW' || $data['Stop']['status'] != 'NEW') {
-                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈：殘缺');
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:殘缺');
                     if ($data['Profit']['status'] == 'NEW') {
-                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']撤單：止盈');
+                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']撤單:止盈');
                         $data['DelProfit'] = $binance->deleteOrderData($target->profit_id);
                         $target->profit_status = 'OVER';
                     }
                     if ($data['Stop']['status'] == 'NEW') {
-                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']撤單：止損');
+                        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']撤單:止損');
                         $data['DelStop'] = $binance->deleteOrderData($target->stop_id);
                         $target->stop_status = 'OVER';
                     }
                 } else {
-                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈：都在');
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:都在');
                 }
                 // print_r($data);
                 unset($data);
@@ -82,9 +82,9 @@ class CryptoBinanceJustinCheck extends Command
             }
 
         } else {
-            $this->info('[UTC:' . date('Y-m-d H:i:s') . ']運行中訂單：無');
+            $this->info('[UTC:' . date('Y-m-d H:i:s') . ']運行中訂單:無');
         }
 
-        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $this->description . '：結束');
+        $this->info('[UTC:' . date('Y-m-d H:i:s') . ']' . $this->description . ':結束');
     }
 }

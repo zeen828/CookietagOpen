@@ -30,7 +30,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安：Justin-策略二';
+    protected $description = '加密貨幣-幣安:Justin-策略二';
 
     /**
      * Execute the console command.
@@ -38,7 +38,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
     public function handle(): void
     {
         Log::info($this->description);
-        $this->message($this->description . '：開始', 'alert');
+        $this->message($this->description . ':開始', 'alert');
 
         // 變數整理
         $debug = env('BINANCE_DEBUG', true);// 除錯
@@ -53,22 +53,22 @@ class CryptoBinanceJustinStrategyTwo extends Command
 
         $now = Carbon::now()->tz('Asia/Taipei');
         $time = $now->format('H:i:s');
-        $this->message('現在日期時間：' . $now);
-        $this->message('現在時間：' . $time);
+        $this->message('現在日期時間:' . $now);
+        $this->message('現在時間:' . $time);
 
         $records = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
         if ($records->isNotEmpty()) {
-            $this->message('時間段是否有任務：有');
+            $this->message('時間段是否有任務:有');
 
             # 間隔十分鐘才能執行一次
             if ($debug) {
-                $this->message('DEBUG模式：開啟', 'question');
+                $this->message('DEBUG模式:開啟', 'question');
                 Cache::pull($redis['run']['key']);// 清除
             }
             if (Cache::has($redis['run']['key'])) {
                 // 未超過9分鍾
                 $time = Cache::get($redis['run']['key']);
-                $this->message('時間間隔太短上次建立時間：' . $time);
+                $this->message('時間間隔太短上次建立時間:' . $time);
                 exit();
             }
             Cache::put($redis['run']['key'], $time, 60 * $redis['run']['time']);// 更新緩存9分鐘
@@ -96,7 +96,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 // $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('contract', '=', true)->orderBy('id', 'desc');
                 $logExecuted = $modelLog->exists();//->toSql();
                 if ( $logExecuted ) {
-                    $this->message('[' . $symbol['symbol'] . ']查訂單資料：有');
+                    $this->message('[' . $symbol['symbol'] . ']查訂單資料:有');
                     $targetLog = $modelLog->first();
                     // print_r($targetLog);
 
@@ -134,20 +134,20 @@ class CryptoBinanceJustinStrategyTwo extends Command
 
                     // $targetLog->side = 'BUY';
                     if ( $targetLog->side == 'BUY' ) {
-                        # 多單止損：價錢低於止損價
+                        # 多單止損:價錢低於止損價
                         if ( $symbol_hour['price'] > $old_stop['stopPrice'] ) {
-                            $this->message('補倉：多單止損：價錢低於止損價：[高於]', 'warn');
-                            $remark['msg'][] = ['message' => sprintf("補倉：多單止損%s：價錢低於止損價：[%s高於]", $old_stop['stopPrice'], $symbol_hour['price'])];
+                            $this->message('補倉:多單止損:價錢低於止損價:[高於]', 'warn');
+                            $remark['msg'][] = ['message' => sprintf("補倉:多單止損%s:價錢低於止損價:[%s高於]", $old_stop['stopPrice'], $symbol_hour['price'])];
                             $Target->remark = json_encode($remark);
                             $Target->save();        
                             continue;
                         }
                         $JS->setSide('BUY');
                     } else {
-                        # 空單止損：價錢高於止損價
+                        # 空單止損:價錢高於止損價
                         if ( $symbol_hour['price'] < $old_stop['stopPrice'] ) {
-                            $this->message('補倉：空單止損：價錢高於止損價：[低於]', 'warn');
-                            $remark['msg'][] = ['message' => sprintf("補倉：空單止損%s：價錢高於止損價：[%s低於]", $old_stop['stopPrice'], $symbol_hour['price'])];
+                            $this->message('補倉:空單止損:價錢高於止損價:[低於]', 'warn');
+                            $remark['msg'][] = ['message' => sprintf("補倉:空單止損%s:價錢高於止損價:[%s低於]", $old_stop['stopPrice'], $symbol_hour['price'])];
                             $Target->remark = json_encode($remark);
                             $Target->save();        
                             continue;
@@ -216,19 +216,19 @@ class CryptoBinanceJustinStrategyTwo extends Command
     
             # 是第一次或第二次止損單
                 # 止損單交易對查詢api價錢
-                # 多單止損：價錢低於止損價
+                # 多單止損:價錢低於止損價
                     # 第一次
                         # 加開2倍單多單，止盈10%止損70%
                     # 第二次
                         # 加開4倍單多單，止盈10%止損70%
-                # 空單止損：價錢高於止損價
+                # 空單止損:價錢高於止損價
                     # 第一次
                         # 加開2倍單空單，止盈10%止損70%
                     # 第二次
                         # 加開4倍單空單，止盈10%止損70%
 
                 } else {
-                    // $this->message('[' . $symbol['symbol'] . ']查訂單資料：無', 'warn');
+                    // $this->message('[' . $symbol['symbol'] . ']查訂單資料:無', 'warn');
                 }
                 // continue;
                 // break;
@@ -266,19 +266,19 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 ];
                 $Target = CryptoTargetLog::create($data);
 
-                # 確認交易對：未持單
+                # 確認交易對:未持單
                 // $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('way', '=', '2')->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                 $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                 $logExecuted = $modelLog->exists();//->toSql();
                 // $logExecuted = true;
                 if ( $logExecuted ) {
-                    $this->message('[' . $sort['symbol'] . ']查訂單資料：有');
-                    $remark['msg'][] = ['message' => '紀錄上該交易對尚有合約：不開單'];
+                    $this->message('[' . $sort['symbol'] . ']查訂單資料:有');
+                    $remark['msg'][] = ['message' => '紀錄上該交易對尚有合約:不開單'];
                     $Target->remark = json_encode($remark);
                     $Target->save();
                     continue;
                 } else {
-                    $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
+                    $this->message('[' . $sort['symbol'] . ']查訂單資料:無', 'warn');
                 }
 
                 // 購買合約設定
@@ -297,14 +297,14 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     # BTC的CRD正值(5%以上做多)
                     $JS->setSide('BUY');
                     $Target->side = 'BUY';
-                    $remark['msg'][] = ['message' => sprintf("%d％以上做多：%2.02f％", $btc_where, $refer_hour['cdr'])];
+                    $remark['msg'][] = ['message' => sprintf("%d％以上做多:%2.02f％", $btc_where, $refer_hour['cdr'])];
                     $Target->remark = json_encode($remark);
                     $Target->save();
                 } else {
                     # BTC的CRD負值(5%以下做空)
                     $JS->setSide('SELL');
                     $Target->side = 'SELL';
-                    $remark['msg'][] = ['message' => sprintf("%d％以下做空：%2.02f％", $btc_where, $refer_hour['cdr'])];
+                    $remark['msg'][] = ['message' => sprintf("%d％以下做空:%2.02f％", $btc_where, $refer_hour['cdr'])];
                     $Target->remark = json_encode($remark);
                     $Target->save();
                 }
@@ -318,7 +318,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $cdr_x = 5;
                 }
                 $btc_profit = intval($cdr_x * pow(1.1, $cdr_x) * 10);
-                $remark['msg'][] = ['message' => sprintf("BTC的CDR%f％：浮動獲利%d％", $refer_hour['cdr'], $btc_profit)];
+                $remark['msg'][] = ['message' => sprintf("BTC的CDR%f％:浮動獲利%d％", $refer_hour['cdr'], $btc_profit)];
                 // $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
                 $JS->setProfit($btc_profit)->setStop($cron_data->stop);
 
@@ -374,13 +374,13 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 // break;
             }
         } else {
-            $this->message('時間段是否有任務：無', 'error');
+            $this->message('時間段是否有任務:無', 'error');
         }
         
         $this->message('# 0.結束' . time(), 'question');
 
         $this->message('', 'newLine');
-        $this->message($this->description . '：結束', 'alert');
+        $this->message($this->description . ':結束', 'alert');
     }
 
     // 自訂輸出，為了在Controller跑時不用刪除輸出

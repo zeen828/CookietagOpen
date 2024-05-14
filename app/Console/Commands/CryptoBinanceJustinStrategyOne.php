@@ -30,7 +30,7 @@ class CryptoBinanceJustinStrategyOne extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安：Justin-策略一';
+    protected $description = '加密貨幣-幣安:Justin-策略一';
 
     /**
      * Execute the console command.
@@ -38,7 +38,7 @@ class CryptoBinanceJustinStrategyOne extends Command
     public function handle(): void
     {
         Log::info($this->description);
-        $this->message($this->description . '：開始', 'alert');
+        $this->message($this->description . ':開始', 'alert');
 
         // 變數整理
         $debug = env('BINANCE_DEBUG', true);// 除錯
@@ -53,21 +53,21 @@ class CryptoBinanceJustinStrategyOne extends Command
 
         $now = Carbon::now()->tz('Asia/Taipei');
         $time = $now->format('H:i:s');
-        $this->message('現在日期時間：' . $now);
-        $this->message('現在時間：' . $time);
+        $this->message('現在日期時間:' . $now);
+        $this->message('現在時間:' . $time);
 
         $records = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
         if ($records->isNotEmpty()) {
-            $this->message('時間段是否有任務：有');
+            $this->message('時間段是否有任務:有');
 
             # 間隔十分鐘才能執行一次
             if ($debug) {
-                $this->message('DEBUG模式：開啟', 'question');
+                $this->message('DEBUG模式:開啟', 'question');
                 Cache::pull($redis['run']['key']);// 清除
             }
             if (Cache::has($redis['run']['key'])) {
                 // 未超過9分鍾
-                $this->message('時間間隔太短上次建立時間：' . $run_time);
+                $this->message('時間間隔太短上次建立時間:' . $run_time);
                 $run_time = Cache::get($redis['run']['key']);
                 exit();
             }
@@ -97,17 +97,17 @@ class CryptoBinanceJustinStrategyOne extends Command
                 $remark = [];// 備註用
                 $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr']];
                 $remark['where'] = ['profit' => $cron_data->profit, 'stop' => $cron_data->stop];
-                # 確認交易對：未持單
+                # 確認交易對:未持單
                 // $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('way', '=', '2')->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                 $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                 $logExecuted = $modelLog->exists();//->toSql();
                 // $logExecuted = true;
                 if ( $logExecuted ) {
-                    $this->message('[' . $sort['symbol'] . ']查訂單資料：有');
+                    $this->message('[' . $sort['symbol'] . ']查訂單資料:有');
                     $remark['msg'][] = ['message' => '紀錄上該交易對尚有合約'];
                     continue;
                 } else {
-                    $this->message('[' . $sort['symbol'] . ']查訂單資料：無', 'warn');
+                    $this->message('[' . $sort['symbol'] . ']查訂單資料:無', 'warn');
                     $remark['msg'][] = ['message' => sprintf("排名第%d名", $key + 1)];
                 }
                 // 建立紀錄
@@ -194,13 +194,13 @@ class CryptoBinanceJustinStrategyOne extends Command
                 // break;
             }
         } else {
-            $this->message('時間段是否有任務：無', 'error');
+            $this->message('時間段是否有任務:無', 'error');
         }
         
         $this->message('# 0.結束' . time(), 'question');
 
         $this->message('', 'newLine');
-        $this->message($this->description . '：結束', 'alert');
+        $this->message($this->description . ':結束', 'alert');
     }
 
     // 自訂輸出，為了在Controller跑時不用刪除輸出
