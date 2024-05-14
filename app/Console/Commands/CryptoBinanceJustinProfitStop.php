@@ -65,6 +65,7 @@ class CryptoBinanceJustinProfitStop extends Command
                 $cron_data = CryptoTarget::find($target->target_id);
                 // print_r($cron_data);
                 $remark = json_decode($target->remark, true);
+                // print_r($remark);
 
                 $JS->setSymbol($target->crypto);
                 $JS->setSide($target->side);
@@ -90,37 +91,54 @@ class CryptoBinanceJustinProfitStop extends Command
 
                 // 補單環節
                 $usdtOrder = $JS->queryUsdtOrder($target->crypto, $target->order_id);
-                print_r($usdtOrder);
+                // print_r($usdtOrder);
                 if ( isset($usdtOrder['orderId']) && isset($usdtOrder['avgPrice']) && isset($usdtOrder['executedQty']) && isset($usdtOrder['cumQuote']) ) {
                     $this->message('查詢幣安訂單資料:有');
                     // 演算止損止盈
                     $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
-
                     // print_r($t);
+
                     if ( empty($target->profit_id) ) {
                         $this->message('補止盈單');
+                        $remark['msg'][] = ['message' => sprintf("「補止盈止損單」：補止盈單,UTC+0:%s", date('Y-m-d H:i:s'))];
                         $profit_data = $JS->tidyProfitMarketOrderApiData($symbolInfo['tickSize']);
                         $target->profit_data = $profit_data;
-                        // $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
-                        // $target->profit_response = $profit_res;
+                        $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
+                        // print_r($profit_res);
+                        if ( isset($profit_res['orderId']) ) {
+                            $target->profit_response = $profit_res;
+                            $target->profit_id = $profit_res['orderId'];
+                            $target->profit_status = $profit_res['status'];
+                        }
+                        if ( isset($profit_res['code'] )) {
+                            $remark['msg'][] = ['message' => $profit_res['msg']];
+                        }
+                        $target->remark = json_encode($remark);
                     }
 
                     if ( empty($target->stop_id) ) {
                         $this->message('補止損單');
+                        $remark['msg'][] = ['message' => sprintf("「補止盈止損單」：補止損單,UTC+0:%s", date('Y-m-d H:i:s'))];
                         $stop_data = $JS->tidyStorMarketOrderApiData($symbolInfo['tickSize']);
                         $target->stop_data = $stop_data;
-                        // $stop_res = $JS->sendUsdtStop();// 止損合約訂單
-                        // $target->stop_response = $stop_res;
+                        $stop_res = $JS->sendUsdtStop();// 止損合約訂單
+                        // print_r($stop_res);
+                        if ( isset($stop_res['orderId']) ) {
+                            $target->stop_response = $stop_res;
+                            $target->stop_id = $stop_res['orderId'];
+                            $target->stop_status = $stop_res['status'];
+                        }
+                        if ( isset($stop_res['code'] )) {
+                            $remark['msg'][] = ['message' => $stop_res['msg']];
+                        }
+                        $target->remark = json_encode($remark);
                     }
-
-
                     $target->save();
                 } else {
                     $this->message('查詢幣安訂單資料:無', 'warn');
                 }
                 // exit();
             }
-
         }
 
         $this->message('', 'newLine');

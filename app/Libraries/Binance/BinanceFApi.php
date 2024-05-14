@@ -717,6 +717,7 @@ class BinanceFApi extends BinanceApi
      */
     public function tidStopProfitData($avgPrice, $executedQty, $cumQuote)
     {
+        $this->setQuantity($executedQty);
         // 基底1%運算
         $base_1 = $cumQuote / $this->Leverage / 100;// 1%獲利 = 訂單總價值 / 槓桿 / 100(取1%)
         // x = (a - b) * q
@@ -734,6 +735,9 @@ class BinanceFApi extends BinanceApi
         return [
             'Price' => $this->Price,
             'Quantity' => $this->Quantity,
+            'MarginType' => $this->MarginType,
+            'Leverage' => $this->Leverage,
+            'Value' => $this->Value,
 
             'Base_1' => $base_1,
             'Profit_1' => $profit_1,
