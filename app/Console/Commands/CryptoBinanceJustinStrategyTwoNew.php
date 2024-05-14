@@ -385,6 +385,7 @@ class CryptoBinanceJustinStrategyTwoNew extends Command
             $remark_main['msg'][] = ['message' => sprintf("[%s]抓價錢資料：最新價錢(%s)：api-time(%s)：time(%s)", $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'], time())];
 
 $refer_k = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer']);
+$remark_main['msg'][] = ['message' => sprintf("[%s]抓1H資料：1H最高(%s)，1H最低(%s)，CDR(%s)：time(%s)", $opt['strategy']['refer'], $refer_k['high'], $refer_k['low'], $refer_k['cdr'], time())];
 // print_r($refer_k);
 
             // 幣種資訊 & 24hour資訊
@@ -440,19 +441,38 @@ $remark_main['msg'][] = ['message' => sprintf("一小時資料: A(%s), B(%s), C(
 if ( $openC > $refer_price['price'] ) {
     if ( $refer_hour['cdr'] > 0) {
         // C > Btc, Btc CDR > 0 做多前三
-        $remark_main['msg'][] = ['message' => sprintf("一小時資料: C(%s) 大於 目前價格(%s):CDR(%s)正向：左下：做多前三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], '?%', time())];
+        $remark_main['msg'][] = ['message' => sprintf("一小時資料-C(%s) 大於 目前價格(%s):CDR(%s)正向：左下：做多前三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], '?%', time())];
 
     } else {
         // C > Btc, Btc CDR < 0 不動作
-        $remark_main['msg'][] = ['message' => sprintf("一小時資料: C(%s) 大於 目前價格(%s):CDR(%s)負向：右下：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
+        $remark_main['msg'][] = ['message' => sprintf("一小時資料-C(%s) 大於 目前價格(%s):CDR(%s)負向：右下：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
     }
 } else {
     if ( $refer_hour['cdr'] > 0) {
         // C < Btc, Btc CDR > 0 不動作
-        $remark_main['msg'][] = ['message' => sprintf("一小時資料: C(%s) 小於 目前價格(%s):CDR(%s)正向：左上：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
+        $remark_main['msg'][] = ['message' => sprintf("一小時資料-C(%s) 小於 目前價格(%s):CDR(%s)正向：左上：不動作：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], time())];
     } else {
         // C < Btc, Btc CDR < 0 做空後三
-        $remark_main['msg'][] = ['message' => sprintf("一小時資料: C(%s) 小於 目前價格(%s):CDR(%s)負向：右上：做空後三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], '?%', time())];
+        $remark_main['msg'][] = ['message' => sprintf("一小時資料-C(%s) 小於 目前價格(%s):CDR(%s)負向：右上：做空後三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_hour['cdr'], '?%', time())];
+    }
+}
+
+if ( $openC > $refer_price['price'] ) {
+    if ( $refer_k['cdr'] > 0) {
+        // C > Btc, Btc CDR > 0 做多前三
+        $remark_main['msg'][] = ['message' => sprintf("一小時資料-C(%s) 大於 目前價格(%s):一小時資料-CDR(%s)正向：左下：做多前三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_k['cdr'], '?%', time())];
+
+    } else {
+        // C > Btc, Btc CDR < 0 不動作
+        $remark_main['msg'][] = ['message' => sprintf("一小時資料-C(%s) 大於 目前價格(%s):一小時資料-CDR(%s)負向：右下：不動作：time(%s)", $openC, $refer_price['price'], $refer_k['cdr'], time())];
+    }
+} else {
+    if ( $refer_k['cdr'] > 0) {
+        // C < Btc, Btc CDR > 0 不動作
+        $remark_main['msg'][] = ['message' => sprintf("一小時資料-C(%s) 小於 目前價格(%s):一小時資料-CDR(%s)正向：左上：不動作：time(%s)", $openC, $refer_price['price'], $refer_k['cdr'], time())];
+    } else {
+        // C < Btc, Btc CDR < 0 做空後三
+        $remark_main['msg'][] = ['message' => sprintf("一小時資料-C(%s) 小於 目前價格(%s):一小時資料-CDR(%s)負向：右上：做空後三：獲利%s％：time(%s)", $openC, $refer_price['price'], $refer_k['cdr'], '?%', time())];
     }
 }
 
