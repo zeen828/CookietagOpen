@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 // Model
-// use App\Models\Crypto\CryptoTarget;
+use App\Models\Crypto\CryptoTarget;
 use App\Models\Crypto\CryptoTargetLog;
 // Redis
 use Illuminate\Support\Facades\Cache;
@@ -43,6 +43,85 @@ class CryptoBinanceJustinProfitStop extends Command
         // 變數整理
         $app = env('APP_NAME');
         $redis = [];// 緩存用
+
+        // 開立合約訂單記錄NEW需要更新
+        $targetLogs = CryptoTargetLog::where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {
+            $query->whereNull('profit_id')->orWhereNull('stop_id');
+        })->get();//->get();->toSql();
+
+        if ( !$targetLogs->isNotEmpty() ) {
+            $this->message('查詢有無需更新資料:無', 'warn');
+        } else {
+            $count = $targetLogs->count();
+            $this->message(sprintf('查詢有無需更新資料:有%s筆', $count));
+
+            // lib
+            $JS = new JustinUSDTStrategy();// Lib創建
+
+            foreach ( $targetLogs as $k=>$target ) {
+                $this->message(sprintf('開始搶救ID:%s', $target->id));
+                // print_r($target);
+                $symbolInfo = $JS->queryUsdtSymbolsInfo($target->crypto);// 查詢Symbols規則資訊
+                $cron_data = CryptoTarget::find($target->target_id);
+                // print_r($cron_data);
+                $remark = json_decode($target->remark, true);
+
+                $JS->setSymbol($target->crypto);
+                $JS->setSide($target->side);
+                $JS->setValue($target->value);
+                $JS->setMarginType($cron_data->margintype)->setLeverage($target->leverage);
+                $m = $JS->sendMarginType();
+                $l = $JS->sendLeverage();
+                
+                // 誤差設定
+                $JS->setQuantityMax($symbolInfo['maxMoveOrderLimit']);
+                $JS->setQuantityPrecision($symbolInfo['quantityPrecision']);
+                $JS->setPricePrecision($symbolInfo['pricePrecision']);
+
+                // print_r($remark);
+                if ( $target->side == 'BUY' ) {
+                    ( isset($remark['where']['buy_profit']) )? $profit = $remark['where']['buy_profit'] : $profit = $remark['where']['profit'];
+                    ( isset($remark['where']['stop']) )? $stop = $remark['where']['stop'] : null;    
+                } else {
+                    ( isset($remark['where']['sell_profit']) )? $profit = $remark['where']['sell_profit'] : $profit = $remark['where']['profit'];
+                    ( isset($remark['where']['stop']) )? $stop = $remark['where']['stop'] : null;                        
+                }
+                $JS->setProfit($profit)->setStop($stop);// 參考CDR公式彈性止盈％,止損一樣看排程
+
+                // 補單環節
+                $usdtOrder = $JS->queryUsdtOrder($target->crypto, $target->order_id);
+                print_r($usdtOrder);
+                if ( isset($usdtOrder['orderId']) && isset($usdtOrder['avgPrice']) && isset($usdtOrder['executedQty']) && isset($usdtOrder['cumQuote']) ) {
+                    $this->message('查詢幣安訂單資料:有');
+                    // 演算止損止盈
+                    $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+
+                    // print_r($t);
+                    if ( empty($target->profit_id) ) {
+                        $this->message('補止盈單');
+                        $profit_data = $JS->tidyProfitMarketOrderApiData($symbolInfo['tickSize']);
+                        $target->profit_data = $profit_data;
+                        // $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
+                        // $target->profit_response = $profit_res;
+                    }
+
+                    if ( empty($target->stop_id) ) {
+                        $this->message('補止損單');
+                        $stop_data = $JS->tidyStorMarketOrderApiData($symbolInfo['tickSize']);
+                        $target->stop_data = $stop_data;
+                        // $stop_res = $JS->sendUsdtStop();// 止損合約訂單
+                        // $target->stop_response = $stop_res;
+                    }
+
+
+                    $target->save();
+                } else {
+                    $this->message('查詢幣安訂單資料:無', 'warn');
+                }
+                // exit();
+            }
+
+        }
 
         $this->message('', 'newLine');
         $this->message($this->description . '：結束', 'alert');
