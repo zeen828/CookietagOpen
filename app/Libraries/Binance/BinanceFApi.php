@@ -315,6 +315,7 @@ class BinanceFApi extends BinanceApi
         if ( isset($data['code']) ) {
             return $data;
         }
+        // print_r($data);
 
         $this->CDR = $data['priceChangePercent'];// priceChangePercent：24小时内的价格变动百分比。
         // $this->quoteVolume = $data['quoteVolume'];// quoteVolume：24小时成交额
@@ -472,7 +473,7 @@ class BinanceFApi extends BinanceApi
                 $hour['closeDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
             }
             // 2024-05-14 J的公式 CDR = (收盤 - 開盤) / 開盤
-            $hour['cdr'] = ($hour['close'] - $hour['open']) / $hour['open'];
+            $hour['cdr'] = ($hour['close'] - $hour['open']) / $hour['open'] * 100;
             // // CDR = (High - Low) / Open
             // if ($hour['open'] < $hour['close']) {
             //     // 漲幅
