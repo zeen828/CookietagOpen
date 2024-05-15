@@ -89,6 +89,9 @@ class CryptoBinanceJustinProfitStop extends Command
                 }
                 $JS->setProfit($profit)->setStop($stop);// 參考CDR公式彈性止盈％,止損一樣看排程
 
+                // 觸發補單提示
+                $remark['msg'][] = ['message' => sprintf('<span class="label label-danger">「警告」</span>:該筆資料顯示缺失止瑩或止損，進入補單排程需要觀察,UTC+0:%s', date('Y-m-d H:i:s'))];
+
                 // 補單環節
                 $usdtOrder = $JS->queryUsdtOrder($target->crypto, $target->order_id);
                 // print_r($usdtOrder);
@@ -100,7 +103,7 @@ class CryptoBinanceJustinProfitStop extends Command
 
                     if ( empty($target->profit_id) ) {
                         $this->message('補止盈單');
-                        $remark['msg'][] = ['message' => sprintf("「補止盈止損單」:補止盈單,UTC+0:%s", date('Y-m-d H:i:s'))];
+                        $remark['msg'][] = ['message' => sprintf('「補止盈止損單」:補止盈單,UTC+0:%s', date('Y-m-d H:i:s'))];
                         $profit_data = $JS->tidyProfitMarketOrderApiData($usdtOrder['orderId'], $symbolInfo['tickSize']);
                         // print_r($profit_data);
                         $target->profit_data = $profit_data;
@@ -120,7 +123,7 @@ class CryptoBinanceJustinProfitStop extends Command
 
                     if ( empty($target->stop_id) ) {
                         $this->message('補止損單');
-                        $remark['msg'][] = ['message' => sprintf("「補止盈止損單」:補止損單,UTC+0:%s", date('Y-m-d H:i:s'))];
+                        $remark['msg'][] = ['message' => sprintf('「補止盈止損單」:補止損單,UTC+0:%s', date('Y-m-d H:i:s'))];
                         $stop_data = $JS->tidyStorMarketOrderApiData($usdtOrder['orderId'], $symbolInfo['tickSize']);
                         // print_r($stop_data);
                         $target->stop_data = $stop_data;
@@ -137,10 +140,10 @@ class CryptoBinanceJustinProfitStop extends Command
                         }
                         $target->remark = json_encode($remark);
                     }
-                    $target->save();
                 } else {
                     $this->message('查詢幣安訂單資料:無', 'warn');
                 }
+                $target->save();
                 // exit();
             }
         }
