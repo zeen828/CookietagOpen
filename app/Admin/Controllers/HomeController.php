@@ -260,33 +260,65 @@ class HomeController extends Controller
                     $column->append($infoBox->render());
                 });
             })
-            ->row('補倉-累計')
+            ->row('補倉-累計(第一次)')
             ->row(function (Row $row) {
 
                 $row->column(3, function (Column $column) {
                     $today = Carbon::today();
-                    $count = CryptoTargetLog::where('way', '=', '4')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $today)->count();
+                    $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '2')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $today)->count();
 
                     $infoBox = new InfoBox('「今日」在線單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
                     $column->append($infoBox->render());
                 });
 
                 $row->column(3, function (Column $column) {
-                    $count = CryptoTargetLog::where('way', '=', '4')->where('contract', '=', true)->count();
+                    $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '2')->where('contract', '=', true)->count();
 
                     $infoBox = new InfoBox('累計開單', 'bitcoin', 'aqua', '/admin/crypto/binance/twologs', $count);
                     $column->append($infoBox->render());
                 });
 
                 $row->column(3, function (Column $column) {
-                    $count = CryptoTargetLog::where('way', '=', '4')->where('contract', '=', true)->where('stop_status', '=', 'OVER')->count();
+                    $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '2')->where('contract', '=', true)->where('stop_status', '=', 'OVER')->count();
 
                     $infoBox = new InfoBox('累計獲利', 'chevron-up', 'green', '/admin/crypto/binance/twologs', $count);
                     $column->append($infoBox->render());
                 });
 
                 $row->column(3, function (Column $column) {
-                    $count = CryptoTargetLog::where('way', '=', '4')->where('contract', '=', true)->where('profit_status', '=', 'OVER')->count();
+                    $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '2')->where('contract', '=', true)->where('profit_status', '=', 'OVER')->count();
+
+                    $infoBox = new InfoBox('累計虧損', 'chevron-down', 'red', '/admin/crypto/binance/twologs', $count);
+                    $column->append($infoBox->render());
+                });
+            })
+            ->row('補倉-累計(第二次)')
+            ->row(function (Row $row) {
+
+                $row->column(3, function (Column $column) {
+                    $today = Carbon::today();
+                    $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '3')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $today)->count();
+
+                    $infoBox = new InfoBox('「今日」在線單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
+                    $column->append($infoBox->render());
+                });
+
+                $row->column(3, function (Column $column) {
+                    $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '3')->where('contract', '=', true)->count();
+
+                    $infoBox = new InfoBox('累計開單', 'bitcoin', 'aqua', '/admin/crypto/binance/twologs', $count);
+                    $column->append($infoBox->render());
+                });
+
+                $row->column(3, function (Column $column) {
+                    $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '3')->where('contract', '=', true)->where('stop_status', '=', 'OVER')->count();
+
+                    $infoBox = new InfoBox('累計獲利', 'chevron-up', 'green', '/admin/crypto/binance/twologs', $count);
+                    $column->append($infoBox->render());
+                });
+
+                $row->column(3, function (Column $column) {
+                    $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '3')->where('contract', '=', true)->where('profit_status', '=', 'OVER')->count();
 
                     $infoBox = new InfoBox('累計虧損', 'chevron-down', 'red', '/admin/crypto/binance/twologs', $count);
                     $column->append($infoBox->render());
