@@ -894,12 +894,13 @@ class BinanceFApi extends BinanceApi
         return $this->SendRestFApi($method, $uri, $params);
     }
 
-    public function queryUsdtOpenOrder()
+    public function queryUsdtOpenOrder($symbol)
     {
         // https://fapi.binance.com/fapi/v1/openOrders
         $method = 'GET';
         $uri = '/fapi/v1/openOrders';
         $params = [
+            'symbol' => $symbol,
             'timestamp' => round(microtime(true) * 1000),
         ];
 
@@ -915,8 +916,8 @@ class BinanceFApi extends BinanceApi
         $method = 'GET';
         $uri = '/fapi/v1/order';
         $params = [
-            'orderid' => $orderId,
             'symbol' => $symbol,
+            'orderid' => $orderId,
             'timestamp' => round(microtime(true) * 1000),
         ];
 

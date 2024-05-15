@@ -231,14 +231,14 @@ LOGO;
 
             case 'QUERY_USDT_ALL_OPEN_ORDER':
                 // php artisan crypto-binance:test QUERY_USDT_ALL_OPEN_ORDER
-                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-全部-開啟訂單');
+                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-全部-開啟再線預訂單');
                 $datas = $JS->queryUsdtOpenOrderAll();
                 print_r($datas);
                 break;
 
-            case 'QUERY_USDT_OPEN_ORDER':
-                // php artisan crypto-binance:test QUERY_USDT_OPEN_ORDER SOLUSDT
-                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-開啟訂單');
+            case 'QUERY_USDT_SYMBOL_OPEN_ORDER':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_OPEN_ORDER SOLUSDT
+                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-交易對-開啟再線預訂單');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
@@ -254,7 +254,7 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $data = $JS->queryUsdtUserTrades($symbol, $orderId);
+                $data = $JS->queryUsdtUserTrades($symbol);
                 print_r($data);
                 break;
 
