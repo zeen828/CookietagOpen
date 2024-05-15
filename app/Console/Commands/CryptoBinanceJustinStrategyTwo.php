@@ -150,7 +150,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 // $refer_hour['day_low'] = $refer_k['low'];
                 // $refer_hour['cdr'] = $refer_k['cdr'];
                 $cdr = $refer_k['cdr'];
-                $x_div = 100;
+                $x_div = 200;
             } else {
                 // 使用24小時資料運行
                 $remark_main['msg'][] = ['message' => '使用24H資料跑「開單策略」'];
