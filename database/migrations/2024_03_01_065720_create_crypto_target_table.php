@@ -115,7 +115,7 @@ return new class extends Migration
                 // 索引
                 $table->index(['way', 'one_term', 'two_term', 'three_term', 'four_term', 'contract'], 'query_index');// 取任務
                 $table->index(['crypto', 'contract', 'order_status', 'profit_status', 'stop_status'], 'order_index');// 更新訂單狀態
-                $table->index(['way', 'contract', 'order_status', 'profit_status', 'stop_status', 'created_at'], 'chart_index');// 圖表用
+                $table->index(['way', 'round', 'contract', 'order_status', 'profit_status', 'stop_status', 'created_at'], 'chart_index');// 圖表用
             });
             DB::statement("ALTER TABLE `crypto_target_log` comment '加密貨幣-排程紀錄'");
         }
