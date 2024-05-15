@@ -182,7 +182,7 @@ LOGO;
 
             case 'SET_USDT_SYMBOL_MARGINTYPE':
                 // php artisan crypto-binance:test SET_USDT_SYMBOL_MARGINTYPE SOLUSDT 1 ISOLATED
-                $this->message('執行[' . $no . ']:設定Ｕ本位合約-保證金類型');
+                $this->message('執行[' . $no . ']:設定Ｕ本位合約-交易對-保證金類型');
                 if ( empty($symbol) || empty($value) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
@@ -192,6 +192,21 @@ LOGO;
                 $JS->setSymbol($symbol);
                 $JS->setMarginType($value);
                 $datas = $JS->sendMarginType();
+                print_r($datas);
+                break;
+
+            case 'SET_USDT_SYMBOL_LEVERAGE':
+                // php artisan crypto-binance:test SET_USDT_SYMBOL_LEVERAGE SOLUSDT 1 10
+                $this->message('執行[' . $no . ']:設定Ｕ本位合約-交易對-槓桿倍數');
+                if ( empty($symbol) || empty($value) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    $this->message('未設定選項: value', 'warn');
+                    break;
+                }
+                $JS->setSymbol($symbol);
+                $JS->setLeverage($value);
+                $datas = $JS->sendLeverage();
                 print_r($datas);
                 break;
 
