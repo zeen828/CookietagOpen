@@ -144,8 +144,8 @@ class CryptoBinanceJustinStrategyTwo extends Command
             if ( $envStrategy == '1HOUR' ) {
                 // 使用一小時資料運行
                 $remark_main['msg'][] = ['message' => '使用1H資料跑「開單策略」'];
-                $refer_hour['day_high'] = $refer_k['high'];
-                $refer_hour['day_low'] = $refer_k['low'];
+                // $refer_hour['day_high'] = $refer_k['high'];
+                // $refer_hour['day_low'] = $refer_k['low'];
                 $refer_hour['cdr'] = $refer_k['cdr'];
                 $x_div = 100;
             } else {
