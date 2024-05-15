@@ -14,7 +14,8 @@ class BinanceConfig
     protected $Round;// 回合
     protected $Symbol = 'BTCUSDT';// 交易對(幣種)
     protected $Side = 'SELL';// 訂單方向(BUY:做多,SELL:做空)
-    protected $MarginType = 'ISOLATED';// 保證金模式
+    static $MarginTypeArray = ['ISOLATED', 'CROSSED'];// 保證金模式 ISOLATED(逐倉), CROSSED(全倉)
+    protected $MarginType = 'ISOLATED';// 保證金模式 ISOLATED(逐倉), CROSSED(全倉)
     protected $Leverage = 10;// 槓桿
     protected $Value = 100;// 價值
     protected $Quantity = 1;// 單位
@@ -70,7 +71,14 @@ class BinanceConfig
 
     public function setMarginType($val)
     {
-        $this->MarginType = $val;
+        // 使用靜態變數,可呼叫function使用
+        if ( in_array($val, self::$MarginTypeArray) ) {
+            // 是指定項目的,改對應值
+            $this->MarginType = $val;    
+        } else {
+            // 亂打的就改成逐倉,防呆
+            $this->MarginType = 'ISOLATED';
+        }
 
         return $this;
     }

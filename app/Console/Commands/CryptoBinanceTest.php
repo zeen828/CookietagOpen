@@ -74,6 +74,7 @@ LOGO;
         // $justinRoute = new BinanceJustinRoute();
         // $binance = new BinanceApiOrder();
         $JS = new JustinUSDTStrategy();
+        // print_r($JS);
 
         switch ($no) {
             case 'CLEAR_USDT_CACHE':
@@ -176,6 +177,21 @@ LOGO;
                 // php artisan crypto-binance:test MERGE_USDT_ALL_INFO_HOUER
                 $this->message('執行[' . $no . ']:組合Ｕ本位合約-全部交易對-資訊＆24H資料');
                 $datas = $JS->mergeUsdtSymbols24HourInfo();
+                print_r($datas);
+                break;
+
+            case 'SET_USDT_SYMBOL_MARGINTYPE':
+                // php artisan crypto-binance:test SET_USDT_SYMBOL_MARGINTYPE SOLUSDT 1 ISOLATED
+                $this->message('執行[' . $no . ']:設定Ｕ本位合約-保證金類型');
+                if ( empty($symbol) || empty($value) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    $this->message('未設定選項: value', 'warn');
+                    break;
+                }
+                $JS->setSymbol($symbol);
+                $JS->setMarginType($value);
+                $datas = $JS->sendMarginType();
                 print_r($datas);
                 break;
 
