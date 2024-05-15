@@ -7,6 +7,8 @@ use Encore\Admin\Controllers\AdminController;
 use Encore\Admin\Form;
 use Encore\Admin\Grid;
 use Encore\Admin\Show;
+// 時間
+use Carbon\Carbon;
 // 表格
 use Encore\Admin\Widgets\Box;
 use Encore\Admin\Widgets\Table;
@@ -166,8 +168,10 @@ class BinanceCryptoTargetTwoLog extends AdminController
             return $box;
         });
         $grid->column('side', __('field.crypto_target_log.side'))->using($this->parameter_arr['side'])->label($this->parameter_arr['side_color']);
-        $grid->column('way', __('field.crypto_target_log.way'))->using($this->parameter_arr['way']);
-        $grid->column('round', __('field.crypto_target_log.round'));
+        $grid->column('way', __('field.crypto_target_log.way'))->using($this->parameter_arr['way'])->display(function ($way) {
+            return sprintf('%s(%d)', $way, $this->round);
+        });
+        // $grid->column('round', __('field.crypto_target_log.round'));
         // $grid->column('leverage', __('field.crypto_target_log.leverage'));
         // $grid->column('value', __('field.crypto_target_log.value'));
         // $grid->column('quantity', __('field.crypto_target_log.quantity'));
@@ -289,8 +293,13 @@ class BinanceCryptoTargetTwoLog extends AdminController
 
             return $box;
         });
-        $grid->column('created_at', __('field.created_at'));
-        $grid->column('updated_at', __('field.updated_at'));
+        $grid->column('created_at', __('field.created_at'))->display(function () {
+            $taipeiTime = Carbon::parse($this->created_at, 'Asia/Taipei')->tz('Asia/Taipei');
+            $dubaiTime = Carbon::parse($this->created_at, 'Asia/Taipei')->tz('Asia/Dubai');
+            $output = sprintf('資料：%s<br/>台灣：%s<br/>杜拜：%s', $this->created_at, $taipeiTime->format('m-d H:i:s'), $dubaiTime->format('m-d H:i:s'));
+            return $output;
+        });
+        // $grid->column('updated_at', __('field.updated_at'));
 
         return $grid;
     }
