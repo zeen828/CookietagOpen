@@ -213,8 +213,8 @@ class CryptoBinanceJustinStrategyTwo extends Command
             // $refer_hour['cdr'] = -5;// 空
             // $refer_hour['cdr'] = 5;// 多
             // $cdr = -5;// 空
-            $cdr = 5;// 多
-            $refer_price['price'] = 5000;// 多
+            // $cdr = 5;// 多
+            // $refer_price['price'] = 5000;// 多
             // $refer_price['price'] = 100000;// 空
 
             # 浮動獲利％公式參數計算
