@@ -134,7 +134,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
             $remark_main['msg'][] = ['message' => sprintf('「%s」抓24H資料:24H最高(%s),24H最低(%s),24H-CDR(%s),最新成交價(%s),time(%s)', $opt['strategy']['refer'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['cdr'], $refer_hour['price'], time())];
 
             $refer_6hk = $JS->queryUsdtSymbolKlines6Hour($opt['strategy']['refer']);
-            // print_r($refer_1hk);
+            // print_r($refer_6hk);
             $remark_main['msg'][] = ['message' => sprintf('「%s」抓 6H資料: 6H最高(%s), 6H最低(%s), 6H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_6hk['high'], $refer_6hk['low'], $refer_6hk['cdr'], time())];
 
             $refer_1hk = $JS->queryUsdtSymbolKlines1Hour($opt['strategy']['refer']);
@@ -192,6 +192,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 // $refer_hour['cdr'] = $refer_1hk['cdr'];
 
                 $openC = $open24C;
+                $openXC = $open1C;
                 $cdr = $refer_1hk['cdr'];
                 $x_div = 200;
             } else {
@@ -205,6 +206,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 // $refer_price['price'] = 62014.60;
 
                 $openC = $open24C;
+                $openXC = $open24C;
                 $cdr = $refer_hour['cdr'];
                 $x_div = 200;
             }
@@ -222,11 +224,11 @@ class CryptoBinanceJustinStrategyTwo extends Command
             // 2024-05-13 09:07 酷奇鐵克:Justin.TMC (Current BTC - C)/100 = X,X介於1~5
             // 2024-05-13 09:07 酷奇鐵克:Justin.TMC (Current BTC - C)/200 = X,X介於1~5
             // 2024-05-14 13:59 酷奇鐵克:Justin.TMC 一小時的 (Current BTC - C)/100 = X,X介於1~5
-            $refer_x = abs(($refer_price['price'] - $openC) / $x_div);// abs()絕對值,算出來最小1最大5
+            $refer_x = abs(($refer_price['price'] - $openXC) / $x_div);// abs()絕對值,算出來最小1最大5
             // $refer_x = abs($refer_hour['cdr']);// abs()絕對值,算出來最小1最大5
             ( $refer_x <= $formula['x_min'] )? $refer_x = $formula['x_min'] : null;
             ( $refer_x >= $formula['x_max'] )? $refer_x = $formula['x_max'] : null;
-            $remark_main['msg'][] = ['message' => sprintf('「公式」:| ( [%s]最新價(%s) - C(%s) ) / %s ) | = X(%s), X介於%s~%s', $opt['strategy']['refer'], $refer_price['price'], $openC, $x_div, $refer_x, $formula['x_min'], $formula['x_max'])];
+            $remark_main['msg'][] = ['message' => sprintf('「公式」:| ( [%s]最新價(%s) - C(%s) ) / %s ) | = X(%s), X介於%s~%s', $opt['strategy']['refer'], $refer_price['price'], $openXC, $x_div, $refer_x, $formula['x_min'], $formula['x_max'])];
 
             // 浮動獲利%
             // 做多 Y = X * (1.05^X) * 10
