@@ -658,7 +658,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 反轉區
                     if ( $envStrategy == '1HOUR' ) {
                         if ( $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
-                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:反轉-O', $refer_price['price'], $open1C, $open24C)];
+                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:反向-O', $refer_price['price'], $open1C, $open24C)];
 
                             $poenUSDT = true;
                             $side = 'BUY';
@@ -667,7 +667,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
         
                             $remark_main['msg'][] = ['message' => sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-success">做多</span>前三:獲利%s％', $refer_profit)];        
                         } else {
-                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:不反轉-X', $refer_price['price'], $open1C, $open24C)];
+                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:不反向-X', $refer_price['price'], $open1C, $open24C)];
                         }
                         // 參考
                         if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
