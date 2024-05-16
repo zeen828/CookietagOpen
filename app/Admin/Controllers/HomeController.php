@@ -234,7 +234,7 @@ class HomeController extends Controller
                     // $count = CryptoTargetLog::where('way', '=', '4')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<', $hour24)->count();
                     $count = CryptoTargetLog::where('way', '=', '4')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->count();
 
-                    $infoBox = new InfoBox('總計在線補單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
+                    $infoBox = new InfoBox('在線粽合補單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
                     $column->append($infoBox->render());
                 });
 
@@ -266,10 +266,11 @@ class HomeController extends Controller
             ->row(function (Row $row) {
 
                 $row->column(3, function (Column $column) {
-                    $hour24 = Carbon::now()->subHours(24);
-                    $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '2')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $hour24)->count();
+                    // $hour24 = Carbon::now()->subHours(24);
+                    // $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '2')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $hour24)->count();
+                    $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '2')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->count();
 
-                    $infoBox = new InfoBox('「24H內」在線單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
+                    $infoBox = new InfoBox('在線第一次補單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
                     $column->append($infoBox->render());
                 });
 
@@ -298,10 +299,11 @@ class HomeController extends Controller
             ->row(function (Row $row) {
 
                 $row->column(3, function (Column $column) {
-                    $hour24 = Carbon::now()->subHours(24);
-                    $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '3')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $hour24)->count();
+                    // $hour24 = Carbon::now()->subHours(24);
+                    // $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '3')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $hour24)->count();
+                    $count = CryptoTargetLog::where('way', '=', '4')->where('round', '=', '3')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->count();
 
-                    $infoBox = new InfoBox('「24H內」在線單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
+                    $infoBox = new InfoBox('在線第二次補單', 'bold', 'yellow', '/admin/crypto/binance/twologs', $count);
                     $column->append($infoBox->render());
                 });
 
