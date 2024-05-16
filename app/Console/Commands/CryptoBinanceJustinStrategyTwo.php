@@ -133,9 +133,13 @@ class CryptoBinanceJustinStrategyTwo extends Command
             // print_r($refer_hour);
             $remark_main['msg'][] = ['message' => sprintf('「%s」抓24H資料:24H最高(%s),24H最低(%s),24H-CDR(%s),最新成交價(%s),time(%s)', $opt['strategy']['refer'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['cdr'], $refer_hour['price'], time())];
 
-            $refer_k = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer']);
-            // print_r($refer_k);
-            $remark_main['msg'][] = ['message' => sprintf('「%s」抓 1H資料: 1H最高(%s), 1H最低(%s), 1H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_k['high'], $refer_k['low'], $refer_k['cdr'], time())];
+            $refer_6hk = $JS->queryUsdtSymbolKlines6Hour($opt['strategy']['refer']);
+            // print_r($refer_1hk);
+            $remark_main['msg'][] = ['message' => sprintf('「%s」抓 6H資料: 6H最高(%s), 6H最低(%s), 6H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_6hk['high'], $refer_6hk['low'], $refer_6hk['cdr'], time())];
+
+            $refer_1hk = $JS->queryUsdtSymbolKlines1Hour($opt['strategy']['refer']);
+            // print_r($refer_1hk);
+            $remark_main['msg'][] = ['message' => sprintf('「%s」抓 1H資料: 1H最高(%s), 1H最低(%s), 1H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_1hk['high'], $refer_1hk['low'], $refer_1hk['cdr'], time())];
 
             $refer_price = $JS->queryUsdtSymbolPrice($opt['strategy']['refer']);
             // print_r($refer_price);
@@ -143,35 +147,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
 
             // $remark_main['msg'][] = ['message' => '<span class="label label-warning">暫停</span><span class="label label-success">做多</span><span class="label label-danger">做空</span>'];
 
-            if ( $envStrategy == '1HOUR' ) {
-                // 使用一小時資料運行
-                $remark_main['msg'][] = ['message' => '使用1H資料跑「開單策略」'];
-                // $refer_hour['day_high'] = $refer_k['high'];
-                // $refer_hour['day_low'] = $refer_k['low'];
-                // $refer_hour['cdr'] = $refer_k['cdr'];
-                $cdr = $refer_k['cdr'];
-                $x_div = 200;
-            } else {
-                // 使用24小時資料運行
-                $remark_main['msg'][] = ['message' => '使用24H資料跑「開單策略」'];
-
-                // 回測假資料
-                // $refer_hour['day_high'] = 63450.00000000;
-                // $refer_hour['day_low'] = 61404.34000000;
-                // $refer_hour['cdr'] = 0.835;
-                // $refer_price['price'] = 62014.60;
-
-                $cdr = $refer_hour['cdr'];
-                $x_div = 200;
-            }
-
             # 開倉判斷用公式參數計算
-            // $refer_hour['cdr'] = -5;// 空
-            // $refer_hour['cdr'] = 5;// 多
-            // $cdr = -5;// 空
-            // $cdr = 5;// 多
-            // $refer_price['price'] = 5000;// 多
-            // $refer_price['price'] = 100000;// 空
             // 2024-05-11 Line 調整新策略第二版本
             // ( 參考幣(BTC)目前價 - 60000 ) / 60000 = A : 取絕對值,介於1-30
             $openA = abs( ( $refer_price['price'] - $formula['one_sub'] ) / $formula['one_div'] );
@@ -186,13 +162,60 @@ class CryptoBinanceJustinStrategyTwo extends Command
             // 2024-05-12 line說公式錯了改
             if ( $refer_price['price'] > $formula['three_add_where'] ) {
                 // [ ( 24H最高 - 24H最低) * (1 + (B / 100)) * 0.5 ] + 24H最低 = C : 參考幣(BTC)目前價 高於[60000] : 1 + (B / 100)
-                $openC = ( ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 + ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_hour['day_low'];
-                $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 24H最高(%s) - 24H最低(%s) ) * ( 1 + ( B(%s) / 100)) * %s ] + 24H最低(%s) = C(%s)', $refer_hour['day_high'], $refer_hour['day_low'], $openB, $formula['three_refer'], $refer_hour['day_low'], $openC)];
+                // 24C
+                $open24C = ( ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 + ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_hour['day_low'];
+                $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 24H最高(%s) - 24H最低(%s) ) * ( 1 + ( B(%s) / 100)) * %s ] + 24H最低(%s) = 24-C(%s)', $refer_hour['day_high'], $refer_hour['day_low'], $openB, $formula['three_refer'], $refer_hour['day_low'], $open24C)];
+                // 6C
+                $open6C = ( ( $refer_6hk['high'] - $refer_6hk['low'] ) * ( 1 + ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_6hk['low'];
+                $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 6H最高(%s) - 6H最低(%s) ) * ( 1 + ( B(%s) / 100)) * %s ] + 6H最低(%s) = 6-C(%s)', $refer_6hk['high'], $refer_6hk['low'], $openB, $formula['three_refer'], $refer_6hk['low'], $open6C)];
+                // 1C
+                $open1C = ( ( $refer_1hk['high'] - $refer_1hk['low'] ) * ( 1 + ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_1hk['low'];
+                $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 1H最高(%s) - 1H最低(%s) ) * ( 1 + ( B(%s) / 100)) * %s ] + 1H最低(%s) = 1-C(%s)', $refer_1hk['high'], $refer_1hk['low'], $openB, $formula['three_refer'], $refer_1hk['low'], $open1C)];
             } else {
                 // [ (24H最高 - 24H最低) * (1 - (B / 100)) * 0.5 ] + 24H最低 = C : 參考幣(BTC)目前價 低於[60000] : 1 - (B / 100)
-                $openC = ( ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 - ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_hour['day_low'];
-                $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 24H最高(%s) - 24H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 24H最低(%s) = C(%s)', $refer_hour['day_high'], $refer_hour['day_low'], $openB, $formula['three_refer'], $refer_hour['day_low'], $openC)];
+                // 24C
+                $open24C = ( ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 - ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_hour['day_low'];
+                $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 24H最高(%s) - 24H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 24H最低(%s) = 24-C(%s)', $refer_hour['day_high'], $refer_hour['day_low'], $openB, $formula['three_refer'], $refer_hour['day_low'], $open24C)];
+                // 6C
+                $open6C = ( ( $refer_6hk['high'] - $refer_6hk['low'] ) * ( 1 - ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_6hk['low'];
+                $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 6H最高(%s) - 6H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 6H最低(%s) = 6-C(%s)', $refer_6hk['high'], $refer_6hk['low'], $openB, $formula['three_refer'], $refer_6hk['low'], $open6C)];
+                // 1C
+                $open1C = ( ( $refer_1hk['high'] - $refer_1hk['low'] ) * ( 1 - ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_1hk['low'];
+                $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 1H最高(%s) - 1H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 1H最低(%s) = 1-C(%s)', $refer_1hk['high'], $refer_1hk['low'], $openB, $formula['three_refer'], $refer_1hk['low'], $open1C)];
             }
+
+            if ( $envStrategy == '1HOUR' ) {
+                // 使用一小時資料運行
+                $remark_main['msg'][] = ['message' => '使用1H資料跑「開單策略」'];
+                // $refer_hour['day_high'] = $refer_1hk['high'];
+                // $refer_hour['day_low'] = $refer_1hk['low'];
+                // $refer_hour['cdr'] = $refer_1hk['cdr'];
+
+                $openC = $open24C;
+                $cdr = $refer_1hk['cdr'];
+                $x_div = 200;
+            } else {
+                // 使用24小時資料運行
+                $remark_main['msg'][] = ['message' => '使用24H資料跑「開單策略」'];
+
+                // 回測假資料
+                // $refer_hour['day_high'] = 63450.00000000;
+                // $refer_hour['day_low'] = 61404.34000000;
+                // $refer_hour['cdr'] = 0.835;
+                // $refer_price['price'] = 62014.60;
+
+                $openC = $open24C;
+                $cdr = $refer_hour['cdr'];
+                $x_div = 200;
+            }
+
+            // 測試用
+            // $refer_hour['cdr'] = -5;// 空
+            // $refer_hour['cdr'] = 5;// 多
+            // $cdr = -5;// 空
+            $cdr = 5;// 多
+            $refer_price['price'] = 5000;// 多
+            // $refer_price['price'] = 100000;// 空
 
             # 浮動獲利％公式參數計算
             // 2024-05-13 16:18 酷奇鐵克:Justin.TMC 這個改成/200
@@ -557,10 +580,32 @@ class CryptoBinanceJustinStrategyTwo extends Command
 
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 大於 [%s]最新價(%s) & CDR(%s)正向:左下:<span class="label label-success">做多</span>前三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, $refer_profit, time())];
 
+                    // 反轉
+                    if ( $envStrategy == '1HOUR' ) {
+                        if ( $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
+                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:反向-O', $refer_price['price'], $open1C, $open24C)];
+
+                            $poenUSDT = true;
+                            $side = 'SELL';
+                            $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
+                            $refer_profit = $refer_sell_profit;
+        
+                            $remark_main['msg'][] = ['message' => sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-danger">做空</span>後三:獲利%s％', $refer_profit)];
+                        } else {
+                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:不反向-X', $refer_price['price'], $open1C, $open24C)];
+                        }
+                        // 參考
+                        if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
+                            $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:反向-O', $refer_price['price'], $open1C, $open6C)];
+                        } else {
+                            $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:不反向-X', $refer_price['price'], $open1C, $open6C)];
+                        }
+                    }
                 } else {
                     // C > Btc, Btc CDR < 0 不動作
                     $this->message('2:C > Btc, Btc CDR < 0 不動作');
                     $poenUSDT = false;
+
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 大於 [%s]最新價(%s) & CDR(%s)負向:右下:<span class="label label-warning">不動作</span>:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, time())];
                     $data = [
                         'target_id' => $cron_data->id,
@@ -583,6 +628,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // C < Btc, Btc CDR > 0 不動作
                     $this->message('3:C < Btc, Btc CDR > 0 不動作');
                     $poenUSDT = false;
+
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 小於 [%s]最新價(%s) & CDR(%s)正向:左上:<span class="label label-warning">不動作</span>:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, time())];
                     $data = [
                         'target_id' => $cron_data->id,
@@ -608,6 +654,28 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $refer_profit = $refer_sell_profit;
 
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 小於 [%s]最新價(%s) & CDR(%s)負向:右上:<span class="label label-danger">做空</span>後三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, $refer_profit, time())];
+
+                    // 反轉區
+                    if ( $envStrategy == '1HOUR' ) {
+                        if ( $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
+                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:反轉-O', $refer_price['price'], $open1C, $open24C)];
+
+                            $poenUSDT = true;
+                            $side = 'BUY';
+                            $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
+                            $refer_profit = $refer_buy_profit;
+        
+                            $remark_main['msg'][] = ['message' => sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-success">做多</span>前三:獲利%s％', $refer_profit)];        
+                        } else {
+                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:不反轉-X', $refer_price['price'], $open1C, $open24C)];
+                        }
+                        // 參考
+                        if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
+                            $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:反向-O', $refer_price['price'], $open1C, $open6C)];
+                        } else {
+                            $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:不反向-X', $refer_price['price'], $open1C, $open6C)];
+                        }
+                    }
                 }
             }
 
