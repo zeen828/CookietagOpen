@@ -13,7 +13,7 @@ use Carbon\Carbon;
 use Encore\Admin\Widgets\Box;
 use Encore\Admin\Widgets\Table;
 // 自訂幣安api
-use App\Libraries\Binance\JustinUSDTStrategy;
+// use App\Libraries\Binance\JustinUSDTStrategy;
 
 class BinanceCryptoTarget extends AdminController
 {
@@ -34,30 +34,30 @@ class BinanceCryptoTarget extends AdminController
         $grid = new Grid(new CryptoTarget());
         // $grid->model()->orderBy('id', 'desc');
 
-        $grid->header(function ($query) {
-            // lib
-            // $JS = new JustinUSDTStrategy();// Lib創建
-            // $refer_1hk = $JS->queryUsdtSymbolKlines1Hour('BTCUSDT');
-            // print_r($refer_1hk);
-            // $refer_price = $JS->queryUsdtSymbolPrice('BTCUSDT');
-            // print_r($refer_price);
+        // $grid->header(function ($query) {
+        //     // lib
+        //     // $JS = new JustinUSDTStrategy();// Lib創建
+        //     // $refer_1hk = $JS->queryUsdtSymbolKlines1Hour('BTCUSDT');
+        //     // print_r($refer_1hk);
+        //     // $refer_price = $JS->queryUsdtSymbolPrice('BTCUSDT');
+        //     // print_r($refer_price);
 
 
-            // return 'header';
-            $data = [
-                ['x' => 10, 'y' => 20],
-                ['x' => 15, 'y' => 10],
-                ['x' => 20, 'y' => 30],
-                ['x' => 25, 'y' => 40],
-            ];
+        //     // return 'header';
+        //     $data = [
+        //         ['x' => 10, 'y' => 20],
+        //         ['x' => 15, 'y' => 10],
+        //         ['x' => 20, 'y' => 30],
+        //         ['x' => 25, 'y' => 40],
+        //     ];
     
-            return view('chart.quadrant2', compact('data'));
+        //     return view('chart.quadrant2', compact('data'));
     
-        });
+        // });
         
-        $grid->footer(function ($query) {
-            return 'footer'; 
-        });
+        // $grid->footer(function ($query) {
+        //     return 'footer'; 
+        // });
 
         $grid->column('id', __('field.id'));
         $grid->column('title', __('field.crypto_target.title'));
