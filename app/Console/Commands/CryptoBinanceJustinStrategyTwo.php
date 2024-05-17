@@ -46,8 +46,8 @@ class CryptoBinanceJustinStrategyTwo extends Command
         $envStrategy = env('BINANCE_STRATEGY_TWO_OPEN_DATA', '24HOUR');
         $redis = [];// 緩存用
         $redis['run'] = ['key' => $app . '_run_two_9month_%s', 'time' => 9,];
-        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數,第二次後12小時後才能開單
-        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
+        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 360,];// 止盈計數,第二次後12小時後才能開單
+        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 360,];// 止損計數
         $def = [];// 預設值
         $opt = [];// 設定
         $formula = [];// 公式用變數
@@ -247,11 +247,13 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 if ( $cdr > 0) {
                     // C > Btc, Btc CDR > 0 做多前三
                     $this->message('1:C > Btc, Btc CDR > 0 做多前三');
-                    $poenUSDT = true;
+                    $openSide = 'BUY';// 開單方向
+                    $poenUSDT = true;// 是否開單
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「開單判斷」</span>:C(%s) 大於 [%s]最新價(%s) & CDR(%s)正向:左下:做多前三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, '?', time())];
                 } else {
                     // C > Btc, Btc CDR < 0 不動作
                     $this->message('2:C > Btc, Btc CDR < 0 不動作');
+                    $openSide = '';
                     $poenUSDT = false;
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「開單判斷」</span>:C(%s) 大於 [%s]最新價(%s) & CDR(%s)負向:右下:<span class="label label-warning">不動作</span>:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, time())];
                 }
@@ -259,11 +261,13 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 if ( $cdr > 0) {
                     // C < Btc, Btc CDR > 0 不動作
                     $this->message('3:C < Btc, Btc CDR > 0 不動作');
+                    $openSide = '';
                     $poenUSDT = false;
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「開單判斷」</span>:C(%s) 小於 [%s]最新價(%s) & CDR(%s)正向:左上:<span class="label label-warning">不動作</span>:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, time())];
                 } else {
                     // C < Btc, Btc CDR < 0 做空後三
                     $this->message('4:C < Btc, Btc CDR < 0 做空後三');
+                    $openSide = 'SELL';
                     $poenUSDT = true;
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「開單判斷」</span>:C(%s) 小於 [%s]最新價(%s) & CDR(%s)負向:右上:做空後三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, '?', time())];
                 }
@@ -285,6 +289,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 $remark = $remark_main;// 主備註延續
                 $remark['where'] = ['buy_profit' => $cron_data->profit, 'sell_profit' => $cron_data->profit, 'stop' => $cron_data->stop];
 
+                // 開單策略判斷
                 if ( $poenUSDT == false ) {
                     // 不能開單
                     $remark_main['msg'][] = ['message' => '「補倉」:開單判斷:<span class="label label-warning">不開單</span>-X'];
@@ -294,7 +299,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 } else {
                     $remark['msg'][] = ['message' => '「補倉」:開單判斷:開單-O'];
                 }
-                
+
                 // 查詢交易對的最後一筆成立訂單
                 // $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('way', '=', '2')->where('contract', '=', true)->orderBy('id', 'desc');
                 $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('contract', '=', true)->orderBy('id', 'desc');
@@ -337,6 +342,15 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     ];
                     $Target = CryptoTargetLog::create($data);
 
+                    // 順勢補單檢查
+                    if ( $targetLog->side != $openSide ) {
+                        $this->message('「補倉」:不是順勢補單:不開單', 'warn');
+                        $remark['msg'][] = ['message' => '「補倉」:不是順勢補單:<span class="label label-warning">不開單</span>-X'];
+                        $Target->remark = json_encode($remark);
+                        $Target->save();
+                        break;
+                    }    
+
                     // 確認交易對:未持單
                     $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                     $logExecuted = $modelLog->exists();//->toSql();
@@ -353,14 +367,36 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         $Target->remark = json_encode($remark);
                     }
 
-                    // $targetLog->side = 'BUY';
-                    if ( $targetLog->side == 'BUY' ) {
+//===============
+                    // print_r($symbol);
+                    // print_r($symbol_hour);
+                    // $symbol_hour['cdr'] = -900;
+                    // $Target->side = 'BUY';
+                    if ( $Target->side == 'BUY' ) {
+                        $old_side = $Target->side;
+                        // 多的反轉條件
+                        // | ((該幣24h最大 - 該幣24h最小) / 該幣24h最小) - 該幣CDR |  > 5%
+                        $reverse_buy = ( ( $symbol_hour['day_high'] - $symbol_hour['day_low'] ) / $symbol_hour['day_low'] * 100 ) - $symbol_hour['cdr'];
+                        // $reverse_buy = 1;
+                        $reverse_buy_where = 8;// 多單反轉條件
+                        $remark['msg'][] = ['message' => sprintf('「補倉」:做多反轉條件:[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) * 100 ] - 該幣CDR(%s) = %s％:大於%s％才反轉', $symbol_hour['day_high'], $symbol_hour['day_low'], $symbol_hour['day_low'], $symbol_hour['cdr'], $reverse_buy, $reverse_buy_where)];
+                        if ( $reverse_buy > $reverse_buy_where ) {
+                            $Target->side = 'SELL';
+                            $remark['msg'][] = ['message' => sprintf('「補倉」:反轉:<span class="label label-success">%s</span> to <span class="label label-danger">%s</span>', $old_side, $Target->side)];
+                        } else {
+                            $remark['msg'][] = ['message' => sprintf('「補倉」:不反轉:%s to %s', $old_side, $Target->side)];
+                        }
+                    }
+
+                    // 補單價錢比對
+                    // $Target->side = 'BUY';
+                    if ( $Target->side == 'BUY' ) {
                         # 多單止損:價錢低於止損價
                         if ( isset($old_stop['stopPrice']) && $symbol_hour['price'] > $old_stop['stopPrice'] ) {
                             $this->message('補倉:多單止損:價錢低於止損價:[高於]', 'warn');
                             $remark['msg'][] = ['message' => sprintf('「補倉」:[%s]最新價(%s) 低於 多單止損(%s)才開單:[高於]<span class="label label-warning">不開單</span>-X', $opt['strategy']['refer'], $symbol_hour['price'], $old_stop['stopPrice'])];
                             $Target->remark = json_encode($remark);
-                            $Target->save();        
+                            $Target->save();
                             continue;
                         } else {
                             // 為了測試順利加的
@@ -370,14 +406,15 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             $remark['msg'][] = ['message' => sprintf('「補倉」:[%s]最新價(%s) 低於 多單止損(%s)才開單:開單-O', $opt['strategy']['refer'], $symbol_hour['price'], $old_stop['stopPrice'])];
                             $Target->remark = json_encode($remark);
                         }
-                        $JS->setSide('BUY');
+                        // $JS->setSide('BUY');
+
                     } else {
                         # 空單止損:價錢高於止損價
                         if ( isset($old_stop['stopPrice']) && $symbol_hour['price'] < $old_stop['stopPrice'] ) {
                             $this->message('補倉:空單止損:價錢高於止損價:[低於]', 'warn');
                             $remark['msg'][] = ['message' => sprintf('「補倉」:[%s]最新價(%s) 高於 空單止損(%s)才開單:[低於]<span class="label label-warning">不開單</span>-X', $opt['strategy']['refer'], $symbol_hour['price'], $old_stop['stopPrice'])];
                             $Target->remark = json_encode($remark);
-                            $Target->save();        
+                            $Target->save();
                             continue;
                         } else {
                             // 為了測試順利加的
@@ -387,23 +424,27 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             $remark['msg'][] = ['message' => sprintf('「補倉」:[%s]最新價(%s) 高於 空單止損(%s)才開單:開單-O', $opt['strategy']['refer'], $symbol_hour['price'], $old_stop['stopPrice'])];
                             $Target->remark = json_encode($remark);
                         }
-                        $JS->setSide('SELL');
+                        // $JS->setSide('SELL');
                     }
+                    $JS->setSide($Target->side);
+
+                    // 第一次補倉算價值
                     if ( $targetLog->round == 1 ) {
+                        $Target->value = $targetLog->value * 1;
+                        $JS->setValue($Target->value);// 跟前單
                         // $remark['msg'][] = ['message' => sprintf('「補倉」:第%d次,價值變為%d', $targetLog->round, $cron_data->value * 2)];
                         // $JS->setValue($cron_data->value * 2);// 排成的
                         $remark['msg'][] = ['message' => sprintf('「補倉」:第(%d)次,價值變為(%d)', $targetLog->round, $targetLog->value * 1)];
                         $Target->remark = json_encode($remark);
-                        $JS->setValue($targetLog->value * 1);// 跟前單
-                        $Target->value = $targetLog->value * 1;
                     }
+                    // 第二次補倉算價值
                     if ( $targetLog->round == 2 ) {
+                        $Target->value = $targetLog->value * 2;
+                        $JS->setValue($Target->value);// 跟前單
                         // $remark['msg'][] = ['message' => sprintf('「補倉」:第%d次,價值變為%d', $targetLog->round, $cron_data->value * 4)];
                         // $JS->setValue($cron_data->value * 4);// 排成的
                         $remark['msg'][] = ['message' => sprintf('「補倉」:第(%d)次,價值變為(%d)', $targetLog->round, $targetLog->value * 2)];
                         $Target->remark = json_encode($remark);
-                        $JS->setValue($targetLog->value * 2);// 跟前單
-                        $Target->value = $targetLog->value * 2;
                     }
 
                     // 購買合約設定
@@ -466,18 +507,17 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         $Target->remark = json_encode($remark);
 
                         if ( $targetLog->round == 1 ) {
+                            $Target->value = $targetLog->value * 2;
+                            $JS->setValue($Target->value);// 跟前單
                             $remark['msg'][] = ['message' => sprintf('「補倉」:[重新10X補倉]第%d次,價值變為%d', $targetLog->round, $targetLog->value * 2)];
                             $Target->remark = json_encode($remark);
-                            $JS->setValue($targetLog->value * 2);// 跟前單
-                            $Target->value = $targetLog->value * 2;
                         }
                         if ( $targetLog->round == 2 ) {
+                            $Target->value = $targetLog->value * 4;
+                            $JS->setValue($Target->value);// 跟前單
                             $remark['msg'][] = ['message' => sprintf('「補倉」:[重新10X補倉]第%d次,價值變為%d', $targetLog->round, $targetLog->value * 4)];
                             $Target->remark = json_encode($remark);
-                            $JS->setValue($targetLog->value * 4);// 跟前單
-                            $Target->value = $targetLog->value * 4;
                         }
-
 
                         $tmpQ = $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
                         $Target->quantity = $tmpQ['quantity'];
