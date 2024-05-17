@@ -112,9 +112,7 @@ php artisan make:controller "Telegram/TelegramController"
 # Auth 2.0
 php artisan make:controller "Auth/LoginController"
 
-
 php artisan make:controller "CryptoCoins/CryptoCoinController"
-
 ```
 
 #### Controllers：範例
@@ -358,6 +356,8 @@ php artisan make:seeder JustinAllCryptoTargetSeeder
 php artisan make:seeder JustinAllCryptoTargetHourSeeder
 php artisan make:seeder AllDateCryptoTargetSeeder
 php artisan make:seeder AllDateCryptoTargetHourSeeder
+php artisan make:seeder WillAllCryptoTargetSeeder
+php artisan make:seeder WillAllCryptoTargetHourSeeder
 ```
 
 #### Seeding：範例
