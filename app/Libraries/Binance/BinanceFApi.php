@@ -402,6 +402,14 @@ class BinanceFApi extends BinanceApi
             return $data;
         }
 
+        if ( count($data) >=1 ) {
+            foreach ( $data as $k=>$balance ) {
+                if ( $balance['asset'] == 'USDT' ) {
+                    return $balance;
+                }
+            }
+        }
+
         return $data;
     }
 

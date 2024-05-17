@@ -129,17 +129,28 @@ LOGO;
                 print_r($data);
                 break;
 
-            case 'QUERY_USDT_SYMBOL_KLINE':
-                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_KLINE BTCUSDT
+            case 'QUERY_USDT_SYMBOL_1HOUR_KLINE':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_1HOUR_KLINE BTCUSDT
                 $this->message('執行[' . $no . ']:查詢Ｕ本位合約-取Ｋ線-算1小時資料');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $data = $JS->queryUsdtSymbolKlinesHour($symbol);
+                $data = $JS->queryUsdtSymbolKlines1Hour($symbol);
                 print_r($data);
                 break;
-    
+
+            case 'QUERY_USDT_SYMBOL_6HOUR_KLINE':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_6HOUR_KLINE BTCUSDT
+                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-取Ｋ線-算6小時資料');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $data = $JS->queryUsdtSymbolKlines6Hour($symbol);
+                print_r($data);
+                break;
+
             case 'QUERY_USDT_SYMBOL_PRICE':
                 // php artisan crypto-binance:test QUERY_USDT_SYMBOL_PRICE SOLUSDT
                 $this->message('執行[' . $no . ']:查詢Ｕ本位合約-交易對-價錢');
@@ -177,6 +188,13 @@ LOGO;
                 // php artisan crypto-binance:test MERGE_USDT_ALL_INFO_HOUER
                 $this->message('執行[' . $no . ']:組合Ｕ本位合約-全部交易對-資訊＆24H資料');
                 $datas = $JS->mergeUsdtSymbols24HourInfo();
+                print_r($datas);
+                break;
+
+            case 'GET_ACCOUNT_BALANCE':
+                // php artisan crypto-binance:test GET_ACCOUNT_BALANCE
+                $this->message('執行[' . $no . ']:取得-帳號-餘額');
+                $datas = $JS->getUsdtUserBalance();
                 print_r($datas);
                 break;
 

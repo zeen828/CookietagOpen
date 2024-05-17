@@ -12,8 +12,9 @@ use Carbon\Carbon;
 // 表格
 use Encore\Admin\Widgets\Box;
 use Encore\Admin\Widgets\Table;
+use Encore\Admin\Widgets\InfoBox;
 // 自訂幣安api
-// use App\Libraries\Binance\JustinUSDTStrategy;
+use App\Libraries\Binance\JustinUSDTStrategy;
 
 class BinanceCryptoTarget extends AdminController
 {
@@ -34,9 +35,9 @@ class BinanceCryptoTarget extends AdminController
         $grid = new Grid(new CryptoTarget());
         // $grid->model()->orderBy('id', 'desc');
 
-        // $grid->header(function ($query) {
-        //     // lib
-        //     // $JS = new JustinUSDTStrategy();// Lib創建
+        $grid->header(function ($query) {
+            // lib
+            $JS = new JustinUSDTStrategy();// Lib創建
         //     // $refer_1hk = $JS->queryUsdtSymbolKlines1Hour('BTCUSDT');
         //     // print_r($refer_1hk);
         //     // $refer_price = $JS->queryUsdtSymbolPrice('BTCUSDT');
@@ -52,8 +53,14 @@ class BinanceCryptoTarget extends AdminController
         //     ];
     
         //     return view('chart.quadrant2', compact('data'));
+
+            // 抓餘額
+            $data = $JS->getUsdtUserBalance();
+
+            $infoBox = new InfoBox('餘額', 'bitcoin', 'aqua', '/admin/crypto/binance/twologs', $data['asset'] . ':' . $data['balance']);
+            return $infoBox->render();
     
-        // });
+        });
         
         // $grid->footer(function ($query) {
         //     return 'footer'; 
