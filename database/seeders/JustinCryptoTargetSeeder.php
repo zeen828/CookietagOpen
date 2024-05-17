@@ -68,6 +68,12 @@ class JustinCryptoTargetSeeder extends Seeder
         // ];
         // echo json_encode($a);
 
+        $margintype = 'ISOLATED';
+        $leverage = 10;
+        $value = 800;
+        $value_min = 300;
+        $value_max = 1600;
+
         $strategy = '{"refer":"BTCUSDT","formula":{"one_sub":60000,"one_div":60000,"a_min":1,"a_max":30,"two_refer":1.02,"three_refer":0.5,"three_add_where":60000,"three_sub_where":60000,"items":3,"x_min":1,"x_max":5,"prime_buy":1.05,"prime_sell":1.1,"reverse":1.1},"trade":{"pass_min":60000,"pass_max":999999999999,"min":60000,"max":4000000,"dynamically":"300_1600"},"remedy":{"margintype":"ISOLATED","leverage":20},"list":{"a":{"max":10,"min":900,"x":50,"y":60,"z":20,"profit":200,"stop":70,"round":{"1":1,"2":3,"3":9}},"b":{"max":-10,"min":10,"x":30,"y":40,"z":20,"profit":200,"stop":70,"round":{"1":1,"2":2,"3":4}},"c":{"max":-900,"min":-10,"x":15,"y":20,"z":20,"profit":200,"stop":70,"round":{"1":1,"2":1,"3":2}}}}';
 
         $profit = 100;
@@ -79,11 +85,11 @@ class JustinCryptoTargetSeeder extends Seeder
             [
                 'title' => '開發用全時段',
                 'side' => 'SELL',
-                'margintype' => 'ISOLATED',
-                'leverage' => '10',
-                'value' => '10',
-                'value_min' => '10',
-                'value_max' => '20',
+                'margintype' => $margintype,
+                'leverage' => $leverage,
+                'value' => $value,
+                'value_min' => $value_min,
+                'value_max' => $value_max,
                 'strategy' => $strategy,
                 'one' => '25',
                 'two' => '30',
@@ -102,11 +108,11 @@ class JustinCryptoTargetSeeder extends Seeder
             [
                 'title' => '凌晨',
                 'side' => 'SELL',
-                'margintype' => 'ISOLATED',
-                'leverage' => '10',
-                'value' => '800',
-                'value_min' => '300',
-                'value_max' => '1600',
+                'margintype' => $margintype,
+                'leverage' => $leverage,
+                'value' => $value,
+                'value_min' => $value_min,
+                'value_max' => $value_max,
                 'strategy' => $strategy,
                 'one' => '25',
                 'two' => '30',
@@ -125,11 +131,11 @@ class JustinCryptoTargetSeeder extends Seeder
             [
                 'title' => '上午',
                 'side' => 'SELL',
-                'margintype' => 'ISOLATED',
-                'leverage' => '10',
-                'value' => '800',
-                'value_min' => '300',
-                'value_max' => '1600',
+                'margintype' => $margintype,
+                'leverage' => $leverage,
+                'value' => $value,
+                'value_min' => $value_min,
+                'value_max' => $value_max,
                 'strategy' => $strategy,
                 'one' => '25',
                 'two' => '30',
@@ -148,11 +154,11 @@ class JustinCryptoTargetSeeder extends Seeder
             [
                 'title' => '下午',
                 'side' => 'SELL',
-                'margintype' => 'ISOLATED',
-                'leverage' => '10',
-                'value' => '800',
-                'value_min' => '300',
-                'value_max' => '1600',
+                'margintype' => $margintype,
+                'leverage' => $leverage,
+                'value' => $value,
+                'value_min' => $value_min,
+                'value_max' => $value_max,
                 'strategy' => $strategy,
                 'one' => '25',
                 'two' => '30',
@@ -171,11 +177,11 @@ class JustinCryptoTargetSeeder extends Seeder
             [
                 'title' => '晚上',
                 'side' => 'SELL',
-                'margintype' => 'ISOLATED',
-                'leverage' => '10',
-                'value' => '800',
-                'value_min' => '300',
-                'value_max' => '1600',
+                'margintype' => $margintype,
+                'leverage' => $leverage,
+                'value' => $value,
+                'value_min' => $value_min,
+                'value_max' => $value_max,
                 'strategy' => $strategy,
                 'one' => '40',
                 'two' => '50',
