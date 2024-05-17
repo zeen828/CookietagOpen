@@ -354,6 +354,8 @@ php artisan make:seeder DemoCryptoTargetSeeder
 php artisan make:seeder DemoCryptoTargetHourSeeder
 php artisan make:seeder JustinCryptoTargetSeeder
 php artisan make:seeder JustinCryptoTargetHourSeeder
+php artisan make:seeder JustinAllCryptoTargetSeeder
+php artisan make:seeder JustinAllCryptoTargetHourSeeder
 php artisan make:seeder AllDateCryptoTargetSeeder
 php artisan make:seeder AllDateCryptoTargetHourSeeder
 ```
