@@ -88,6 +88,57 @@ LOGO;
                 Cache::pull($this->RedisKey['usdt_symbol_24hour']['key']);// 清除
                 break;
 
+            case 'CALCULATE_JUSTIN_FORMULA':
+                // php artisan crypto-binance:test CALCULATE_JUSTIN_FORMULA
+                $this->message('執行[' . $no . ']:計算-老闆-價格區間公式');
+                // 算老闆公式換算出來3參數
+                // 给定的数据点
+                // $dataPoints = [
+                //     [50000, 20],
+                //     [350000, 20],
+                //     [4000000, 20]
+                // ];
+                $dataPoints = [
+                    [50000, 20],
+                    [350000, 30],
+                    [4000000, 40]
+                ];
+                // $dataPoints = [
+                //     [50000, 250],
+                //     [350000, 500],
+                //     [4000000, 900]
+                // ];
+                // $dataPoints = [
+                //     [60000, 300],
+                //     [500000, 800],
+                //     [4000000, 1600]
+                // ];
+                // 拟合二次多项式并计算系数
+                list($a, $b, $c) = $this->fitQuadratic($dataPoints);
+                echo "拟合的二次多项式为: Y = $a * X^2 + $b * X + $c";
+                break;
+
+            case 'VERIFY_JUSTIN_FORMULA':
+                // php artisan crypto-binance:test VERIFY_JUSTIN_FORMULA
+                $this->message('執行[' . $no . ']:驗證-老闆-價格區間公式');
+                // 用來驗算三餐數用
+                $cron_data = CryptoTarget::find(1);
+                // print_r($cron_data);
+                $opt['strategy'] = $cron_data->strategy;// 轉換策略
+                $trade = $opt['strategy']['trade'];
+                // print_r($trade);
+                // $X_input = 50000;
+                $X_input = 60000;
+                // $X_input = 350000;
+                // $X_input = 4000000;
+                // $X_input = 40000000.08469;
+                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_20');
+                $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_40');
+                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '250_900');
+                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '300_1600');
+                echo "當 X = $X_input 時，對應的 Y = $Y_output";
+                break;
+
             case 'GET_USDT_ALL_SYMBOL_INFO':
                 // php artisan crypto-binance:test GET_USDT_ALL_SYMBOL_INFO
                 $this->message('執行[' . $no . ']:取得Ｕ本位合約-全部交易對-資訊');
@@ -605,43 +656,6 @@ LOGO;
         // 合約交易對 & CDR資料
         // $UsdtPairs = $JS->mergeUsdtSymbols24HourInfo();
         // print_r($UsdtPairs);
-
-        // 算老闆公式換算出來3參數
-        // 给定的数据点
-        // $dataPoints = [
-        //     [50000, 20],
-        //     [350000, 20],
-        //     [4000000, 20]
-        // ];
-        // $dataPoints = [
-        //     [50000, 250],
-        //     [350000, 500],
-        //     [4000000, 900]
-        // ];
-        // $dataPoints = [
-        //     [60000, 300],
-        //     [500000, 800],
-        //     [4000000, 1600]
-        // ];
-        // 拟合二次多项式并计算系数
-        // list($a, $b, $c) = $this->fitQuadratic($dataPoints);        
-        // echo "拟合的二次多项式为: Y = $a * X^2 + $b * X + $c";
-
-        // 用來驗算三餐數用
-        // $cron_data = CryptoTarget::find(1);
-        // print_r($cron_data);
-        // $opt['strategy'] = $cron_data->strategy;// 轉換策略
-        // $trade = $opt['strategy']['trade'];
-        // print_r($trade);
-        // $X_input = 50000;
-        // $X_input = 60000;
-        // $X_input = 350000;
-        // $X_input = 4000000;
-        // $X_input = 40000000.08469;
-        // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_20');
-        // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '250_900');
-        // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '300_1600');
-        // echo "當 X = $X_input 時，對應的 Y = $Y_output";
 
         $this->message($this->description . ':結束');
     }
