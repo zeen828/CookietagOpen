@@ -46,8 +46,8 @@ class CryptoBinanceJustinStrategyTwo extends Command
         $envStrategy = env('BINANCE_STRATEGY_TWO_OPEN_DATA', '24HOUR');
         $redis = [];// 緩存用
         $redis['run'] = ['key' => $app . '_run_two_9month_%s', 'time' => 9,];
-        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 360,];// 止盈計數,第二次後12小時後才能開單
-        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 360,];// 止損計數
+        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 480,];// 止盈計數,第二次後8小時後才能開單
+        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 480,];// 止損計數
         $def = [];// 預設值
         $opt = [];// 設定
         $formula = [];// 公式用變數

@@ -283,7 +283,7 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $this->RedisKey['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 360,];// 止盈計數，第二次後12小時後才能開單
+                $this->RedisKey['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 480,];// 止盈計數，第二次後12小時後才能開單
                 $redisKey = sprintf($this->RedisKey['profit_count']['key'], $symbol);
                 $count = Cache::get($redisKey);
                 var_dump($count);
@@ -298,7 +298,7 @@ LOGO;
                     $this->message('未設定選項: value', 'warn');
                     break;
                 }
-                $this->RedisKey['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 360,];// 止盈計數，第二次後12小時後才能開單
+                $this->RedisKey['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 480,];// 止盈計數，第二次後12小時後才能開單
                 $redisKey = sprintf($this->RedisKey['profit_count']['key'], $symbol);
                 $redisTime = sprintf($this->RedisKey['profit_count']['time'], $symbol);
                 $count = $value;
@@ -312,7 +312,7 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $this->RedisKey['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 360,];// 止損計數
+                $this->RedisKey['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 480,];// 止損計數
                 $redisKey = sprintf($this->RedisKey['stop_count']['key'], $symbol);
                 $count = Cache::get($redisKey);
                 var_dump($count);
@@ -327,7 +327,7 @@ LOGO;
                     $this->message('未設定選項: value', 'warn');
                     break;
                 }
-                $this->RedisKey['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 360,];// 止損計數
+                $this->RedisKey['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 480,];// 止損計數
                 $redisKey = sprintf($this->RedisKey['stop_count']['key'], $symbol);
                 $redisTime = sprintf($this->RedisKey['stop_count']['time'], $symbol);
                 $count = $value;
