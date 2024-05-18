@@ -419,7 +419,7 @@ class BinanceFApi extends BinanceApi
         return $data;
     }
 
-    public function queryUsdtSymbolKlines1Hour($symbol)
+    public function queryUsdtSymbolKlinesHour($symbol, $hour=1)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=2
 
@@ -428,7 +428,7 @@ class BinanceFApi extends BinanceApi
         $params = [
             'symbol' => $symbol,
             'interval' => '1m',
-            'limit' => (60 / 1) + 1,
+            'limit' => (60 * $hour) + 1,
         ];
 
         $data = $this->SendGetRestFApi($method, $uri, $params);
@@ -498,59 +498,6 @@ class BinanceFApi extends BinanceApi
             //     // 跌幅CDR= ( Open − Low ) / Open
             //     $hour['cdr'] = - ($hour['open'] - $hour['low']) / $hour['open'];
             // }
-        }
-
-        return $hour;
-    }
-
-    public function queryUsdtSymbolKlines6Hour($symbol)
-    {
-        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=2
-
-        $method = 'GET';
-        $uri = '/fapi/v1/klines';
-        $params = [
-            'symbol' => $symbol,
-            'interval' => '1m',
-            'limit' => ( (60 / 1) * 6) + 1,
-        ];
-
-        $data = $this->SendGetRestFApi($method, $uri, $params);
-        if ( isset($data['code']) ) {
-            return $data;
-        }
-
-        $hour = [];
-        $hour['symbol'] = $symbol;
-        $hour['openDate'] = '';
-        $hour['open'] = 0;
-        $hour['high'] = 0;
-        $hour['high_k'] = 0;
-        $hour['low'] = 0;
-        $hour['low_k'] = 0;
-        $hour['close'] = 0;
-        $hour['closeDate'] = '';
-        $hour['cdr'] = 0;
-        if ( count($data) >=1 ) {
-            $hour['openDate'] = date('Y-m-d H:i:s', $data[0][0] / 1000);
-            $hour['open'] = $data[0][1];
-            $hour['high'] = $data[0][2];
-            $hour['low'] = $data[0][3];    
-            foreach ( $data as $k=>$kline ) {
-                if ( $kline[2] > $hour['high'] ){
-                    $hour['high'] = $kline[2];
-                    $hour['high_k'] = $k;
-                }
-                    
-                if ( $kline[3] < $hour['low'] ){
-                    $hour['low'] = $kline[3];
-                    $hour['low_k'] = $k;
-                }
-                $hour['close'] = $kline[4];
-                $hour['closeDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
-            }
-            // 2024-05-14 J的公式 CDR = (收盤 - 開盤) / 開盤
-            $hour['cdr'] = ($hour['close'] - $hour['open']) / $hour['open'] * 100;
         }
 
         return $hour;

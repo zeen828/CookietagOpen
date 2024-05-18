@@ -180,25 +180,16 @@ LOGO;
                 print_r($data);
                 break;
 
-            case 'QUERY_USDT_SYMBOL_1HOUR_KLINE':
-                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_1HOUR_KLINE BTCUSDT
-                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-取Ｋ線-算1小時資料');
-                if ( empty($symbol) ){
+            case 'QUERY_USDT_SYMBOL_HOUR_KLINE':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_HOUR_KLINE BTCUSDT 0 1
+                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-取Ｋ線-算' . $value . '小時資料');
+                if ( empty($symbol) || empty($value) ){
                     $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    $this->message('未設定選項: value', 'warn');
                     break;
                 }
-                $data = $JS->queryUsdtSymbolKlines1Hour($symbol);
-                print_r($data);
-                break;
-
-            case 'QUERY_USDT_SYMBOL_6HOUR_KLINE':
-                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_6HOUR_KLINE BTCUSDT
-                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-取Ｋ線-算6小時資料');
-                if ( empty($symbol) ){
-                    $this->message('未設定選項: symbol', 'warn');
-                    break;
-                }
-                $data = $JS->queryUsdtSymbolKlines6Hour($symbol);
+                $data = $JS->queryUsdtSymbolKlinesHour($symbol, $value);
                 print_r($data);
                 break;
 

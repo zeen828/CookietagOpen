@@ -133,11 +133,15 @@ class CryptoBinanceJustinStrategyTwo extends Command
             // print_r($refer_hour);
             $remark_main['msg'][] = ['message' => sprintf('「%s」抓24H資料:24H最高(%s),24H最低(%s),24H-CDR(%s),最新成交價(%s),time(%s)', $opt['strategy']['refer'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['cdr'], $refer_hour['price'], time())];
 
-            $refer_6hk = $JS->queryUsdtSymbolKlines6Hour($opt['strategy']['refer']);
+            // $refer_6hk = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer'], 6);
             // print_r($refer_6hk);
-            $remark_main['msg'][] = ['message' => sprintf('「%s」抓 6H資料: 6H最高(%s), 6H最低(%s), 6H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_6hk['high'], $refer_6hk['low'], $refer_6hk['cdr'], time())];
+            // $remark_main['msg'][] = ['message' => sprintf('「%s」抓 6H資料: 6H最高(%s), 6H最低(%s), 6H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_6hk['high'], $refer_6hk['low'], $refer_6hk['cdr'], time())];
 
-            $refer_1hk = $JS->queryUsdtSymbolKlines1Hour($opt['strategy']['refer']);
+            $refer_3hk = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer'], 3);
+            // print_r($refer_3hk);
+            $remark_main['msg'][] = ['message' => sprintf('「%s」抓 3H資料: 3H最高(%s), 3H最低(%s), 3H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_3hk['high'], $refer_3hk['low'], $refer_3hk['cdr'], time())];
+
+            $refer_1hk = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer'], 1);
             // print_r($refer_1hk);
             $remark_main['msg'][] = ['message' => sprintf('「%s」抓 1H資料: 1H最高(%s), 1H最低(%s), 1H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_1hk['high'], $refer_1hk['low'], $refer_1hk['cdr'], time())];
 
@@ -166,8 +170,13 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 $open24C = ( ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 + ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_hour['day_low'];
                 $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 24H最高(%s) - 24H最低(%s) ) * ( 1 + ( B(%s) / 100)) * %s ] + 24H最低(%s) = 24-C(%s)', $refer_hour['day_high'], $refer_hour['day_low'], $openB, $formula['three_refer'], $refer_hour['day_low'], $open24C)];
                 // 6C
-                $open6C = ( ( $refer_6hk['high'] - $refer_6hk['low'] ) * ( 1 + ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_6hk['low'];
-                $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 6H最高(%s) - 6H最低(%s) ) * ( 1 + ( B(%s) / 100)) * %s ] + 6H最低(%s) = 6-C(%s)', $refer_6hk['high'], $refer_6hk['low'], $openB, $formula['three_refer'], $refer_6hk['low'], $open6C)];
+                // $open6C = ( ( $refer_6hk['high'] - $refer_6hk['low'] ) * ( 1 + ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_6hk['low'];
+                // $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 6H最高(%s) - 6H最低(%s) ) * ( 1 + ( B(%s) / 100)) * %s ] + 6H最低(%s) = 6-C(%s)', $refer_6hk['high'], $refer_6hk['low'], $openB, $formula['three_refer'], $refer_6hk['low'], $open6C)];
+
+                // 3C
+                $open3C = ( ( $refer_3hk['high'] - $refer_3hk['low'] ) * ( 1 + ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_3hk['low'];
+                $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 3H最高(%s) - 3H最低(%s) ) * ( 1 + ( B(%s) / 100)) * %s ] + 3H最低(%s) = 3-C(%s)', $refer_3hk['high'], $refer_3hk['low'], $openB, $formula['three_refer'], $refer_3hk['low'], $open3C)];
+
                 // 1C
                 $open1C = ( ( $refer_1hk['high'] - $refer_1hk['low'] ) * ( 1 + ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_1hk['low'];
                 $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 1H最高(%s) - 1H最低(%s) ) * ( 1 + ( B(%s) / 100)) * %s ] + 1H最低(%s) = 1-C(%s)', $refer_1hk['high'], $refer_1hk['low'], $openB, $formula['three_refer'], $refer_1hk['low'], $open1C)];
@@ -177,8 +186,13 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 $open24C = ( ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * ( 1 - ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_hour['day_low'];
                 $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 24H最高(%s) - 24H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 24H最低(%s) = 24-C(%s)', $refer_hour['day_high'], $refer_hour['day_low'], $openB, $formula['three_refer'], $refer_hour['day_low'], $open24C)];
                 // 6C
-                $open6C = ( ( $refer_6hk['high'] - $refer_6hk['low'] ) * ( 1 - ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_6hk['low'];
-                $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 6H最高(%s) - 6H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 6H最低(%s) = 6-C(%s)', $refer_6hk['high'], $refer_6hk['low'], $openB, $formula['three_refer'], $refer_6hk['low'], $open6C)];
+                // $open6C = ( ( $refer_6hk['high'] - $refer_6hk['low'] ) * ( 1 - ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_6hk['low'];
+                // $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 6H最高(%s) - 6H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 6H最低(%s) = 6-C(%s)', $refer_6hk['high'], $refer_6hk['low'], $openB, $formula['three_refer'], $refer_6hk['low'], $open6C)];
+
+                // 3C
+                $open3C = ( ( $refer_3hk['high'] - $refer_3hk['low'] ) * ( 1 - ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_3hk['low'];
+                $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 6H最高(%s) - 6H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 6H最低(%s) = 6-C(%s)', $refer_3hk['high'], $refer_3hk['low'], $openB, $formula['three_refer'], $refer_3hk['low'], $open3C)];
+
                 // 1C
                 $open1C = ( ( $refer_1hk['high'] - $refer_1hk['low'] ) * ( 1 - ( $openB / 100 ) ) * $formula['three_refer'] ) + $refer_1hk['low'];
                 $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 1H最高(%s) - 1H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 1H最低(%s) = 1-C(%s)', $refer_1hk['high'], $refer_1hk['low'], $openB, $formula['three_refer'], $refer_1hk['low'], $open1C)];
@@ -611,6 +625,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
             // print_r($symbols);
             $sort_symbols = null;
 
+            // 開單判斷
             if ( $openC > $refer_price['price'] ) {
                 if ( $cdr > 0) {
                     // C > Btc, Btc CDR > 0 做多前三
@@ -622,10 +637,11 @@ class CryptoBinanceJustinStrategyTwo extends Command
 
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 大於 [%s]最新價(%s) & CDR(%s)正向:左下:<span class="label label-success">做多</span>前三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, $refer_profit, time())];
 
-                    // 反轉
+                    // 反像開單
+                    // 多單反像：3C > 現價
                     if ( $envStrategy == '1HOUR' ) {
-                        if ( $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
-                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:反向-O', $refer_price['price'], $open1C, $open24C)];
+                        if ( $refer_price['price'] > $open3C && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
+                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) > 3C(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:反向-O', $refer_price['price'], $open3C, $refer_price['price'], $open1C, $open24C)];
 
                             $poenUSDT = true;
                             $side = 'SELL';
@@ -634,14 +650,14 @@ class CryptoBinanceJustinStrategyTwo extends Command
         
                             $remark_main['msg'][] = ['message' => sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-danger">做空</span>後三:獲利%s％', $refer_profit)];
                         } else {
-                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:不反向-X', $refer_price['price'], $open1C, $open24C)];
+                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) > 3C(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:不反向-X', $refer_price['price'], $open3C, $refer_price['price'], $open1C, $open24C)];
                         }
-                        // 參考
-                        if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
-                            $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:反向-O', $refer_price['price'], $open1C, $open6C)];
-                        } else {
-                            $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:不反向-X', $refer_price['price'], $open1C, $open6C)];
-                        }
+                        // // 參考-6C測試
+                        // if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
+                        //     $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:反向-O', $refer_price['price'], $open1C, $open6C)];
+                        // } else {
+                        //     $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:不反向-X', $refer_price['price'], $open1C, $open6C)];
+                        // }
                     }
                 } else {
                     // C > Btc, Btc CDR < 0 不動作
@@ -697,10 +713,11 @@ class CryptoBinanceJustinStrategyTwo extends Command
 
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 小於 [%s]最新價(%s) & CDR(%s)負向:右上:<span class="label label-danger">做空</span>後三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, $refer_profit, time())];
 
-                    // 反轉區
+                    // 反像開單
+                    // 多單反像：3C < 現價
                     if ( $envStrategy == '1HOUR' ) {
-                        if ( $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
-                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:反向-O', $refer_price['price'], $open1C, $open24C)];
+                        if ( $refer_price['price'] < $open3C && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
+                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) < 3C(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:反向-O', $refer_price['price'], $open3C, $refer_price['price'], $open1C, $open24C)];
 
                             $poenUSDT = true;
                             $side = 'BUY';
@@ -709,14 +726,14 @@ class CryptoBinanceJustinStrategyTwo extends Command
         
                             $remark_main['msg'][] = ['message' => sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-success">做多</span>前三:獲利%s％', $refer_profit)];        
                         } else {
-                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:不反向-X', $refer_price['price'], $open1C, $open24C)];
+                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:最新價(%s) < 3C(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:不反向-X', $refer_price['price'], $open3C, $refer_price['price'], $open1C, $open24C)];
                         }
-                        // 參考
-                        if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
-                            $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:反向-O', $refer_price['price'], $open1C, $open6C)];
-                        } else {
-                            $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:不反向-X', $refer_price['price'], $open1C, $open6C)];
-                        }
+                        // 參考-6C測試
+                        // if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
+                        //     $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:反向-O', $refer_price['price'], $open1C, $open6C)];
+                        // } else {
+                        //     $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:不反向-X', $refer_price['price'], $open1C, $open6C)];
+                        // }
                     }
                 }
             }
@@ -849,6 +866,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         $Target->save();
                         continue;
                     }
+
                     // 浮動價值
                     // $symbol_Trades['average_amount'] = 500;// 測試數值用
                     $dynValue = $JS->adjustValueDynamically($symbol_Trades['totalAmountQty'], $trade['min'], $trade['max'], $trade['dynamically']);
@@ -860,7 +878,6 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         // 做空倉位,優化倉位成1單位* (1+X*10%)
                         $newValue = (1 + ($refer_x * 0.1)) * $dynValue;
                     }
-
                     $JS->setValue($newValue);
                     $Target->value = $newValue;
                     // 浮動價值備註
