@@ -346,11 +346,14 @@ LOGO;
                     $this->message('未設定選項: value', 'warn');
                     break;
                 }
-                $this->RedisKey['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 480,];// 止盈計數，第二次後12小時後才能開單
-                $redisKey = sprintf($this->RedisKey['profit_count']['key'], $symbol);
-                $redisTime = sprintf($this->RedisKey['profit_count']['time'], $symbol);
+                $this->RedisKey['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
+                $this->RedisKey['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
+                $redisCountKey = sprintf($this->RedisKey['profit_count']['key'], $symbol);
+                $redisTimeKey = sprintf($this->RedisKey['profit_time']['key'], $symbol);
+                $time = $this->RedisKey['profit_count']['time'];
                 $count = $value;
-                Cache::put($redisKey, $count, 60 * $redisTime);
+                Cache::put($redisCountKey, $count, $time);
+                Cache::put($redisTimeKey, time(), $time);
                 break;
     
             case 'QUERY_STOP_COUNT':
@@ -379,7 +382,7 @@ LOGO;
                 $redisKey = sprintf($this->RedisKey['stop_count']['key'], $symbol);
                 $redisTime = sprintf($this->RedisKey['stop_count']['time'], $symbol);
                 $count = $value;
-                Cache::put($redisKey, $count, 60 * $redisTime);
+                Cache::put($redisKey, $count, $redisTime);
                 break;
 
             case 'TEST1':

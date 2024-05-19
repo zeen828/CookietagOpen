@@ -44,8 +44,10 @@ class CryptoBinanceJustinUpdateStatus extends Command
         $app = env('APP_NAME');
         $redis = [];// 緩存用
         // 原本12改6再改8
-        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 480,];// 止盈計數，第二次後8小時後才能開單
-        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 480,];// 止損計數
+        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
+        $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
+        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
+        $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
 
         // 開立合約訂單記錄NEW需要更新
         $targetLogs = CryptoTargetLog::where('contract', '=', true)->where(function ($query) {
@@ -138,21 +140,25 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         if ( $target->way == 2 ) {
                             $this->message('限定策略二，止盈單計數第二次止盈後12小時才能再開單');
 
-                            $redisKey = sprintf($redis['profit_count']['key'], $target->crypto);
-                            // $this->message('KEY:' . $redisKey);
-                            // Cache::pull($redisKey);// 清除
-                            if ( Cache::has($redisKey) ) {
+                            $redisCountKey = sprintf($redis['profit_count']['key'], $target->crypto);
+                            $redisTimeKey = sprintf($redis['profit_time']['key'], $target->crypto);
+                            $time = $redis['profit_count']['time'];
+                            // $this->message('KEY:' . $redisCountKey);
+                            // Cache::pull($redisCountKey);// 清除
+                            if ( Cache::has($redisCountKey) ) {
                                 $this->message('緩存:有');
 
-                                $count = Cache::get($redisKey);
+                                $count = Cache::get($redisCountKey);
                                 // var_dump($count);
                                 $count++;
-                                Cache::put($redisKey, $count, 60 * $redis['profit_count']['time']);
+                                Cache::put($redisCountKey, $count, $time);
+                                Cache::put($redisTimeKey, time(), $time);
                             } else {
                                 $this->message('緩存:無');
 
                                 $count = 1;
-                                Cache::put($redisKey, $count, 60 * $redis['profit_count']['time']);
+                                Cache::put($redisCountKey, $count, $time);
+                                Cache::put($redisTimeKey, time(), $time);
                             }
                         }
                     }
@@ -167,21 +173,25 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         if ( $target->way == 2 ) {
                             $this->message('限定策略二，止盈單計數第二次止盈後12小時才能再開單');
 
-                            $redisKey = sprintf($redis['stop_count']['key'], $target->crypto);
-                            // $this->message('KEY:' . $redisKey);
-                            // Cache::pull($redisKey);// 清除
-                            if ( Cache::has($redisKey) ) {
+                            $redisCountKey = sprintf($redis['stop_count']['key'], $target->crypto);
+                            $redisTimeKey = sprintf($redis['stop_time']['key'], $target->crypto);
+                            $time = $redis['profit_count']['time'];
+                            // $this->message('KEY:' . $redisCountKey);
+                            // Cache::pull($redisCountKey);// 清除
+                            if ( Cache::has($redisCountKey) ) {
                                 $this->message('緩存:有');
 
-                                $count = Cache::get($redisKey);
+                                $count = Cache::get($redisCountKey);
                                 // var_dump($count);
                                 $count++;
-                                Cache::put($redisKey, $count, 60 * $redis['stop_count']['time']);
+                                Cache::put($redisCountKey, $count, $time);
+                                Cache::put($redisTimeKey, time(), $time);
                             } else {
                                 $this->message('緩存:無');
 
                                 $count = 1;
-                                Cache::put($redisKey, $count, 60 * $redis['stop_count']['time']);
+                                Cache::put($redisCountKey, $count, $time);
+                                Cache::put($redisTimeKey, time(), $time);
                             }
                         }
                     }

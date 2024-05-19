@@ -46,8 +46,10 @@ class CryptoBinanceJustinStrategyTwo extends Command
         $envStrategy = env('BINANCE_STRATEGY_TWO_OPEN_DATA', '24HOUR');
         $redis = [];// 緩存用
         $redis['run'] = ['key' => $app . '_run_two_9month_%s', 'time' => 9,];
-        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 480,];// 止盈計數,第二次後8小時後才能開單
-        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 480,];// 止損計數
+        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
+        $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
+        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
+        $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
         $def = [];// 預設值
         $opt = [];// 設定
         $formula = [];// 公式用變數
@@ -228,10 +230,10 @@ class CryptoBinanceJustinStrategyTwo extends Command
             // 測試用
             // $refer_hour['cdr'] = -5;// 空
             // $refer_hour['cdr'] = 5;// 多
-            // $cdr = -5;// 空
+            $cdr = -5;// 空
             // $cdr = 5;// 多
             // $refer_price['price'] = 5000;// 多
-            // $refer_price['price'] = 100000;// 空
+            $refer_price['price'] = 100000;// 空
 
             # 浮動獲利％公式參數計算
             // 2024-05-13 16:18 酷奇鐵克:Justin.TMC 這個改成/200
@@ -381,7 +383,6 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         $Target->remark = json_encode($remark);
                     }
 
-//===============
                     // print_r($symbol);
                     // print_r($symbol_hour);
                     // $symbol_hour['cdr'] = -900;
@@ -803,18 +804,70 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $Target = CryptoTargetLog::create($data);
 
                     // 限定策略二,止盈單計數第二次止盈後12小時才能再開單
-                    $redisKey = sprintf($redis['profit_count']['key'], $sort['symbol']);
-                    // $this->message('KEY:' . $redisKey);
-                    // Cache::put($redisKey, 2, 60 * $redis['profit_count']['time']);
-                    // Cache::pull($redisKey);// 清除
-                    if ( Cache::has($redisKey) ) {
-                        $count = Cache::get($redisKey);
-                        if ( $count >= 1 ) {
-                            $this->message('止盈二次未超過6小時:不開單');
-                            $remark['msg'][] = ['message' => '「策略二」:止盈二次未超過6小時:<span class="label label-warning">不開單</span>'];
-                            $Target->remark = json_encode($remark);
-                            $Target->save();
-                            continue;    
+                    // 
+                    // $redisCountKey = sprintf($redis['profit_count']['key'], $sort['symbol']);
+                    // $redisTimeKey = sprintf($redis['profit_time']['key'], $sort['symbol']);
+                    // $this->message('KEY:' . $redisCountKey);
+                    // Cache::put($redisCountKey, 2, 60 * $redis['profit_count']['time']);
+                    // Cache::pull($redisCountKey);// 清除
+                    // if ( Cache::has($redisCountKey) ) {
+                    //     $count = Cache::get($redisCountKey);
+                    //     if ( $count >= 1 ) {
+                    //         $this->message('止盈二次未超過6小時:不開單');
+                    //         $remark['msg'][] = ['message' => '「策略二」:止盈二次未超過6小時:<span class="label label-warning">不開單</span>'];
+                    //         $Target->remark = json_encode($remark);
+                    //         $Target->save();
+                    //         continue;    
+                    //     }
+                    // }
+
+//===============
+                    // 止盈不連續
+                    $redisCountKey = sprintf($redis['profit_count']['key'], $sort['symbol']);
+                    $redisTimeKey = sprintf($redis['profit_time']['key'], $sort['symbol']);
+                    if ( Cache::has($redisCountKey) && Cache::has($redisTimeKey) ) {
+                        // 有直在做比較,沒值就是沒獲益記錄
+                        $pCount = Cache::get($redisCountKey);
+                        $pTime = Cache::get($redisTimeKey);
+                        $pHour = ( time() - $pTime ) / 60 / 60;// /秒/分算差距小時
+                        if ( $refer_1hk['cdr'] > 0 ) {
+                            // 1H-CDR正：多2次8小,空1次12小
+                            if ( $Target->side == 'BUY' ) {
+                                // 多
+                                if ( $pCount >= 2 && $pHour < 8 ) {
+                                    $remark['msg'][] = ['message' => sprintf('「策略二」:1H-CDR正：多2次8小,%s小時前止盈%s次:<span class="label label-warning">不開單</span>', $pHour, $pCount)];
+                                    $Target->remark = json_encode($remark);
+                                    $Target->save();
+                                    continue;
+                                }
+                            } else {
+                                // 空
+                                if ( $pCount >= 1 && $pHour < 12 ) {
+                                    $remark['msg'][] = ['message' => sprintf('「策略二」:1H-CDR正：空1次12小,%s小時前止盈%s次:<span class="label label-warning">不開單</span>', $pHour, $pCount)];
+                                    $Target->remark = json_encode($remark);
+                                    $Target->save();
+                                    continue;
+                                }
+                            }
+                        } else {
+                            // 1H-CDR負：多1次12小,空2次8小
+                            if ( $Target->side == 'BUY' ) {
+                                // 多
+                                if ( $pCount >= 1 && $pHour < 12 ) {
+                                    $remark['msg'][] = ['message' => sprintf('「策略二」:1H-CDR負：多1次12小,%s小時前止盈%s次:<span class="label label-warning">不開單</span>', $pHour, $pCount)];
+                                    $Target->remark = json_encode($remark);
+                                    $Target->save();
+                                    continue;
+                                }
+                            } else {
+                                // 空
+                                if ( $pCount >= 2 && $pHour < 8 ) {
+                                    $remark['msg'][] = ['message' => sprintf('「策略二」:1H-CDR負：空2次8小,%s小時前止盈%s次:<span class="label label-warning">不開單</span>', $pHour, $pCount)];
+                                    $Target->remark = json_encode($remark);
+                                    $Target->save();
+                                    continue;
+                                }
+                            }
                         }
                     }
 
