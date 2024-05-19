@@ -228,12 +228,14 @@ class CryptoBinanceJustinStrategyTwo extends Command
             }
 
             // 測試用
-            // $refer_hour['cdr'] = -5;// 空
-            // $refer_hour['cdr'] = 5;// 多
-            $cdr = -5;// 空
-            // $cdr = 5;// 多
-            // $refer_price['price'] = 5000;// 多
-            $refer_price['price'] = 100000;// 空
+            if ( $debug ) {
+                // $refer_hour['cdr'] = -5;// 空
+                // $refer_hour['cdr'] = 5;// 多
+                $cdr = -5;// 空
+                // $cdr = 5;// 多
+                // $refer_price['price'] = 5000;// 多
+                $refer_price['price'] = 100000;// 空
+            }
 
             # 浮動獲利％公式參數計算
             // 2024-05-13 16:18 酷奇鐵克:Justin.TMC 這個改成/200
