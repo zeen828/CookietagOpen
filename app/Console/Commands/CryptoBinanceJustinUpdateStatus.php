@@ -80,7 +80,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         $target->order_status = 'REJECTED';
                         $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤:%s", $data['Order']['msg'])];
                         $target->remark = json_encode($remark);
-                    } else if( isset($data['Order']['status']) ) {
+                    } else if ( isset($data['Order']['status']) ) {
                         $target->order_response = $data['Order'];
                         $target->order_status = $data['Order']['status'];
                     }    
@@ -98,7 +98,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         $target->profit_status = 'REJECTED';
                         $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤:%s", $data['Profit']['msg'])];
                         $target->remark = json_encode($remark);
-                    } else if( isset($data['Profit']['status']) ) {
+                    } else if ( isset($data['Profit']['status']) ) {
                         $target->profit_response = $data['Profit'];
                         $target->profit_status = $data['Profit']['status'];
                     }
@@ -116,7 +116,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         $target->stop_status = 'REJECTED';
                         $remark['msg'][] = ['message' => sprintf("[更新狀態]送API發生錯誤:%s", $data['Stop']['msg'])];
                         $target->remark = json_encode($remark);
-                    } else if( isset($data['Stop']['status']) ) {
+                    } else if ( isset($data['Stop']['status']) ) {
                         $target->stop_response = $data['Stop'];
                         $target->stop_status = $data['Stop']['status'];
                     }
