@@ -654,6 +654,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             $judge_1_str = '不反向-X';
                         }
                         $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) > 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C, $judge_1_str)];
+                        unset($judge_1_str);
                         // // 參考-6C測試
                         // if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
                         //     $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:反向-O', $refer_price['price'], $open1C, $open6C)];
@@ -729,6 +730,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             $judge_1_str = '不反向-X';
                         }
                         $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) < 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C, $judge_1_str)];
+                        unset($judge_1_str);
                         // 參考-6C測試
                         // if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
                         //     $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:反向-O', $refer_price['price'], $open1C, $open6C)];
@@ -763,27 +765,29 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         $reverse_buy = ( ( $sort['day_high'] - $sort['day_low'] ) / $sort['day_low'] * 100 ) - $sort['cdr'];
                         // $reverse_buy = 1;
                         $reverse_buy_where = 8;// 多單反轉條件
-                        $remark['msg'][] = ['message' => sprintf('「策略二」:做多反轉條件:[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) * 100 ] - 該幣CDR(%s) = %s％:大於%s％才反轉', $sort['day_high'], $sort['day_low'], $sort['day_low'], $sort['cdr'], $reverse_buy, $reverse_buy_where)];
                         if ( $reverse_buy > $reverse_buy_where ) {
                             $symbol_side = 'SELL';
                             $refer_profit = $refer_sell_profit;
-                            $remark['msg'][] = ['message' => sprintf('「策略二」:反轉:<span class="label label-success">%s</span> to <span class="label label-danger">%s</span>:獲益%s％', $side, $symbol_side, $refer_profit)];
+                            $judge_2_str = sprintf('反轉:<span class="label label-success">%s</span> to <span class="label label-danger">%s</span>:獲益%s％', $side, $symbol_side, $refer_profit);
                         } else {
-                            $remark['msg'][] = ['message' => sprintf('「策略二」:不反轉:%s to %s:獲益%s％', $side, $symbol_side, $refer_profit)];
+                            $judge_2_str = sprintf('不反轉:%s to %s:獲益%s％', $side, $symbol_side, $refer_profit);
                         }
+                        $remark['msg'][] = ['message' => sprintf('「策略二」:做多反轉條件:[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) * 100 ] - 該幣CDR(%s) = %s％:大於%s％才反轉:%s', $sort['day_high'], $sort['day_low'], $sort['day_low'], $sort['cdr'], $reverse_buy, $reverse_buy_where, $judge_2_str)];
+                        unset($judge_2_str);
                     } else {
                         // 空的反轉條件
                         // | 該幣[CDR] - BTC[cdr] | >= 1.1^X * 28 (比對值放到迴圈外算不用一直重算)
                         $reverse_sell = abs($sort['cdr'] - $refer_hour['cdr']);
                         // $reverse_sell = 60;
-                        $remark['msg'][] = ['message' => sprintf('「策略二」:做空反轉條件:｜ [該幣]CDR(%s) - [%s]CDR(%s) ｜ = %s％:大於 1.1^%s * 28 = %s％才反轉', $sort['cdr'], $opt['strategy']['refer'], $refer_hour['cdr'], $reverse_sell, $refer_x, $reverse_where)];
                         if ( $reverse_sell > $reverse_where ) {
                             $symbol_side = 'BUY';
                             $refer_profit = $refer_buy_profit;
-                            $remark['msg'][] = ['message' => sprintf('「策略二」:反轉:<span class="label label-danger">%s</span> to <span class="label label-success">%s</span>:獲益%s％', $side, $symbol_side, $refer_profit)];
+                            $judge_2_str = sprintf('反轉:<span class="label label-danger">%s</span> to <span class="label label-success">%s</span>:獲益%s％', $side, $symbol_side, $refer_profit);
                         } else {
-                            $remark['msg'][] = ['message' => sprintf('「策略二」:不反轉:%s to %s:獲益%s％', $side, $symbol_side, $refer_profit)];
+                            $judge_2_str = sprintf('不反轉:%s to %s:獲益%s％', $side, $symbol_side, $refer_profit);
                         }
+                        $remark['msg'][] = ['message' => sprintf('「策略二」:做空反轉條件:｜ [該幣]CDR(%s) - [%s]CDR(%s) ｜ = %s％:大於 1.1^%s * 28 = %s％才反轉:%s', $sort['cdr'], $opt['strategy']['refer'], $refer_hour['cdr'], $reverse_sell, $refer_x, $reverse_where, $judge_2_str)];
+                        unset($judge_2_str);
                     }
 
                     // 建立紀錄
@@ -804,25 +808,6 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $Target = CryptoTargetLog::create($data);
 
                     // 限定策略二,止盈單計數第二次止盈後12小時才能再開單
-                    // 
-                    // $redisCountKey = sprintf($redis['profit_count']['key'], $sort['symbol']);
-                    // $redisTimeKey = sprintf($redis['profit_time']['key'], $sort['symbol']);
-                    // $this->message('KEY:' . $redisCountKey);
-                    // Cache::put($redisCountKey, 2, 60 * $redis['profit_count']['time']);
-                    // Cache::pull($redisCountKey);// 清除
-                    // if ( Cache::has($redisCountKey) ) {
-                    //     $count = Cache::get($redisCountKey);
-                    //     if ( $count >= 1 ) {
-                    //         $this->message('止盈二次未超過6小時:不開單');
-                    //         $remark['msg'][] = ['message' => '「策略二」:止盈二次未超過6小時:<span class="label label-warning">不開單</span>'];
-                    //         $Target->remark = json_encode($remark);
-                    //         $Target->save();
-                    //         continue;    
-                    //     }
-                    // }
-
-//===============
-                    // 止盈不連續
                     $redisCountKey = sprintf($redis['profit_count']['key'], $sort['symbol']);
                     $redisTimeKey = sprintf($redis['profit_time']['key'], $sort['symbol']);
                     if ( Cache::has($redisCountKey) && Cache::has($redisTimeKey) ) {
