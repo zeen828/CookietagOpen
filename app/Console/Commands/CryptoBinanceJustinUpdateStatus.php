@@ -44,7 +44,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
         $app = env('APP_NAME');
         $redis = [];// 緩存用
         // 原本12改6再改8
-        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 480,];// 止盈計數，第二次後12小時後才能開單
+        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 480,];// 止盈計數，第二次後8小時後才能開單
         $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 480,];// 止損計數
 
         // 開立合約訂單記錄NEW需要更新

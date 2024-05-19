@@ -809,7 +809,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // Cache::pull($redisKey);// 清除
                     if ( Cache::has($redisKey) ) {
                         $count = Cache::get($redisKey);
-                        if ( $count >= 2 ) {
+                        if ( $count >= 1 ) {
                             $this->message('止盈二次未超過6小時:不開單');
                             $remark['msg'][] = ['message' => '「策略二」:止盈二次未超過6小時:<span class="label label-warning">不開單</span>'];
                             $Target->remark = json_encode($remark);
