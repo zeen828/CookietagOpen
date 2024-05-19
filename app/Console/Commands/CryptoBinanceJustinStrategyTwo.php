@@ -644,17 +644,16 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 做多前三-反像：3C > 現價
                     if ( $envStrategy == '1HOUR' ) {
                         if ( $open1C > $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
-                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) > 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:反向-O', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C)];
-
                             $poenUSDT = true;
                             $side = 'SELL';
                             $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
                             $refer_profit = $refer_sell_profit;
         
-                            $remark_main['msg'][] = ['message' => sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-danger">做空</span>後三:獲利%s％', $refer_profit)];
+                            $judge_1_str = sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-danger">做空</span>後三:獲利%s％', $refer_profit);
                         } else {
-                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) > 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:不反向-X', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C)];
+                            $judge_1_str = '不反向-X';
                         }
+                        $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) > 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C, $judge_1_str)];
                         // // 參考-6C測試
                         // if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
                         //     $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:反向-O', $refer_price['price'], $open1C, $open6C)];
@@ -720,17 +719,16 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 做空後三-反像：3C < 現價
                     if ( $envStrategy == '1HOUR' ) {
                         if ( $open1C < $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
-                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) < 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:反向-O', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C)];
-
                             $poenUSDT = true;
                             $side = 'BUY';
                             $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
                             $refer_profit = $refer_buy_profit;
         
-                            $remark_main['msg'][] = ['message' => sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-success">做多</span>前三:獲利%s％', $refer_profit)];        
+                            $judge_1_str = sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-success">做多</span>前三:獲利%s％', $refer_profit);
                         } else {
-                            $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) < 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:不反向-X', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C)];
+                            $judge_1_str = '不反向-X';
                         }
+                        $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) < 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C, $judge_1_str)];
                         // 參考-6C測試
                         // if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
                         //     $remark_main['msg'][] = ['message' => sprintf('「參考資料」:最新價(%s) 介於 [1-C(%s) ~ 6-C(%s)]:反向-O', $refer_price['price'], $open1C, $open6C)];
