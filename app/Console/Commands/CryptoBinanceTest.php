@@ -98,10 +98,15 @@ LOGO;
                 //     [350000, 20],
                 //     [4000000, 20]
                 // ];
+                // $dataPoints = [
+                //     [50000, 20],
+                //     [350000, 30],
+                //     [4000000, 40]
+                // ];
                 $dataPoints = [
-                    [50000, 20],
-                    [350000, 30],
-                    [4000000, 40]
+                    [50000, 200],
+                    [350000, 250],
+                    [4000000, 600]
                 ];
                 // $dataPoints = [
                 //     [50000, 250],
@@ -129,11 +134,12 @@ LOGO;
                 // print_r($trade);
                 // $X_input = 50000;
                 $X_input = 60000;
-                // $X_input = 350000;
-                // $X_input = 4000000;
+                $X_input = 350000;
+                $X_input = 4000000;
                 // $X_input = 40000000.08469;
                 // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_20');
-                $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_40');
+                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_40');
+                $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '200_600');
                 // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '250_900');
                 // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '300_1600');
                 echo "當 X = $X_input 時，對應的 Y = $Y_output";
