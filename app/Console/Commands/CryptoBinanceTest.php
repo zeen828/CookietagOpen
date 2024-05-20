@@ -101,21 +101,31 @@ LOGO;
                 $this->message('執行[' . $no . ']:計算-老闆-價格區間公式');
                 // 算老闆公式換算出來3參數
                 // 给定的数据点
-                // $dataPoints = [
-                //     [50000, 20],
-                //     [350000, 20],
-                //     [4000000, 20]
-                // ];
-                // $dataPoints = [
-                //     [50000, 20],
-                //     [350000, 30],
-                //     [4000000, 40]
-                // ];
                 $dataPoints = [
-                    [50000, 200],
-                    [350000, 250],
-                    [4000000, 600]
+                    [50000, 10],
+                    [350000, 15],
+                    [4000000, 20]
                 ];
+                $dataPoints = [
+                    [50000, 20],
+                    [350000, 35],
+                    [4000000, 60]
+                ];
+                $dataPoints = [
+                    [50000, 50],
+                    [350000, 80],
+                    [4000000, 150]
+                ];
+                $dataPoints = [
+                    [50000, 100],
+                    [350000, 225],
+                    [4000000, 425]
+                ];
+                // $dataPoints = [
+                //     [50000, 200],
+                //     [350000, 250],
+                //     [4000000, 600]
+                // ];
                 // $dataPoints = [
                 //     [50000, 250],
                 //     [350000, 500],
@@ -129,6 +139,13 @@ LOGO;
                 // 拟合二次多项式并计算系数
                 list($a, $b, $c) = $this->fitQuadratic($dataPoints);
                 echo "拟合的二次多项式为: Y = $a * X^2 + $b * X + $c";
+                print_r([
+                    $dataPoints[0][1] . '_' . $dataPoints[2][1] => [
+                        'a' => $a,
+                        'b' => $b,
+                        'c' => $c,
+                    ]
+                ]);
                 break;
 
             case 'VERIFY_JUSTIN_FORMULA':
@@ -140,14 +157,16 @@ LOGO;
                 $opt['strategy'] = $cron_data->strategy;// 轉換策略
                 $trade = $opt['strategy']['trade'];
                 // print_r($trade);
-                // $X_input = 50000;
-                $X_input = 60000;
+                $X_input = 50000;
+                // $X_input = 60000;
                 $X_input = 350000;
                 $X_input = 4000000;
                 // $X_input = 40000000.08469;
-                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_20');
-                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_40');
-                $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '200_600');
+                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '10_20');
+                $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_60');
+                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '50_150');
+                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '100_425');
+                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '200_600');
                 // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '250_900');
                 // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '300_1600');
                 echo "當 X = $X_input 時，對應的 Y = $Y_output";

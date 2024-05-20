@@ -358,6 +358,14 @@ php artisan make:seeder AllDateCryptoTargetSeeder
 php artisan make:seeder AllDateCryptoTargetHourSeeder
 php artisan make:seeder WillAllCryptoTargetSeeder
 php artisan make:seeder WillAllCryptoTargetHourSeeder
+
+php artisan make:seeder All10_20CryptoTargetSeeder
+php artisan make:seeder All20_60CryptoTargetSeeder
+php artisan make:seeder All50_150CryptoTargetSeeder
+php artisan make:seeder All100_425CryptoTargetSeeder
+php artisan make:seeder All200_600CryptoTargetSeeder
+php artisan make:seeder All250_900CryptoTargetSeeder
+php artisan make:seeder All300_1600CryptoTargetSeeder
 ```
 
 #### Seeding：範例
