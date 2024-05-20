@@ -30,7 +30,8 @@ class BinanceDApi extends BinanceApi
         $this->DApiKey = env('BINANCE_ORDER_API_KEY', '');
         $this->DApiSecretKey = env('BINANCE_ORDER_SECRET_KEY', '');
         $this->DApiClient = new Client(['base_uri' => $this->DApiBaseUrl]);
-        $this->RedisKey['coin_symbol'] = ['key' => 'binance_coin_symbols_info', 'time'=> 60 * 60,];
+        // $this->RedisKey['coin_symbol'] = ['key' => 'binance_coin_symbols_info', 'time'=> 60 * 60,];
+        $this->RedisKey = $this->Conf['redisKey'];
     }
 
     private function SendRestDApi($method, $uri, $params)
