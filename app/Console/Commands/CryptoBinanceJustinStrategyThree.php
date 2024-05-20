@@ -49,7 +49,7 @@ class CryptoBinanceJustinStrategyThree extends Command
             $this->message('有任務', 'line');
             foreach ( $Tasks as $tk=>$task ) {
                 print_r($task);
-                $
+                // $
 
             }
         } else {
