@@ -43,11 +43,13 @@ class CryptoBinanceJustinUpdateStatus extends Command
         // 變數整理
         $app = env('APP_NAME');
         $redis = [];// 緩存用
+        $conf = config('binance');
+        $redis = $conf['redisKey'];
         // 原本12改6再改8
-        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 60 * 720,];// 止盈計數，第二次後12小時後才能開單
-        $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 60 * 720,];// 止盈計數
-        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 60 * 720,];// 止損計數
-        $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 60 * 720,];// 止損計數
+        // $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 60 * 720,];// 止盈計數，第二次後12小時後才能開單
+        // $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 60 * 720,];// 止盈計數
+        // $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 60 * 720,];// 止損計數
+        // $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 60 * 720,];// 止損計數
 
         // 開立合約訂單記錄NEW需要更新
         $targetLogs = CryptoTargetLog::where('contract', '=', true)->where(function ($query) {
@@ -130,7 +132,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                 if ( ( isset($data['Profit']['status']) && $data['Profit']['status'] != 'NEW' ) || ( isset($data['Stop']['status']) && $data['Stop']['status'] != 'NEW' ) ) {
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:殘缺');
 
-                    if ( $data['Profit']['status'] == 'FILLED' || $data['Profit']['status'] == 'PARTIALLY_FILLED') {
+                    if ( isset($data['Profit']['status']) && in_array($data['Profit']['status'], ['FILLED', 'PARTIALLY_FILLED']) ) {
                         $this->message('止盈單:撤單:止盈');
 
                         $data['DelStop'] = $JS->deleteUsdtOrder($target->crypto, $target->stop_id);
@@ -163,7 +165,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         }
                     }
 
-                    if ( $data['Stop']['status'] == 'FILLED' || $data['Stop']['status'] == 'PARTIALLY_FILLED' ) {
+                    if ( isset($data['Stop']['status']) && in_array($data['Stop']['status'], ['FILLED', 'PARTIALLY_FILLED']) ) {
                         $this->message('止損單:撤單:止損');
 
                         $data['DelProfit'] = $JS->deleteUsdtOrder($target->crypto, $target->profit_id);

@@ -45,11 +45,13 @@ class CryptoBinanceJustinStrategyTwo extends Command
         $app = env('APP_NAME');
         $envStrategy = env('BINANCE_STRATEGY_TWO_OPEN_DATA', '24HOUR');
         $redis = [];// 緩存用
-        $redis['run'] = ['key' => $app . '_run_two_9month_%s', 'time' => 60 * 9,];
-        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 60 * 720,];// 止盈計數，第二次後12小時後才能開單
-        $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 60 * 720,];// 止盈計數
-        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 60 * 720,];// 止損計數
-        $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 60 * 720,];// 止損計數
+        $conf = config('binance');
+        $redis = $conf['redisKey'];
+        // $redis['run'] = ['key' => $app . '_run_two_9month_%s', 'time' => 60 * 9,];
+        // $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 60 * 720,];// 止盈計數，第二次後12小時後才能開單
+        // $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 60 * 720,];// 止盈計數
+        // $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 60 * 720,];// 止損計數
+        // $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 60 * 720,];// 止損計數
         $def = [];// 預設值
         $opt = [];// 設定
         $formula = [];// 公式用變數
