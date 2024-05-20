@@ -3,6 +3,11 @@
 namespace App\Libraries\Binance;
 
 use App\Libraries\Binance\BinanceFApi;
+// Model
+use App\Models\Crypto\CryptoTarget;
+use App\Models\Crypto\CryptoTargetLog;
+// 時間
+use Carbon\Carbon;
 
 class JustinUSDTStrategy extends BinanceFApi
 {
@@ -11,9 +16,21 @@ class JustinUSDTStrategy extends BinanceFApi
         parent::__construct();
     }
 
-    // 策略一
-    public function OneStrategy()
+    // 查詢 策略 任務
+    public function QueryStrategyTasks()
     {
+        $now = Carbon::now()->tz('Asia/Taipei');
+        $time = $now->format('H:i:s');
+
+        $tasks = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
+
+        return $tasks;
+    }
+
+    // 取得 U本位 策略 資料
+    public function GetUsdtStrategyDatas()
+    {
+        // $this->
         
     }
 

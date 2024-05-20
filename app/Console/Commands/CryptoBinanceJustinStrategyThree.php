@@ -3,15 +3,8 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-// Model
-use App\Models\Crypto\CryptoTarget;
-use App\Models\Crypto\CryptoTargetLog;
-// Redis
-use Illuminate\Support\Facades\Cache;
 // Log
 use Illuminate\Support\Facades\Log;
-// 時間
-use Carbon\Carbon;
 // 自訂幣安api
 use App\Libraries\Binance\JustinUSDTStrategy;
 
@@ -37,6 +30,9 @@ class CryptoBinanceJustinStrategyThree extends Command
      */
     public function handle(): void
     {
+        // 變數整理
+        $debug = env('BINANCE_DEBUG', true);// 除錯
+
         Log::info($this->description);
         $this->message($this->description . ':開始', 'alert');
 
@@ -44,12 +40,21 @@ class CryptoBinanceJustinStrategyThree extends Command
         $debug = env('BINANCE_DEBUG', true);// 除錯
         $app = env('APP_NAME');
 
-
         // lib
         $JS = new JustinUSDTStrategy();// Lib創建
-        print_r($JS);
 
-        $this->message('# 0.結束' . time(), 'question');
+        $Tasks = $JS->QueryStrategyTasks();
+        // print_r($Tasks);
+        if ( $Tasks->isNotEmpty() ) {
+            $this->message('有任務', 'line');
+            foreach ( $Tasks as $tk=>$task ) {
+                print_r($task);
+                $
+
+            }
+        } else {
+            $this->message('沒任務', 'warn');
+        }
 
         $this->message('', 'newLine');
         $this->message($this->description . ':結束', 'alert');
