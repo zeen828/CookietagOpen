@@ -381,7 +381,7 @@ php artisan make:command CryptoBinanceJustinRoute
 php artisan make:command CryptoBinanceJustinCheck
 php artisan make:command CryptoBinanceJustinStrategyOne
 php artisan make:command CryptoBinanceJustinStrategyTwo
-php artisan make:command CryptoBinanceJustinStrategyTwoNew
+php artisan make:command CryptoBinanceJustinStrategyThree
 php artisan make:command CryptoBinanceJustinMarginCall
 php artisan make:command CryptoBinanceJustinUpdateStatus
 php artisan make:command CryptoBinanceJustinProfitStop

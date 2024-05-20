@@ -151,14 +151,14 @@ class CryptoBinanceJustinUpdateStatus extends Command
                                 $count = Cache::get($redisCountKey);
                                 // var_dump($count);
                                 $count++;
-                                Cache::put($redisCountKey, $count, $time);
-                                Cache::put($redisTimeKey, time(), $time);
+                                Cache::put($redisCountKey, $count, 60 * $time);
+                                Cache::put($redisTimeKey, time(), 60 * $time);
                             } else {
                                 $this->message('緩存:無');
 
                                 $count = 1;
-                                Cache::put($redisCountKey, $count, $time);
-                                Cache::put($redisTimeKey, time(), $time);
+                                Cache::put($redisCountKey, $count, 60 * $time);
+                                Cache::put($redisTimeKey, time(), 60 * $time);
                             }
                         }
                     }
@@ -184,14 +184,14 @@ class CryptoBinanceJustinUpdateStatus extends Command
                                 $count = Cache::get($redisCountKey);
                                 // var_dump($count);
                                 $count++;
-                                Cache::put($redisCountKey, $count, $time);
-                                Cache::put($redisTimeKey, time(), $time);
+                                Cache::put($redisCountKey, $count, 60 * $time);
+                                Cache::put($redisTimeKey, time(), 60 * $time);
                             } else {
                                 $this->message('緩存:無');
 
                                 $count = 1;
-                                Cache::put($redisCountKey, $count, $time);
-                                Cache::put($redisTimeKey, time(), $time);
+                                Cache::put($redisCountKey, $count, 60 * $time);
+                                Cache::put($redisTimeKey, time(), 60 * $time);
                             }
                         }
                     }
