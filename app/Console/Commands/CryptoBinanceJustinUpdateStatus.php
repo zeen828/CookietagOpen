@@ -130,7 +130,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                 if ( ( isset($data['Profit']['status']) && $data['Profit']['status'] != 'NEW' ) || ( isset($data['Stop']['status']) && $data['Stop']['status'] != 'NEW' ) ) {
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:殘缺');
 
-                    if ($data['Profit']['status'] == 'FILLED') {
+                    if ( $data['Profit']['status'] == 'FILLED' || $data['Profit']['status'] == 'PARTIALLY_FILLED') {
                         $this->message('止盈單:撤單:止盈');
 
                         $data['DelStop'] = $JS->deleteUsdtOrder($target->crypto, $target->stop_id);
@@ -163,7 +163,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         }
                     }
 
-                    if ($data['Stop']['status'] == 'FILLED') {
+                    if ( $data['Stop']['status'] == 'FILLED' || $data['Stop']['status'] == 'PARTIALLY_FILLED' ) {
                         $this->message('止損單:撤單:止損');
 
                         $data['DelProfit'] = $JS->deleteUsdtOrder($target->crypto, $target->profit_id);
