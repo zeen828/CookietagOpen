@@ -30,8 +30,8 @@ class BinanceApi extends BinanceConfig
         $this->ApiKey = env('BINANCE_ORDER_API_KEY', '');
         $this->ApiSecretKey = env('BINANCE_ORDER_SECRET_KEY', '');
         $this->ApiClient = new Client(['base_uri' => $this->ApiBaseUrl]);
-        $this->RedisKey['spot_symbol'] = ['key' => 'binance_spot_symbols', 'time'=> 60 * 60,];
-        $this->RedisKey['spot_24hour_all'] = ['key' => 'binance_spot_24hour_all', 'time'=> 60 * 3,];
+        $this->RedisKey['spot_symbol'] = ['key' => 'binance_spot_symbols_info', 'time'=> 60 * 60,];
+        $this->RedisKey['spot_all_24hour'] = ['key' => 'binance_spot_all_24hour', 'time'=> 60 * 3,];
     }
 
     public function getSpotSymbolsInfo()
@@ -87,8 +87,8 @@ class BinanceApi extends BinanceConfig
     {
         // https://api.binance.com/api/v3/ticker/24hr
 
-        $cacheKey = $this->RedisKey['spot_24hour_all']['key'];
-        $cacheTime = $this->RedisKey['spot_24hour_all']['time'];
+        $cacheKey = $this->RedisKey['spot_all_24hour']['key'];
+        $cacheTime = $this->RedisKey['spot_all_24hour']['time'];
         // Cache::pull($cacheKey);// 清除
         if ( Cache::has($cacheKey) ) {
             // echo '取緩存';

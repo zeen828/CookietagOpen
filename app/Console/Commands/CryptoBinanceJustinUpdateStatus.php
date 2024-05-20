@@ -44,10 +44,10 @@ class CryptoBinanceJustinUpdateStatus extends Command
         $app = env('APP_NAME');
         $redis = [];// 緩存用
         // 原本12改6再改8
-        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
-        $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
-        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
-        $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
+        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 60 * 720,];// 止盈計數，第二次後12小時後才能開單
+        $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 60 * 720,];// 止盈計數
+        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 60 * 720,];// 止損計數
+        $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 60 * 720,];// 止損計數
 
         // 開立合約訂單記錄NEW需要更新
         $targetLogs = CryptoTargetLog::where('contract', '=', true)->where(function ($query) {
@@ -151,14 +151,14 @@ class CryptoBinanceJustinUpdateStatus extends Command
                                 $count = Cache::get($redisCountKey);
                                 // var_dump($count);
                                 $count++;
-                                Cache::put($redisCountKey, $count, 60 * $time);
-                                Cache::put($redisTimeKey, time(), 60 * $time);
+                                Cache::put($redisCountKey, $count, $time);
+                                Cache::put($redisTimeKey, time(), $time);
                             } else {
                                 $this->message('緩存:無');
 
                                 $count = 1;
-                                Cache::put($redisCountKey, $count, 60 * $time);
-                                Cache::put($redisTimeKey, time(), 60 * $time);
+                                Cache::put($redisCountKey, $count, $time);
+                                Cache::put($redisTimeKey, time(), $time);
                             }
                         }
                     }
@@ -184,14 +184,14 @@ class CryptoBinanceJustinUpdateStatus extends Command
                                 $count = Cache::get($redisCountKey);
                                 // var_dump($count);
                                 $count++;
-                                Cache::put($redisCountKey, $count, 60 * $time);
-                                Cache::put($redisTimeKey, time(), 60 * $time);
+                                Cache::put($redisCountKey, $count, $time);
+                                Cache::put($redisTimeKey, time(), $time);
                             } else {
                                 $this->message('緩存:無');
 
                                 $count = 1;
-                                Cache::put($redisCountKey, $count, 60 * $time);
-                                Cache::put($redisTimeKey, time(), 60 * $time);
+                                Cache::put($redisCountKey, $count, $time);
+                                Cache::put($redisTimeKey, time(), $time);
                             }
                         }
                     }

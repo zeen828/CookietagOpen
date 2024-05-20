@@ -36,9 +36,9 @@ class BinanceFApi extends BinanceApi
         $this->FApiKey = env('BINANCE_ORDER_API_KEY', '');
         $this->FApiSecretKey = env('BINANCE_ORDER_SECRET_KEY', '');
         $this->FApiClient = new Client(['base_uri' => $this->FApiBaseUrl]);
-        $this->RedisKey['usdt_symbol'] = ['key' => 'binance_usdt_symbols', 'time'=> 60 * 60,];// 交易對
-        $this->RedisKey['usdt_24hour_all'] = ['key' => 'binance_usdt_24hour_all', 'time'=> 60 * 3,];
-        $this->RedisKey['usdt_symbol_24hour'] = ['key' => 'binance_usdt_symbols_24hour', 'time'=> 60 * 6,];// 交易對 & 查CDR
+        $this->RedisKey['usdt_symbol'] = ['key' => 'binance_usdt_symbols_info', 'time'=> 60 * 60,];// 交易對
+        $this->RedisKey['usdt_all_24hour'] = ['key' => 'binance_usdt_all_24hour', 'time'=> 60 * 3,];
+        $this->RedisKey['usdt_symbol_24hour'] = ['key' => 'binance_usdt_symbol_24hour', 'time'=> 60 * 3,];// 交易對 & 查CDR
     }
 
     public function setFPrice($price)
@@ -255,8 +255,8 @@ class BinanceFApi extends BinanceApi
     {
         // https://fapi.binance.com/fapi/v1/ticker/24hr
 
-        $cacheKey = $this->RedisKey['usdt_24hour_all']['key'];
-        $cacheTime = $this->RedisKey['usdt_24hour_all']['time'];
+        $cacheKey = $this->RedisKey['usdt_all_24hour']['key'];
+        $cacheTime = $this->RedisKey['usdt_all_24hour']['time'];
         // Cache::pull($cacheKey);// 清除
         if ( Cache::has($cacheKey) ) {
             // echo '取緩存';
