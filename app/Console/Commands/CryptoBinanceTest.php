@@ -27,7 +27,7 @@ class CryptoBinanceTest extends Command
      *
      * @var string
      */
-    protected $signature = 'crypto-binance:test {no} {symbol?} {orderId?} {value?}';
+    protected $signature = 'crypto-binance:test {no} {symbol?} {orderId?} {value1?} {value2?} {value3?}';
 
     /**
      * The console command description.
@@ -62,13 +62,16 @@ LOGO;
         // 基礎資料預設
         $debug = env('BINANCE_DEBUG', true);// 除錯
         $app = env('APP_NAME');
+        $redis = [];// 緩存用
 
         // 接收變數
         // $no = 'USDT_CACHE_CLEAR';
         $no = $this->argument('no');
         $symbol = $this->argument('symbol');
         $orderId = $this->argument('orderId');
-        $value = $this->argument('value');
+        $value1 = $this->argument('value1');
+        $value2 = $this->argument('value2');
+        $value3 = $this->argument('value3');
 
         // 老闆策略開始
         // $justinRoute = new BinanceJustinRoute();
@@ -188,14 +191,14 @@ LOGO;
 
             case 'QUERY_USDT_SYMBOL_HOUR_KLINE':
                 // php artisan crypto-binance:test QUERY_USDT_SYMBOL_HOUR_KLINE BTCUSDT 0 1
-                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-取Ｋ線-算' . $value . '小時資料');
-                if ( empty($symbol) || empty($value) ){
+                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-取Ｋ線-算' . $value1 . '小時資料');
+                if ( empty($symbol) || empty($value1) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
-                    $this->message('未設定選項: value', 'warn');
+                    $this->message('未設定選項: value1', 'warn');
                     break;
                 }
-                $data = $JS->queryUsdtSymbolKlinesHour($symbol, $value);
+                $data = $JS->queryUsdtSymbolKlinesHour($symbol, $value1);
                 print_r($data);
                 break;
 
@@ -249,14 +252,14 @@ LOGO;
             case 'SET_USDT_SYMBOL_MARGINTYPE':
                 // php artisan crypto-binance:test SET_USDT_SYMBOL_MARGINTYPE SOLUSDT 1 ISOLATED
                 $this->message('執行[' . $no . ']:設定Ｕ本位合約-交易對-保證金類型');
-                if ( empty($symbol) || empty($value) ){
+                if ( empty($symbol) || empty($value1) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
-                    $this->message('未設定選項: value', 'warn');
+                    $this->message('未設定選項: value1', 'warn');
                     break;
                 }
                 $JS->setSymbol($symbol);
-                $JS->setMarginType($value);
+                $JS->setMarginType($value1);
                 $datas = $JS->sendMarginType();
                 print_r($datas);
                 break;
@@ -264,14 +267,14 @@ LOGO;
             case 'SET_USDT_SYMBOL_LEVERAGE':
                 // php artisan crypto-binance:test SET_USDT_SYMBOL_LEVERAGE SOLUSDT 1 10
                 $this->message('執行[' . $no . ']:設定Ｕ本位合約-交易對-槓桿倍數');
-                if ( empty($symbol) || empty($value) ){
+                if ( empty($symbol) || empty($value1) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
-                    $this->message('未設定選項: value', 'warn');
+                    $this->message('未設定選項: value1', 'warn');
                     break;
                 }
                 $JS->setSymbol($symbol);
-                $JS->setLeverage($value);
+                $JS->setLeverage($value1);
                 $datas = $JS->sendLeverage();
                 print_r($datas);
                 break;
@@ -326,36 +329,43 @@ LOGO;
 
             case 'QUERY_PROFIT_COUNT':
                 // php artisan crypto-binance:test QUERY_PROFIT_COUNT SOLUSDT
-                $this->message('執行[' . $no . ']:查詢交易對-止盈統計數');
+                $this->message(sprintf('執行[%s]:查詢交易對[%s]-止盈統計數', $no, $symbol));
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $this->RedisKey['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 480,];// 止盈計數，第二次後12小時後才能開單
-                $redisKey = sprintf($this->RedisKey['profit_count']['key'], $symbol);
-                $count = Cache::get($redisKey);
-                var_dump($count);
+                $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
+                $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
+                $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
+                $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
+                $redisCountKey = sprintf($redis['profit_count']['key'], $symbol);
+                $redisTimeKey = sprintf($redis['profit_time']['key'], $symbol);
+                $data['count'] = Cache::get($redisCountKey);
+                $data['time'] = Cache::get($redisTimeKey);
+                var_dump($data);
                 break;
 
             case 'SET_PROFIT_COUNT':
                 // php artisan crypto-binance:test SET_PROFIT_COUNT SOLUSDT oderid 2
-                $this->message('執行[' . $no . ']:設定交易對-止盈統計數');
-                if ( empty($symbol) || empty($value) ){
+                $this->message(sprintf('執行[%s]:設定交易對[%s]-止盈統計數:%s', $no, $symbol, $value1));
+                if ( empty($symbol) || empty($value1) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
-                    $this->message('未設定選項: value', 'warn');
+                    $this->message('未設定選項: value1', 'warn');
                     break;
                 }
-                $this->RedisKey['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
-                $this->RedisKey['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
-                $redisCountKey = sprintf($this->RedisKey['profit_count']['key'], $symbol);
-                $redisTimeKey = sprintf($this->RedisKey['profit_time']['key'], $symbol);
-                $time = $this->RedisKey['profit_count']['time'];
-                $count = $value;
-                Cache::put($redisCountKey, $count, $time);
+                // 原本12改6再改8
+                $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
+                $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
+                $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
+                $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
+                $redisCountKey = sprintf($redis['profit_count']['key'], $symbol);
+                $redisTimeKey = sprintf($redis['profit_time']['key'], $symbol);
+                $time = $redis['profit_count']['time'];
+                Cache::put($redisCountKey, $value1, $time);
                 Cache::put($redisTimeKey, time(), $time);
                 break;
-    
+
             case 'QUERY_STOP_COUNT':
                 // php artisan crypto-binance:test QUERY_STOP_COUNT SOLUSDT
                 $this->message('執行[' . $no . ']:查詢交易對-止盈統計數');
@@ -372,17 +382,91 @@ LOGO;
             case 'SET_STOP_COUNT':
                 // php artisan crypto-binance:test SET_STOP_COUNT SOLUSDT oderid 2
                 $this->message('執行[' . $no . ']:設定交易對-止盈統計數');
-                if ( empty($symbol) || empty($value) ){
+                if ( empty($symbol) || empty($value1) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
-                    $this->message('未設定選項: value', 'warn');
+                    $this->message('未設定選項: value1', 'warn');
                     break;
                 }
                 $this->RedisKey['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 480,];// 止損計數
                 $redisKey = sprintf($this->RedisKey['stop_count']['key'], $symbol);
                 $redisTime = sprintf($this->RedisKey['stop_count']['time'], $symbol);
-                $count = $value;
+                $count = $value1;
                 Cache::put($redisKey, $count, $redisTime);
+                break;
+
+            case 'TEST_PROFIT_ROUTE':
+                // php artisan crypto-binance:test TEST_PROFIT_ROUTE SOLUSDT 1 BUY 5.1
+                $this->message(sprintf('執行[%s]:測試交易對[%s]-止盈統計數判斷:做%s,小時CDR%s', $no, $symbol, $value1, $value2));
+                if ( empty($symbol) || empty($value1) || empty($value2) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    $this->message('未設定選項: value1', 'warn');
+                    $this->message('未設定選項: value2', 'warn');
+                    break;
+                }
+                $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
+                $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
+                $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
+                $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
+                $redisCountKey = sprintf($redis['profit_count']['key'], $symbol);
+                $redisTimeKey = sprintf($redis['profit_time']['key'], $symbol);
+
+                $side = $value1;// 做單方向
+                $cdr = $value2;// 1小時CDR
+
+                // 限定策略二,止盈單計數第二次止盈後12小時才能再開單
+                if ( Cache::has($redisCountKey) && Cache::has($redisTimeKey) ) {
+                    $this->message('有資料：要判斷開單');
+                    // 有直在做比較,沒值就是沒獲益記錄
+                    $pCount = Cache::get($redisCountKey);
+                    $pTime = Cache::get($redisTimeKey);
+                    $pHour = ( time() - $pTime ) / 60 / 60;// /秒/分算差距小時
+                    var_dump(['pCount' => $pCount, 'pTime' => $pTime, 'pHour' => $pHour]);
+                    if ( $cdr > 0 ) {
+                        $this->message('cdr 正');
+                        // 1H-CDR正：多2次8小,空1次12小
+                        if ( $side == 'BUY' ) {
+                            $this->message('做多');
+                            // 多
+                            if ( $pCount >= 2 && $pHour < 8 ) {
+                                $this->message('條件：$pCount >= 2 && $pHour < 8：O');
+                            } else {
+                                $this->message('條件：$pCount >= 2 && $pHour < 8：X');
+                            }
+                        } else {
+                            $this->message('做空');
+                            // 空
+                            if ( $pCount >= 1 && $pHour < 12 ) {
+                                $this->message('條件：$pCount >= 1 && $pHour < 12：O');
+                            } else {
+                                $this->message('條件：$pCount >= 1 && $pHour < 12：X');
+                            }
+                        }
+                    } else {
+                        $this->message('cdr 負');
+                        // 1H-CDR負：多1次12小,空2次8小
+                        if ( $side == 'BUY' ) {
+                            $this->message('做多');
+                            // 多
+                            if ( $pCount >= 1 && $pHour < 12 ) {
+                                $this->message('條件：$pCount >= 1 && $pHour < 12：O');
+                            } else {
+                                $this->message('條件：$pCount >= 1 && $pHour < 12：X');
+                            }
+                        } else {
+                            $this->message('做空');
+                            // 空
+                            if ( $pCount >= 2 && $pHour < 8 ) {
+                                $this->message('條件：$pCount >= 2 && $pHour < 8：O');
+                            } else {
+                                $this->message('條件：$pCount >= 2 && $pHour < 8：X');
+                            }
+                        }
+                    }
+                } else {
+                    $this->message('沒資料：不用阻擋開單');
+                }
                 break;
 
             case 'TEST1':
@@ -391,7 +475,7 @@ LOGO;
                 $symbol = 'POWRUSDT';
                 $side = 'BUY';
                 $leverage = 10;// 槓桿
-                $value = 649;// 目標價值
+                $value1 = 649;// 目標價值
                 $price = 0.3234;// 預估價
                 $profit = 10;// 10%(浮動)
                 $stop = 70;// 70%
@@ -406,7 +490,7 @@ LOGO;
                 $JS->setQuantityPrecision(0);
                 $JS->setPricePrecision(7);
 
-                $JS->setValue($value);
+                $JS->setValue($value1);
 
                 $JS->setProfit($profit)->setStop($stop);
                 $tmpQ = $JS->setFPrice($price);// 合約版客制設定
@@ -488,10 +572,10 @@ LOGO;
                         $side = 'BUY';
                         $JS->setSymbol($symbol['symbol'])->setSide($side);
 
-                        $value = 10;// 10 = 10U價值
+                        $value1 = 10;// 10 = 10U價值
                         $profit = 15;// 止盈15%
                         $stop = 30;// 止損30%
-                        $JS->setValue($value)->setProfit($profit)->setStop($stop);
+                        $JS->setValue($value1)->setProfit($profit)->setStop($stop);
 
                         $marginType = 'ISOLATED';// ISOLATED:逐倉
                         // $marginType = 'CROSSED';// CROSSED:全倉
@@ -569,15 +653,15 @@ LOGO;
         // $sort['symbol'] = 'ARUSDT';
         // $symbol_depth = $JS->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
         // print_r($symbol_depth);
-        // $value = $symbol_depth['average_amount'];
+        // $value1 = $symbol_depth['average_amount'];
 
         // 第一版浮動價值
         // $minInput = 1000;  // 输入范围最小值
         // $maxInput = 25000;  // 输入范围最大值
         // $minOutput = 300;  // 输出范围最小值
         // $maxOutput = 500;  // 输出范围最大值
-        // // $value = 15000;  // 待映射的输入值
-        // $a = $JS->mapExponential($value, $minInput, $maxInput, $minOutput, $maxOutput);
+        // // $value1 = 15000;  // 待映射的输入值
+        // $a = $JS->mapExponential($value1, $minInput, $maxInput, $minOutput, $maxOutput);
         // print_r($a);
 
         // 查24Hour
