@@ -45,7 +45,7 @@ class BinanceCryptoTargetTwoLog extends AdminController
         ],
         'profit' => [
             'READY' => 'READY',
-            // 'NEW' => 'NEW',
+            'NEW' => 'NEW',
             'PARTIALLY_FILLED' => '部分止盈',
             // 'FILLED' => 'FILLED',
             'CANCELED' => 'CANCELED',
