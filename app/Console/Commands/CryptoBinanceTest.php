@@ -63,6 +63,13 @@ LOGO;
         $debug = env('BINANCE_DEBUG', true);// 除錯
         $app = env('APP_NAME');
         $redis = [];// 緩存用
+        $redis['usdt_symbol'] = ['key' => 'binance_usdt_symbols', 'time'=> 60 * 60,];// 交易對
+        $redis['usdt_24hour_all'] = ['key' => 'binance_usdt_24hour_all', 'time'=> 60 * 3,];
+        $redis['usdt_symbol_24hour'] = ['key' => 'binance_usdt_symbols_24hour', 'time'=> 60 * 6,];// 交易對 & 查CDR
+        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
+        $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
+        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
+        $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
 
         // 接收變數
         // $no = 'USDT_CACHE_CLEAR';
@@ -83,12 +90,10 @@ LOGO;
             case 'CLEAR_USDT_CACHE':
                 // php artisan crypto-binance:test CLEAR_USDT_CACHE
                 $this->message('執行[' . $no . ']:清除U本位合約-緩存資料');
-                $this->RedisKey['usdt_symbol'] = ['key' => 'binance_usdt_symbols', 'time'=> 60 * 60,];// 交易對
-                $this->RedisKey['usdt_24hour_all'] = ['key' => 'binance_usdt_24hour_all', 'time'=> 60 * 3,];
-                $this->RedisKey['usdt_symbol_24hour'] = ['key' => 'binance_usdt_symbols_24hour', 'time'=> 60 * 6,];// 交易對 & 查CDR
-                Cache::pull($this->RedisKey['usdt_symbol']['key']);// 清除
-                Cache::pull($this->RedisKey['usdt_24hour_all']['key']);// 清除
-                Cache::pull($this->RedisKey['usdt_symbol_24hour']['key']);// 清除
+                // 參考最上面REDIS資料
+                Cache::pull($redis['usdt_symbol']['key']);// 清除
+                Cache::pull($redis['usdt_24hour_all']['key']);// 清除
+                Cache::pull($redis['usdt_symbol_24hour']['key']);// 清除
                 break;
 
             case 'CALCULATE_JUSTIN_FORMULA':
@@ -334,10 +339,7 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
-                $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
-                $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
-                $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
+                // 參考最上面REDIS資料
                 $redisCountKey = sprintf($redis['profit_count']['key'], $symbol);
                 $redisTimeKey = sprintf($redis['profit_time']['key'], $symbol);
                 $data['count'] = Cache::get($redisCountKey);
@@ -354,11 +356,7 @@ LOGO;
                     $this->message('未設定選項: value1', 'warn');
                     break;
                 }
-                // 原本12改6再改8
-                $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
-                $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
-                $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
-                $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
+                // 參考最上面REDIS資料
                 $redisCountKey = sprintf($redis['profit_count']['key'], $symbol);
                 $redisTimeKey = sprintf($redis['profit_time']['key'], $symbol);
                 $time = $redis['profit_count']['time'];
@@ -373,26 +371,29 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $this->RedisKey['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 480,];// 止損計數
-                $redisKey = sprintf($this->RedisKey['stop_count']['key'], $symbol);
-                $count = Cache::get($redisKey);
-                var_dump($count);
+                // 參考最上面REDIS資料
+                $redisCountKey = sprintf($redis['stop_count']['key'], $symbol);
+                $redisTimeKey = sprintf($redis['stop_time']['key'], $symbol);
+                $data['count'] = Cache::get($redisCountKey);
+                $data['time'] = Cache::get($redisTimeKey);
+                var_dump($data);
                 break;
 
             case 'SET_STOP_COUNT':
                 // php artisan crypto-binance:test SET_STOP_COUNT SOLUSDT oderid 2
-                $this->message('執行[' . $no . ']:設定交易對-止盈統計數');
+                $this->message(sprintf('執行[%s]:設定交易對[%s]-止損統計數:%s', $no, $symbol, $value1));
                 if ( empty($symbol) || empty($value1) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
                     $this->message('未設定選項: value1', 'warn');
                     break;
                 }
-                $this->RedisKey['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 480,];// 止損計數
-                $redisKey = sprintf($this->RedisKey['stop_count']['key'], $symbol);
-                $redisTime = sprintf($this->RedisKey['stop_count']['time'], $symbol);
-                $count = $value1;
-                Cache::put($redisKey, $count, 60 * $redisTime);
+                // 參考最上面REDIS資料
+                $redisCountKey = sprintf($redis['stop_count']['key'], $symbol);
+                $redisTimeKey = sprintf($redis['stop_time']['key'], $symbol);
+                $time = $redis['profit_count']['time'];
+                Cache::put($redisCountKey, $value1, 60 * $time);
+                Cache::put($redisTimeKey, time(), 60 * $time);
                 break;
 
             case 'TEST_PROFIT_ROUTE':
