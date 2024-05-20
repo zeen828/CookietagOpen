@@ -362,8 +362,8 @@ LOGO;
                 $redisCountKey = sprintf($redis['profit_count']['key'], $symbol);
                 $redisTimeKey = sprintf($redis['profit_time']['key'], $symbol);
                 $time = $redis['profit_count']['time'];
-                Cache::put($redisCountKey, $value1, $time);
-                Cache::put($redisTimeKey, time(), $time);
+                Cache::put($redisCountKey, $value1, 60 * $time);
+                Cache::put($redisTimeKey, time(), 60 * $time);
                 break;
 
             case 'QUERY_STOP_COUNT':
@@ -392,7 +392,7 @@ LOGO;
                 $redisKey = sprintf($this->RedisKey['stop_count']['key'], $symbol);
                 $redisTime = sprintf($this->RedisKey['stop_count']['time'], $symbol);
                 $count = $value1;
-                Cache::put($redisKey, $count, $redisTime);
+                Cache::put($redisKey, $count, 60 * $redisTime);
                 break;
 
             case 'TEST_PROFIT_ROUTE':
