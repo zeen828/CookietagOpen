@@ -820,7 +820,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             if ( $Target->side == 'BUY' ) {
                                 // 多
                                 if ( $pCount >= 2 && $pHour < 8 ) {
-                                    $remark['msg'][] = ['message' => sprintf('「策略二」:1H-CDR正：多2次8小,%s小時前止盈%s次:<span class="label label-warning">不開單</span>', $pHour, $pCount)];
+                                    $remark['msg'][] = ['message' => sprintf('「策略二」止盈:1H-CDR正：多2次8小,%s小時前止盈%s次:<span class="label label-warning">不開單</span>', $pHour, $pCount)];
                                     $Target->remark = json_encode($remark);
                                     $Target->save();
                                     continue;
@@ -828,7 +828,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             } else {
                                 // 空
                                 if ( $pCount >= 1 && $pHour < 12 ) {
-                                    $remark['msg'][] = ['message' => sprintf('「策略二」:1H-CDR正：空1次12小,%s小時前止盈%s次:<span class="label label-warning">不開單</span>', $pHour, $pCount)];
+                                    $remark['msg'][] = ['message' => sprintf('「策略二」止盈:1H-CDR正：空1次12小,%s小時前止盈%s次:<span class="label label-warning">不開單</span>', $pHour, $pCount)];
                                     $Target->remark = json_encode($remark);
                                     $Target->save();
                                     continue;
@@ -839,7 +839,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             if ( $Target->side == 'BUY' ) {
                                 // 多
                                 if ( $pCount >= 1 && $pHour < 12 ) {
-                                    $remark['msg'][] = ['message' => sprintf('「策略二」:1H-CDR負：多1次12小,%s小時前止盈%s次:<span class="label label-warning">不開單</span>', $pHour, $pCount)];
+                                    $remark['msg'][] = ['message' => sprintf('「策略二」止盈:1H-CDR負：多1次12小,%s小時前止盈%s次:<span class="label label-warning">不開單</span>', $pHour, $pCount)];
                                     $Target->remark = json_encode($remark);
                                     $Target->save();
                                     continue;
@@ -847,13 +847,15 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             } else {
                                 // 空
                                 if ( $pCount >= 2 && $pHour < 8 ) {
-                                    $remark['msg'][] = ['message' => sprintf('「策略二」:1H-CDR負：空2次8小,%s小時前止盈%s次:<span class="label label-warning">不開單</span>', $pHour, $pCount)];
+                                    $remark['msg'][] = ['message' => sprintf('「策略二」止盈:1H-CDR負：空2次8小,%s小時前止盈%s次:<span class="label label-warning">不開單</span>', $pHour, $pCount)];
                                     $Target->remark = json_encode($remark);
                                     $Target->save();
                                     continue;
                                 }
                             }
                         }
+                    } else {
+                        $remark['msg'][] = ['message' => '「策略二」止盈:無止盈紀錄'];
                     }
 
                     // 確認交易對:未持單
