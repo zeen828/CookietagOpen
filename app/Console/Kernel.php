@@ -25,8 +25,7 @@ class Kernel extends ConsoleKernel
         // $schedule->command('crypto:eth-1h-cron')->hourlyAt(3);// ETH十字星
 
         $strategyNo = env('APP_RUN_STRATEGY_NO', 0);
-        Log::info('排成編號：' . $strategyNo);
-        var_dump($strategyNo);
+        Log::info('運行策略編號：' . $strategyNo);
         switch ($strategyNo) {
             case 1:
                 // 每五分鐘執行加密貨幣策略一
