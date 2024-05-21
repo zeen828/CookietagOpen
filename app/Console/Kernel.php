@@ -23,7 +23,7 @@ class Kernel extends ConsoleKernel
         // $schedule->command('crypto:eth-1h-cron')->hourlyAt(3);// ETH十字星
 
         $strategyNo = env('APP_RUN_STRATEGY_NO', 0);
-        switch ($no) {
+        switch ($strategyNo) {
             case 1:
                 // 每五分鐘執行加密貨幣策略一
                 $schedule->command('crypto-binance:justin-route')->everyFiveMinutes();
