@@ -644,7 +644,7 @@ LOGO;
                         continue;
                     }
                 }
-                break;    
+                break;
             default:
                 $this->message('執行[default]:');
         }

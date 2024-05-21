@@ -22,12 +22,24 @@ class Kernel extends ConsoleKernel
 
         // $schedule->command('crypto:eth-1h-cron')->hourlyAt(3);// ETH十字星
 
-        // 每五分鐘執行加密貨幣策略一
-        // $schedule->command('crypto-binance:justin-route')->everyFiveMinutes();
-        // 每五分鐘執行加密貨幣策略二
-        // $schedule->command('crypto-binance:justin-strategy-two')->everyFiveMinutes();
-        // 每五分鐘執行加密貨幣策略三
-        $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
+        $strategyNo = env('APP_RUN_STRATEGY_NO', 0);
+        switch ($no) {
+            case 1:
+                // 每五分鐘執行加密貨幣策略一
+                $schedule->command('crypto-binance:justin-route')->everyFiveMinutes();
+                break;
+            case 2:
+                // 每五分鐘執行加密貨幣策略二
+                $schedule->command('crypto-binance:justin-strategy-two')->everyFiveMinutes();
+                break;
+            case 3:
+                // 每五分鐘執行加密貨幣策略三
+                $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
+                break;
+            default:
+                break;
+        }
+
         // 每分鐘執行加密貨幣更新開單訂單狀態
         // $schedule->command('crypto-binance:justin-check')->everyMinute();// 舊版
         $schedule->command('crypto-binance:justin-update-status')->everyMinute();// 新版
