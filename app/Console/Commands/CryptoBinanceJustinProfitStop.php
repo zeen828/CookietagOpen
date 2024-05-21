@@ -45,7 +45,8 @@ class CryptoBinanceJustinProfitStop extends Command
         $redis = [];// 緩存用
 
         // 開立合約訂單記錄NEW需要更新
-        $targetLogs = CryptoTargetLog::whereIn('way', [2, 4])->where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {
+        // $targetLogs = CryptoTargetLog::whereIn('way', [2, 4])->where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {
+        $targetLogs = CryptoTargetLog::where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {
             $query->whereNull('profit_id')->orWhereNull('stop_id');
         })->get();//->get();->toSql();
 

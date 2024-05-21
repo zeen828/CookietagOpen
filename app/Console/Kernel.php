@@ -25,8 +25,9 @@ class Kernel extends ConsoleKernel
         // 每五分鐘執行加密貨幣策略一
         // $schedule->command('crypto-binance:justin-route')->everyFiveMinutes();
         // 每五分鐘執行加密貨幣策略二
-        $schedule->command('crypto-binance:justin-strategy-two')->everyFiveMinutes();
-        // $schedule->command('crypto-binance:justin-strategy-two-new')->everyFiveMinutes();
+        // $schedule->command('crypto-binance:justin-strategy-two')->everyFiveMinutes();
+        // 每五分鐘執行加密貨幣策略三
+        $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
         // 每分鐘執行加密貨幣更新開單訂單狀態
         // $schedule->command('crypto-binance:justin-check')->everyMinute();// 舊版
         $schedule->command('crypto-binance:justin-update-status')->everyMinute();// 新版
