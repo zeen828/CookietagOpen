@@ -3,6 +3,20 @@
 $app = env('APP_NAME', 'Crypto');
 
 return [
+    'strategy' => [
+        '1' => [
+            'no' => 1,
+            'replenish' => 11,
+        ],
+        '2' => [
+            'no' => 2,
+            'replenish' => 12,
+        ],
+        '3' => [
+            'no' => 3,
+            'replenish' => 13,
+        ],
+    ],
     'redisKey' => [
         'run' => ['key' => $app . '_run_two_9month_%s', 'time' => 60 * 9],// 限制執行區間
         'profit_count' => ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 60 * 720],// 止盈計數，第二次後12小時後才能開單

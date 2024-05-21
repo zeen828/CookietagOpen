@@ -52,8 +52,11 @@ class CryptoBinanceJustinStrategyTwo extends Command
         // $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 60 * 720,];// 止盈計數
         // $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 60 * 720,];// 止損計數
         // $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 60 * 720,];// 止損計數
-        $strategyNo = 2;// 策略編號
-        $strategyNo = 12;// 策略補單編號
+        $strategy = $conf['strategy']['2'];// 策略編號,看設定檔
+        // $strategy = [
+        //     'no' => 2,// 策略編號
+        //     'replenish' => 4,// 策略補單編號
+        // ];
         $def = [];// 預設值
         $opt = [];// 設定
         $formula = [];// 公式用變數

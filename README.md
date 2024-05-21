@@ -460,6 +460,7 @@ php artisan admin:make GoogleCloud\\GcsFilesController --model=App\\Models\\Goog
 php artisan admin:make Crypto\\BinanceCryptoTarget --model=App\\Models\\Crypto\\CryptoTarget
 php artisan admin:make Crypto\\BinanceCryptoTargetOneLog --model=App\\Models\\Crypto\\CryptoTargetLog
 php artisan admin:make Crypto\\BinanceCryptoTargetTwoLog --model=App\\Models\\Crypto\\CryptoTargetLog
+php artisan admin:make Crypto\\BinanceCryptoTargetThreeLog --model=App\\Models\\Crypto\\CryptoTargetLog
 ```
 
 ```php

@@ -34,10 +34,14 @@ class BinanceCryptoTargetTwoLog extends AdminController
             'SELL' => 'danger',
         ],
         'way' => [
-            // 1 => '策略一',
+            1 => '策略一',
             2 => '策略二',
-            // 3 => '策略一-補倉',
-            4 => '策略二-補倉',
+            3 => '策略三',
+            4 => '策略四',
+            11 => '策略一-補倉',
+            12 => '策略二-補倉',
+            13 => '策略三-補倉',
+            14 => '策略四-補倉',
         ],
         'contract' => [
             0 => '無',
@@ -119,10 +123,14 @@ class BinanceCryptoTargetTwoLog extends AdminController
      */
     protected function grid()
     {
+        $conf = config('binance');
+
         $grid = new Grid(new CryptoTargetLog());
 
         $grid->quickSearch('crypto');// 搜尋
-        $grid->model()->whereIn('way', [2, 4])->orderBy('id', 'desc');
+
+        $strategy = $conf['strategy']['2'];
+        $grid->model()->whereIn('way', $strategy)->orderBy('id', 'desc');
 
         $grid->selector(function (Grid\Tools\Selector $selector) {
             $selector->select('way', '方式', $this->parameter_arr['way']);

@@ -52,8 +52,11 @@ class CryptoBinanceJustinStrategyThree extends Command
         // $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 60 * 720,];// 止盈計數
         // $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 60 * 720,];// 止損計數
         // $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 60 * 720,];// 止損計數
-        $strategyNo = 3;// 策略編號
-        $strategyNo = 13;// 策略補單編號
+        $strategy = $conf['strategy']['3'];// 策略編號,看設定檔
+        // $strategy = [
+        //     'no' => 3,// 策略編號
+        //     'replenish' => 13,// 策略補單編號
+        // ];
         $def = [];// 預設值
         $opt = [];// 設定
         $formula = [];// 公式用變數
@@ -323,7 +326,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                 }
 
                 // 查詢交易對的最後一筆成立訂單
-                $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', [2, 4])->where('contract', '=', true)->orderBy('id', 'desc');
+                $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->orderBy('id', 'desc');
                 $logExecuted = $modelLog->exists();//->toSql();
                 if ( $logExecuted ) {
                     $this->message('「補倉」:[' . $symbol['symbol'] . ']查訂單資料:有');
@@ -351,7 +354,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         'target_id' => $cron_data->id,
                         'crypto' => $symbol['symbol'],
                         'side' => $targetLog->side,
-                        'way' => 4,
+                        'way' => $strategy['replenish'],// 補單號碼
                         'round' => $targetLog->round + 1,
                         'leverage' => $cron_data->leverage,
                         'value' => $cron_data->value,
@@ -373,7 +376,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                     }    
 
                     // 確認交易對:未持單
-                    $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', [2, 4])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                    $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                     $logExecuted = $modelLog->exists();//->toSql();
                     // $logExecuted = true;
                     if ( $logExecuted ) {
@@ -675,7 +678,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
                         'side' => 'PAUSE',
-                        'way' => 2,
+                        'way' => $strategy['no'],// 策略編號
                         'round' => 1,
                         'leverage' => $cron_data->leverage,
                         'value' => $cron_data->value,
@@ -698,7 +701,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
                         'side' => 'PAUSE',
-                        'way' => 2,
+                        'way' => $strategy['no'],// 策略編號
                         'round' => 1,
                         'leverage' => $cron_data->leverage,
                         'value' => $cron_data->value,
@@ -798,7 +801,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         'target_id' => $cron_data->id,
                         'crypto' => $sort['symbol'],
                         'side' => $symbol_side,
-                        'way' => 2,
+                        'way' => $strategy['no'],// 策略編號
                         'round' => 1,
                         'leverage' => $cron_data->leverage,
                         'value' => $cron_data->value,
@@ -863,7 +866,7 @@ class CryptoBinanceJustinStrategyThree extends Command
 
                     // 確認交易對:未持單
                     // 改策略,有需要補單的狀態不進策略二需調整這段
-                    $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->whereIn('way', [2, 4])->where('contract', '=', true)->where('order_status', '!=', 'READY')->orderBy('id', 'desc');
+                    $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->where('order_status', '!=', 'READY')->orderBy('id', 'desc');
                     $logExecuted = $modelLog->exists();//->toSql();
                     // $logExecuted = true;
                     if ( $logExecuted ) {

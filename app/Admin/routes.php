@@ -43,6 +43,7 @@ Route::group([
     $router->resource('crypto/binance/log', Crypto\BinanceCryptoTargetLog::class);
     $router->resource('crypto/binance/onelogs', Crypto\BinanceCryptoTargetOneLog::class);
     $router->resource('crypto/binance/twologs', Crypto\BinanceCryptoTargetTwoLog::class);
+    $router->resource('crypto/binance/threelogs', Crypto\BinanceCryptoTargetThreeLog::class);
 
     // GCS檔案
     $router->resource('google/gcs/files', GoogleCloud\GcsFilesController::class);

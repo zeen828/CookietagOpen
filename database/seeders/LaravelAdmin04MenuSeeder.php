@@ -80,8 +80,9 @@ class LaravelAdmin04MenuSeeder extends Seeder
             ['id' => '350', 'parent_id' => '0', 'order' => '350', 'title' => '加密貨幣-幣安', 'icon' => 'fa-bitcoin', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '351', 'parent_id' => '350', 'order' => '351', 'title' => '任務設定', 'icon' => 'fa-gg', 'uri' => 'crypto/binance/cron', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '352', 'parent_id' => '350', 'order' => '352', 'title' => '檢測紀錄', 'icon' => 'fa-list', 'uri' => 'crypto/binance/log', 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '353', 'parent_id' => '350', 'order' => '352', 'title' => '策略一紀錄', 'icon' => 'fa-list', 'uri' => 'crypto/binance/onelogs', 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '354', 'parent_id' => '350', 'order' => '352', 'title' => '策略二紀錄', 'icon' => 'fa-list', 'uri' => 'crypto/binance/twologs', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '353', 'parent_id' => '350', 'order' => '353', 'title' => '策略一紀錄', 'icon' => 'fa-list', 'uri' => 'crypto/binance/onelogs', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '354', 'parent_id' => '350', 'order' => '354', 'title' => '策略二紀錄', 'icon' => 'fa-list', 'uri' => 'crypto/binance/twologs', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '355', 'parent_id' => '350', 'order' => '355', 'title' => '策略三紀錄', 'icon' => 'fa-list', 'uri' => 'crypto/binance/threelogs', 'created_at' => $now_date, 'updated_at' => $now_date],
 
             // GCS檔案
             ['id' => '700', 'parent_id' => '0', 'order' => '700', 'title' => 'GoogleCloud', 'icon' => 'fa-google', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],

@@ -46,6 +46,8 @@ class LaravelAdmin03PermissionsSeeder extends Seeder
             ['id' => '356', 'name' => '加密貨幣-幣安-策略一紀錄-寫', 'slug' => 'crypto.binance.onelog.s', 'http_method' => '', 'http_path' => "/crypto/binance/onelogs\r\n/crypto/binance/onelogs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '357', 'name' => '加密貨幣-幣安-策略二紀錄-讀', 'slug' => 'crypto.binance.twolog.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/twologs", 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '358', 'name' => '加密貨幣-幣安-策略二紀錄-寫', 'slug' => 'crypto.binance.twolog.s', 'http_method' => '', 'http_path' => "/crypto/binance/twologs\r\n/crypto/binance/twologs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '359', 'name' => '加密貨幣-幣安-策略三紀錄-讀', 'slug' => 'crypto.binance.threelog.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/threelogs", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '360', 'name' => '加密貨幣-幣安-策略三紀錄-寫', 'slug' => 'crypto.binance.threelog.s', 'http_method' => '', 'http_path' => "/crypto/binance/threelogs\r\n/crypto/binance/threelogs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             // GCS檔案
             ['id' => '701', 'name' => 'GoogleCloud-GCS-檔案', 'slug' => 'google.cloud.gcs.files', 'http_method' => '', 'http_path' => "/google/gcs/files\r\n/google/gcs/files/*", 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
