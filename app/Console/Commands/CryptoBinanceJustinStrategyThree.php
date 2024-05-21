@@ -238,10 +238,10 @@ class CryptoBinanceJustinStrategyThree extends Command
             if ( $debug ) {
                 // $refer_hour['cdr'] = -5;// 空
                 // $refer_hour['cdr'] = 5;// 多
-                $cdr = -5;// 空
+                // $cdr = -5;// 空
                 // $cdr = 5;// 多
                 // $refer_price['price'] = 5000;// 多
-                $refer_price['price'] = 100000;// 空
+                // $refer_price['price'] = 100000;// 空
             }
 
             # 浮動獲利％公式參數計算
@@ -647,17 +647,20 @@ class CryptoBinanceJustinStrategyThree extends Command
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 大於 [%s]最新價(%s) & CDR(%s)正向:左下(1):<span class="label label-success">做多</span>前三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, $refer_profit, time())];
 
                     // 反像開單
-                    // 做多前三-反像：3C > 現價
+                    // 做多前三-反向開單：1C > 現價
                     if ( $envStrategy == '1HOUR' ) {
                         if ( $open1C > $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
-                            $poenUSDT = true;
-                            $side = 'SELL';
-                            $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
-                            $refer_profit = $refer_sell_profit;
+                            $poenUSDT = false;
+                            unset($sort_symbols);
+                            // $side = 'SELL';
+                            // $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
+                            // $refer_profit = $refer_sell_profit;
         
-                            $judge_1_str = sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-danger">做空</span>後三:獲利%s％', $refer_profit);
+                            // $judge_1_str = sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-danger">做空</span>後三:獲利%s％', $refer_profit);
+                            $judge_1_str = '<span class="label label-warning">「反向開單」</span>:<span class="label label-warning">不動作</span>';
                         } else {
-                            $judge_1_str = '不反向-X';
+                            // $judge_1_str = '不反向-X';
+                            $judge_1_str = '可開單';
                         }
                         $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) > 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C, $judge_1_str)];
                         unset($judge_1_str);
@@ -723,17 +726,20 @@ class CryptoBinanceJustinStrategyThree extends Command
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 小於 [%s]最新價(%s) & CDR(%s)負向:右上(4):<span class="label label-danger">做空</span>後三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, $refer_profit, time())];
 
                     // 反像開單
-                    // 做空後三-反像：3C < 現價
+                    // 做空後三-反向開單：1C < 現價
                     if ( $envStrategy == '1HOUR' ) {
                         if ( $open1C < $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
-                            $poenUSDT = true;
-                            $side = 'BUY';
-                            $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
-                            $refer_profit = $refer_buy_profit;
+                            $poenUSDT = false;
+                            unset($sort_symbols);
+                            // $side = 'BUY';
+                            // $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
+                            // $refer_profit = $refer_buy_profit;
         
-                            $judge_1_str = sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-success">做多</span>前三:獲利%s％', $refer_profit);
+                            // $judge_1_str = sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-success">做多</span>前三:獲利%s％', $refer_profit);
+                            $judge_1_str = '<span class="label label-warning">「反向開單」</span>:<span class="label label-warning">不動作</span>';
                         } else {
-                            $judge_1_str = '不反向-X';
+                            // $judge_1_str = '不反向-X';
+                            $judge_1_str = '可開單';
                         }
                         $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) < 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C, $judge_1_str)];
                         unset($judge_1_str);
@@ -751,13 +757,26 @@ class CryptoBinanceJustinStrategyThree extends Command
             $reverse_where = intval(pow($formula['reverse'], $refer_x) * 28);
 
             // 目標回圈
+            // 判斷能否開單取決於有沒有抓前三後三陣列
             if ( isset($sort_symbols) && count($sort_symbols) >= 1 ) {
                 foreach ($sort_symbols as $key=>$sort) {
+                    // break;
                     // print_r($sort);break;
                     $remark = $remark_main;// 主備註延續
                     $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr'], 'x' => $refer_x];
                     $remark['where'] = ['buy_profit' => $refer_buy_profit, 'sell_profit' => $refer_sell_profit, 'stop' => $cron_data->stop];
                     $remark['msg'][] = ( $side == 'BUY' )? ['message' => sprintf('「策略二」:[%s]前三排名第%d名', $sort['symbol'], $key + 1)] : ['message' => sprintf('[%s]後三排名第%d名', $sort['symbol'], abs($key - 3))];
+
+                    // 開單策略判斷
+                    if ( $poenUSDT == false ) {
+                        // 不能開單
+                        $remark_main['msg'][] = ['message' => '「補倉」:開單判斷:<span class="label label-warning">不開單</span>-X'];
+                        $remark['msg'][] = ['message' => '「補倉」:開單判斷:<span class="label label-warning">不開單</span>-X'];
+                        // 不開倉就直接跳掉全部，不要用跳出回合
+                        break; 
+                    } else {
+                        $remark['msg'][] = ['message' => '「補倉」:開單判斷:開單-O'];
+                    }
 
                     // 14:45 酷奇鐵克:Justin.TMC 把做多的反轉條件改成這個
                     // 14:46 酷奇鐵克:Justin.TMC (最大值-最小值）/最小值- CDR >5%,則做多反轉

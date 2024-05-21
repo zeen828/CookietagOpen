@@ -647,7 +647,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 大於 [%s]最新價(%s) & CDR(%s)正向:左下(1):<span class="label label-success">做多</span>前三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, $refer_profit, time())];
 
                     // 反像開單
-                    // 做多前三-反像：3C > 現價
+                    // 做多前三-反向開單：3C > 現價
                     if ( $envStrategy == '1HOUR' ) {
                         if ( $open1C > $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
                             $poenUSDT = true;
@@ -723,7 +723,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 小於 [%s]最新價(%s) & CDR(%s)負向:右上(4):<span class="label label-danger">做空</span>後三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, $refer_profit, time())];
 
                     // 反像開單
-                    // 做空後三-反像：3C < 現價
+                    // 做空後三-反向開單：3C < 現價
                     if ( $envStrategy == '1HOUR' ) {
                         if ( $open1C < $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
                             $poenUSDT = true;
