@@ -877,7 +877,8 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             continue;    
                         }
 
-                        if ( $targetStatus->profit_status == 'OVER' || $targetStatus->stop_status == 'FILLED') {
+                        // if ( $targetStatus->profit_status == 'OVER' || $targetStatus->stop_status == 'FILLED') {
+                        if ( in_array($targetStatus->stop_status, ['PARTIALLY_FILLED', 'FILLED']) ) {
                             // 止損單
                             $remark['msg'][] = ['message' => '「策略二」:止損單等待補單:<span class="label label-warning">不開單</span>'];
                             $Target->remark = json_encode($remark);
