@@ -74,7 +74,7 @@ class All250_900CryptoTargetSeeder extends Seeder
         $value_max = 900;
         $strategy = json_encode($opt);
         $profit = 100;
-        $stop = 50;
+        $stop = 30;
 
         // $now_date = date('Y-m-d h:i:s');
         CryptoTarget::truncate();
