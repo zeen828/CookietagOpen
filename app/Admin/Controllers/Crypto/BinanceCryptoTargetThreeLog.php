@@ -3,7 +3,7 @@
 namespace App\Admin\Controllers\Crypto;
 
 use App\Models\Crypto\CryptoTargetLog;
-use App\Admin\Controllers\Crypto\BinanceCryptoTargetTwoLog;
+use App\Admin\Controllers\Crypto\BinanceCryptoTargetOneLog;
 // use Encore\Admin\Controllers\AdminController;
 use Encore\Admin\Form;
 use Encore\Admin\Grid;
@@ -14,7 +14,7 @@ use Carbon\Carbon;
 use Encore\Admin\Widgets\Box;
 use Encore\Admin\Widgets\Table;
 
-class BinanceCryptoTargetThreeLog extends BinanceCryptoTargetTwoLog
+class BinanceCryptoTargetThreeLog extends BinanceCryptoTargetOneLog
 {
     /**
      * Title for current resource.
@@ -35,14 +35,14 @@ class BinanceCryptoTargetThreeLog extends BinanceCryptoTargetTwoLog
             'SELL' => 'danger',
         ],
         'way' => [
-            1 => '策略一',
-            2 => '策略二',
+            // 1 => '策略一',
+            // 2 => '策略二',
             3 => '策略三',
-            4 => '策略四',
-            11 => '策略一-補倉',
-            12 => '策略二-補倉',
+            // 4 => '策略四',
+            // 11 => '策略一-補倉',
+            // 12 => '策略二-補倉',
             13 => '策略三-補倉',
-            14 => '策略四-補倉',
+            // 14 => '策略四-補倉',
         ],
         'contract' => [
             0 => '無',
