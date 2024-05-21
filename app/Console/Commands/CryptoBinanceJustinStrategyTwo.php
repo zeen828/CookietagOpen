@@ -140,23 +140,28 @@ class CryptoBinanceJustinStrategyTwo extends Command
             // BTC查詢api的CRD
             $refer_hour = $JS->querySpotSymbol24Hour($opt['strategy']['refer']);
             // print_r($refer_hour);
-            $remark_main['msg'][] = ['message' => sprintf('「%s」抓24H資料:24H最高(%s),24H最低(%s),24H-CDR(%s),最新成交價(%s),time(%s)', $opt['strategy']['refer'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['cdr'], $refer_hour['price'], time())];
+            $remark_main['msg'][] = ['message' => sprintf('「%s」抓24H資料:24H開盤(X),24H最高(%s),24H最低(%s),24H收盤(X),24H-CDR(%s),最新成交價(%s),time(%s)', $opt['strategy']['refer'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['cdr'], $refer_hour['price'], time())];
+            $remark_main['data']['refer_hour'] = $refer_hour;
 
             // $refer_6hk = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer'], 6);
             // print_r($refer_6hk);
-            // $remark_main['msg'][] = ['message' => sprintf('「%s」抓 6H資料: 6H最高(%s), 6H最低(%s), 6H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_6hk['high'], $refer_6hk['low'], $refer_6hk['cdr'], time())];
+            // $remark_main['msg'][] = ['message' => sprintf('「%s」抓 6H資料: 6H開盤(%s), 6H最高(%s), 6H最低(%s), 6H收盤(%s), 6H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_6hk['open'], $refer_6hk['high'], $refer_6hk['low'], $refer_6hk['close'], $refer_6hk['cdr'], time())];
+            // $remark_main['data']['refer_6hk'] = $refer_6hk;
 
             $refer_3hk = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer'], 3);
             // print_r($refer_3hk);
-            $remark_main['msg'][] = ['message' => sprintf('「%s」抓 3H資料: 3H最高(%s), 3H最低(%s), 3H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_3hk['high'], $refer_3hk['low'], $refer_3hk['cdr'], time())];
+            $remark_main['msg'][] = ['message' => sprintf('「%s」抓 3H資料: 3H開盤(%s), 3H最高(%s), 3H最低(%s), 3H收盤(%s), 3H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_3hk['open'], $refer_3hk['high'], $refer_3hk['low'], $refer_3hk['close'], $refer_3hk['cdr'], time())];
+            $remark_main['data']['refer_3hk'] = $refer_3hk;
 
             $refer_1hk = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer'], 1);
             // print_r($refer_1hk);
-            $remark_main['msg'][] = ['message' => sprintf('「%s」抓 1H資料: 1H最高(%s), 1H最低(%s), 1H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_1hk['high'], $refer_1hk['low'], $refer_1hk['cdr'], time())];
+            $remark_main['msg'][] = ['message' => sprintf('「%s」抓 1H資料: 1H開盤(%s), 1H最高(%s), 1H最低(%s), 1H收盤(%s), 1H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_1hk['open'], $refer_1hk['high'], $refer_1hk['low'], $refer_1hk['close'], $refer_1hk['cdr'], time())];
+            $remark_main['data']['refer_1hk'] = $refer_1hk;
 
             $refer_price = $JS->queryUsdtSymbolPrice($opt['strategy']['refer']);
             // print_r($refer_price);
             $remark_main['msg'][] = ['message' => sprintf('「%s」抓價錢資料:最新價(%s),api-time(%s),time(%s)', $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'], time())];
+            $remark_main['data']['refer_price'] = $refer_price;
 
             // $remark_main['msg'][] = ['message' => '<span class="label label-warning">暫停</span><span class="label label-success">做多</span><span class="label label-danger">做空</span>'];
 
@@ -326,7 +331,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 }
 
                 // 查詢交易對的最後一筆成立訂單
-                $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', [2, 4])->where('contract', '=', true)->orderBy('id', 'desc');
+                $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->orderBy('id', 'desc');
                 $logExecuted = $modelLog->exists();//->toSql();
                 if ( $logExecuted ) {
                     $this->message('「補倉」:[' . $symbol['symbol'] . ']查訂單資料:有');
@@ -354,7 +359,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         'target_id' => $cron_data->id,
                         'crypto' => $symbol['symbol'],
                         'side' => $targetLog->side,
-                        'way' => 4,
+                        'way' => $strategy['replenish'],// 補單號碼
                         'round' => $targetLog->round + 1,
                         'leverage' => $cron_data->leverage,
                         'value' => $cron_data->value,
@@ -376,7 +381,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     }    
 
                     // 確認交易對:未持單
-                    $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', [2, 4])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                    $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                     $logExecuted = $modelLog->exists();//->toSql();
                     // $logExecuted = true;
                     if ( $logExecuted ) {
@@ -649,6 +654,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 反像開單
                     // 做多前三-反向開單：3C > 現價
                     if ( $envStrategy == '1HOUR' ) {
+                        // (Btc - 1Hopen) - (1C - Btc) > 0, 做多
                         if ( $open1C > $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
                             $poenUSDT = true;
                             $side = 'SELL';
@@ -678,7 +684,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
                         'side' => 'PAUSE',
-                        'way' => 2,
+                        'way' => $strategy['no'],// 策略編號
                         'round' => 1,
                         'leverage' => $cron_data->leverage,
                         'value' => $cron_data->value,
@@ -701,7 +707,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
                         'side' => 'PAUSE',
-                        'way' => 2,
+                        'way' => $strategy['no'],// 策略編號
                         'round' => 1,
                         'leverage' => $cron_data->leverage,
                         'value' => $cron_data->value,
@@ -725,6 +731,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 反像開單
                     // 做空後三-反向開單：3C < 現價
                     if ( $envStrategy == '1HOUR' ) {
+                        // (Btc - 1Hopen) - (1C - Btc) > 0, 做多
                         if ( $open1C < $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
                             $poenUSDT = true;
                             $side = 'BUY';
@@ -801,7 +808,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         'target_id' => $cron_data->id,
                         'crypto' => $sort['symbol'],
                         'side' => $symbol_side,
-                        'way' => 2,
+                        'way' => $strategy['no'],// 策略編號
                         'round' => 1,
                         'leverage' => $cron_data->leverage,
                         'value' => $cron_data->value,
@@ -866,7 +873,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
 
                     // 確認交易對:未持單
                     // 改策略,有需要補單的狀態不進策略二需調整這段
-                    $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->whereIn('way', [2, 4])->where('contract', '=', true)->where('order_status', '!=', 'READY')->orderBy('id', 'desc');
+                    $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->where('order_status', '!=', 'READY')->orderBy('id', 'desc');
                     $logExecuted = $modelLog->exists();//->toSql();
                     // $logExecuted = true;
                     if ( $logExecuted ) {
