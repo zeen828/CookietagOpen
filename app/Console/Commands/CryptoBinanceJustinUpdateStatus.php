@@ -52,7 +52,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
         // $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 60 * 720,];// 止損計數
 
         // 開立合約訂單記錄NEW需要更新
-        $targetLogs = CryptoTargetLog::where('contract', '=', true)->where(function ($query) {
+        $targetLogs = CryptoTargetLog::whereIn('way', [2, 4])->where('contract', '=', true)->where(function ($query) {
             $query->where('order_status', '=', 'NEW')->orWhere('profit_status', '=', 'NEW')->orWhere('stop_status', '=', 'NEW');
         })->get();//->toSql();
 

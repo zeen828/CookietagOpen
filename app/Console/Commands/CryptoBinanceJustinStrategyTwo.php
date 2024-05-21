@@ -321,8 +321,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 }
 
                 // 查詢交易對的最後一筆成立訂單
-                // $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('way', '=', '2')->where('contract', '=', true)->orderBy('id', 'desc');
-                $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('contract', '=', true)->orderBy('id', 'desc');
+                $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', [2, 4])->where('contract', '=', true)->orderBy('id', 'desc');
                 $logExecuted = $modelLog->exists();//->toSql();
                 if ( $logExecuted ) {
                     $this->message('「補倉」:[' . $symbol['symbol'] . ']查訂單資料:有');
@@ -372,7 +371,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     }    
 
                     // 確認交易對:未持單
-                    $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                    $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', [2, 4])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                     $logExecuted = $modelLog->exists();//->toSql();
                     // $logExecuted = true;
                     if ( $logExecuted ) {
@@ -861,9 +860,8 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     }
 
                     // 確認交易對:未持單
-                    // $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                     // 改策略,有需要補單的狀態不進策略二需調整這段
-                    $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->orderBy('id', 'desc');
+                    $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->whereIn('way', [2, 4])->where('contract', '=', true)->where('order_status', '!=', 'READY')->orderBy('id', 'desc');
                     $logExecuted = $modelLog->exists();//->toSql();
                     // $logExecuted = true;
                     if ( $logExecuted ) {

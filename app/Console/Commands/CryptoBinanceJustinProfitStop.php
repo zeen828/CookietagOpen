@@ -45,7 +45,7 @@ class CryptoBinanceJustinProfitStop extends Command
         $redis = [];// 緩存用
 
         // 開立合約訂單記錄NEW需要更新
-        $targetLogs = CryptoTargetLog::where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {
+        $targetLogs = CryptoTargetLog::whereIn('way', [2, 4])->where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {
             $query->whereNull('profit_id')->orWhereNull('stop_id');
         })->get();//->get();->toSql();
 
@@ -111,11 +111,13 @@ class CryptoBinanceJustinProfitStop extends Command
                         // print_r($profit_res);
                         // exit();
                         if ( isset($profit_res['orderId']) ) {
+                            $this->message('補止盈單-成功');
                             $target->profit_response = $profit_res;
                             $target->profit_id = $profit_res['orderId'];
                             $target->profit_status = $profit_res['status'];
                         }
                         if ( isset($profit_res['code'] )) {
+                            $this->message('補止盈單-發生錯誤:' . $profit_res['msg']);
                             $remark['msg'][] = ['message' => $profit_res['msg']];
                         }
                         $target->remark = json_encode($remark);
@@ -131,11 +133,13 @@ class CryptoBinanceJustinProfitStop extends Command
                         // print_r($stop_res);
                         // exit();
                         if ( isset($stop_res['orderId']) ) {
+                            $this->message('補止損單-成功');
                             $target->stop_response = $stop_res;
                             $target->stop_id = $stop_res['orderId'];
                             $target->stop_status = $stop_res['status'];
                         }
                         if ( isset($stop_res['code'] )) {
+                            $this->message('補止損單-發生錯誤:' . $stop_res['msg']);
                             $remark['msg'][] = ['message' => $stop_res['msg']];
                         }
                         $target->remark = json_encode($remark);
