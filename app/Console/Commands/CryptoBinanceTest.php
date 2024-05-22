@@ -500,6 +500,18 @@ LOGO;
                 }
                 break;
 
+            case 'TEST_AAA':
+                // php artisan crypto-binance:test TEST_AAA SOLUSDT 1 BUY 5.1
+                $this->message(sprintf('執行[%s]:測試交易對[%s]-止盈統計數判斷:做%s,小時CDR%s', $no, $symbol, $value1, $value2));
+                if ( empty($symbol) || empty($value1) || empty($value2) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    $this->message('未設定選項: value1', 'warn');
+                    $this->message('未設定選項: value2', 'warn');
+                    break;
+                }
+                break;
+    
             case 'TEST1':
                 // php artisan crypto-binance:test TEST1
                 $this->message('執行[' . $no . ']:算止盈止損');
@@ -578,6 +590,7 @@ LOGO;
                 // $stop_data = $JS->tidyStorMarketOrderApiData();// 有改版
                 print_r($stop_data);
                 break;
+
             case '5':
                 $this->message('執行[' . $no . ']:購買合約');
 
@@ -648,8 +661,6 @@ LOGO;
                             print_r($stop_res);
                         }
 
-
-
                         break;
                     } else {
                         continue;
@@ -660,121 +671,10 @@ LOGO;
                 $this->message('執行[default]:');
         }
 
-        // 拉交易量
-        // $sort['symbol'] = 'BTCUSDT';
-        // $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
-        // print_r($symbol_Trades);
-        // $sort['symbol'] = 'TWTUSDT';
-        // $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
-        // print_r($symbol_Trades);
-        // $sort['symbol'] = 'ORDIUSDT';
-        // $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
-        // print_r($symbol_Trades);
-        // $sort['symbol'] = 'PHBUSDT';
-        // $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
-        // print_r($symbol_Trades);
-        // $sort['symbol'] = 'TRUUSDT';
-        // $symbol_Trades = $JS->queryUsdtSymbolTrades($sort['symbol']);// 查詢掛單價錢
-        // print_r($symbol_Trades);
-
-
-        // 拉掛單量
-        // $sort['symbol'] = 'BTCUSDT';
-        // $sort['symbol'] = 'USTCUSDT';
-        // $sort['symbol'] = 'ARUSDT';
-        // $symbol_depth = $JS->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
-        // print_r($symbol_depth);
-        // $value1 = $symbol_depth['average_amount'];
-
-        // 第一版浮動價值
-        // $minInput = 1000;  // 输入范围最小值
-        // $maxInput = 25000;  // 输入范围最大值
-        // $minOutput = 300;  // 输出范围最小值
-        // $maxOutput = 500;  // 输出范围最大值
-        // // $value1 = 15000;  // 待映射的输入值
-        // $a = $JS->mapExponential($value1, $minInput, $maxInput, $minOutput, $maxOutput);
-        // print_r($a);
-
-        // 查24Hour
-        // $symbol = 'BTCUSDT';
-        // $data = $JS->queryUsdtSymbol24Hour($symbol);
-        // print_r($data);
-
-        // 取得合約交易對交易金額＆數量
-        // $symbol = 'BTCUSDT';
-        // $symbol = 'USTCUSDT';
-        // $symbol = 'ARUSDT';
-        // $depth = $JS->queryUsdtSymbolDepth($symbol);
-        // print_r($depth);
-
-        // 浮動獲利
-        // $refer_hour['cdr'] = 1.207;
-        // $cdr_x = abs($refer_hour['cdr']);
-        // if ( $cdr_x < 1 ) {
-        //     $cdr_x = 1;
-        // } else if ( $cdr_x > 5 ) {
-        //     $cdr_x = 5;
-        // }
-        // $btc_a = $cdr_x * pow(1.1, $cdr_x);
-        // $btc_profit = intval($btc_a * 10);
-        // var_dump($btc_profit);
-        // echo sprintf("BTC:%s， X:%s， 次方後:%s， 百分比:%s", $refer_hour['cdr'], $cdr_x, $btc_a, $btc_profit);
-
-        // 反轉
-        // $refer_hour['cdr'] = -0.4;
-        // $cdr_x = abs($refer_hour['cdr']);
-        // if ( $cdr_x < 1 ) {
-        //     $cdr_x = 1;
-        // } else if ( $cdr_x > 5 ) {
-        //     $cdr_x = 5;
-        // }
-        // $btc_profit = intval(pow(1.1, $cdr_x) * 28);
-        // echo sprintf("Btc:%s, X:%s, 1.1^X * 28 = %s", $refer_hour['cdr'], $cdr_x, $btc_profit);
-
-        // 查合約訂單
-        // $symbol = 'GLMUSDT';
-        // $symbol = 'IDEXUSDT';
-        // $orderId = '288683741';
-        // $JS->setSymbol($symbol);
-        // $order = $JS->queryUsdtOrder($symbol, $orderId);
-        // print_r($order);
-
-        // 保證金模式
-        // $marginType = 'ISOLATED';// ISOLATED:逐倉
-        // $marginType = 'CROSSED';// CROSSED:全倉
-        // $JS->setMarginType($marginType);
-        // $m = $JS->sendMarginType();
-        // print_r($m);
-
-        // 槓桿
-        // $leverage = 10;
-        // $JS->sendLeverage($leverage);
-        // $l = $JS->sendLeverage();
-        // print_r($l);
-
-        // 取的所有CDR
-        // $a = $JS->getSpot24HourAll();
-        // print_r($a);
-
-        // 查ＣＤＲ
-        // $a = $JS->querySpotSymbol24Hour('ETHFIUSDT');
-        // print_r($a);
-
-        // 幣安交易對
-        // $SpotPairs = $JS->getSpotSymbolsInfo();
-        // print_r($SpotPairs);
-
-        // 合約交易對
-        // $UsdtPairs = $JS->getUsdtSymbolsInfo();
-        // print_r($UsdtPairs);
-
-        // 合約交易對 & CDR資料
-        // $UsdtPairs = $JS->mergeUsdtSymbols24HourInfo();
-        // print_r($UsdtPairs);
-
         $this->message($this->description . ':結束');
     }
 
+    // 老闆算浮動產生公式參數
     function fitQuadratic($dataPoints) {
         $n = count($dataPoints);
     
@@ -817,6 +717,7 @@ LOGO;
         return [$ABC[0][0], $ABC[1][0], $ABC[2][0]];
     }
     
+    // 老闆算浮動產生公式參數
     function inverseMatrix($matrix) {
         $n = count($matrix);
         $augmentedMatrix = array_map(null, ...$matrix);
