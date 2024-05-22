@@ -23,9 +23,9 @@ class BinanceCryptoTargetThreeLog extends BinanceCryptoTargetLog
      */
     protected $title = 'CryptoTargetLog';
 
-    public $strategyNo = 3;
+    protected $strategyNo = 3;
 
-    private $parameter_arr = [
+    protected $parameter_arr = [
         'side' => [
             'PAUSE' => '暫停',
             'BUY' => '做多',

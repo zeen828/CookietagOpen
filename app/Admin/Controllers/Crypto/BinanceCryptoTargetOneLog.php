@@ -24,9 +24,9 @@ class BinanceCryptoTargetOneLog extends BinanceCryptoTargetLog
      */
     protected $title = 'CryptoTargetLog';
 
-    public $strategyNo = 2;
+    protected $strategyNo = 2;
 
-    private $parameter_arr = [
+    protected $parameter_arr = [
         'side' => [
             'PAUSE' => '暫停',
             'BUY' => '做多',
