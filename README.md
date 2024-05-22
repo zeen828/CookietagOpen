@@ -640,3 +640,27 @@ tail -f storage/logs/laravel.log
 
 </code></pre>
 </details>
+
+2 | 1
+------
+3 | 4
+
+
+24C > 現價 /\
+
+    cdr+ /
+        1C > 現 3
+        1C < 現 2
+            (Btc - 1Hopen) - (1C - Btc) > 0, 做多
+    cdr- \
+        1C > 現 4
+        1C < 現 1
+
+
+24C < 現價 \/
+    cdr+ /
+        1C > 現
+        1C < 現
+    cdr- \
+        1C > 現
+        1C < 現

@@ -633,7 +633,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
         # 2.策略二開單
             $this->message('＃五、策略二流程' . time(), 'line');
 
-            $remark_main['msg'][] = ['message' => '「策略二」:抓全部交易對資訊 & 24Hour'];
+            $remark_main['msg'][] = ['message' => '「策略二」:抓全部交易對資訊 & 24Hour, &and; &#8743; , &or; &#8744; '];
             // 幣種資訊 & 24hour資訊
             $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
             // print_r($symbols);
@@ -643,19 +643,22 @@ class CryptoBinanceJustinStrategyTwo extends Command
             if ( $openC > $refer_price['price'] ) {
                 if ( $cdr > 0) {
                     // C > Btc, Btc CDR > 0 做多前三
-                    $this->message('1:C > Btc, Btc CDR > 0 做多前三');
+                    $this->message('1:C > Btc:&#8743;, Btc CDR > 0 做多前三');
                     $poenUSDT = true;
                     $side = 'BUY';
                     $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
                     $refer_profit = $refer_buy_profit;
 
-                    $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 大於 [%s]最新價(%s) & CDR(%s)正向:左下(1):<span class="label label-success">做多</span>前三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, $refer_profit, time())];
+                    $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 大於 [%s]最新價(%s): &#8743; 2 3 & CDR(%s)正向:左下(1):<span class="label label-success">做多</span>前三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, $refer_profit, time())];
 
                     // 反像開單
                     // 做多前三-反向開單：3C > 現價
                     if ( $envStrategy == '1HOUR' ) {
                         // (Btc - 1Hopen) - (1C - Btc) > 0, 做多
-                        if ( $open1C > $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
+                        // ( ( $refer_price['price'] - $refer_1hk['open'] ) - ( $open1C - $refer_price['price']) ) > 0
+
+                        // if ( $open1C > $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
+                        if ( (($refer_price['price'] - $refer_1hk['open']) - ($open1C - $refer_price['price'])) > 0 && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
                             $poenUSDT = true;
                             $side = 'SELL';
                             $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
@@ -679,7 +682,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $this->message('2:C > Btc, Btc CDR < 0 不動作');
                     $poenUSDT = false;
 
-                    $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 大於 [%s]最新價(%s) & CDR(%s)負向:右下(2):<span class="label label-warning">不動作</span>:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, time())];
+                    $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 大於 [%s]最新價(%s): &#8743; 1 4 & CDR(%s)負向:右下(2):<span class="label label-warning">不動作</span>:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, time())];
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
@@ -702,7 +705,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $this->message('3:C < Btc, Btc CDR > 0 不動作');
                     $poenUSDT = false;
 
-                    $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 小於 [%s]最新價(%s) & CDR(%s)正向:左上(3):<span class="label label-warning">不動作</span>:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, time())];
+                    $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 小於 [%s]最新價(%s): &#8744; 1 4 & CDR(%s)正向:左上(3):<span class="label label-warning">不動作</span>:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, time())];
                     $data = [
                         'target_id' => $cron_data->id,
                         'crypto' => $refer_hour['symbol'],
@@ -726,7 +729,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
                     $refer_profit = $refer_sell_profit;
 
-                    $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 小於 [%s]最新價(%s) & CDR(%s)負向:右上(4):<span class="label label-danger">做空</span>後三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, $refer_profit, time())];
+                    $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 小於 [%s]最新價(%s): &#8744; 2 3 & CDR(%s)負向:右上(4):<span class="label label-danger">做空</span>後三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, $refer_profit, time())];
 
                     // 反像開單
                     // 做空後三-反向開單：3C < 現價
