@@ -3,7 +3,7 @@
 namespace App\Admin\Controllers\Crypto;
 
 // use App\Models\Crypto\CryptoTargetLog;
-use App\Models\Crypto\CryptoTargetQuery as CryptoTargetLog;
+use App\Models\Crypto\CryptoTargetQuery;
 use App\Admin\Controllers\Crypto\BinanceCryptoTargetOneLog;
 // use Encore\Admin\Controllers\AdminController;
 use Encore\Admin\Form;
@@ -119,4 +119,9 @@ class BinanceCryptoTargetLog extends BinanceCryptoTargetOneLog
             'OVER' => 'success',
         ],
     ];
+
+    public function __construct()
+    {
+        $this->setModel(new CryptoTargetQuery());
+    }
 }

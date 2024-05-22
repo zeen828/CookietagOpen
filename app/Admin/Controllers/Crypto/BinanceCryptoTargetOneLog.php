@@ -21,6 +21,7 @@ class BinanceCryptoTargetOneLog extends AdminController
      * @var string
      */
     protected $title = 'CryptoTargetLog';
+    protected $queryModel;
 
     public $strategyNo = 1;
 
@@ -118,6 +119,15 @@ class BinanceCryptoTargetOneLog extends AdminController
         ],
     ];
 
+    public function __construct()
+    {
+        $this->setModel(new CryptoTargetLog());
+    }
+
+    protected function setModel($model) {
+        $this->queryModel = $model;
+    }
+    
     /**
      * Make a grid builder.
      *
@@ -127,7 +137,7 @@ class BinanceCryptoTargetOneLog extends AdminController
     {
         $conf = config('binance');
 
-        $grid = new Grid(new CryptoTargetLog());
+        $grid = new Grid($this->queryModel);
 
         $grid->quickSearch('crypto');// 搜尋
 
@@ -324,7 +334,7 @@ class BinanceCryptoTargetOneLog extends AdminController
      */
     protected function detail($id)
     {
-        $show = new Show(CryptoTargetLog::findOrFail($id));
+        $show = new Show($this->queryModel::findOrFail($id));
 
         $show->field('id', __('field.id'));
         $show->field('target_id', __('field.crypto_target_log.target_id'));
@@ -376,7 +386,7 @@ class BinanceCryptoTargetOneLog extends AdminController
      */
     protected function form()
     {
-        $form = new Form(new CryptoTargetLog());
+        $form = new Form($this->queryModel);
 
         $form->number('target_id', __('field.crypto_target_log.target_id'))->required();
         $form->text('crypto', __('field.crypto_target_log.crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
