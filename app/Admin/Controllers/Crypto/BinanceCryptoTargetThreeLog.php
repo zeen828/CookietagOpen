@@ -3,7 +3,7 @@
 namespace App\Admin\Controllers\Crypto;
 
 use App\Models\Crypto\CryptoTargetLog;
-use App\Admin\Controllers\Crypto\BinanceCryptoTargetOneLog;
+use App\Admin\Controllers\Crypto\BinanceCryptoTargetLog;
 // use Encore\Admin\Controllers\AdminController;
 use Encore\Admin\Form;
 use Encore\Admin\Grid;
@@ -14,7 +14,7 @@ use Carbon\Carbon;
 use Encore\Admin\Widgets\Box;
 use Encore\Admin\Widgets\Table;
 
-class BinanceCryptoTargetThreeLog extends BinanceCryptoTargetOneLog
+class BinanceCryptoTargetThreeLog extends BinanceCryptoTargetLog
 {
     /**
      * Title for current resource.

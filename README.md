@@ -237,6 +237,7 @@ php artisan make:model "GoogleCloud/GcsFiles"
 # 紙飛機
 php artisan make:model "Crypto/CryptoTarget"
 php artisan make:model "Crypto/CryptoTargetLog"
+php artisan make:model "Crypto/CryptoTargetQuery"
 ```
 
 #### Model：範例
