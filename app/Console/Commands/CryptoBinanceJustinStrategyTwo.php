@@ -138,7 +138,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
             $this->message('＃二、開單策略', 'line');
 
             // BTC查詢api的CRD
-            $refer_hour = $JS->querySpotSymbol24Hour($opt['strategy']['refer']);
+            $refer_hour = $JS->queryUsdtSymbol24Hour($opt['strategy']['refer']);
             // print_r($refer_hour);
             $remark_main['msg'][] = ['message' => sprintf('「%s」抓24H資料:24H開盤(X),24H最高(%s),24H最低(%s),24H收盤(X),24H-CDR(%s),最新成交價(%s),time(%s)', $opt['strategy']['refer'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['cdr'], $refer_hour['price'], time())];
             $remark_main['data']['refer_hour'] = $refer_hour;

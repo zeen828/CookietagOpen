@@ -11,6 +11,9 @@ use Carbon\Carbon;
 
 class JustinUSDTStrategy extends BinanceFApi
 {
+    protected $refer = 'BTCUSDT';// 參考幣
+    protected $strategy;
+
     public function __construct()
     {
         parent::__construct();
@@ -27,11 +30,37 @@ class JustinUSDTStrategy extends BinanceFApi
         return $tasks;
     }
 
-    // 取得 U本位 策略 資料
-    public function GetUsdtStrategyDatas()
+    public function loadStrategyJson($json = '[]')
     {
-        // $this->
-        
+        $this->strategy = json_decode($json, true);
+        // print_r($this->strategy);
+        if ( isset($this->strategy['refer']) ) {
+            $this->refer = $this->strategy['refer'];
+        }
+        // print_r($this->refer);
+    }
+
+    public function loadStrategyData($data = [])
+    {
+        $this->strategy = $data;
+        // print_r($this->strategy);
+        if ( isset($data['refer']) ) {
+            $this->refer = $this->strategy['refer'];
+        }
+        // print_r($this->refer);
+    }
+
+    // 取得 U本位 策略 資料
+    public function QueryUsdtReferDatas()
+    {
+        // $refer = [];
+        $refer['all'] = $this->queryUsdtSymbolKlines24Hour($this->refer);
+        $refer['hour'] = $this->queryUsdtSymbol24Hour($this->refer);
+        $refer['24hk'] = $this->queryUsdtSymbolKlinesHour($this->refer, 24);
+        $refer['3hk'] = $this->queryUsdtSymbolKlinesHour($this->refer, 3);
+        $refer['1hk'] = $this->queryUsdtSymbolKlinesHour($this->refer, 1);
+
+        return $refer;
     }
 
     // 策略二

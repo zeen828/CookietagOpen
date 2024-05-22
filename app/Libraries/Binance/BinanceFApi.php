@@ -64,7 +64,7 @@ class BinanceFApi extends BinanceApi
     }
 
     // 浮動價值換算
-    function mapExponential($value, $minInput, $maxInput, $minOutput, $maxOutput)
+    public function mapExponential($value, $minInput, $maxInput, $minOutput, $maxOutput)
     {
         // 11:21 酷奇鐵克：Justin.TMC 1000以下就以1000計
         // 11:21 酷奇鐵克：Justin.TMC 25000以上就以25000計
@@ -82,7 +82,7 @@ class BinanceFApi extends BinanceApi
     }
 
     // 動態調整價值
-    function adjustValueDynamically($value, $minInput, $maxInput, $dynamically = '250_900')
+    public function adjustValueDynamically($value, $minInput, $maxInput, $dynamically = '250_900')
     {
         if ($value <= $minInput) {
             $value = $minInput;
@@ -95,7 +95,7 @@ class BinanceFApi extends BinanceApi
     }
 
     // 浮動價值公式
-    function polynomial_func($X, $dynamically = '250_900') {
+    public function polynomial_func($X, $dynamically = '250_900') {
         // 二次多项式的系数
         $formula = [
             // 固定
@@ -442,6 +442,86 @@ class BinanceFApi extends BinanceApi
         }
 
         return $data;
+    }
+
+    public function queryUsdtSymbolKlines24Hour($symbol)
+    {
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=2
+
+        $method = 'GET';
+        $uri = '/fapi/v1/klines';
+        $params = [
+            'symbol' => $symbol,
+            'interval' => '1m',
+            'limit' => (60 * 24) + 1,
+        ];
+
+        $datas = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        $klinesData = [];
+        $klinesData['24hk'] = $this->formatKlinesDatas(array_slice($datas, 0, 1441));
+        $klinesData['3hk'] = $this->formatKlinesDatas(array_slice($datas, 0, 181));
+        $klinesData['1hk'] = $this->formatKlinesDatas(array_slice($datas, 0, 61));
+
+        return $klinesData;
+    }
+
+    public function formatKlinesDatas($datas)
+    {
+        echo '筆數', count($datas), "\n";
+        $hour = [];
+        // $hour['symbol'] = $symbol;
+        $hour['openDate'] = '';
+        $hour['open'] = 0;
+        $hour['high'] = 0;
+        $hour['high_k'] = 0;
+        $hour['low'] = 0;
+        $hour['low_k'] = 0;
+        $hour['close'] = 0;
+        $hour['closeDate'] = '';
+        $hour['cdr'] = 0;
+        if ( count($datas) >=1 ) {
+            $hour['openDate'] = date('Y-m-d H:i:s', $datas[0][0] / 1000);
+            $hour['open'] = $datas[0][1];
+            $hour['high'] = $datas[0][2];
+            $hour['low'] = $datas[0][3];    
+            foreach ( $datas as $k=>$kline ) {
+                // echo date('Y-m-d H:i:s', $kline[0] / 1000) . "\n";
+                // $kline['openDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
+                // $kline['open'] = $kline[2];
+                // $kline['high'] = $kline[2];
+                // $kline['low'] = $kline[3];
+                // print_r($kline);
+                if ( $kline[2] > $hour['high'] ){
+                    $hour['high'] = $kline[2];
+                    $hour['high_k'] = $k;
+                }
+                    
+                if ( $kline[3] < $hour['low'] ){
+                    $hour['low'] = $kline[3];
+                    $hour['low_k'] = $k;
+                }
+                $hour['close'] = $kline[4];
+                $hour['closeDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
+            }
+            // 2024-05-14 J的公式 CDR = (收盤 - 開盤) / 開盤
+            $hour['cdr'] = ($hour['close'] - $hour['open']) / $hour['open'] * 100;
+            // // CDR = (High - Low) / Open
+            // if ($hour['open'] < $hour['close']) {
+            //     // 漲幅
+            //     // 涨幅CDR = ( High − Open ) / Open
+            //     $hour['cdr'] = ($hour['high'] - $hour['open']) / $hour['open'];
+            // } else {
+            //     // 跌幅
+            //     // 跌幅CDR= ( Open − Low ) / Open
+            //     $hour['cdr'] = - ($hour['open'] - $hour['low']) / $hour['open'];
+            // }
+        }
+
+        return $hour;
     }
 
     public function queryUsdtSymbolKlinesHour($symbol, $hour=1)
