@@ -243,10 +243,10 @@ class CryptoBinanceJustinStrategyTwo extends Command
             if ( $debug ) {
                 // $refer_hour['cdr'] = -5;// 空
                 // $refer_hour['cdr'] = 5;// 多
-                $cdr = -5;// 空
+                // $cdr = -5;// 空
                 // $cdr = 5;// 多
                 // $refer_price['price'] = 5000;// 多
-                $refer_price['price'] = 100000;// 空
+                // $refer_price['price'] = 100000;// 空
             }
 
             # 浮動獲利％公式參數計算
@@ -273,6 +273,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
 
             $this->message('＃三、開單判斷', 'line');
 
+// 開單判定
             if ( $openC > $refer_price['price'] ) {
                 if ( $cdr > 0) {
                     // C > Btc, Btc CDR > 0 做多前三
@@ -302,7 +303,6 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「開單判斷」</span>:C(%s) 小於 [%s]最新價(%s) & CDR(%s)負向:右上(4):做空後三:獲利%s％:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, '?', time())];
                 }
             }
-
 
         # 1.補倉
             $this->message('＃四、補倉流程' . time(), 'line');
@@ -639,6 +639,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
             // print_r($symbols);
             $sort_symbols = null;
 
+// 策略二開單判定
             // 開單判斷
             if ( $openC > $refer_price['price'] ) {
                 if ( $cdr > 0) {
@@ -654,11 +655,12 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 反像開單
                     // 做多前三-反向開單：3C > 現價
                     if ( $envStrategy == '1HOUR' ) {
-                        // (Btc - 1Hopen) - (1C - Btc) > 0, 做多
-                        // ( ( $refer_price['price'] - $refer_1hk['open'] ) - ( $open1C - $refer_price['price']) ) > 0
+                        // (Btc - 1Hopen) - (1C - Btc) < 0, 做多
+                        // (($refer_price['price'] - $refer_1hk['open']) - ($open1C - $refer_price['price'])) > 0
 
                         // if ( $open1C > $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
-                        if ( (($refer_price['price'] - $refer_1hk['open']) - ($open1C - $refer_price['price'])) > 0 && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
+                        $pullWhere = (($refer_price['price'] - $refer_1hk['open']) - ($open1C - $refer_price['price']));
+                        if ( $pullWhere < 0 && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
                             $poenUSDT = true;
                             $side = 'SELL';
                             $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
@@ -668,7 +670,8 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         } else {
                             $judge_1_str = '不反向-X';
                         }
-                        $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) > 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C, $judge_1_str)];
+                        // $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) > 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C, $judge_1_str)];
+                        $remark_main['msg'][] = ['message' => sprintf('「反向開單」:((最新價(%s) - 1Hopen(%s)) - (1C(%s) -  最新價(%s))) = (%s) < 0:做空, 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $refer_price['price'], $refer_1hk['open'], $open1C, $refer_price['price'], $pullWhere, $refer_price['price'], $open1C, $open24C, $judge_1_str)];
                         unset($judge_1_str);
                         // // 參考-6C測試
                         // if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
@@ -735,7 +738,11 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 做空後三-反向開單：3C < 現價
                     if ( $envStrategy == '1HOUR' ) {
                         // (Btc - 1Hopen) - (1C - Btc) > 0, 做多
-                        if ( $open1C < $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
+                        // (($refer_price['price'] - $refer_1hk['open']) - ($open1C - $refer_price['price'])) > 0
+
+                        // if ( $open1C < $refer_price['price'] && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
+                        $pullWhere = (($refer_price['price'] - $refer_1hk['open']) - ($open1C - $refer_price['price']));
+                        if ( $pullWhere > 0 && $refer_price['price'] >= min($open1C, $open24C) && $refer_price['price'] <= max($open1C, $open24C) ) {
                             $poenUSDT = true;
                             $side = 'BUY';
                             $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
@@ -745,7 +752,8 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         } else {
                             $judge_1_str = '不反向-X';
                         }
-                        $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) < 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C, $judge_1_str)];
+                        // $remark_main['msg'][] = ['message' => sprintf('「反向開單」:1C(%s) < 最新價(%s), 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $open1C, $refer_price['price'], $refer_price['price'], $open1C, $open24C, $judge_1_str)];
+                        $remark_main['msg'][] = ['message' => sprintf('「反向開單」:((最新價(%s) - 1Hopen(%s)) - (1C(%s) -  最新價(%s))) = (%s) > 0:做多, 最新價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $refer_price['price'], $refer_1hk['open'], $open1C, $refer_price['price'], $pullWhere, $refer_price['price'], $open1C, $open24C, $judge_1_str)];
                         unset($judge_1_str);
                         // 參考-6C測試
                         // if( $open1C >= $refer_price['price'] && $refer_price['price'] <= $open6C ) {
@@ -769,6 +777,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $remark['where'] = ['buy_profit' => $refer_buy_profit, 'sell_profit' => $refer_sell_profit, 'stop' => $cron_data->stop];
                     $remark['msg'][] = ( $side == 'BUY' )? ['message' => sprintf('「策略二」:[%s]前三排名第%d名', $sort['symbol'], $key + 1)] : ['message' => sprintf('[%s]後三排名第%d名', $sort['symbol'], abs($key - 3))];
 
+// 開單方向完,再次反轉
                     // 14:45 酷奇鐵克:Justin.TMC 把做多的反轉條件改成這個
                     // 14:46 酷奇鐵克:Justin.TMC (最大值-最小值）/最小值- CDR >5%,則做多反轉
                     // 14:46 酷奇鐵克:Justin.TMC 該幣種(最大值-最小值）/最小值- 該幣種CDR >5%,則做多反轉
@@ -872,6 +881,15 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         }
                     } else {
                         $remark['msg'][] = ['message' => '「策略二」止盈:無止盈紀錄'];
+                    }
+
+                    // 判斷多空各三單上限
+                    $count = CryptoTargetLog::where('side', '=', $symbol_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->count();
+                    if ( $count >= 3 ) {
+                        $remark['msg'][] = ['message' => sprintf('線上做(%s)有(%s)單:超出3單<span class="label label-warning">不開單</span>', $symbol_side, $count)];
+                        $Target->remark = json_encode($remark);
+                        $Target->save();
+                        continue;
                     }
 
                     // 確認交易對:未持單

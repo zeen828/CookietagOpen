@@ -114,8 +114,18 @@ return new class extends Migration
                 $table->timestamps();
                 // 索引
                 $table->index(['way', 'one_term', 'two_term', 'three_term', 'four_term', 'contract'], 'query_index');// 取任務
-                $table->index(['crypto', 'contract', 'order_status', 'profit_status', 'stop_status'], 'order_index');// 更新訂單狀態
+                // 後台
                 $table->index(['way', 'round', 'contract', 'order_status', 'profit_status', 'stop_status', 'created_at'], 'chart_index');// 圖表用
+                $table->index(['crypto', 'way', 'contract', 'profit_status', 'stop_status'], 'admin_query_index');
+                // 策略二
+                $table->index(['crypto', 'way', 'contract'], 'last_index');// 查詢交易對的最後一筆成立訂單
+                $table->index(['crypto', 'way', 'contract', 'order_status', 'profit_status', 'stop_status'], 'no_repeating_index');// 確認交易對:未持單
+                $table->index(['side', 'way', 'contract', 'profit_status'], 'side_count_index');// 判斷多空各三單上限
+                $table->index(['crypto', 'way', 'contract', 'order_status'], 'no_order_index');// 確認交易對:未持單
+                // 更新任務
+                $table->index(['contract', 'order_status', 'profit_status', 'stop_status'], 'update_status_index');// 開立合約訂單記錄NEW需要更新
+                // 補止盈止損單
+                $table->index(['contract', 'order_id', 'profit_id', 'stop_id'], 'update_profit_stop_index');// 查無止盈止損ID,補止盈止損
             });
             DB::statement("ALTER TABLE `crypto_target_log` comment '加密貨幣-排程紀錄'");
         }
