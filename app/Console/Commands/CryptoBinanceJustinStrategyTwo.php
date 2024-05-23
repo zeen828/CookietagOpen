@@ -294,7 +294,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                                 }
                                 $buyTarget_remark = json_decode($buyTarget->remark, true);
                                 // print_r($buyTarget_remark);
-                                $buyTarget_remark['msg'][] = ['message' => '「逆勢取消」:<span class="label label-warning">訂單取消</span>' . $time];
+                                $buyTarget_remark['msg'][] = ['message' => '「逆勢取消」:<span class="label label-warning">訂單取消</span>:TW-' . $now];
                                 $buyTarget->order_status = 'CANCELED';
                                 $buyTarget->profit_status = 'CANCELED';
                                 $buyTarget->stop_status = 'CANCELED';
@@ -335,7 +335,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                                 }
                                 $sellTarget_remark = json_decode($sellTarget->remark, true);
                                 // print_r($buyTarget_remark);
-                                $sellTarget_remark['msg'][] = ['message' => '「逆勢取消」:<span class="label label-warning">訂單取消</span>' . $time];
+                                $sellTarget_remark['msg'][] = ['message' => '「逆勢取消」:<span class="label label-warning">訂單取消</span>:TW-' . $now];
                                 $sellTarget->order_status = 'CANCELED';
                                 $sellTarget->profit_status = 'CANCELED';
                                 $sellTarget->stop_status = 'CANCELED';
