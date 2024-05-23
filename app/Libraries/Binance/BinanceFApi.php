@@ -1110,8 +1110,8 @@ class BinanceFApi extends BinanceApi
             isset($profit['status']) && $profit['status'] == 'NEW' &&
             isset($stop['status']) && $stop['status'] == 'NEW'
         ) {
-            $this->deleteUsdtOrder($profit['symbol'], $$profit['orderId']);
-            $this->deleteUsdtOrder($stop['symbol'], $stop['orderId']);
+            $delProfit = $this->deleteUsdtOrder($profit['symbol'], $profit['orderId']);
+            $delStop = $this->deleteUsdtOrder($stop['symbol'], $stop['orderId']);
             // https://fapi.binance.com/fapi/v1/order
             $method = 'POST';
             $uri = '/fapi/v1/order';
@@ -1127,7 +1127,13 @@ class BinanceFApi extends BinanceApi
             unset($profit);
             unset($order);
             
-            return $this->SendRestFApi($method, $uri, $params);
+            $closeOrder = $this->SendRestFApi($method, $uri, $params);
+
+            return [
+                'order' => $closeOrder,
+                'profit' => $delProfit,
+                'stop' => $delStop,
+            ];
         }
 
         return $order;
