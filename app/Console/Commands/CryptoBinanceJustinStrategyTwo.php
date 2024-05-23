@@ -287,6 +287,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         $this->message('逆勢取消');
                         $buyTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
                         if ( $buyTargets->isNotEmpty() ) {
+                            $this->message('逆勢取消:有資料');
                             foreach ( $buyTargets as $mbtK=>$buyTarget ) {
                                 if ( !$debug ) {
                                     $JS->closeUsdtOrder($buyTarget->crypto, $buyTarget->order_id, $buyTarget->profit_id, $buyTarget->stop_id);
@@ -327,6 +328,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         $this->message('逆勢取消');
                         $sellTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
                         if ( $sellTargets->isNotEmpty() ) {
+                            $this->message('逆勢取消:有資料');
                             foreach ( $sellTargets as $mstK=>$sellTarget ) {
                                 if ( !$debug ) {
                                     $JS->closeUsdtOrder($sellTarget->crypto, $sellTarget->order_id, $sellTarget->profit_id, $sellTarget->stop_id);
