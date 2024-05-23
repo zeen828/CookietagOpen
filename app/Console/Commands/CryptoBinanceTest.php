@@ -198,9 +198,9 @@ LOGO;
                     break;
                 }
                 $datas = $JS->getUsdtSymbolsInfo();
-                foreach ($datas as $k=>$data) {
-                    if ( $symbol == $data['symbol'] ) {
-                        print_r($data);
+                foreach ($datas as $k=>$info) {
+                    if ( $symbol == $info['symbol'] ) {
+                        print_r($info);
                         break;
                     }
                 }
@@ -314,6 +314,119 @@ LOGO;
                 print_r($datas);
                 break;
 
+            case 'TEST_BOLLINGER':
+                // php artisan crypto-binance:test TEST_BOLLINGER SOLUSDT
+                $this->message('執行[' . $no . ']:測試-布林通道bollinger_bands');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $closePrices = $JS->queryUsdtSymbolKlines($symbol);
+                print_r($closePrices);
+
+                $period = 20;
+                $multiplier = 2;
+                
+                // 計算布林通道
+                list($sma, $upperBand, $lowerBand) = $this->calculateBollingerBands($closePrices, $period, $multiplier);
+                
+                // 輸出結果
+                echo "收盤價: \n";
+                print_r($closePrices);
+                echo "移動平均線 (SMA): \n";
+                print_r($sma);
+                echo "上通道 (Upper Band): \n";
+                print_r($upperBand);
+                echo "下通道 (Lower Band): \n";
+                print_r($lowerBand);
+
+                break;
+
+            case 'TEST_USDT_CREATE_ORDER':
+                // php artisan crypto-binance:test TEST_USDT_CREATE_ORDER SOLUSDT
+                // php artisan crypto-binance:test TEST_USDT_CREATE_ORDER MYROUSDT
+                $this->message('執行[' . $no . ']:建立Ｕ本位合約-訂單');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+
+                $symbolInfo = [];
+                $datas = $JS->getUsdtSymbolsInfo();
+                foreach ($datas as $k=>$info) {
+                    if ( $symbol == $info['symbol'] ) {
+                        // print_r($info);
+                        $symbolInfo = $info;
+                    }
+                }
+                $this->message('交易對:資訊');
+                print_r($symbolInfo);
+
+                $symbolPrice = $JS->queryUsdtSymbolPrice($symbol);// 查詢價錢整理數量
+                $this->message('交易對:查價錢');
+                print_r($symbolPrice);
+
+                $JS->setSymbol($symbol);
+
+                // $JS->setSide('SELL');
+                $JS->setSide('BUY');
+                $JS->setValue(10);
+                $JS->setMarginType('ISOLATED');
+                $m = $JS->sendMarginType();
+                $this->message('交易對:保證金');
+                print_r($m);
+                $JS->setLeverage(10);
+                $l = $JS->sendLeverage();
+                $this->message('交易對:槓桿');
+                print_r($l);
+
+                $JS->setQuantityMax($symbolInfo['maxMoveOrderLimit']);
+                $JS->setQuantityPrecision($symbolInfo['quantityPrecision']);
+                $JS->setPricePrecision($symbolInfo['pricePrecision']);
+
+                $JS->setProfit(10)->setStop(30);
+                $tmpQ = $JS->setFPrice($symbolPrice['price']);
+                $this->message('交易對:價錢換算單位');
+                print_r($tmpQ);
+
+                $orderData = $JS->tidyMarketOrderApiData();
+                $this->message('交易對:訂單發送資料');
+                print_r($orderData);
+
+                // $orderRes = $JS->sendUsdtOrder();// 合約訂單
+                $orderRes = $JS->queryUsdtOrder($symbol, 925431820);
+                $this->message('交易對:訂單回傳');
+                print_r($orderRes);
+
+                if (isset($orderRes['status'])) {
+                    $this->message('交易對:訂單回傳');
+                    $orderRes = $JS->queryUsdtOrder($orderRes['symbol'], $orderRes['orderId']);
+
+                    $t = $JS->tidStopProfitData($orderRes['avgPrice'], $orderRes['executedQty'], $orderRes['cumQuote']);
+                    $this->message('交易對:止盈止損價');
+                    print_r($t);
+
+                    $profitData = $JS->tidyProfitMarketOrderApiData($orderRes['orderId'], $symbolInfo['tickSize']);
+                    $this->message('交易對:止盈發送資料');
+                    print_r($orderData);
+                    // $profitRes = $JS->sendUsdtProfit();// 止盈合約訂單
+                    $profitRes = $JS->queryUsdtOrder($symbol, 925434455);
+                    $this->message('交易對:止盈回傳');
+                    print_r($profitRes);
+
+                    $stopData = $JS->tidyStorMarketOrderApiData($orderRes['orderId'], $symbolInfo['tickSize']);
+                    $this->message('交易對:止損發送資料');
+                    print_r($orderData);
+                    // $stopRes = $JS->sendUsdtStop();// 止損合約訂單
+                    $stopRes = $JS->queryUsdtOrder($symbol, 925434463);
+                    $this->message('交易對:止損回傳');
+                    print_r($stopRes);
+                }
+
+                // $delRes = $JS->closeUsdtOrder($symbol, 925431820, 925434455, 925434463);
+                // print_r($delRes);
+                break;
+
             case 'QUERY_USDT_ALL_ORDER':
                 // php artisan crypto-binance:test QUERY_USDT_ALL_ORDER
                 $this->message('執行[' . $no . ']:查詢Ｕ本位合約-全部-訂單');
@@ -348,6 +461,24 @@ LOGO;
                     break;
                 }
                 $datas = $JS->queryUsdtOpenOrder($symbol);
+                print_r($datas);
+                break;
+
+            case 'QUERY_USDT_ALL_RISK_ORDER':
+                // php artisan crypto-binance:test QUERY_USDT_ALL_RISK_ORDER
+                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-全部-風險持倉訂單');
+                $datas = $JS->queryUsdtRiskOrderAll();
+                print_r($datas);
+                break;
+
+            case 'QUERY_USDT_SYMBOL_RISK_ORDER':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_RISK_ORDER SOLUSDT
+                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-全部-風險持倉訂單');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $datas = $JS->queryUsdtRiskOrder($symbol);
                 print_r($datas);
                 break;
 
@@ -798,5 +929,63 @@ LOGO;
             default:
                 $this->info($string, $verbosity = null);// 深綠字
         }
+    }
+
+    // 計算移動平均線
+    public function calculateSMA($prices, $period)
+    {
+        $sma = [];
+        for ($i = 0; $i < count($prices); $i++) {
+            if ($i + 1 >= $period) {
+                $sum = 0;
+                for ($j = 0; $j < $period; $j++) {
+                    $sum += $prices[$i - $j];
+                }
+                $sma[] = $sum / $period;
+            } else {
+                $sma[] = null;
+            }
+        }
+        return $sma;
+    }
+
+    // 計算標準差
+    public function calculateSTD($prices, $sma, $period)
+    {
+        $std = [];
+        for ($i = 0; $i < count($prices); $i++) {
+            if ($i + 1 >= $period) {
+                $sum = 0;
+                for ($j = 0; $j < $period; $j++) {
+                    $sum += pow($prices[$i - $j] - $sma[$i], 2);
+                }
+                $std[] = sqrt($sum / $period);
+            } else {
+                $std[] = null;
+            }
+        }
+        return $std;
+    }
+
+    // 計算布林通道
+    public function calculateBollingerBands($prices, $period, $multiplier)
+    {
+        $sma = $this->calculateSMA($prices, $period);
+        $std = $this->calculateSTD($prices, $sma, $period);
+
+        $upperBand = [];
+        $lowerBand = [];
+
+        for ($i = 0; $i < count($sma); $i++) {
+            if ($sma[$i] !== null && $std[$i] !== null) {
+                $upperBand[] = $sma[$i] + ($multiplier * $std[$i]);
+                $lowerBand[] = $sma[$i] - ($multiplier * $std[$i]);
+            } else {
+                $upperBand[] = null;
+                $lowerBand[] = null;
+            }
+        }
+
+        return [$sma, $upperBand, $lowerBand];
     }
 }

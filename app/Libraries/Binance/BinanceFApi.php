@@ -607,7 +607,36 @@ class BinanceFApi extends BinanceApi
 
         return $hour;
     }
-    
+
+    public function queryUsdtSymbolKlines($symbol)
+    {
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=2
+
+        $method = 'GET';
+        $uri = '/fapi/v1/klines';
+        $params = [
+            'symbol' => $symbol,
+            'interval' => '5m',
+            'limit' => 20 + 1,
+        ];
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        $closePrices = [];
+        if ( count($data) >=1 ) {
+            foreach ( $data as $k=>$kline ) {
+                echo date('Y-m-d H:i:s', $kline[0] / 1000 + (8 * 60 * 60)), "\n";
+                $closePrices[] = $kline[4];
+            }
+        }
+
+
+        return $closePrices;
+    }
+
     /**
      * 查詢USDT合約交易對價錢
      */
@@ -1026,6 +1055,31 @@ class BinanceFApi extends BinanceApi
         return $this->SendRestFApi($method, $uri, $params);
     }
 
+    public function queryUsdtRiskOrderAll()
+    {
+        // https://fapi.binance.com/fapi/v2/positionRisk
+        $method = 'GET';
+        $uri = '/fapi/v2/positionRisk';
+        $params = [
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->SendRestFApi($method, $uri, $params);
+    }
+
+    public function queryUsdtRiskOrder($symbol)
+    {
+        // https://fapi.binance.com/fapi/v2/positionRisk
+        $method = 'GET';
+        $uri = '/fapi/v2/positionRisk';
+        $params = [
+            'symbol' => $symbol,
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->SendRestFApi($method, $uri, $params);
+    }
+
     /**
      * 查詢「合約訂單」
      */
@@ -1041,6 +1095,42 @@ class BinanceFApi extends BinanceApi
         ];
 
         return $this->SendRestFApi($method, $uri, $params);
+    }
+
+    /**
+     * 反向取消成立訂單
+     */
+    public function closeUsdtOrder($symbol, $orderId, $profitId, $stopId)
+    {
+        $order = $this->queryUsdtOrder($symbol, $orderId);
+        $profit = $this->queryUsdtOrder($symbol, $profitId);
+        $stop = $this->queryUsdtOrder($symbol, $stopId);
+        if (
+            isset($order['status']) && $order['status'] == 'FILLED' &&
+            isset($profit['status']) && $profit['status'] == 'NEW' &&
+            isset($stop['status']) && $stop['status'] == 'NEW'
+        ) {
+            $this->deleteUsdtOrder($profit['symbol'], $$profit['orderId']);
+            $this->deleteUsdtOrder($stop['symbol'], $stop['orderId']);
+            // https://fapi.binance.com/fapi/v1/order
+            $method = 'POST';
+            $uri = '/fapi/v1/order';
+            $params = [
+                'symbol' => $order['symbol'],
+                'side' => ( $order['side'] == 'BUY' )? 'SELL' : 'BUY',
+                'type' => 'MARKET',
+                'quantity' => $order['executedQty'],
+                'timestamp' => round(microtime(true) * 1000),
+            ];
+
+            unset($stop);
+            unset($profit);
+            unset($order);
+            
+            return $this->SendRestFApi($method, $uri, $params);
+        }
+
+        return $order;
     }
 
     /**
