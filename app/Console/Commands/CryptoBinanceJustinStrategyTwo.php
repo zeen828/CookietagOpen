@@ -43,7 +43,8 @@ class CryptoBinanceJustinStrategyTwo extends Command
         // 變數整理
         $debug = env('BINANCE_DEBUG', true);// 除錯
         $app = env('APP_NAME');
-        $envStrategy = env('BINANCE_STRATEGY_TWO_OPEN_DATA', '24HOUR');
+        $envOpenStrategy = env('BINANCE_STRATEGY_TWO_OPEN_DATA', '24HOUR');
+        $envCloseStrategy = env('BINANCE_STRATEGY_TWO_CLOSE_DATA', false);
         $redis = [];// 緩存用
         $conf = config('binance');
         $redis = $conf['redisKey'];
@@ -212,7 +213,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 1H最高(%s) - 1H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 1H最低(%s) = 1-C(%s)', $refer_1hk['high'], $refer_1hk['low'], $openB, $formula['three_refer'], $refer_1hk['low'], $open1C)];
             }
 
-            if ( $envStrategy == '1HOUR' ) {
+            if ( $envOpenStrategy == '1HOUR' ) {
                 // 使用一小時資料運行
                 $remark_main['msg'][] = ['message' => '使用1H資料跑「開單策略」'];
                 // $refer_hour['day_high'] = $refer_1hk['high'];
@@ -654,7 +655,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
 
                     // 反像開單
                     // 做多前三-反向開單：3C > 現價
-                    if ( $envStrategy == '1HOUR' ) {
+                    if ( $envOpenStrategy == '1HOUR' ) {
                         // (Btc - 1Hopen) - (1C - Btc) < 0, 做多
                         // (($refer_price['price'] - $refer_1hk['open']) - ($open1C - $refer_price['price'])) > 0
 
@@ -736,7 +737,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
 
                     // 反像開單
                     // 做空後三-反向開單：3C < 現價
-                    if ( $envStrategy == '1HOUR' ) {
+                    if ( $envOpenStrategy == '1HOUR' ) {
                         // (Btc - 1Hopen) - (1C - Btc) > 0, 做多
                         // (($refer_price['price'] - $refer_1hk['open']) - ($open1C - $refer_price['price'])) > 0
 
