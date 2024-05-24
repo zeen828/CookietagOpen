@@ -43,6 +43,9 @@ class Kernel extends ConsoleKernel
                 break;
         }
 
+        // 每五分鐘執行加密貨幣策略二
+        $schedule->command('crypto-binance:will-strategy-one')->everyFiveMinutes();
+
         // 每分鐘執行加密貨幣更新開單訂單狀態
         // $schedule->command('crypto-binance:justin-check')->everyMinute();// 舊版
         $schedule->command('crypto-binance:justin-update-status')->everyMinute();// 新版

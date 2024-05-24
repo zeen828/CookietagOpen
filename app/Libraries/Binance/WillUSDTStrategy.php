@@ -85,6 +85,7 @@ class WillUSDTStrategy extends BinanceFApi
         ];
     }
 
+    // 布林通道
     public function getUsdtSymbolBollingerData($symbol)
     {
         $limit = 120;

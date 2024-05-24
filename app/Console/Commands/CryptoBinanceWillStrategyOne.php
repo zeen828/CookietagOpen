@@ -43,6 +43,9 @@ class CryptoBinanceWillStrategyOne extends Command
         // 變數整理
         $debug = env('BINANCE_DEBUG', true);// 除錯
         $app = env('APP_NAME');
+        $conf = config('binance');
+        $strategy = $conf['strategy']['1'];
+        $remark_main = [];// 主線備註
 
         // lib
         $WS = new WillUSDTStrategy();// Lib創建
@@ -50,29 +53,66 @@ class CryptoBinanceWillStrategyOne extends Command
         $Taks = $WS->QueryStrategyTasks();
         if ( $Taks->isNotEmpty() ) {
             $this->message('[查詢任務資料]:有');
-            foreach ( $Taks as $ftk=>$tak ) {
+            $remark_main['msg'][] = ['message' => '[查詢任務資料]:有'];
+            foreach ( $Taks as $ftk=>$cron_tak ) {
                 $this->message('[查詢任務資料]:資料');
-                // print_r($tak);
+                $remark = $remark_main;
+                $remark['msg'][] = ['message' => sprintf('[查詢任務資料]:資料[%s]', $cron_tak->title)];
+                // print_r($cron_tak);
                 $this->message('[查詢任務資料]:策略變數讀取進Class');
-                $WS->loadStrategyData($tak->strategy);
+                $WS->loadStrategyData($cron_tak->strategy);
 
-                $symbol = 'SOLUSDT';
-                $tak->symbol = 'SOLUSDT';
-
-                $symbolMa = $WS->getUsdtSymbolEmaData($tak->symbol);
-                print_r($symbolMa);
-
-                if ( $symbolMa['sma'][0] > $symbolMa['boll_sma'][0] && $symbolMa['sma'][2] < $symbolMa['boll_sma'][2] ) {
-                    $this->message('移動平均線:跌幅交叉');
-                } else {
-                    $this->message('移動平均線:跌幅平行');
+                // 測試區
+                if ( $debug ) {
+                    // $cron_tak->symbol = 'SOLUSDT';
                 }
+                // 做資料
+                $data = [
+                    'target_id' => $cron_tak->id,
+                    'symbol' => $cron_tak->symbol,
+                    'side' => 'PAUSE',
+                    'way' => $strategy['no'],// 策略編號
+                    'round' => 1,
+                    'leverage' => $cron_tak->leverage,
+                    'value' => $cron_tak->value,
+                    'remark' => json_encode($remark),
+                ];
+                $TargetLog = CryptoTargetTwoLog::create($data);
 
+                // 抓開單判斷資料
+                $this->message('[查幣安api]:5分K算5單位移動平均線、布林通道移動平均線');
+                $symbolMa = $WS->getUsdtSymbolEmaData($cron_tak->symbol);
+                // print_r($symbolMa);
+
+                // 開單判斷
                 if ( $symbolMa['sma'][0] < $symbolMa['boll_sma'][0] && $symbolMa['sma'][2] > $symbolMa['boll_sma'][2] ) {
-                    $this->message('移動平均線:漲幅交叉');
+                    $this->message('移動平均線:有交叉-漲幅');
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉-漲幅', $cron_tak->symbol)];
+
+                    $TargetLog->side = 'BUY';
+                } else if ( $symbolMa['sma'][0] > $symbolMa['boll_sma'][0] && $symbolMa['sma'][2] < $symbolMa['boll_sma'][2] ) {
+                    $this->message('移動平均線:有交叉-跌幅');
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉-跌幅', $cron_tak->symbol)];
+
+                    $TargetLog->side = 'SELL';
                 } else {
-                    $this->message('移動平均線:漲幅平行');
+                    $this->message('移動平均線:沒交集');
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s沒交集', $cron_tak->symbol)];
                 }
+
+                // 開單
+                if ( $TargetLog->side != 'PAUSE' ) {
+                    // 反向的強平
+                    $this->message('開單判定:反向的單強平');
+
+                    // 開單
+                    $this->message('開單判定:開單');
+
+
+                }
+
+                $TargetLog->remark = json_encode($remark);
+                $TargetLog->save();
             }
         } else {
             $this->message('[查詢任務資料]:無', 'error');

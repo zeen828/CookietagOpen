@@ -81,7 +81,7 @@ class DemoTwoCryptoTargetSeeder extends Seeder
         CryptoTargetTwo::insert([
             [
                 'title' => '開發用全時段',
-                'symbol' => 'BTCUSDT',
+                'symbol' => 'TRBUSDT',
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value_min' => $value_min,
@@ -95,7 +95,25 @@ class DemoTwoCryptoTargetSeeder extends Seeder
                 'minutes_before' => '0',
                 'start_time' => '00:00:01',
                 'end_time' => '23:59:59',
-                'status' => false,
+                'status' => true,
+            ],
+            [
+                'title' => '開發用全時段',
+                'symbol' => 'TOKENUSDT',
+                'margintype' => $margintype,
+                'leverage' => $leverage,
+                'value_min' => $value_min,
+                'value' => $value,
+                'value_max' => $value_max,
+                'strategy' => $strategy,
+                'profit' => $profit,
+                'stop' => $stop,
+                'target_start_time' => '00:00:01',
+                'target_end_time' => '23:59:59',
+                'minutes_before' => '0',
+                'start_time' => '00:00:01',
+                'end_time' => '23:59:59',
+                'status' => true,
             ],
         ]);
     }

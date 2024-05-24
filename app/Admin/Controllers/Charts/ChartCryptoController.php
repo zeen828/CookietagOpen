@@ -17,6 +17,7 @@ class ChartCryptoController extends Controller
         $WS = new WillUSDTStrategy();// Lib創建
 
         $symbol = 'SOLUSDT';
+        $symbol = 'TRBUSDT';
         $bollData = $WS->getUsdtSymbolBollingerData($symbol);
         $xData = $bollData['date'];
         // $abc['ma']
@@ -48,7 +49,7 @@ class ChartCryptoController extends Controller
 
         return $content
             ->title(__('menu.dashboard.title'))
-            ->description('Description...')
+            ->description(sprintf('[%s]布林通道、五單位MA', $symbol))
             // ->row(Dashboard::title())
             ->row(view('chart.kline', compact('xData', 'bollingerUp', 'bollinger', 'bollingerDo', 'ma')));
             // ->row(function (Row $row) {
