@@ -136,8 +136,16 @@ class CryptoBinanceWillStrategyOne extends Command
 
                 // 開單
                 if ( $side != 'PAUSE' ) {
-                    // 反向的強平
-                    $this->message('開單判定:反向的單強平');
+                    // 不重複開單
+                    $this->message('開單判定:有在線上單?');
+                    $modelTargetTwoLog = CryptoTargetTwoLog::where('symbol', '=', $cron_tak->symbol)->where('side', '=', $side)->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW');
+                    if ( $modelTargetTwoLog->exists() ) {
+                        $this->message('開單判定:有在線上單不開單', 'warn');
+                        $remark['msg'][] = ['message' => '開單判定:有在線上單不開單'];
+                        $TargetLog->remark = json_encode($remark);
+                        $TargetLog->save();
+                        continue;
+                    }
 
                     // 開單
                     $this->message('開單判定:開單');
