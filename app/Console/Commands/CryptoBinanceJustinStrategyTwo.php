@@ -285,7 +285,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 關逆向單
                     if ( $envCloseStrategy ) {
                         $this->message('逆勢取消');
-                        $buyTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        $buyTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
                         if ( $buyTargets->isNotEmpty() ) {
                             $this->message('逆勢取消:有資料');
                             foreach ( $buyTargets as $mbtK=>$buyTarget ) {
@@ -326,7 +326,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 關逆向單
                     if ( $envCloseStrategy ) {
                         $this->message('逆勢取消');
-                        $sellTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        $sellTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
                         if ( $sellTargets->isNotEmpty() ) {
                             $this->message('逆勢取消:有資料');
                             foreach ( $sellTargets as $mstK=>$sellTarget ) {
