@@ -105,6 +105,8 @@ class CryptoBinanceWillStrategyOne extends Command
                     // 反向的強平
                     $this->message('開單判定:反向的單強平');
 
+                    
+
                     // 開單
                     $this->message('開單判定:開單');
 

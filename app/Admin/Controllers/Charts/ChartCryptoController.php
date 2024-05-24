@@ -10,14 +10,33 @@ use App\Libraries\Binance\WillUSDTStrategy;
 
 class ChartCryptoController extends Controller
 {
+    public function klineMenu(Content $content)
+    {
+        $WS = new WillUSDTStrategy();// Lib創建
+        $symbolsInfo = $WS->getUsdtSymbolsInfo();
+        // print_r($symbolsInfo);
+
+        $html = '';
+        if ( count($symbolsInfo) > 0 ) {
+            foreach ( $symbolsInfo as $k=>$info ) {
+                $html .= sprintf('<a href="%s">%s</a><br>', url('admin/chart/crypto/' . $info['symbol'] . '/kline'), $info['symbol']);
+            }
+        }
+
+        return $content
+            ->title(__('menu.dashboard.title'))
+            ->description('交易對K線目錄')
+            ->row($html);
+    }
+
     // 區塊統計版本
-    public function kline(Content $content)
+    public function kline(Content $content, $symbol='TRBUSDT')
     {
         // lib
         $WS = new WillUSDTStrategy();// Lib創建
 
-        $symbol = 'SOLUSDT';
-        $symbol = 'TRBUSDT';
+        // $symbol = 'SOLUSDT';
+        // $symbol = 'TRBUSDT';
         $bollData = $WS->getUsdtSymbolBollingerData($symbol);
         $xData = $bollData['date'];
         // $abc['ma']
