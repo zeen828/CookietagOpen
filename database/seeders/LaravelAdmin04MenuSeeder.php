@@ -85,6 +85,10 @@ class LaravelAdmin04MenuSeeder extends Seeder
                 ['id' => '355', 'parent_id' => '350', 'order' => '355', 'title' => '策略三紀錄', 'icon' => 'fa-list', 'uri' => 'crypto/binance/threelogs', 'created_at' => $now_date, 'updated_at' => $now_date],
 
             // GCS檔案
+            ['id' => '650', 'parent_id' => '0', 'order' => '650', 'title' => '圖表', 'icon' => 'fa-line-chart', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '651', 'parent_id' => '650', 'order' => '651', 'title' => 'K線', 'icon' => 'fa-line-chart', 'uri' => 'chart/crypto/kline', 'created_at' => $now_date, 'updated_at' => $now_date],
+                
+            // GCS檔案
             ['id' => '700', 'parent_id' => '0', 'order' => '700', 'title' => 'GoogleCloud', 'icon' => 'fa-google', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '701', 'parent_id' => '700', 'order' => '701', 'title' => 'GCS-檔案', 'icon' => 'fa-cloud-upload', 'uri' => 'google/gcs/files', 'created_at' => $now_date, 'updated_at' => $now_date],
 

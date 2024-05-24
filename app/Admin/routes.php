@@ -45,6 +45,9 @@ Route::group([
     $router->resource('crypto/binance/twologs', Crypto\BinanceCryptoTargetTwoLog::class);
     $router->resource('crypto/binance/threelogs', Crypto\BinanceCryptoTargetThreeLog::class);
 
+    // 圖表
+    $router->get('chart/crypto/kline', Charts\ChartCryptoController::class . '@kline');
+
     // GCS檔案
     $router->resource('google/gcs/files', GoogleCloud\GcsFilesController::class);
 });
