@@ -66,6 +66,7 @@ class CryptoBinanceWillStrategyOne extends Command
                 // 抓開單判斷資料
                 $this->message('[查幣安api]:5分K算5單位移動平均線、布林通道移動平均線');
                 $symbolMa = $WS->getUsdtSymbolEmaData($cron_tak->symbol);
+                $remark['ma'] = $symbolMa;
                 // print_r($symbolMa);
 
                 // 測試區
@@ -148,11 +149,11 @@ class CryptoBinanceWillStrategyOne extends Command
 
                     $symbolsInfo = $WS->queryUsdtSymbolsInfo($cron_tak->symbol);
                     $remark['info'] = $symbolsInfo;
-                    print_r($symbolsInfo);
+                    // print_r($symbolsInfo);
 
                     $symbolsHour = $WS->queryUsdtSymbol24Hour($cron_tak->symbol);
                     $remark['hour'] = $symbolsHour;
-                    print_r($symbolsHour);
+                    // print_r($symbolsHour);
 
                     // $symbolPrice = $WS->queryUsdtSymbolPrice($cron_tak->symbol);
                     // print_r($symbolPrice);
