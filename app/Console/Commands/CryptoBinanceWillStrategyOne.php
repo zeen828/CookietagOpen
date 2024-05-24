@@ -46,6 +46,7 @@ class CryptoBinanceWillStrategyOne extends Command
         $conf = config('binance');
         $strategy = $conf['strategy']['1'];
         $remark_main = [];// 主線備註
+        $remark_main['remark'] = 'MA策略開單';
 
         // lib
         $WS = new WillUSDTStrategy();// Lib創建
@@ -55,17 +56,68 @@ class CryptoBinanceWillStrategyOne extends Command
             $this->message('[查詢任務資料]:有');
             $remark_main['msg'][] = ['message' => '[查詢任務資料]:有'];
             foreach ( $Taks as $ftk=>$cron_tak ) {
-                $this->message('[查詢任務資料]:資料');
+                $this->message('[查詢任務資料]:迴圈資料', 'line');
                 $remark = $remark_main;
                 $remark['msg'][] = ['message' => sprintf('[查詢任務資料]:資料[%s]', $cron_tak->title)];
                 // print_r($cron_tak);
-                $this->message('[查詢任務資料]:策略變數讀取進Class');
-                $WS->loadStrategyData($cron_tak->strategy);
+                // $this->message('[查詢任務資料]:策略變數讀取進Class');
+                // $WS->loadStrategyData($cron_tak->strategy);
+
+                // 抓開單判斷資料
+                $this->message('[查幣安api]:5分K算5單位移動平均線、布林通道移動平均線');
+                $symbolMa = $WS->getUsdtSymbolEmaData($cron_tak->symbol);
+                // print_r($symbolMa);
 
                 // 測試區
                 if ( $debug ) {
                     // $cron_tak->symbol = 'SOLUSDT';
+                    $symbolMa = [
+                        'sma' => [
+                            0.12596,
+                            0,
+                            0.10596,
+                        ],
+                        // 漲幅
+                        // 'boll_sma' => [
+                        //     0.13596,
+                        //     0,
+                        //     0.09596,
+                        // ],
+                        // 跌幅
+                        'boll_sma' => [
+                            0.10596,
+                            0,
+                            0.12596,
+                        ],
+                    ];
                 }
+
+                // 開單判斷
+                if ( $symbolMa['sma'][0] < $symbolMa['boll_sma'][0] && $symbolMa['sma'][2] > $symbolMa['boll_sma'][2] ) {
+                    $this->message('移動平均線:有交叉-漲幅');
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉-漲幅', $cron_tak->symbol)];
+
+                    $side = 'BUY';
+
+                    // 關閉線上反向
+                    $this->message('關閉線上反向:結算', 'warn');
+                    $WS->closeUsdtSymbolOrder($cron_tak->symbol, $side);
+
+                } else if ( $symbolMa['sma'][0] > $symbolMa['boll_sma'][0] && $symbolMa['sma'][2] < $symbolMa['boll_sma'][2] ) {
+                    $this->message('移動平均線:有交叉-跌幅');
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉-跌幅', $cron_tak->symbol)];
+
+                    $side = 'SELL';
+
+                    // 關閉線上反向
+                    $this->message('關閉線上反向:結算', 'warn');
+                    $WS->closeUsdtSymbolOrder($cron_tak->symbol, $side);
+
+                } else {
+                    $this->message('移動平均線:沒交集');
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s沒交集', $cron_tak->symbol)];
+                }
+
                 // 做資料
                 $data = [
                     'target_id' => $cron_tak->id,
@@ -79,38 +131,41 @@ class CryptoBinanceWillStrategyOne extends Command
                 ];
                 $TargetLog = CryptoTargetTwoLog::create($data);
 
-                // 抓開單判斷資料
-                $this->message('[查幣安api]:5分K算5單位移動平均線、布林通道移動平均線');
-                $symbolMa = $WS->getUsdtSymbolEmaData($cron_tak->symbol);
-                // print_r($symbolMa);
-
-                // 開單判斷
-                if ( $symbolMa['sma'][0] < $symbolMa['boll_sma'][0] && $symbolMa['sma'][2] > $symbolMa['boll_sma'][2] ) {
-                    $this->message('移動平均線:有交叉-漲幅');
-                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉-漲幅', $cron_tak->symbol)];
-
-                    $TargetLog->side = 'BUY';
-                } else if ( $symbolMa['sma'][0] > $symbolMa['boll_sma'][0] && $symbolMa['sma'][2] < $symbolMa['boll_sma'][2] ) {
-                    $this->message('移動平均線:有交叉-跌幅');
-                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉-跌幅', $cron_tak->symbol)];
-
-                    $TargetLog->side = 'SELL';
-                } else {
-                    $this->message('移動平均線:沒交集');
-                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s沒交集', $cron_tak->symbol)];
-                }
-
                 // 開單
-                if ( $TargetLog->side != 'PAUSE' ) {
+                if ( $side != 'PAUSE' ) {
                     // 反向的強平
                     $this->message('開單判定:反向的單強平');
 
-                    
-
                     // 開單
                     $this->message('開單判定:開單');
+                    $TargetLog->side = $side;
 
+                    // $symbols = $WS->mergeUsdtSymbols24HourInfo();
+                    // print_r($symbols);
 
+                    // $symbols = $WS->queryUsdtSymbol24Hour($cron_tak->symbol);
+                    // print_r($symbols);
+
+                    $symbolsInfo = $WS->queryUsdtSymbolsInfo($cron_tak->symbol);
+                    $remark['info'] = $symbolsInfo;
+                    print_r($symbolsInfo);
+
+                    $symbolsHour = $WS->queryUsdtSymbol24Hour($cron_tak->symbol);
+                    $remark['hour'] = $symbolsHour;
+                    print_r($symbolsHour);
+
+                    // $symbolPrice = $WS->queryUsdtSymbolPrice($cron_tak->symbol);
+                    // print_r($symbolPrice);
+
+                    $TargetLog->cdr = $symbolsHour['cdr'];
+                    $TargetLog->price = $symbolsHour['price'];
+                    $TargetLog->day_high = $symbolsHour['day_high'];
+                    $TargetLog->day_low = $symbolsHour['day_low'];
+
+                    $TargetLog->contract = true;
+                    $TargetLog->order_status = 'NEW';
+                    $TargetLog->profit_status = 'NEW';
+                    $TargetLog->stop_status = 'NEW';        
                 }
 
                 $TargetLog->remark = json_encode($remark);

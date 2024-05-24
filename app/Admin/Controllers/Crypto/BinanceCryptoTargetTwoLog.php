@@ -267,35 +267,26 @@ class BinanceCryptoTargetTwoLog extends AdminController
         // $grid->column('stop_id', __('field.crypto_target_log.stop_id'));
         $grid->column('stop_status', __('field.crypto_target_log.stop_status'))->label($this->parameter_arr['stop_color']);
         $grid->column('remark', __('field.crypto_target_log.remark'))->display(function ($remark) {
-            return '詳細';
+            $remark  = json_decode($remark, true);
+            $title = isset($remark['remark'])? $remark['remark'] : '詳細';
+            return $title;
         })->expand(function ($model) {
             if( empty($model->remark) ) {
                 return '無';
             }
             $html = '';
             $remark  = json_decode($model->remark, true);
-            if (!empty($remark['refer'])) {
-                $html .= new Table(array_keys($remark['refer']), [$remark['refer']]);
+
+            if (!empty($remark['info'])) {
+                $html .= new Table(array_keys($remark['info']), [$remark['info']]);
             }
 
-            if (!empty($remark['where'])) {
-                $html .= new Table(array_keys($remark['where']), [$remark['where']]);
-            }
-
-            if (!empty($remark['api_data'])) {
-                $html .= new Table(array_keys($remark['api_data']), [$remark['api_data']]);
-            }
-
-            if (!empty($remark['justin'])) {
-                $html .= new Table(array_keys($remark['justin']), [$remark['justin']]);
+            if (!empty($remark['hour'])) {
+                $html .= new Table(array_keys($remark['hour']), [$remark['hour']]);
             }
 
             if (!empty($remark['msg'])) {
                 $html .= new Table(['運作紀錄資訊'], $remark['msg']);
-            }
-
-            if (!empty($remark['pass'])) {
-                $html .= new Table(array_keys($remark['pass']), [$remark['pass']]);
             }
 
             $box = new Box('交易對策略數值', $html);

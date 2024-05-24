@@ -277,7 +277,9 @@ class BinanceCryptoTargetLog extends AdminController
         // $grid->column('stop_id', __('field.crypto_target_log.stop_id'));
         $grid->column('stop_status', __('field.crypto_target_log.stop_status'))->label($this->parameter_arr['stop_color']);
         $grid->column('remark', __('field.crypto_target_log.remark'))->display(function ($remark) {
-            return '詳細';
+            $remark  = json_decode($remark, true);
+            $title = isset($remark['remark'])? $remark['remark'] : '詳細';
+            return $title;
         })->expand(function ($model) {
             if( empty($model->remark) ) {
                 return '無';

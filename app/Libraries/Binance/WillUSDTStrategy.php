@@ -50,6 +50,41 @@ class WillUSDTStrategy extends BinanceFApi
         // print_r($this->refer);
     }
 
+    public function closeUsdtSymbolOrder($symbol, $side)
+    {
+        $now = Carbon::now()->tz('Asia/Taipei');
+        $closeSide = ( $side == 'BUY' ) ? 'SELL' : 'BUY';
+        $modelTargetTwoLog = CryptoTargetTwoLog::where('symbol', '=', $symbol)->where('side', '=', $closeSide)->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW');
+        if ( $modelTargetTwoLog->exists() ) {
+            $TargetTwoLog = $modelTargetTwoLog->first();
+            $remark = json_decode($TargetTwoLog->remark, true);
+            $remark['remark'] = '反向取消';
+            $remark['msg'][] = ['message' => sprintf('[反向取消]:%s', $now)];
+            // print_r($TargetTwoLog);
+
+            $symbolsHour = $this->queryUsdtSymbol24Hour($TargetTwoLog->symbol);
+            $remark['close'] = $symbolsHour;
+
+            $price = ( $TargetTwoLog->side == 'Buy' )? $remark['hour']['price'] - $remark['close']['price'] : $remark['hour']['price'] - $remark['hour']['price'];
+            $remark['msg'][] = ['message' => sprintf('[評估價差]:做(%s)買入(%s)賣出(%s)價差(%s)', $TargetTwoLog->side, $remark['hour']['price'], $remark['close']['price'], $price)];
+
+            // 實現取消單動做
+
+            $TargetTwoLog->order_status = 'CANCELED';
+            $TargetTwoLog->profit_status = 'CANCELED';
+            $TargetTwoLog->stop_status = 'CANCELED';
+            $TargetTwoLog->remark = json_encode($remark);
+            $TargetTwoLog->save();
+        }
+
+        return [];
+    }
+
+    public function openUsdtSymbolOrder($symbol, $side)
+    {
+        return [];
+    }
+
     // MA線通常指的是移動平均線（Moving Average Line）
     public function getUsdtSymbolEmaData($symbol)
     {
@@ -102,12 +137,13 @@ class WillUSDTStrategy extends BinanceFApi
                 $date[] = date('H:i:s', $kline[0] / 1000 + (8 * 60 * 60));
             }
         }
-        $period = 5;
-        $multiplier = 2;
+        // $period = 5;
+        // $multiplier = 2;
         // 計算布林通道
-        list($sma, $upper, $lower) = $this->calculateBollingerBands($closePrices, $period, $multiplier);
-        unset($upper);
-        unset($lower);
+        $sma = $this->calculateSMA($closePrices, 5);
+        // list($sma, $upper, $lower) = $this->calculateBollingerBands($closePrices, $period, $multiplier);
+        // unset($upper);
+        // unset($lower);
 
         // 布林帶
         $kDatas = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 20);

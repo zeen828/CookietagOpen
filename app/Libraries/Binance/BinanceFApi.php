@@ -534,17 +534,6 @@ class BinanceFApi extends BinanceApi
             return $data;
         }
         return $data;
-
-        // $closePrices = [];
-        // if ( count($data) >=1 ) {
-        //     foreach ( $data as $k=>$kline ) {
-        //         echo date('Y-m-d H:i:s', $kline[0] / 1000 + (8 * 60 * 60)), "\n";
-        //         $closePrices[] = $kline[4];
-        //     }
-        // }
-
-
-        return $closePrices;
     }
 
     /**
