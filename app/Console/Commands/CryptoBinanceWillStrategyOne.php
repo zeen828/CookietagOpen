@@ -95,8 +95,9 @@ class CryptoBinanceWillStrategyOne extends Command
 
                 // 開單判斷
                 if ( $symbolMa['sma'][0] < $symbolMa['boll_sma'][0] && $symbolMa['sma'][2] > $symbolMa['boll_sma'][2] ) {
-                    $this->message('移動平均線:有交叉-漲幅');
-                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉-漲幅', $cron_tak->symbol)];
+                    $this->message('移動平均線:有交叉-漲幅:開單');
+                    $remark['remark'] = '交叉-漲幅:開單';
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉-漲幅:開單', $cron_tak->symbol)];
 
                     $side = 'BUY';
 
@@ -105,8 +106,9 @@ class CryptoBinanceWillStrategyOne extends Command
                     $WS->closeUsdtSymbolOrder($cron_tak->symbol, $side);
 
                 } else if ( $symbolMa['sma'][0] > $symbolMa['boll_sma'][0] && $symbolMa['sma'][2] < $symbolMa['boll_sma'][2] ) {
-                    $this->message('移動平均線:有交叉-跌幅');
-                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉-跌幅', $cron_tak->symbol)];
+                    $this->message('移動平均線:有交叉-跌幅:開單');
+                    $remark['remark'] = '交叉-跌幅:開單';
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉-跌幅:開單', $cron_tak->symbol)];
 
                     $side = 'SELL';
 
@@ -115,8 +117,9 @@ class CryptoBinanceWillStrategyOne extends Command
                     $WS->closeUsdtSymbolOrder($cron_tak->symbol, $side);
 
                 } else {
-                    $this->message('移動平均線:沒交集');
-                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s沒交集', $cron_tak->symbol)];
+                    $this->message('移動平均線:沒交集-不開單', 'warn');
+                    $remark['remark'] = '沒交集:不開單';
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s沒交集<span class="label label-warning">不開單</span>', $cron_tak->symbol)];
 
                     $side = 'PAUSE';
                 }
@@ -137,12 +140,12 @@ class CryptoBinanceWillStrategyOne extends Command
                 // 開單
                 if ( $side != 'PAUSE' ) {
                     // 不重複開單
-                    $this->message('開單判定:有在線上單?');
+                    $this->message('[線上檢查]:有在線上單?');
                     $modelTargetTwoLog = CryptoTargetTwoLog::where('symbol', '=', $cron_tak->symbol)->where('side', '=', $side)->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW');
                     if ( $modelTargetTwoLog->exists() ) {
-                        $this->message('開單判定:在線上有單不開單', 'warn');
-                        $remark['remark'] = '有單不開';
-                        $remark['msg'][] = ['message' => '開單判定:有在線上單不開單'];
+                        $this->message('[線上檢查]:在線上有單-不開單', 'warn');
+                        $remark['remark'] = '有單:不開單';
+                        $remark['msg'][] = ['message' => '[線上檢查]:有在線上單<span class="label label-warning">不開單</span>'];
                         $TargetLog->remark = json_encode($remark);
                         $TargetLog->save();
                         continue;
