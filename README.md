@@ -370,6 +370,8 @@ php artisan make:seeder All100_425CryptoTargetSeeder
 php artisan make:seeder All200_600CryptoTargetSeeder
 php artisan make:seeder All250_900CryptoTargetSeeder
 php artisan make:seeder All300_1600CryptoTargetSeeder
+
+php artisan make:seeder DemoTwoCryptoTargetSeeder
 ```
 
 #### Seeding：範例
