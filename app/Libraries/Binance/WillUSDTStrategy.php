@@ -65,7 +65,7 @@ class WillUSDTStrategy extends BinanceFApi
             $symbolsHour = $this->queryUsdtSymbol24Hour($TargetTwoLog->symbol);
             $remark['close'] = $symbolsHour;
 
-            $price = ( $TargetTwoLog->side == 'Buy' )? $remark['hour']['price'] - $remark['close']['price'] : $remark['hour']['price'] - $remark['hour']['price'];
+            $price = ( $TargetTwoLog->side == 'Buy' )? $remark['hour']['price'] - $remark['close']['price'] : $remark['close']['price'] - $remark['hour']['price'];
             $remark['msg'][] = ['message' => sprintf('[評估價差]:做(%s)買入(%s)賣出(%s)價差(%s)', $TargetTwoLog->side, $remark['hour']['price'], $remark['close']['price'], $price)];
 
             // 實現取消單動做
