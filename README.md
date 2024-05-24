@@ -463,9 +463,9 @@ php artisan admin:make Telegram\\TelegramDramaMessageController --model=App\\Mod
 php artisan admin:make GoogleCloud\\GcsFilesController --model=App\\Models\\GoogleCloud\\GcsFiles
 # 幣安
 php artisan admin:make Crypto\\BinanceCryptoTarget --model=App\\Models\\Crypto\\CryptoTarget
-php artisan admin:make Crypto\\BinanceCryptoTargetOneLog --model=App\\Models\\Crypto\\CryptoTargetLog
-php artisan admin:make Crypto\\BinanceCryptoTargetTwoLog --model=App\\Models\\Crypto\\CryptoTargetLog
-php artisan admin:make Crypto\\BinanceCryptoTargetThreeLog --model=App\\Models\\Crypto\\CryptoTargetLog
+php artisan admin:make Crypto\\BinanceCryptoTargetLogOne --model=App\\Models\\Crypto\\CryptoTargetLog
+php artisan admin:make Crypto\\BinanceCryptoTargetLogTwo --model=App\\Models\\Crypto\\CryptoTargetLog
+php artisan admin:make Crypto\\BinanceCryptoTargetLogThree --model=App\\Models\\Crypto\\CryptoTargetLog
 
 php artisan admin:make Crypto\\BinanceCryptoTargetTwo --model=App\\Models\\Crypto\\CryptoTargetTwo
 php artisan admin:make Crypto\\BinanceCryptoTargetTwoLog --model=App\\Models\\Crypto\\CryptoTargetTwoLog

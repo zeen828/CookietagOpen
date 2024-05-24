@@ -40,6 +40,7 @@ return [
     // field __('field.crypto_target.title')
     'crypto_target' => [
         'title' => '標題',
+        'symbol' => '交易對',
         'side' => '方向',
         'margintype' => '倉位',
         'leverage' => '槓桿',
@@ -64,6 +65,7 @@ return [
     'crypto_target_log' => [
         'target_id' => '目標',
         'crypto' => '交易對',
+        'symbol' => '交易對',
         'side' => '方向',
         'way' => '方式',
         'round' => '回合',
@@ -76,6 +78,8 @@ return [
         'day_low' => '日低',
         'year_high' => '年高',
         'year_low' => '年低',
+        'ma' => '5-平均線',
+        'bma' => '布林-平均線',
         'one_val' => 'One值',
         'one_term' => 'One',
         'two_val' => 'Two值',

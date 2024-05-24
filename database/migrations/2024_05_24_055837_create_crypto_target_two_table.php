@@ -20,7 +20,9 @@ return new class extends Migration
                 $table->string('symbol', 20)->comment('交易對(貨幣代號)');
                 $table->enum('margintype', ['ISOLATED', 'CROSSED'])->default('ISOLATED')->comment('保證金模式(ISOLATED:逐倉,CROSSED:全倉');
                 $table->tinyInteger('leverage')->default(10)->comment('槓桿0~127');
+                $table->integer('value_min')->default(10)->comment('最小目標價錢');
                 $table->integer('value')->default(10)->comment('目標價錢');
+                $table->integer('value_max')->default(30)->comment('最大目標價錢');
                 $table->json('strategy')->nullable()->comment('策略JSON');
                 $table->smallInteger('profit')->default(200)->comment('止盈比0~9999');
                 $table->smallInteger('stop')->default(70)->comment('止損比0~100');
@@ -54,7 +56,7 @@ return new class extends Migration
                 $table->float('price')->default(0)->comment('當下價錢');
                 $table->float('day_high')->default(0)->comment('日最高');
                 $table->float('day_low')->default(0)->comment('日最低');
-                $table->float('ma')->default(0)->comment('移動平均線');
+                $table->float('ma')->default(0)->comment('5單位移動平均線');
                 $table->float('bma')->default(0)->comment('布林移動平均線');
                 $table->boolean('contract')->default(false)->comment('購買合約');
                 $table->text('order_data')->nullable()->comment('Order資料');

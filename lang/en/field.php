@@ -40,6 +40,7 @@ return [
     // field __('field.crypto_target.title')
     'crypto_target' => [
         'title' => 'Title',
+        'symbol' => 'Symbol',
         'side' => 'Side',
         'margintype' => 'Margintype',
         'leverage' => 'Leverage',
@@ -64,6 +65,7 @@ return [
     'crypto_target_log' => [
         'target_id' => 'Target',
         'crypto' => 'Crypto',
+        'symbol' => 'Symbol',
         'side' => 'Side',
         'way' => 'Way',
         'round' => 'Round',
@@ -76,6 +78,8 @@ return [
         'day_low' => 'Day low',
         'year_high' => 'Year high',
         'year_low' => 'Year low',
+        'ma' => '5-MA',
+        'bma' => 'B-MA',
         'one_val' => 'One val',
         'one_term' => 'One term',
         'two_val' => 'Two val',

@@ -2,6 +2,7 @@
 
 namespace App\Admin\Controllers\Crypto;
 
+use App\Models\Crypto\CryptoTarget;
 use App\Models\Crypto\CryptoTargetLog;
 use Encore\Admin\Controllers\AdminController;
 use Encore\Admin\Form;
@@ -389,14 +390,15 @@ class BinanceCryptoTargetLog extends AdminController
     {
         $form = new Form($this->queryModel);
 
-        $form->number('target_id', __('field.crypto_target_log.target_id'))->required();
+        // $form->number('target_id', __('field.crypto_target_log.target_id'))->required();
+        $form->select('target_id', __('field.crypto_target_log.target_id'))->options(CryptoTarget::all()->pluck('title', 'id'))->required();
         $form->text('crypto', __('field.crypto_target_log.crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
         $form->radio('side', __('field.crypto_target_log.side'))->default('SELL')->options($this->parameter_arr['side']);
         $form->radio('way', __('field.crypto_target_log.way'))->default('1')->options($this->parameter_arr['way']);
         $form->radio('round', __('field.crypto_target_log.round'))->default('1')->options(['1' => '1', '2' => '2', '3' => '3']);
         $form->number('leverage', __('field.crypto_target_log.leverage'))->default(10)->help('槓桿倍數策略10X');
         $form->number('value', __('field.crypto_target_log.value'))->default(10)->rules('max:9')->help('目標價錢');
-        $form->number('quantity', __('field.crypto_target_log.quantity'));
+        $form->number('quantity', __('field.crypto_target_log.quantity'))->default(0.001);
         $form->decimal('cdr', __('field.crypto_target_log.cdr'))->default(0.00);
         $form->decimal('price', __('field.crypto_target_log.price'))->default(0.00);
         $form->decimal('day_high', __('field.crypto_target_log.day_high'))->default(0.00);
