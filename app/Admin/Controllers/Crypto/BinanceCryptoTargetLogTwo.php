@@ -14,7 +14,7 @@ use Carbon\Carbon;
 use Encore\Admin\Widgets\Box;
 use Encore\Admin\Widgets\Table;
 
-class BinanceCryptoTargetThreeLog extends BinanceCryptoTargetLog
+class BinanceCryptoTargetLogTwo extends BinanceCryptoTargetLog
 {
     /**
      * Title for current resource.
@@ -23,7 +23,7 @@ class BinanceCryptoTargetThreeLog extends BinanceCryptoTargetLog
      */
     protected $title = 'CryptoTargetLog';
 
-    protected $strategyNo = 3;
+    protected $strategyNo = 2;
 
     protected $parameter_arr = [
         'side' => [
@@ -38,12 +38,12 @@ class BinanceCryptoTargetThreeLog extends BinanceCryptoTargetLog
         ],
         'way' => [
             // 1 => '策略一',
-            // 2 => '策略二',
-            3 => '策略三',
+            2 => '策略二',
+            // 3 => '策略三',
             // 4 => '策略四',
             // 11 => '策略一-補倉',
-            // 12 => '策略二-補倉',
-            13 => '策略三-補倉',
+            12 => '策略二-補倉',
+            // 13 => '策略三-補倉',
             // 14 => '策略四-補倉',
         ],
         'contract' => [

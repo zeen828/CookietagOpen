@@ -150,6 +150,7 @@ php artisan make:migration create_members_table
 php artisan make:migration create_grid_trading_parameters_table
 # 加密貨幣（老闆策略）
 php artisan make:migration create_crypto_target_table
+php artisan make:migration create_crypto_target_two_table
 # 運行migration
 php artisan migrate
 # 回滾migration
@@ -238,6 +239,8 @@ php artisan make:model "GoogleCloud/GcsFiles"
 php artisan make:model "Crypto/CryptoTarget"
 php artisan make:model "Crypto/CryptoTargetLog"
 php artisan make:model "Crypto/CryptoTargetQuery"
+php artisan make:model "Crypto/CryptoTargetTwo"
+php artisan make:model "Crypto/CryptoTargetTwoLog"
 ```
 
 #### Model：範例
@@ -463,6 +466,9 @@ php artisan admin:make Crypto\\BinanceCryptoTarget --model=App\\Models\\Crypto\\
 php artisan admin:make Crypto\\BinanceCryptoTargetOneLog --model=App\\Models\\Crypto\\CryptoTargetLog
 php artisan admin:make Crypto\\BinanceCryptoTargetTwoLog --model=App\\Models\\Crypto\\CryptoTargetLog
 php artisan admin:make Crypto\\BinanceCryptoTargetThreeLog --model=App\\Models\\Crypto\\CryptoTargetLog
+
+php artisan admin:make Crypto\\BinanceCryptoTargetTwo --model=App\\Models\\Crypto\\CryptoTargetTwo
+php artisan admin:make Crypto\\BinanceCryptoTargetTwoLog --model=App\\Models\\Crypto\\CryptoTargetTwoLog
 ```
 
 ```php

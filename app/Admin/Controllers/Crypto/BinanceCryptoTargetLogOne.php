@@ -15,7 +15,7 @@ use Carbon\Carbon;
 use Encore\Admin\Widgets\Box;
 use Encore\Admin\Widgets\Table;
 
-class BinanceCryptoTargetOneLog extends BinanceCryptoTargetLog
+class BinanceCryptoTargetLogOne extends BinanceCryptoTargetLog
 {
     /**
      * Title for current resource.
