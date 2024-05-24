@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Encore\Admin\Layout\Content;
 use Encore\Admin\Layout\Row;
 // 自訂幣安api
-use App\Libraries\Binance\JustinUSDTStrategy;
+use App\Libraries\Binance\WillUSDTStrategy;
 
 class ChartCryptoController extends Controller
 {
@@ -14,9 +14,11 @@ class ChartCryptoController extends Controller
     public function kline(Content $content)
     {
         // lib
-        $JS = new JustinUSDTStrategy();// Lib創建
-        $abc = $JS->GetUsdtBollingerDatas('SOLUSDT');
-        $xData = $abc['date'];
+        $WS = new WillUSDTStrategy();// Lib創建
+
+        $symbol = 'SOLUSDT';
+        $bollData = $WS->getUsdtSymbolBollingerData($symbol);
+        $xData = $bollData['date'];
         // $abc['ma']
         // $abc['upperBand']
         // $abc['sma']
@@ -26,22 +28,22 @@ class ChartCryptoController extends Controller
         $bollingerUp = [
             'label' => '布林上',
             // 'data' => [265, 259, 280, 281, 256, 255, 240],
-            'data' => $abc['upperBand'],
+            'data' => $bollData['boll_up'],
         ];
         $bollinger = [
-            'label' => '布林中',
+            'label' => '布林SMA',
             // 'data' => [165, 159, 180, 181, 156, 155, 140],
-            'data' => $abc['sma'],
+            'data' => $bollData['boll_sma'],
         ];
         $bollingerDo = [
             'label' => '布林下',
             // 'data' => [65, 59, 80, 81, 56, 55, 40],
-            'data' => $abc['lowerBand'],
+            'data' => $bollData['boll_lo'],
         ];
         $ma = [
-            'label' => 'MA',
+            'label' => 'SMA',
             // 'data' => [615, 519, 810, 811, 516, 515, 410],
-            'data' => $abc['ma'],
+            'data' => $bollData['sma'],
         ];
 
         return $content
