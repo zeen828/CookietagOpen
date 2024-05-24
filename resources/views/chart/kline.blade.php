@@ -1,9 +1,9 @@
 
 <div class="row">
-    <div class="col-md-12">
+    <div class="col-md-10">
         <div class="box box-info">
             <div class="box-header with-border">
-                <h3 class="box-title">24小時內表現</h3>
+                <h3 class="box-title">布林通道試驗</h3>
             </div>
             <div class="box-body">
                 <canvas id="candlestickChart"></canvas>
@@ -43,7 +43,7 @@
                 // data: [165, 159, 180, 181, 156, 155, 140],
                 data: @json($bollinger['data']),
                 fill: false,
-                borderColor: 'rgba(54, 162, 235, 1)', // 设置线的颜色
+                borderColor: 'rgba(255, 206, 86, 1)', // 设置线的颜色
                 tension: 0.1
             },
             {
@@ -52,7 +52,7 @@
                 // data: [65, 59, 80, 81, 56, 55, 40],
                 data: @json($bollingerDo['data']),
                 fill: false,
-                borderColor: 'rgba(255, 206, 86, 1)', // 设置线的颜色
+                borderColor: 'rgba(75, 192, 192, 1)', // 设置线的颜色
                 tension: 0.1
             },
             {
@@ -61,7 +61,7 @@
                 // data: [615, 519, 810, 811, 516, 515, 410],
                 data: @json($ma['data']),
                 fill: false,
-                borderColor: 'rgba(75, 192, 192, 1)', // 设置线的颜色
+                borderColor: 'rgba(54, 162, 235, 1)', // 设置线的颜色
                 tension: 0.1
             }
         ]

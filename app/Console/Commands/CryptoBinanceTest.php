@@ -321,24 +321,18 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $closePrices = $JS->queryUsdtSymbolKlines($symbol);
+                $closePrices = $JS->GetUsdtBollingerDatas($symbol);
                 print_r($closePrices);
-
-                $period = 20;
-                $multiplier = 2;
-                
-                // 計算布林通道
-                list($sma, $upperBand, $lowerBand) = $this->calculateBollingerBands($closePrices, $period, $multiplier);
                 
                 // 輸出結果
                 echo "收盤價: \n";
-                print_r($closePrices);
+                // print_r($closePrices);
                 echo "移動平均線 (SMA): \n";
-                print_r($sma);
+                // print_r($sma);
                 echo "上通道 (Upper Band): \n";
-                print_r($upperBand);
+                // print_r($upperBand);
                 echo "下通道 (Lower Band): \n";
-                print_r($lowerBand);
+                // print_r($lowerBand);
 
                 break;
 
@@ -929,63 +923,5 @@ LOGO;
             default:
                 $this->info($string, $verbosity = null);// 深綠字
         }
-    }
-
-    // 計算移動平均線
-    public function calculateSMA($prices, $period)
-    {
-        $sma = [];
-        for ($i = 0; $i < count($prices); $i++) {
-            if ($i + 1 >= $period) {
-                $sum = 0;
-                for ($j = 0; $j < $period; $j++) {
-                    $sum += $prices[$i - $j];
-                }
-                $sma[] = $sum / $period;
-            } else {
-                $sma[] = null;
-            }
-        }
-        return $sma;
-    }
-
-    // 計算標準差
-    public function calculateSTD($prices, $sma, $period)
-    {
-        $std = [];
-        for ($i = 0; $i < count($prices); $i++) {
-            if ($i + 1 >= $period) {
-                $sum = 0;
-                for ($j = 0; $j < $period; $j++) {
-                    $sum += pow($prices[$i - $j] - $sma[$i], 2);
-                }
-                $std[] = sqrt($sum / $period);
-            } else {
-                $std[] = null;
-            }
-        }
-        return $std;
-    }
-
-    // 計算布林通道
-    public function calculateBollingerBands($prices, $period, $multiplier)
-    {
-        $sma = $this->calculateSMA($prices, $period);
-        $std = $this->calculateSTD($prices, $sma, $period);
-
-        $upperBand = [];
-        $lowerBand = [];
-
-        for ($i = 0; $i < count($sma); $i++) {
-            if ($sma[$i] !== null && $std[$i] !== null) {
-                $upperBand[] = $sma[$i] + ($multiplier * $std[$i]);
-                $lowerBand[] = $sma[$i] - ($multiplier * $std[$i]);
-            } else {
-                $upperBand[] = null;
-                $lowerBand[] = null;
-            }
-        }
-
-        return [$sma, $upperBand, $lowerBand];
     }
 }

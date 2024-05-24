@@ -63,97 +63,6 @@ class BinanceFApi extends BinanceApi
         ];
     }
 
-    // 浮動價值換算
-    public function mapExponential($value, $minInput, $maxInput, $minOutput, $maxOutput)
-    {
-        // 11:21 酷奇鐵克：Justin.TMC 1000以下就以1000計
-        // 11:21 酷奇鐵克：Justin.TMC 25000以上就以25000計
-        if ($value <= $minInput) {
-            $value = $minInput;
-        } else if ($value >= $maxInput) {
-            $value = $maxInput;
-        }
-
-        // 计算输入值在输入范围内的百分比
-        $percentage = ($value - $minInput) / ($maxInput - $minInput);
-        // 计算指数映射
-        $mappedValue = $minOutput + ($maxOutput - $minOutput) * log(1 + $percentage * (exp(1) - 1));
-        return intval($mappedValue);
-    }
-
-    // 動態調整價值
-    public function adjustValueDynamically($value, $minInput, $maxInput, $dynamically = '250_900')
-    {
-        if ($value <= $minInput) {
-            $value = $minInput;
-        } else if ($value >= $maxInput) {
-            $value = $maxInput;
-        }
-        $mappedValue = $this->polynomial_func($value, $dynamically);
-
-        return intval($mappedValue);
-    }
-
-    // 浮動價值公式
-    public function polynomial_func($X, $dynamically = '250_900') {
-        // 二次多项式的系数
-        $formula = [
-            // 固定
-            '20_20' => [
-                'a' => 1.4217166778255E-25,
-                'b' => 5.4210108624275E-20,
-                'c' => 20,
-            ],
-            '50_50' => [
-                'a' => 2.5849394142282E-26,
-                'b' => -1.0842021724855E-19,
-                'c' => 50,
-            ],
-
-            // 浮動
-            '10_20' => [
-                'a' => -3.8726085197388E-12,
-                'b' => 1.8215710074562E-5,
-                'c' => 9.09889601757,
-            ],
-            '20_60' => [
-                'a' => -1.0924224033293E-11,
-                'b' => 5.4369689613318E-5,
-                'c' => 17.308826079417,
-            ],
-            '50_150' => [
-                'a' => -2.0461245014739E-11,
-                'b' => 0.0001081844980059,
-                'c' => 44.641928212242,
-            ],
-            '100_425' => [
-                'a' => -9.1613201549044E-11,
-                'b' => 0.00045331194728629,
-                'c' => 77.563435639557,
-            ],
-            '200_600' => [
-                'a' => -1.7918039419686E-11,
-                'b' => 0.00017383388243455,
-                'c' => 191.35310097682,
-            ],
-            '250_900' => [
-                'a' => -1.8322640309809E-10,
-                'b' => 0.00090662389457257,
-                'c' => 205.12687127911,
-            ],
-            '300_1600' => [
-                'a' => -2.3040411365285E-10,
-                'b' => 0.0012653899400092,
-                'c' => 224.9060584086,        
-            ],
-        ];
-
-        // 计算 Y 值
-        $Y = $formula[$dynamically]['a'] * pow($X, 2) + $formula[$dynamically]['b'] * $X + $formula[$dynamically]['c'];
-
-        return $Y;
-    }
-
     /**
      * 取得USDT合約交易對(貨幣)資訊
      */
@@ -608,7 +517,7 @@ class BinanceFApi extends BinanceApi
         return $hour;
     }
 
-    public function queryUsdtSymbolKlines($symbol)
+    public function queryUsdtSymbol5MinuteKlines($symbol, $limit = 20)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=2
 
@@ -617,21 +526,22 @@ class BinanceFApi extends BinanceApi
         $params = [
             'symbol' => $symbol,
             'interval' => '5m',
-            'limit' => 20 + 1,
+            'limit' => $limit,
         ];
 
         $data = $this->SendGetRestFApi($method, $uri, $params);
         if ( isset($data['code']) ) {
             return $data;
         }
+        return $data;
 
-        $closePrices = [];
-        if ( count($data) >=1 ) {
-            foreach ( $data as $k=>$kline ) {
-                echo date('Y-m-d H:i:s', $kline[0] / 1000 + (8 * 60 * 60)), "\n";
-                $closePrices[] = $kline[4];
-            }
-        }
+        // $closePrices = [];
+        // if ( count($data) >=1 ) {
+        //     foreach ( $data as $k=>$kline ) {
+        //         echo date('Y-m-d H:i:s', $kline[0] / 1000 + (8 * 60 * 60)), "\n";
+        //         $closePrices[] = $kline[4];
+        //     }
+        // }
 
 
         return $closePrices;
