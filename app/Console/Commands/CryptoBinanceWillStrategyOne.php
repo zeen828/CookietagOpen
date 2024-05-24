@@ -117,6 +117,8 @@ class CryptoBinanceWillStrategyOne extends Command
                 } else {
                     $this->message('移動平均線:沒交集');
                     $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s沒交集', $cron_tak->symbol)];
+
+                    $side = 'PAUSE';
                 }
 
                 // 做資料
