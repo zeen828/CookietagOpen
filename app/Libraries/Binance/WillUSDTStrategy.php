@@ -58,8 +58,8 @@ class WillUSDTStrategy extends BinanceFApi
         if ( $modelTargetTwoLog->exists() ) {
             $TargetTwoLog = $modelTargetTwoLog->first();
             $remark = json_decode($TargetTwoLog->remark, true);
-            $remark['remark'] = '反向取消';
-            $remark['msg'][] = ['message' => sprintf('[反向取消]:%s', $now)];
+            $remark['remark'] = '反向結算';
+            $remark['msg'][] = ['message' => sprintf('[反向結算]:%s', $now)];
             // print_r($TargetTwoLog);
 
             $symbolsHour = $this->queryUsdtSymbol24Hour($TargetTwoLog->symbol);

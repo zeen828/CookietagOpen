@@ -98,8 +98,8 @@ class CryptoBinanceWillStrategyOne extends Command
                 // 開單判斷
                 if ( $symbolMa['sma'][0] < $symbolMa['boll_sma'][0] && $symbolMa['sma'][2] > $symbolMa['boll_sma'][2] ) {
                     $this->message('[開單判斷]:有交叉漲幅-開單');
-                    $remark['remark'] = '交叉漲幅-開單';
-                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉漲幅-開單', $cron_tak->symbol)];
+                    $remark['remark'] = '交叉漲幅-作多';
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉漲幅-<span class="label label-success">做多</span>', $cron_tak->symbol)];
 
                     $side = 'BUY';
 
@@ -109,8 +109,8 @@ class CryptoBinanceWillStrategyOne extends Command
 
                 } else if ( $symbolMa['sma'][0] > $symbolMa['boll_sma'][0] && $symbolMa['sma'][2] < $symbolMa['boll_sma'][2] ) {
                     $this->message('[開單判斷]:有交叉跌幅-開單');
-                    $remark['remark'] = '交叉-跌幅:開單';
-                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉跌幅-開單', $cron_tak->symbol)];
+                    $remark['remark'] = '交叉跌幅-做空';
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉跌幅-<span class="label label-danger">做空</span>', $cron_tak->symbol)];
 
                     $side = 'SELL';
 
@@ -120,7 +120,7 @@ class CryptoBinanceWillStrategyOne extends Command
 
                 } else {
                     $this->message('[開單判斷]:沒交集-不開單', 'warn');
-                    $remark['remark'] = '沒交集:不開單';
+                    $remark['remark'] = '沒交集-不開單';
                     $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s沒交集-<span class="label label-warning">不開單</span>', $cron_tak->symbol)];
 
                     $side = 'PAUSE';
@@ -147,7 +147,7 @@ class CryptoBinanceWillStrategyOne extends Command
                     $modelTargetTwoLog = CryptoTargetTwoLog::where('symbol', '=', $cron_tak->symbol)->where('side', '=', $side)->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW');
                     if ( $modelTargetTwoLog->exists() ) {
                         $this->message('[線上單檢查]:線上有單-不開單', 'warn');
-                        $remark['remark'] = '有單:不開單';
+                        $remark['remark'] = '有單-不開單';
                         $remark['msg'][] = ['message' => '[線上單檢查]:線上單有單-<span class="label label-warning">不開單</span>'];
                         $TargetLog->remark = json_encode($remark);
                         $TargetLog->save();
