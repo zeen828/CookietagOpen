@@ -140,7 +140,8 @@ class CryptoBinanceWillStrategyOne extends Command
                     $this->message('開單判定:有在線上單?');
                     $modelTargetTwoLog = CryptoTargetTwoLog::where('symbol', '=', $cron_tak->symbol)->where('side', '=', $side)->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW');
                     if ( $modelTargetTwoLog->exists() ) {
-                        $this->message('開單判定:有在線上單不開單', 'warn');
+                        $this->message('開單判定:在線上有單不開單', 'warn');
+                        $remark['remark'] = '有單不開';
                         $remark['msg'][] = ['message' => '開單判定:有在線上單不開單'];
                         $TargetLog->remark = json_encode($remark);
                         $TargetLog->save();
