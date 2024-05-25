@@ -82,7 +82,13 @@ class WillUSDTStrategy extends BinanceFApi
 
     public function openUsdtSymbolOrder($symbol, $side)
     {
-        return [];
+        return [
+            'order_id' => 123456,
+            'order_status' => 'NEW',
+            'profit_status' => 'NEW',
+            'stop_id' => 123456,
+            'stop_status' => 'NEW',
+        ];
     }
 
     // MA線通常指的是移動平均線（Moving Average Line）
