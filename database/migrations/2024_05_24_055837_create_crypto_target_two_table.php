@@ -53,11 +53,11 @@ return new class extends Migration
                 $table->integer('value')->default(10)->comment('目標價錢');
                 $table->integer('quantity')->default(0)->comment('購買數量');
                 $table->float('cdr')->default(0)->comment('現階段漲幅CDR');
-                $table->float('price')->default(0)->comment('當下價錢');
+                // $table->float('price')->default(0)->comment('當下價錢');
+                $table->string('price', 30)->default(0)->comment('當下價錢');
                 $table->float('day_high')->default(0)->comment('日最高');
                 $table->float('day_low')->default(0)->comment('日最低');
-                $table->float('ma')->default(0)->comment('5單位移動平均線');
-                $table->float('bma')->default(0)->comment('布林移動平均線');
+                $table->string('profit', 30)->default(0)->comment('結算利潤');
                 $table->boolean('contract')->default(false)->comment('購買合約');
                 $table->text('order_data')->nullable()->comment('Order資料');
                 $table->text('order_response')->nullable()->comment('Order回應');

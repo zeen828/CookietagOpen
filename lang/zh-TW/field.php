@@ -88,6 +88,7 @@ return [
         'three_term' => 'Three',
         'four_val' => 'Four值',
         'four_term' => 'Four',
+        'profit' => '結算',
         'contract' => '合約',
         'order_data' => '訂單資料',
         'order_response' => '訂單回傳',

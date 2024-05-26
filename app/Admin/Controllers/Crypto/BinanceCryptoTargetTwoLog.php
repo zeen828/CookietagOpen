@@ -251,8 +251,7 @@ class BinanceCryptoTargetTwoLog extends AdminController
         // $grid->column('price', __('field.crypto_target_log.price'));
         // $grid->column('day_high', __('field.crypto_target_log.day_high'));
         // $grid->column('day_low', __('field.crypto_target_log.day_low'));
-        // $grid->column('ma', __('field.crypto_target_log.ma'));
-        // $grid->column('bma', __('field.crypto_target_log.bma'));
+        $grid->column('profit', __('field.crypto_target_log.profit'));
         $grid->column('contract', __('field.crypto_target_log.contract'))->bool();
         // $grid->column('order_data', __('field.crypto_target_log.order_data'));
         // $grid->column('order_response', __('field.crypto_target_log.order_response'));
@@ -340,8 +339,7 @@ class BinanceCryptoTargetTwoLog extends AdminController
         $show->field('price', __('field.crypto_target_log.price'));
         $show->field('day_high', __('field.crypto_target_log.day_high'));
         $show->field('day_low', __('field.crypto_target_log.day_low'));
-        $show->field('ma', __('field.crypto_target_log.ma'));
-        $show->field('bma', __('field.crypto_target_log.bma'));
+        $show->field('profit', __('field.crypto_target_log.profit'));
         $show->field('contract', __('field.crypto_target_log.contract'));
         $show->field('order_data', __('field.crypto_target_log.order_data'));
         $show->field('order_response', __('field.crypto_target_log.order_response'));
@@ -384,8 +382,7 @@ class BinanceCryptoTargetTwoLog extends AdminController
         $form->decimal('price', __('field.crypto_target_log.price'))->default(0.00);
         $form->decimal('day_high', __('field.crypto_target_log.day_high'))->default(0.00);
         $form->decimal('day_low', __('field.crypto_target_log.day_low'))->default(0.00);
-        $form->decimal('ma', __('field.crypto_target_log.ma'))->default(0.00);
-        $form->decimal('bma', __('field.crypto_target_log.bma'))->default(0.00);
+        $form->decimal('profit', __('field.crypto_target_log.profit'))->default(0.00);
         $form->switch('contract', __('field.crypto_target_log.contract'));
         $form->textarea('order_data', __('field.crypto_target_log.order_data'));
         $form->textarea('order_response', __('field.crypto_target_log.order_response'));

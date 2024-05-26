@@ -88,6 +88,7 @@ return [
         'three_term' => 'Three term',
         'four_val' => 'Four val',
         'four_term' => 'Four term',
+        'profit' => 'profit',
         'contract' => 'Contract',
         'order_data' => 'Order data',
         'order_response' => 'Order response',
