@@ -153,7 +153,13 @@ class BinanceCryptoTargetTwoLog extends AdminController
 
         $grid->column('id', __('field.id'));
         $grid->column('rbTarget.title', __('field.crypto_target_log.target_id'));
-        $grid->column('symbol', __('field.crypto_target_log.symbol'))->expand(function ($model) {
+        $grid->column('symbol', __('field.crypto_target_log.symbol'))->display(function ($symbol) {
+            return sprintf('<a href="%s">%s</a>', admin_url('chart/crypto/'.$symbol.'/kline'), $symbol);
+        });
+        $grid->column('side', __('field.crypto_target_log.side'))->using($this->parameter_arr['side'])->label($this->parameter_arr['side_color']);
+        $grid->column('way', __('field.crypto_target_log.way'))->using($this->parameter_arr['way'])->display(function ($way) {
+            return sprintf('%s(%d)', $way, $this->round);
+        })->expand(function ($model) {
             $html = '';
             if (!empty($model->order_data)) {
                 $data = json_decode($model->order_data, true);
@@ -187,10 +193,7 @@ class BinanceCryptoTargetTwoLog extends AdminController
 
             return $box;
         });
-        $grid->column('side', __('field.crypto_target_log.side'))->using($this->parameter_arr['side'])->label($this->parameter_arr['side_color']);
-        $grid->column('way', __('field.crypto_target_log.way'))->using($this->parameter_arr['way'])->display(function ($way) {
-            return sprintf('%s(%d)', $way, $this->round);
-        });
+
         // $grid->column('round', __('field.crypto_target_log.round'));
         // $grid->column('leverage', __('field.crypto_target_log.leverage'));
         // $grid->column('value', __('field.crypto_target_log.value'));
