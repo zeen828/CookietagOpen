@@ -181,7 +181,8 @@ class WillUSDTStrategy extends BinanceFApi
             foreach ( $kDatas as $k=>$kline ) {
                 // echo date('Y-m-d H:i:s', $kline[0] / 1000 + (8 * 60 * 60)), "\n";
                 $closePrices[] = $kline[4];
-                $date[] = date('H:i:s', $kline[0] / 1000 + (8 * 60 * 60));
+                // $date[] = date('H:i:s', $kline[0] / 1000 + (8 * 60 * 60));
+                $date[] = date('H:i:s', $kline[0] / 1000);
             }
         }
         // $period = 5;
