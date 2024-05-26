@@ -63,9 +63,13 @@ class CryptoBinanceWillStrategyOne extends Command
                 // $this->message('[查詢任務資料]:策略變數讀取進Class');
                 // $WS->loadStrategyData($cron_tak->strategy);
 
-                $this->message('三、取得MA策略判斷', 'line');
+                $this->message('三、取得現在價錢＆取得MA運算值', 'line');
+                // 現在價錢
+                $symbolPrice = $WS->queryUsdtSymbolPrice($cron_tak->symbol);
+                $remark['price'] = $symbolPrice;
+                // print_r($symbolPrice);
+
                 // 抓開單判斷資料
-                $this->message('[查幣安api]:5分K算5單位移動平均線、布林通道移動平均線');
                 $symbolMa = $WS->getUsdtSymbolEmaData($cron_tak->symbol);
                 $remark['ma'] = $symbolMa;
                 // print_r($symbolMa);
@@ -94,7 +98,12 @@ class CryptoBinanceWillStrategyOne extends Command
                     // ];
                 }
 
-                $this->message('四、MA交叉策略判斷', 'line');
+                $this->message('四、最新跟開單比對逆勢單關閉', 'line');
+                $WS->ReverseCloseUsdtOrder($cron_tak->symbol, $symbolPrice['price']);
+
+
+
+                $this->message('五、MA交叉策略判斷', 'line');
                 $firstSma = reset($symbolMa['sma']); // 返回第一个元素
                 $firstBsma = reset($symbolMa['boll_sma']); // 返回第一个元素
                 $lastSma = end($symbolMa['sma']); // 返回最后一个元素
@@ -145,7 +154,7 @@ class CryptoBinanceWillStrategyOne extends Command
                 ];
                 $TargetLog = CryptoTargetTwoLog::create($data);
 
-                $this->message('五、開單程序', 'line');
+                $this->message('六、開單程序', 'line');
                 // 開單
                 if ( $side != 'PAUSE' ) {
                     // 不重複開單
@@ -179,9 +188,6 @@ class CryptoBinanceWillStrategyOne extends Command
                     $remark['hour'] = $symbolsHour;
                     // print_r($symbolsHour);
 
-                    $symbolPrice = $WS->queryUsdtSymbolPrice($cron_tak->symbol);
-                    $remark['price'] = $symbolPrice;
-                    // print_r($symbolPrice);
 
                     $TargetLog->cdr = $symbolsHour['cdr'];
                     $TargetLog->price = $symbolsHour['price'];

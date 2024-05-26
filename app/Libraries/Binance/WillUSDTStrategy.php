@@ -50,33 +50,64 @@ class WillUSDTStrategy extends BinanceFApi
         // print_r($this->refer);
     }
 
+    // 反向平倉U本位合約訂單，用最新價格與開單價格比較
+    public function ReverseCloseUsdtOrder($symbol, $price)
+    {
+        $now = Carbon::now()->tz('Asia/Taipei');
+        $Targets = CryptoTargetTwoLog::where('symbol', '=', $symbol)->where(function ($query) use ($price) {
+            $query->where(function ($query) use ($price) {
+                $query->where('side', 'BUY')->where('price', '>', $price);
+            })->orWhere(function ($query) use ($price) {
+                $query->where('side', 'SELL')->where('price', '<', $price);
+            });
+        })->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();//->toSql();->get();
+        if ( $Targets->isNotEmpty() ) {
+            foreach ( $Targets as $key=>$target ) {
+                // print_r($target);
+                $remark = json_decode($target->remark, true);
+                $remark['remark'] = '價錢反向結算';// 快速閱讀用
+
+                // 利潤計算
+                $profit = ( $target->side == 'BUY' )? $price - $target->price : $target->price - $price;
+                $remark['msg'][] = ['message' => sprintf('[價錢反向結算]:開單價錢(%s)新價格(%s)利潤(%s)-TW:%s', $target->price, $price, $profit, $now)];
+
+                $target->profit = $profit;
+                $target->order_status = 'CANCELED';
+                $target->profit_status = 'CANCELED';
+                $target->stop_status = 'CANCELED';
+                $target->remark = json_encode($remark);
+                $target->save();
+            }
+        }
+    }
+
     public function closeUsdtSymbolOrder($symbol, $side)
     {
         $now = Carbon::now()->tz('Asia/Taipei');
         $closeSide = ( $side == 'BUY' ) ? 'SELL' : 'BUY';
-        $modelTargetTwoLog = CryptoTargetTwoLog::where('symbol', '=', $symbol)->where('side', '=', $closeSide)->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW');
-        if ( $modelTargetTwoLog->exists() ) {
-            $TargetTwoLog = $modelTargetTwoLog->first();
-            $remark = json_decode($TargetTwoLog->remark, true);
+        $modelTargets = CryptoTargetTwoLog::where('symbol', '=', $symbol)->where('side', '=', $closeSide)->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW');
+        if ( $modelTargets->exists() ) {
+            $target = $modelTargets->first();
+            $remark = json_decode($target->remark, true);
             $remark['remark'] = '反向結算';
             $remark['msg'][] = ['message' => sprintf('[反向結算]:%s', $now)];
-            // print_r($TargetTwoLog);
+            // print_r($target);
 
-            $symbolsHour = $this->queryUsdtSymbol24Hour($TargetTwoLog->symbol);
+            $symbolsHour = $this->queryUsdtSymbol24Hour($target->symbol);
             $remark['close'] = $symbolsHour;
 
             // 利潤
             $profit = ( $TargetTwoLog->side == 'BUY' )? $remark['close']['price'] - $remark['hour']['price'] : $remark['hour']['price'] - $remark['close']['price'];
-            $remark['msg'][] = ['message' => sprintf('[評估價差]:做(%s)買入(%s)賣出(%s)價差(%s)', $TargetTwoLog->side, $remark['hour']['price'], $remark['close']['price'], $profit)];
+            $remark['msg'][] = ['message' => sprintf('[評估價差]:做(%s)買入(%s)賣出(%s)價差(%s)', $target->side, $remark['hour']['price'], $remark['close']['price'], $profit)];
 
             // 實現取消單動做
 
-            $TargetTwoLog->profit = $profit;
-            $TargetTwoLog->order_status = 'CANCELED';
-            $TargetTwoLog->profit_status = 'CANCELED';
-            $TargetTwoLog->stop_status = 'CANCELED';
-            $TargetTwoLog->remark = json_encode($remark);
-            $TargetTwoLog->save();
+            $target->profit = $profit;
+            $target->order_status = 'CANCELED';
+            $target->profit_status = 'CANCELED';
+            $target->stop_status = 'CANCELED';
+            $target->remark = json_encode($remark);
+            $target->save();
         }
 
         return [];
@@ -99,28 +130,37 @@ class WillUSDTStrategy extends BinanceFApi
         $limit = 2;
 
         // 五單位
-        $kDatas = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 5);
-        $closePrices = [];
-        if ( count($kDatas) >=1 ) {
-            foreach ( $kDatas as $k=>$kline ) {
+        $kDatas5 = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 5);
+        $closePrices5 = [];
+        if ( count($kDatas5) >=1 ) {
+            foreach ( $kDatas5 as $k=>$kline ) {
                 // echo date('Y-m-d H:i:s', $kline[0] / 1000 + (8 * 60 * 60)), "\n";
-                $closePrices[] = $kline[4];
+                $closePrices5[] = $kline[4];
                 // $date[] = date('H:i:s', $kline[0] / 1000 + (8 * 60 * 60));
             }
         }
-        $sma = $this->calculateSMA($closePrices, 5);
+        $sma = $this->calculateSMA($closePrices5, 5);
+        unset($k);
+        unset($kline);
+        unset($closePrices5);
+        unset($kDatas5);
 
         // 布林帶
-        $kDatas = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 20);
-        $closePrices = [];
-        if ( count($kDatas) >=1 ) {
-            foreach ( $kDatas as $k=>$kline ) {
+        $kDatas20 = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 20);
+        $closePrices20 = [];
+        if ( count($kDatas20) >=1 ) {
+            foreach ( $kDatas20 as $k=>$kline ) {
                 // echo date('Y-m-d H:i:s', $kline[0] / 1000 + (8 * 60 * 60)), "\n";
-                $closePrices[] = $kline[4];
+                $closePrices20[] = $kline[4];
                 // $date[] = date('H:i:s', $kline[0] / 1000 + (8 * 60 * 60));
             }
         }
-        $bollSma = $this->calculateSMA($closePrices, 20);
+        $bollSma = $this->calculateSMA($closePrices20, 20);
+        unset($k);
+        unset($kline);
+        unset($closePrices20);
+        unset($kDatas20);
+
 
         return [
             'sma' => array_slice($sma, -$limit),
