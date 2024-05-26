@@ -99,14 +99,12 @@ class CryptoBinanceWillStrategyOne extends Command
                 $firstBsma = reset($symbolMa['boll_sma']); // 返回第一个元素
                 $lastSma = end($symbolMa['sma']); // 返回最后一个元素
                 $lastBsma = end($symbolMa['boll_sma']); // 返回最后一个元素
+                // 算度數
+                $dos = $WS->calculateAngle($firstSma, $lastSma, $firstSma, $lastSma);
                 // 開單判斷
                 if ( $firstSma < $firstBsma && $lastSma > $lastBsma ) {
                     $this->message('[開單判斷]:有交叉漲幅-開單');
                     $remark['remark'] = '交叉漲幅-作多';
-
-                    // 算度數
-                    $dos = $WS->calculateAngle($firstSma, $lastSma, $firstSma, $lastSma);
-
                     $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉漲幅角度%s-<span class="label label-success">做多</span>', $cron_tak->symbol, $dos)];
 
                     $side = 'BUY';
@@ -118,10 +116,6 @@ class CryptoBinanceWillStrategyOne extends Command
                 } else if ( $firstSma > $firstBsma && $lastSma < $lastBsma ) {
                     $this->message('[開單判斷]:有交叉跌幅-開單');
                     $remark['remark'] = '交叉跌幅-做空';
-
-                    // 算度數
-                    $dos = $WS->calculateAngle($lastSma, $firstSma, $lastSma, $firstSma);
-
                     $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉跌幅角度%s-<span class="label label-danger">做空</span>', $cron_tak->symbol, $dos)];
 
                     $side = 'SELL';
@@ -133,7 +127,7 @@ class CryptoBinanceWillStrategyOne extends Command
                 } else {
                     $this->message('[開單判斷]:沒交集-不開單', 'warn');
                     $remark['remark'] = '沒交集-不開單';
-                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s沒交集-<span class="label label-warning">不開單</span>', $cron_tak->symbol)];
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s沒交集角度%s-<span class="label label-warning">不開單</span>', $cron_tak->symbol, $dos)];
 
                     $side = 'PAUSE';
                 }
