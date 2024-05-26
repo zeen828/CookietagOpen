@@ -173,7 +173,8 @@ class CryptoBinanceWillStrategyOne extends Command
                     $remark['hour'] = $symbolsHour;
                     // print_r($symbolsHour);
 
-                    // $symbolPrice = $WS->queryUsdtSymbolPrice($cron_tak->symbol);
+                    $symbolPrice = $WS->queryUsdtSymbolPrice($cron_tak->symbol);
+                    $remark['price'] = $symbolPrice;
                     // print_r($symbolPrice);
 
                     $TargetLog->cdr = $symbolsHour['cdr'];
