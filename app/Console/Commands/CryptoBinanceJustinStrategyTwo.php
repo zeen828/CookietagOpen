@@ -286,21 +286,21 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 關逆向單
                     if ( $envCloseStrategy ) {
                         $this->message('逆勢取消');
-                        $buyTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
-                        if ( $buyTargets->isNotEmpty() ) {
+                        $closeTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆勢取消:有資料');
-                            foreach ( $buyTargets as $mbtK=>$buyTarget ) {
+                            foreach ( $closeTargets as $mbtK=>$closeTarget ) {
                                 if ( !$debug ) {
-                                    $JS->closeUsdtOrder($buyTarget->crypto, $buyTarget->order_id, $buyTarget->profit_id, $buyTarget->stop_id);
+                                    $JS->closeUsdtOrder($closeTarget->crypto, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
                                 }
-                                $buyTarget_remark = json_decode($buyTarget->remark, true);
-                                // print_r($buyTarget_remark);
-                                $buyTarget_remark['msg'][] = ['message' => '「逆勢取消」:<span class="label label-warning">訂單取消</span>:TW-' . $now];
-                                $buyTarget->order_status = 'CANCELED';
-                                $buyTarget->profit_status = 'CANCELED';
-                                $buyTarget->stop_status = 'CANCELED';
-                                $buyTarget->remark = json_encode($buyTarget_remark);
-                                $buyTarget->save();
+                                $closeTarget_remark = json_decode($closeTarget->remark, true);
+                                // print_r($closeTarget_remark);
+                                $closeTarget_remark['msg'][] = ['message' => sprintf('「逆勢取消」:<span class="label label-warning">訂單取消</span>:TW-%s C(%s) 大於 [%s]最新價(%s) & CDR(%s)正向:左下(1):做多前三', $now, $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr)];
+                                $closeTarget->order_status = 'CANCELED';
+                                $closeTarget->profit_status = 'CANCELED';
+                                $closeTarget->stop_status = 'CANCELED';
+                                $closeTarget->remark = json_encode($closeTarget_remark);
+                                $closeTarget->save();
                             }
                         }
                     }
@@ -314,21 +314,21 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 關逆向單
                     if ( $envCloseStrategy ) {
                         $this->message('逆勢取消');
-                        $sellTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
-                        if ( $sellTargets->isNotEmpty() ) {
+                        $closeTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆勢取消:有資料');
-                            foreach ( $sellTargets as $mstK=>$sellTarget ) {
+                            foreach ( $closeTargets as $mstK=>$closeTarget ) {
                                 if ( !$debug ) {
-                                    $JS->closeUsdtOrder($sellTarget->crypto, $sellTarget->order_id, $sellTarget->profit_id, $sellTarget->stop_id);
+                                    $JS->closeUsdtOrder($closeTarget->crypto, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
                                 }
-                                $sellTarget_remark = json_decode($sellTarget->remark, true);
-                                // print_r($buyTarget_remark);
-                                $sellTarget_remark['msg'][] = ['message' => '「逆勢取消」:<span class="label label-warning">訂單取消</span>:TW-' . $now];
-                                $sellTarget->order_status = 'CANCELED';
-                                $sellTarget->profit_status = 'CANCELED';
-                                $sellTarget->stop_status = 'CANCELED';
-                                $sellTarget->remark = json_encode($sellTarget_remark);
-                                $sellTarget->save();
+                                $closeTarget_remark = json_decode($closeTarget->remark, true);
+                                // print_r($closeTarget_remark);
+                                $closeTarget_remark['msg'][] = ['message' => sprintf('「逆勢取消」:<span class="label label-warning">訂單取消</span>:TW-%s C(%s) 大於 [%s]最新價(%s) & CDR(%s)負向:右下(2):<span class="label label-warning">不動作</span>', $now, $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr)];
+                                $closeTarget->order_status = 'CANCELED';
+                                $closeTarget->profit_status = 'CANCELED';
+                                $closeTarget->stop_status = 'CANCELED';
+                                $closeTarget->remark = json_encode($closeTarget_remark);
+                                $closeTarget->save();
                             }
                         }
                     }
@@ -344,21 +344,21 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 關逆向單
                     if ( $envCloseStrategy ) {
                         $this->message('逆勢取消');
-                        $buyTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
-                        if ( $buyTargets->isNotEmpty() ) {
+                        $closeTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆勢取消:有資料');
-                            foreach ( $buyTargets as $mbtK=>$buyTarget ) {
+                            foreach ( $closeTargets as $mbtK=>$closeTarget ) {
                                 if ( !$debug ) {
-                                    $JS->closeUsdtOrder($buyTarget->crypto, $buyTarget->order_id, $buyTarget->profit_id, $buyTarget->stop_id);
+                                    $JS->closeUsdtOrder($closeTarget->crypto, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
                                 }
-                                $buyTarget_remark = json_decode($buyTarget->remark, true);
-                                // print_r($buyTarget_remark);
-                                $buyTarget_remark['msg'][] = ['message' => '「逆勢取消」:<span class="label label-warning">訂單取消</span>:TW-' . $now];
-                                $buyTarget->order_status = 'CANCELED';
-                                $buyTarget->profit_status = 'CANCELED';
-                                $buyTarget->stop_status = 'CANCELED';
-                                $buyTarget->remark = json_encode($buyTarget_remark);
-                                $buyTarget->save();
+                                $closeTarget_remark = json_decode($closeTarget->remark, true);
+                                // print_r($closeTarget_remark);
+                                $closeTarget_remark['msg'][] = ['message' => sprintf('「逆勢取消」:<span class="label label-warning">訂單取消</span>:TW-%s C(%s) 大於 [%s]最新價(%s) & CDR(%s)正向:左上(3):<span class="label label-warning">不動作</span>', $now, $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr)];
+                                $closeTarget->order_status = 'CANCELED';
+                                $closeTarget->profit_status = 'CANCELED';
+                                $closeTarget->stop_status = 'CANCELED';
+                                $closeTarget->remark = json_encode($closeTarget_remark);
+                                $closeTarget->save();
                             }
                         }
                     }
@@ -372,21 +372,21 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 關逆向單
                     if ( $envCloseStrategy ) {
                         $this->message('逆勢取消');
-                        $sellTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
-                        if ( $sellTargets->isNotEmpty() ) {
+                        $closeTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆勢取消:有資料');
-                            foreach ( $sellTargets as $mstK=>$sellTarget ) {
+                            foreach ( $closeTargets as $mstK=>$closeTarget ) {
                                 if ( !$debug ) {
-                                    $JS->closeUsdtOrder($sellTarget->crypto, $sellTarget->order_id, $sellTarget->profit_id, $sellTarget->stop_id);
+                                    $JS->closeUsdtOrder($closeTarget->crypto, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
                                 }
-                                $sellTarget_remark = json_decode($sellTarget->remark, true);
-                                // print_r($buyTarget_remark);
-                                $sellTarget_remark['msg'][] = ['message' => '「逆勢取消」:<span class="label label-warning">訂單取消</span>:TW-' . $now];
-                                $sellTarget->order_status = 'CANCELED';
-                                $sellTarget->profit_status = 'CANCELED';
-                                $sellTarget->stop_status = 'CANCELED';
-                                $sellTarget->remark = json_encode($sellTarget_remark);
-                                $sellTarget->save();
+                                $closeTarget_remark = json_decode($closeTarget->remark, true);
+                                // print_r($closeTarget_remark);
+                                $closeTarget_remark['msg'][] = ['message' => sprintf('「逆勢取消」:<span class="label label-warning">訂單取消</span>:TW-%s C(%s) 大於 [%s]最新價(%s) & CDR(%s)負向:右上(4):做空後三', $now, $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr)];
+                                $closeTarget->order_status = 'CANCELED';
+                                $closeTarget->profit_status = 'CANCELED';
+                                $closeTarget->stop_status = 'CANCELED';
+                                $closeTarget->remark = json_encode($closeTarget_remark);
+                                $closeTarget->save();
                             }
                         }
                     }
