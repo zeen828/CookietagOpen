@@ -50,8 +50,8 @@ class WillUSDTStrategy extends BinanceFApi
         // print_r($this->refer);
     }
 
-    // 反向平倉U本位合約訂單，用最新價格與開單價格比較
-    public function ReverseCloseUsdtOrder($symbol, $price)
+    // 價錢反向平倉U本位合約訂單，用最新價格與開單價格比較
+    public function PriceReverseCloseUsdtOrder($symbol, $price)
     {
         $now = Carbon::now()->tz('Asia/Taipei');
         $Targets = CryptoTargetTwoLog::where('symbol', '=', $symbol)->where(function ($query) use ($price) {
@@ -160,7 +160,6 @@ class WillUSDTStrategy extends BinanceFApi
         unset($kline);
         unset($closePrices20);
         unset($kDatas20);
-
 
         return [
             'sma' => array_slice($sma, -$limit),

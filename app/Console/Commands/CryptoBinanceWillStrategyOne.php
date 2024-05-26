@@ -99,7 +99,7 @@ class CryptoBinanceWillStrategyOne extends Command
                 }
 
                 $this->message('四、最新跟開單比對逆勢單關閉', 'line');
-                $WS->ReverseCloseUsdtOrder($cron_tak->symbol, $symbolPrice['price']);
+                $WS->PriceReverseCloseUsdtOrder($cron_tak->symbol, $symbolPrice['price']);
 
 
 
@@ -150,7 +150,7 @@ class CryptoBinanceWillStrategyOne extends Command
                     'round' => 1,
                     'leverage' => $cron_tak->leverage,
                     'value' => $cron_tak->value,
-                    '$angle' => $angle,
+                    'angle' => $angle,
                     'remark' => json_encode($remark),
                 ];
                 $TargetLog = CryptoTargetTwoLog::create($data);
