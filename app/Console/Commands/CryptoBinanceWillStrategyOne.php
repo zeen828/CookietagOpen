@@ -100,7 +100,7 @@ class CryptoBinanceWillStrategyOne extends Command
                 $lastSma = end($symbolMa['sma']); // 返回最后一个元素
                 $lastBsma = end($symbolMa['boll_sma']); // 返回最后一个元素
                 // 算度數
-                $dos = $WS->calculateAngle($firstSma, $lastSma, $firstSma, $lastSma);
+                $dos = $WS->calculateAngle($firstSma, $firstSma, $lastSma, $lastSma);
                 // 開單判斷
                 if ( $firstSma < $firstBsma && $lastSma > $lastBsma ) {
                     $this->message('[開單判斷]:有交叉漲幅-開單');
