@@ -125,7 +125,7 @@ class WillUSDTStrategy extends BinanceFApi
     }
 
     // MA線通常指的是移動平均線（Moving Average Line）
-    public function getUsdtSymbolEmaData($symbol)
+    public function getUsdtSymbolSmaData($symbol)
     {
         $limit = 2;
 
