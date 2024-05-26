@@ -289,6 +289,10 @@ class BinanceCryptoTargetTwoLog extends AdminController
                 $html .= new Table(array_keys($remark['hour']), [$remark['hour']]);
             }
 
+            if (!empty($remark['price'])) {
+                $html .= new Table(array_keys($remark['price']), [$remark['price']]);
+            }
+
             if (!empty($remark['close'])) {
                 $html .= new Table(array_keys($remark['close']), [$remark['close']]);
             }
