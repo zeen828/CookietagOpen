@@ -234,4 +234,14 @@ class WillUSDTStrategy extends BinanceFApi
         }
         return $std;
     }
+
+    // 算二點作為直角三角形的斜邊角度
+    public function calculateAngle($x1, $y1, $x2, $y2)
+    {
+        $dx = $x2 - $x1;
+        $dy = $y2 - $y1;
+        // 計算角度，轉換為度數
+        $angle = atan2($dy, $dx) * (180 / pi());
+        return $angle;
+    }
 }
