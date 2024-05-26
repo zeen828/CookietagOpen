@@ -281,32 +281,34 @@ class BinanceCryptoTargetTwoLog extends AdminController
             $remark  = json_decode($model->remark, true);
 
             if (!empty($remark['ma'])) {
-                $html .= 'SMA';
+                $html .= '<b class="text-primary">SMA</b>';
                 $html .= new Table(array_keys($remark['ma']['sma']), [$remark['ma']['sma']]);
+                $html .= '<b class="text-primary">BollMA</b>';
                 $html .= new Table(array_keys($remark['ma']['boll_sma']), [$remark['ma']['boll_sma']]);
             }
 
             if (!empty($remark['info'])) {
-                $html .= '資訊';
+                $html .= '<b class="text-primary">資訊</b>';
                 $html .= new Table(array_keys($remark['info']), [$remark['info']]);
             }
 
             if (!empty($remark['hour'])) {
-                $html .= '24小時';
+                $html .= '<b class="text-primary">24小時</b>';
                 $html .= new Table(array_keys($remark['hour']), [$remark['hour']]);
             }
 
             if (!empty($remark['open'])) {
-                $html .= '開盤價';
+                $html .= '<b class="text-primary">開盤價</b>';
                 $html .= new Table(array_keys($remark['open']), [$remark['open']]);
             }
 
             if (!empty($remark['close'])) {
-                $html .= '取消價';
+                $html .= '<b class="text-primary">取消價</b>';
                 $html .= new Table(array_keys($remark['close']), [$remark['close']]);
             }
 
             if (!empty($remark['msg'])) {
+                // $html .= '<b class="text-primary">訊息</b>';
                 $html .= new Table(['運作紀錄資訊'], $remark['msg']);
             }
 

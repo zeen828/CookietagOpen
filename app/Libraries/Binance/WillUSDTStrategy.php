@@ -281,7 +281,11 @@ class WillUSDTStrategy extends BinanceFApi
         $dx = $x2 - $x1;
         $dy = $y2 - $y1;
         // 計算角度，轉換為度數
-        $angle = atan2($dy, $dx) * (180 / pi());
-        return $angle;
+        // $angle = atan2($dy, $dx) * (180 / pi());
+        // return $angle;
+        $angle = atan2($dy, $dx);
+        $degrees = rad2deg($angle);
+        return $degrees;
+
     }
 }
