@@ -98,8 +98,8 @@ class CryptoBinanceWillStrategyOne extends Command
                     // ];
                 }
 
-                $this->message('四、最新跟開單比對逆勢單關閉', 'line');
-                $WS->PriceReverseCloseUsdtOrder($cron_tak->symbol, $symbolPrice['price']);
+                // $this->message('四、最新跟開單比對逆勢單關閉', 'line');
+                // $WS->PriceReverseCloseUsdtOrder($cron_tak->symbol, $symbolPrice['price']);
 
 
 
