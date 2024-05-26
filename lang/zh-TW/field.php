@@ -73,6 +73,7 @@ return [
         'value' => '價錢',
         'quantity' => '數量',
         'cdr' => 'CDR',
+        'angle' => 'MA角度',
         'price' => '價格',
         'day_high' => '日高',
         'day_low' => '日低',

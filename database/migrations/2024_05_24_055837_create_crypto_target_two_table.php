@@ -53,7 +53,7 @@ return new class extends Migration
                 $table->integer('value')->default(10)->comment('目標價錢');
                 $table->integer('quantity')->default(0)->comment('購買數量');
                 $table->float('cdr')->default(0)->comment('現階段漲幅CDR');
-                // $table->float('price')->default(0)->comment('當下價錢');
+                $table->float('angle')->default(0)->comment('Ma角度');
                 $table->string('price', 30)->default(0)->comment('當下價錢');
                 $table->float('day_high')->default(0)->comment('日最高');
                 $table->float('day_low')->default(0)->comment('日最低');

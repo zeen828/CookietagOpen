@@ -33,6 +33,7 @@ class CryptoTargetTwoLog extends Model
         'value',
         'quantity',
         'cdr',
+        'angle',
         'price',
         'day_high',
         'day_low',

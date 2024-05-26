@@ -73,6 +73,7 @@ return [
         'value' => 'Value',
         'quantity' => 'Quantity',
         'cdr' => 'CDR',
+        'angle' => 'MA Angle',
         'price' => 'Price',
         'day_high' => 'Day high',
         'day_low' => 'Day low',

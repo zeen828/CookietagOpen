@@ -248,6 +248,7 @@ class BinanceCryptoTargetTwoLog extends AdminController
 
             return $box;
         });
+        $grid->column('angle', __('field.crypto_target_log.angle'));
         // $grid->column('price', __('field.crypto_target_log.price'));
         // $grid->column('day_high', __('field.crypto_target_log.day_high'));
         // $grid->column('day_low', __('field.crypto_target_log.day_low'));
@@ -277,23 +278,28 @@ class BinanceCryptoTargetTwoLog extends AdminController
             $remark  = json_decode($model->remark, true);
 
             if (!empty($remark['ma'])) {
+                $html .= 'SMA';
                 $html .= new Table(array_keys($remark['ma']['sma']), [$remark['ma']['sma']]);
                 $html .= new Table(array_keys($remark['ma']['boll_sma']), [$remark['ma']['boll_sma']]);
             }
 
             if (!empty($remark['info'])) {
+                $html .= '資訊';
                 $html .= new Table(array_keys($remark['info']), [$remark['info']]);
             }
 
             if (!empty($remark['hour'])) {
+                $html .= '24小時';
                 $html .= new Table(array_keys($remark['hour']), [$remark['hour']]);
             }
 
-            if (!empty($remark['price'])) {
-                $html .= new Table(array_keys($remark['price']), [$remark['price']]);
+            if (!empty($remark['open'])) {
+                $html .= '開盤價';
+                $html .= new Table(array_keys($remark['open']), [$remark['open']]);
             }
 
             if (!empty($remark['close'])) {
+                $html .= '取消價';
                 $html .= new Table(array_keys($remark['close']), [$remark['close']]);
             }
 
@@ -340,6 +346,7 @@ class BinanceCryptoTargetTwoLog extends AdminController
         $show->field('value', __('field.crypto_target_log.value'));
         $show->field('quantity', __('field.crypto_target_log.quantity'));
         $show->field('cdr', __('field.crypto_target_log.cdr'));
+        $show->field('angle', __('field.crypto_target_log.angle'));
         $show->field('price', __('field.crypto_target_log.price'));
         $show->field('day_high', __('field.crypto_target_log.day_high'));
         $show->field('day_low', __('field.crypto_target_log.day_low'));
@@ -383,6 +390,7 @@ class BinanceCryptoTargetTwoLog extends AdminController
         $form->number('value', __('field.crypto_target_log.value'))->default(10)->rules('max:9')->help('目標價錢');
         $form->number('quantity', __('field.crypto_target_log.quantity'))->default(0.001);
         $form->decimal('cdr', __('field.crypto_target_log.cdr'))->default(0.00);
+        $form->decimal('angle', __('field.crypto_target_log.angle'))->default(0.00);
         $form->decimal('price', __('field.crypto_target_log.price'))->default(0.00);
         $form->decimal('day_high', __('field.crypto_target_log.day_high'))->default(0.00);
         $form->decimal('day_low', __('field.crypto_target_log.day_low'))->default(0.00);
