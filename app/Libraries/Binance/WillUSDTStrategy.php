@@ -173,14 +173,14 @@ class WillUSDTStrategy extends BinanceFApi
         $limit = 120;
 
         // 五單位
-        $kDatas = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 5);
-        // print_r($kDatas);
+        $kDatas5 = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 5);
+        // print_r($kDatas5);
         $date = [];
-        $closePrices = [];
-        if ( count($kDatas) >=1 ) {
-            foreach ( $kDatas as $k=>$kline ) {
+        $closePrices5 = [];
+        if ( count($kDatas5) >=1 ) {
+            foreach ( $kDatas5 as $k=>$kline ) {
                 // echo date('Y-m-d H:i:s', $kline[0] / 1000 + (8 * 60 * 60)), "\n";
-                $closePrices[] = $kline[4];
+                $closePrices5[] = $kline[4];
                 // $date[] = date('H:i:s', $kline[0] / 1000 + (8 * 60 * 60));
                 $date[] = date('H:i:s', $kline[0] / 1000);
             }
@@ -188,25 +188,33 @@ class WillUSDTStrategy extends BinanceFApi
         // $period = 5;
         // $multiplier = 2;
         // 計算布林通道
-        $sma = $this->calculateSMA($closePrices, 5);
+        $sma = $this->calculateSMA($closePrices5, 5);
         // list($sma, $upper, $lower) = $this->calculateBollingerBands($closePrices, $period, $multiplier);
         // unset($upper);
         // unset($lower);
+        unset($k);
+        unset($kline);
+        unset($closePrices5);
+        unset($kDatas5);
 
         // 布林帶
-        $kDatas = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 20);
-        // print_r($kDatas);
-        $closePrices = [];
-        if ( count($kDatas) >=1 ) {
-            foreach ( $kDatas as $k=>$kline ) {
+        $kDatas20 = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 20);
+        // print_r($kDatas20);
+        $closePrices20 = [];
+        if ( count($kDatas20) >=1 ) {
+            foreach ( $kDatas20 as $k=>$kline ) {
                 // echo date('Y-m-d H:i:s', $kline[0] / 1000 + (8 * 60 * 60)), "\n";
-                $closePrices[] = $kline[4];
+                $closePrices20[] = $kline[4];
             }
         }
         $period = 20;
         $multiplier = 2;
         // 計算布林通道
-        list($bollSma, $bollUpper, $bollLower) = $this->calculateBollingerBands($closePrices, $period, $multiplier);
+        list($bollSma, $bollUpper, $bollLower) = $this->calculateBollingerBands($closePrices20, $period, $multiplier);
+        unset($k);
+        unset($kline);
+        unset($closePrices20);
+        unset($kDatas20);
 
         return [
             'date' => array_slice($date, -$limit),
@@ -284,6 +292,7 @@ class WillUSDTStrategy extends BinanceFApi
         // $angle = atan2($dy, $dx) * (180 / pi());
         // return $angle;
         $angle = atan2($dy, $dx);
+        // return $angle;
         $degrees = rad2deg($angle);
         return $degrees;
 

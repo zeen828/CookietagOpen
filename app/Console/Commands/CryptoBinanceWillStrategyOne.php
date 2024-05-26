@@ -104,14 +104,17 @@ class CryptoBinanceWillStrategyOne extends Command
 
 
                 $this->message('五、MA交叉策略判斷', 'line');
-                $firstSma = reset($symbolMa['sma']); // 返回第一个元素
-                $firstBsma = reset($symbolMa['boll_sma']); // 返回第一个元素
-                $lastSma = end($symbolMa['sma']); // 返回最后一个元素
-                $lastBsma = end($symbolMa['boll_sma']); // 返回最后一个元素
-                // 算度數
-                $angle = $WS->calculateAngle($firstSma, $firstSma, $lastSma, $lastSma);
+                $firstSma = reset($symbolMa['sma']);// 返回第一個元素
+                $lastSma = end($symbolMa['sma']);// 返回最後一個元素
+                $firstBsma = reset($symbolMa['boll_sma']);// 返回第一個元素
+                $lastBsma = end($symbolMa['boll_sma']);// 返回最後一個元素
+                // 算度數(X放價錢,Y放時間)
+                $angle = $WS->calculateAngle($firstSma, -5, $lastSma, 0);
                 // 開單判斷
                 if ( $firstSma < $firstBsma && $lastSma > $lastBsma ) {
+                    // bsma    sma
+                    //      /
+                    //  sma   bsma
                     $this->message('[開單判斷]:有交叉漲幅-開單');
                     $remark['remark'] = '交叉漲幅-作多';
                     $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉漲幅角度%s-<span class="label label-success">做多</span>', $cron_tak->symbol, $angle)];
@@ -123,6 +126,9 @@ class CryptoBinanceWillStrategyOne extends Command
                     $WS->closeUsdtSymbolOrder($cron_tak->symbol, $side);
 
                 } else if ( $firstSma > $firstBsma && $lastSma < $lastBsma ) {
+                    //  sma   bsma
+                    //      \
+                    // bsma    sma
                     $this->message('[開單判斷]:有交叉跌幅-開單');
                     $remark['remark'] = '交叉跌幅-做空';
                     $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉跌幅角度%s-<span class="label label-danger">做空</span>', $cron_tak->symbol, $angle)];
@@ -134,6 +140,9 @@ class CryptoBinanceWillStrategyOne extends Command
                     $WS->closeUsdtSymbolOrder($cron_tak->symbol, $side);
 
                 } else {
+                    //  sma    sma
+                    //      =
+                    // bsma   bsma
                     $this->message('[開單判斷]:沒交集-不開單', 'warn');
                     $remark['remark'] = '沒交集-不開單';
                     $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s沒交集角度%s-<span class="label label-warning">不開單</span>', $cron_tak->symbol, $angle)];
