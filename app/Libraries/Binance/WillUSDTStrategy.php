@@ -97,7 +97,7 @@ class WillUSDTStrategy extends BinanceFApi
             $remark['close'] = $symbolsHour;
 
             // 利潤
-            $profit = ( $TargetTwoLog->side == 'BUY' )? $remark['close']['price'] - $remark['hour']['price'] : $remark['hour']['price'] - $remark['close']['price'];
+            $profit = ( $target->side == 'BUY' )? $remark['close']['price'] - $remark['hour']['price'] : $remark['hour']['price'] - $remark['close']['price'];
             $remark['msg'][] = ['message' => sprintf('[評估價差]:做(%s)買入(%s)賣出(%s)價差(%s)', $target->side, $remark['hour']['price'], $remark['close']['price'], $profit)];
 
             // 實現取消單動做

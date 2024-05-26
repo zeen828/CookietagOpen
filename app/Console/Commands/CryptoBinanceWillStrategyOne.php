@@ -73,29 +73,28 @@ class CryptoBinanceWillStrategyOne extends Command
                 $symbolSma = $WS->getUsdtSymbolSmaData($cron_tak->symbol);
                 $remark['ma'] = $symbolSma;
                 // print_r($symbolSma);
-                $firstSma = reset($symbolSma['sma']);// 返回第一個元素
-                $lastSma = end($symbolSma['sma']);// 返回最後一個元素
-                $firstBsma = reset($symbolSma['boll_sma']);// 返回第一個元素
-                $lastBsma = end($symbolSma['boll_sma']);// 返回最後一個元素
-                // 算度數(X放價錢,Y放時間)
-                $angle = $WS->calculateAngle($firstSma, -5, $lastSma, 0);
 
                 // 測試區
                 if ( $debug ) {
                     // $cron_tak->symbol = 'SOLUSDT';
                     // $symbolSma = [
+                    //     // 漲幅
                     //     'sma' => [
                     //         0.12596,
                     //         0,
                     //         0.10596,
                     //     ],
-                    //     // 漲幅
                     //     'boll_sma' => [
                     //         0.13596,
                     //         0,
                     //         0.09596,
                     //     ],
                     //     // 跌幅
+                    //     'sma' => [
+                    //         0.12596,
+                    //         0,
+                    //         0.10596,
+                    //     ],
                     //     'boll_sma' => [
                     //         0.10596,
                     //         0,
@@ -103,6 +102,13 @@ class CryptoBinanceWillStrategyOne extends Command
                     //     ],
                     // ];
                 }
+                // SMA判斷職調整
+                $firstSma = reset($symbolSma['sma']);// 返回第一個元素
+                $lastSma = end($symbolSma['sma']);// 返回最後一個元素
+                $firstBsma = reset($symbolSma['boll_sma']);// 返回第一個元素
+                $lastBsma = end($symbolSma['boll_sma']);// 返回最後一個元素
+                // 算度數(X放價錢,Y放時間)
+                $angle = $WS->calculateAngle($firstSma, -5, $lastSma, 0);
 
                 $this->message('四、最新跟開單比對逆勢單關閉', 'line');
                 // $WS->PriceReverseCloseUsdtOrder($cron_tak->symbol, $symbolPrice['price']);
