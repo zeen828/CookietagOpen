@@ -81,11 +81,21 @@ class WillUSDTStrategy extends BinanceFApi
         }
     }
 
-    public function closeUsdtSymbolOrder($symbol, $side)
+    /**
+     * 取消反向交易對U本位合約
+     * 
+     * @param string    $symbol:        交易對
+     * @param string    $side:          做單方向(關閉反向的)
+     * @param array     $symbolPrice:   交易對價錢資料
+     * 
+     * @return int      資料筆數
+     */
+    public function CloseReverseSymbolUsdtOrder($symbol, $side, $symbolPrice)
     {
         $now = Carbon::now()->tz('Asia/Taipei');
         $closeSide = ( $side == 'BUY' ) ? 'SELL' : 'BUY';
         $modelTargets = CryptoTargetTwoLog::where('symbol', '=', $symbol)->where('side', '=', $closeSide)->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW');
+        $count = $modelTargets->count();
         if ( $modelTargets->exists() ) {
             $target = $modelTargets->first();
             $remark = json_decode($target->remark, true);
@@ -93,8 +103,12 @@ class WillUSDTStrategy extends BinanceFApi
             $remark['msg'][] = ['message' => sprintf('[反向結算]:%s', $now)];
             // print_r($target);
 
-            $symbolsHour = $this->queryUsdtSymbol24Hour($target->symbol);
-            $remark['close'] = $symbolsHour;
+            // $symbolsHour = $this->queryUsdtSymbol24Hour($target->symbol);
+            // $remark['close'] = $symbolsHour;
+            // $symbolPrice = $WS->queryUsdtSymbolPrice($cron_tak->symbol);
+            // $remark['close'] = $symbolPrice;
+            // 不重複查詢了,從主要流程帶過來
+            $remark['close'] = $symbolPrice;
 
             // 利潤
             $profit = ( $target->side == 'BUY' )? $remark['close']['price'] - $remark['hour']['price'] : $remark['hour']['price'] - $remark['close']['price'];
@@ -110,7 +124,7 @@ class WillUSDTStrategy extends BinanceFApi
             $target->save();
         }
 
-        return [];
+        return $count;
     }
 
     public function openUsdtSymbolOrder($symbol, $side)

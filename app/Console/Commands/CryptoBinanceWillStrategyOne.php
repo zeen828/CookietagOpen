@@ -110,17 +110,16 @@ class CryptoBinanceWillStrategyOne extends Command
                 // 算度數(X放價錢,Y放時間)
                 $angle = $WS->calculateAngle($firstSma, -5, $lastSma, 0);
 
-                $this->message('四、最新跟開單比對逆勢單關閉', 'line');
+                $this->message('四、線上反向單結算，避免蜻蜓點水', 'line');
                 // $WS->PriceReverseCloseUsdtOrder($cron_tak->symbol, $symbolPrice['price']);
-
                 if ( $lastSma > $lastBsma ) {
                     // 趨勢在上方，關閉線上反向單
-                    $this->message('[反向結算]:曲是在上方結算空單');
-                    $WS->closeUsdtSymbolOrder($cron_tak->symbol, 'BUY');
+                    $this->message('[反向單結算]:趨勢在上方看多,結算空單');
+                    $WS->CloseReverseSymbolUsdtOrder($cron_tak->symbol, 'BUY', $symbolPrice);
                 } else {
                     // 趨勢在下方，關閉線上反向單
-                    $this->message('[反向結算]:趨勢在下方結算多單');
-                    $WS->closeUsdtSymbolOrder($cron_tak->symbol, 'SELL');
+                    $this->message('[反向單結算]:趨勢在下方看空,結算多單');
+                    $WS->CloseReverseSymbolUsdtOrder($cron_tak->symbol, 'SELL', $symbolPrice);
                 }
 
                 $this->message('五、MA交叉策略判斷', 'line');
@@ -132,7 +131,7 @@ class CryptoBinanceWillStrategyOne extends Command
                     $this->message('[開單判斷]:有交叉漲幅-開單');
                     $remark['remark'] = '交叉漲幅-作多';
                     $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s < %s & %s > %s;', $firstSma, $firstBsma, $lastSma, $lastBsma)];
-                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉漲幅角度%s-<span class="label label-success">做多</span>', $cron_tak->symbol, $angle)];
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉漲幅,角度%s-<span class="label label-success">做多</span>', $cron_tak->symbol, $angle)];
 
                     $side = 'BUY';
                 } else if ( $firstSma > $firstBsma && $lastSma < $lastBsma ) {
@@ -142,7 +141,7 @@ class CryptoBinanceWillStrategyOne extends Command
                     $this->message('[開單判斷]:有交叉跌幅-開單');
                     $remark['remark'] = '交叉跌幅-做空';
                     $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s > %s & %s < %s:', $firstSma, $firstBsma, $lastSma, $lastBsma)];
-                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉跌幅角度%s-<span class="label label-danger">做空</span>', $cron_tak->symbol, $angle)];
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉跌幅,角度%s-<span class="label label-danger">做空</span>', $cron_tak->symbol, $angle)];
 
                     $side = 'SELL';
                 } else {
@@ -152,7 +151,7 @@ class CryptoBinanceWillStrategyOne extends Command
                     $this->message('[開單判斷]:沒交集-不開單', 'warn');
                     $remark['remark'] = '沒交集-不開單';
                     $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s != %s & %s != %s:', $firstSma, $firstBsma, $lastSma, $lastBsma)];
-                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s沒交集角度%s-<span class="label label-warning">不開單</span>', $cron_tak->symbol, $angle)];
+                    $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s沒交集,角度%s-<span class="label label-warning">不開單</span>', $cron_tak->symbol, $angle)];
 
                     $side = 'PAUSE';
                 }
