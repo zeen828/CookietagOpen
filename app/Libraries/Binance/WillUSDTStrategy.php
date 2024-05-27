@@ -19,7 +19,11 @@ class WillUSDTStrategy extends BinanceFApi
         parent::__construct();
     }
 
-    // 查詢 策略 任務
+    /**
+     * 查詢 策略 任務
+     * 
+     * @return Model    任務Models
+     */
     public function QueryStrategyTasks()
     {
         $now = Carbon::now()->tz('Asia/Taipei');
@@ -302,7 +306,16 @@ class WillUSDTStrategy extends BinanceFApi
         return $std;
     }
 
-    // 算二點作為直角三角形的斜邊角度
+    /**
+     * 算二點作為直角三角形的斜邊角度
+     * 
+     * @param string    $x1:    第一個點X座標
+     * @param string    $y1:    第一個點Y座標
+     * @param string    $x2:    第二個點X座標
+     * @param string    $y2:    第二個點Y座標
+     * 
+     * @return string   兩點的角度
+     */
     public function calculateAngle($x1, $y1, $x2, $y2)
     {
         $dx = $x2 - $x1;

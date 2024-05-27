@@ -102,11 +102,13 @@ class CryptoBinanceWillStrategyOne extends Command
                     //     ],
                     // ];
                 }
+
                 // SMA判斷職調整
                 $firstSma = reset($symbolSma['sma']);// 返回第一個元素
                 $lastSma = end($symbolSma['sma']);// 返回最後一個元素
                 $firstBsma = reset($symbolSma['boll_sma']);// 返回第一個元素
                 $lastBsma = end($symbolSma['boll_sma']);// 返回最後一個元素
+
                 // 算度數(X放價錢,Y放時間)
                 $angle = $WS->calculateAngle($firstSma, -5, $lastSma, 0);
 
