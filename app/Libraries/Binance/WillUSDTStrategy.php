@@ -94,34 +94,39 @@ class WillUSDTStrategy extends BinanceFApi
     {
         $now = Carbon::now()->tz('Asia/Taipei');
         $closeSide = ( $side == 'BUY' ) ? 'SELL' : 'BUY';
-        $modelTargets = CryptoTargetTwoLog::where('symbol', '=', $symbol)->where('side', '=', $closeSide)->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW');
-        $count = $modelTargets->count();
-        if ( $modelTargets->exists() ) {
-            $target = $modelTargets->first();
-            $remark = json_decode($target->remark, true);
-            $remark['remark'] = '反向結算';
-            $remark['msg'][] = ['message' => sprintf('[反向結算]:%s', $now)];
-            // print_r($target);
-
-            // $symbolsHour = $this->queryUsdtSymbol24Hour($target->symbol);
-            // $remark['close'] = $symbolsHour;
-            // $symbolPrice = $WS->queryUsdtSymbolPrice($cron_tak->symbol);
-            // $remark['close'] = $symbolPrice;
-            // 不重複查詢了,從主要流程帶過來
-            $remark['close'] = $symbolPrice;
-
-            // 利潤
-            $profit = ( $target->side == 'BUY' )? $remark['close']['price'] - $remark['hour']['price'] : $remark['hour']['price'] - $remark['close']['price'];
-            $remark['msg'][] = ['message' => sprintf('[評估價差]:做(%s)買入(%s)賣出(%s)價差(%s)', $target->side, $remark['hour']['price'], $remark['close']['price'], $profit)];
-
-            // 實現取消單動做
-
-            $target->profit = $profit;
-            $target->order_status = 'CANCELED';
-            $target->profit_status = 'CANCELED';
-            $target->stop_status = 'CANCELED';
-            $target->remark = json_encode($remark);
-            $target->save();
+        $Targets = CryptoTargetTwoLog::where('symbol', '=', $symbol)->where('side', '=', $closeSide)->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+        // 測試指令
+        // UPDATE `crypto_target_two_log` SET `side` = 'BUY', `contract` = '1', `order_status` = 'NEW', `profit_status` = 'NEW' WHERE `id` >= 1 AND `id` <= 10 ;
+        // UPDATE `crypto_target_two_log` SET `side` = 'SELL', `contract` = '1', `order_status` = 'NEW', `profit_status` = 'NEW' WHERE `id` >= 11 AND `id` <= 20 ;
+        $count = $Targets->count();
+        var_dump($count);
+        if ( $Targets->isNotEmpty() ) {
+            foreach ( $Targets as $key=>$target ) {
+                $remark = json_decode($target->remark, true);
+                $remark['remark'] = '反向結算';
+                $remark['msg'][] = ['message' => sprintf('[反向結算]:%s', $now)];
+                // print_r($target);
+    
+                // $symbolsHour = $this->queryUsdtSymbol24Hour($target->symbol);
+                // $remark['close'] = $symbolsHour;
+                // $symbolPrice = $WS->queryUsdtSymbolPrice($cron_tak->symbol);
+                // $remark['close'] = $symbolPrice;
+                // 不重複查詢了,從主要流程帶過來
+                $remark['close'] = $symbolPrice;
+    
+                // 利潤
+                $profit = ( $target->side == 'BUY' )? $remark['close']['price'] - $remark['open']['price'] : $remark['open']['price'] - $remark['close']['price'];
+                $remark['msg'][] = ['message' => sprintf('[評估價差]:(%s)買入(%s)賣出(%s),價差(%s)', $target->side, $remark['open']['price'], $remark['close']['price'], $profit)];
+    
+                // 實現取消單動做
+    
+                $target->profit = $profit;
+                $target->order_status = 'CANCELED';
+                $target->profit_status = 'CANCELED';
+                $target->stop_status = 'CANCELED';
+                $target->remark = json_encode($remark);
+                $target->save();    
+            }
         }
 
         return $count;
