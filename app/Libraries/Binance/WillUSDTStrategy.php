@@ -153,7 +153,8 @@ class WillUSDTStrategy extends BinanceFApi
         $limit = 2;
 
         // 五單位
-        $kDatas5 = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 5);
+        // $kDatas5 = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 5);
+        $kDatas5 = $this->queryUsdtSymbol1MinuteKlines($symbol, $limit + 5);
         $closePrices5 = [];
         if ( count($kDatas5) >=1 ) {
             foreach ( $kDatas5 as $k=>$kline ) {
@@ -169,7 +170,8 @@ class WillUSDTStrategy extends BinanceFApi
         unset($kDatas5);
 
         // 布林帶
-        $kDatas20 = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 20);
+        // $kDatas20 = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 20);
+        $kDatas20 = $this->queryUsdtSymbol1MinuteKlines($symbol, $limit + 20);
         $closePrices20 = [];
         if ( count($kDatas20) >=1 ) {
             foreach ( $kDatas20 as $k=>$kline ) {
@@ -196,7 +198,8 @@ class WillUSDTStrategy extends BinanceFApi
         $limit = 120;
 
         // 五單位
-        $kDatas5 = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 5);
+        // $kDatas5 = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 5);
+        $kDatas5 = $this->queryUsdtSymbol1MinuteKlines($symbol, $limit + 5);
         // print_r($kDatas5);
         $date = [];
         $closePrices5 = [];
@@ -221,7 +224,8 @@ class WillUSDTStrategy extends BinanceFApi
         unset($kDatas5);
 
         // 布林帶
-        $kDatas20 = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 20);
+        // $kDatas20 = $this->queryUsdtSymbol5MinuteKlines($symbol, $limit + 20);
+        $kDatas20 = $this->queryUsdtSymbol1MinuteKlines($symbol, $limit + 20);
         // print_r($kDatas20);
         $closePrices20 = [];
         if ( count($kDatas20) >=1 ) {

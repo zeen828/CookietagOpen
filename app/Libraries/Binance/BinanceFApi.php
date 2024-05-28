@@ -517,6 +517,25 @@ class BinanceFApi extends BinanceApi
         return $hour;
     }
 
+    public function queryUsdtSymbol1MinuteKlines($symbol, $limit = 20)
+    {
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=2
+
+        $method = 'GET';
+        $uri = '/fapi/v1/klines';
+        $params = [
+            'symbol' => $symbol,
+            'interval' => '1m',
+            'limit' => $limit,
+        ];
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+        return $data;
+    }
+
     public function queryUsdtSymbol5MinuteKlines($symbol, $limit = 20)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=2

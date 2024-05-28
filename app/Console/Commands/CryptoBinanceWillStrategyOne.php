@@ -110,7 +110,7 @@ class CryptoBinanceWillStrategyOne extends Command
                 $lastBsma = end($symbolSma['boll_sma']);// 返回最後一個元素
 
                 // 算度數(X放價錢,Y放時間)
-                $angle = $WS->calculateAngle($firstSma, -5, $lastSma, 0);
+                $angle = $WS->calculateAngle($firstSma, -1, $lastSma, 0);
 
                 $this->message('四、線上反向單結算，避免蜻蜓點水', 'line');
                 // $WS->PriceReverseCloseUsdtOrder($cron_tak->symbol, $symbolPrice['price']);
