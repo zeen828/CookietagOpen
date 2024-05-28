@@ -43,8 +43,12 @@ class Kernel extends ConsoleKernel
                 break;
         }
 
-        // 每五分鐘執行加密貨幣策略二
-        $schedule->command('crypto-binance:will-strategy-one')->everyFiveMinutes();
+        $strategyTest = env('APP_RUN_STRATEGY_TEST', false);
+        Log::info('運行策略測試：' . $strategyNo);
+        if ( $strategyTest ) {
+            // 每五分鐘執行加密貨幣策略二
+            $schedule->command('crypto-binance:will-strategy-one')->everyFiveMinutes();
+        }
 
         // 每分鐘執行加密貨幣更新開單訂單狀態
         // $schedule->command('crypto-binance:justin-check')->everyMinute();// 舊版
