@@ -40,6 +40,234 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
         Log::info($this->description);
         $this->message($this->description . ':開始', 'alert');
 
+        // 變數整理
+        $app = env('APP_NAME');
+        $debug = env('BINANCE_DEBUG', true);// 除錯
+
+        $conf = config('binance');
+        $redis = [];// 緩存用
+        $redis = $conf['redisKey'];
+        $strategy = $conf['strategy']['2'];// 策略編號,看設定檔
+        $remark_main = [];// 主線備註
+
+        $JS = new JustinUSDTStrategy();// Lib創建
+
+        # 在策略時段
+        $this->message('＃一、獲取排程設定資料', 'line');
+
+        $now = Carbon::now()->tz('Asia/Taipei');
+        // $time = $now->format('H:i:s');
+        $this->message('#現在日期時間:' . $now);
+        // $this->message('#現在時間:' . $time);
+
+        # 任務時段
+        // $CronDatas = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
+        $CronDatas = $JS->QueryStrategyTasks();
+        if ( $CronDatas->isNotEmpty() ) {
+            $this->message('#獲取排程設定資料:有', 'warn');
+
+            $remark_main['remark'] = '補倉';
+            $remark_main['msg'][] = ['message' => '「補倉」:排程時段'];
+            foreach ( $CronDatas as $fck=>$cron_data ) {
+                // print_r($cron_data);
+
+                # 間隔十分鐘才能執行一次
+                $runKey = sprintf($redis['run']['key'],  $cron_data->id);
+                $runKeyTime = $redis['run']['time'];
+                $this->message('間隔十分鐘Key: ' . $runKey);
+                if ( $debug ) {
+                    $this->message('DEBUG模式:開啟', 'question');
+                    Cache::pull($runKey);// 清除
+                }
+                if ( Cache::has($runKey) ) {
+                    // 未超過9分鍾
+                    $at = Cache::get($runKey);
+                    $this->message('時間間隔太短上次建立時間:' . $at, 'error');
+                    break;
+                }
+                Cache::put($runKey, $now, $runKeyTime);// 更新緩存9分鐘
+
+                $this->message('＃二、獲取U本位交易對資訊', 'line');
+                $symbols = $JS->getUsdtSymbolsInfo();
+                // print_r($symbols);
+
+                foreach ( $symbols as $key=>$symbol ) {
+                    $this->message('', 'newLine');
+
+                    $this->message(sprintf('＃三、查詢[%s]最新訂單', $symbol['symbol']), 'line');
+                    $ModelTargetLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->orderBy('id', 'desc');
+                    if ( $ModelTargetLog->exists() ) {
+                        $this->message('#獲取幣種資料:有');
+                        $target = $ModelTargetLog->first();
+                        // print_r($target);
+
+                        if ( $target->round >= 3 || $target->stop_status != 'FILLED' ) {
+                            $this->message('「補倉」:不是需要補單的回合｜訂單不是止損單', 'warn');
+                            continue;
+                        }
+
+                        // 獲取資料
+                        $this->message('＃四、獲取所需資訊', 'line');
+                        $remark = $remark_main;
+                        $symbol_hour = $JS->queryUsdtSymbol24Hour($symbol['symbol']);
+                        $remark['hour'] = $symbol_hour;
+                        $symbol_1hk = $JS->queryUsdtSymbolKlinesHour($symbol['symbol'], 1);
+                        $remark['1hk'] = $symbol_1hk;
+                        $symbol_price = $JS->queryUsdtSymbolPrice($symbol['symbol']);
+                        $remark['price'] = $symbol_price;
+                        $open_24c = ( $symbol_hour['day_high'] + $symbol_hour['day_low'] ) / 2;
+                        $open_1c = ( $symbol_1hk['high'] + $symbol_1hk['low'] ) / 2;
+                        $pull_where = ( ( $symbol_price['price'] - $symbol_1hk['open'] ) - ( $open_1c - $symbol_price['price'] ) );// 拉力推力
+                        $old_stop = json_decode($target->stop_response, true);
+                        
+
+                        // 建立資料
+                        $this->message('＃五、建立資料', 'line');
+                        $data = [
+                            'target_id' => $cron_data->id,
+                            'crypto' => $symbol['symbol'],
+                            'side' => $target->side,
+                            'way' => $strategy['replenish'],// 補單號碼
+                            'round' => $target->round + 1,
+                            'leverage' => 20,//$cron_data->leverage,
+                            'value' => $target->value,
+                            'cdr' => $symbol_hour['cdr'],
+                            'price' => $symbol_price['price'],
+                            'day_high' => $symbol_hour['day_high'],
+                            'day_low' => $symbol_hour['day_low'],
+                            'remark' => json_encode($remark),
+                        ];
+                        $TargetLog = CryptoTargetLog::create($data);
+
+                        // 開單判斷
+                        $this->message('＃六、開單判斷', 'line');
+                        if ( $symbol_price['price'] > $open_24c ) {
+                            if ( $symbol_1hk['cdr'] < 0) {
+                                // C < Btc, Btc CDR < 0 做空後三
+                                $this->message('1:現價 > 24-C, 1-CDR < 0:做空後三');
+                                $openSide = 'SELL';// 開單方向
+                                $poenUSDT = true;// 是否開單
+                                $remark['msg'][] = ['message' => sprintf('[開單判斷]:1.現價(%s) > 24-C(%s), 1-CDR(%s) < 0:做空', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
+                                // 拉力推力
+                                if ( $pull_where > 0 && $symbol_price['price'] >= min($open_1c, $open_24c) && $symbol_price['price'] <= max($open_1c, $open_24c) ) {
+                                    $openSide = 'BUY';
+                                    $remark['remark'] = '反向補倉';
+                                    $remark['msg'][] = ['message' => sprintf('[開單判斷-推力反向]:推力(%s), 現價(%s)介於24-C(%s)~24-C(%s):反向做多', $pull_where, $symbol_price['price'], $open_1c, $open_24c)];
+                                }
+                            } else{
+                                // C < Btc, Btc CDR > 0 不動作
+                                $this->message('2:現價 > 24-C, 1-CDR > 0:不動作');
+                                $openSide = 'PAUSE';
+                                $poenUSDT = false;
+                                $remark['remark'] = '不動作';
+                                $remark['msg'][] = ['message' => sprintf('[開單判斷]:2.現價(%s) > 24-C(%s), 1-CDR(%s) > 0:不動作', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
+                            }
+                        } else {
+                            if ( $symbol_1hk['cdr'] > 0) {
+                                // C > Btc, Btc CDR > 0 做多前三
+                                $this->message('3:現價 < 24-C, 1-CDR > 0:做多前三');
+                                $openSide = 'BUY';
+                                $poenUSDT = true;
+                                $remark['msg'][] = ['message' => sprintf('[開單判斷]:3.現價(%s) < 24-C(%s), 1-CDR(%s) > 0:做多', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
+                                // 拉力推力
+                                if ( $pull_where < 0 && $symbol_price['price'] >= min($open_1c, $open_24c) && $symbol_price['price'] <= max($open_1c, $open_24c) ) {
+                                    $openSide = 'SELL';
+                                    $remark['remark'] = '反向補倉';
+                                    $remark['msg'][] = ['message' => sprintf('[開單判斷-拉力反向]:拉力(%s), 現價(%s)介於24-C(%s)~24-C(%s):反向做空', $pull_where, $symbol_price['price'], $open_1c, $open_24c)];
+                                }
+                            } else{
+                                // C > Btc, Btc CDR < 0 不動作
+                                $this->message('4:現價 < 24-C, 1-CDR < 0:不動作');
+                                $openSide = 'PAUSE';
+                                $poenUSDT = false;
+                                $remark['remark'] = '不動作';
+                                $remark['msg'][] = ['message' => sprintf('[開單判斷]:4.現價(%s) < 24-C(%s), 1-CDR(%s) < 0:不動作', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
+                            }
+                        }
+                        // 不做單跳過
+                        if ( $poenUSDT == false ) {
+                            $this->message('#策略開單判斷:不動作');
+                            // $TargetLog->side = $openSide;
+                            $remark['msg'][] = ['message' => '[開單判斷]:不開單'];
+                            $TargetLog->remark = json_encode($remark);
+                            $TargetLog->save();
+                            continue;
+                        }
+
+                        $this->message('＃七、開單價錢比較', 'line');
+                        if ( $TargetLog->remark == 'BUY' ) {
+                            if ( isset($old_stop['stopPrice']) && $symbol_price['price'] > $old_stop['stopPrice']) {
+                                $this->message('#做多價錢高於止損價:不動作');
+                                $remark['msg'][] = ['message' => sprintf('做多:現價(%s) > 止損價(%s):不動作', $symbol_price['price'], $old_stop['stopPrice'])];
+                                $TargetLog->remark = json_encode($remark);
+                                $TargetLog->save();
+                                continue;    
+                            }
+                        } else {
+                            if ( isset($old_stop['stopPrice']) && $symbol_price['price'] < $old_stop['stopPrice']) {
+                                $this->message('#做空價錢低於止損價:不動作');
+                                $remark['msg'][] = ['message' => sprintf('做空:現價(%s) < 止損價(%s):不動作', $symbol_price['price'], $old_stop['stopPrice'])];
+                                $TargetLog->remark = json_encode($remark);
+                                $TargetLog->save();
+                                continue;    
+                            }
+                        }
+
+                        $this->message('＃八、補倉動作整理', 'line');
+                        $TargetLog->side = $openSide; // 
+                        if ( $TargetLog->round == 1 ) {
+                            $this->message('#第一次補倉');
+                            $TargetLog->value = $target->value * 1;
+                            $remark['msg'][] = ['message' => sprintf('[開單價錢比較]:做多-現價(%s) > 止損價(%s):不動作', $symbol_price['price'], $old_stop['stopPrice'])];
+                        }
+                        if ( $TargetLog->round == 2 ) {
+                            $this->message('#第二次補倉');
+                            $TargetLog->value = $target->value * 2;
+                            $remark['msg'][] = ['message' => sprintf('[開單價錢比較]:做多-現價(%s) > 止損價(%s):不動作', $symbol_price['price'], $old_stop['stopPrice'])];
+                        }
+                        $JS->setSymbol($TargetLog->crypto);
+                        $JS->setSide($TargetLog->side);
+                        $JS->setMarginType($cron_data->margintype);
+                        $m = $JS->sendMarginType();
+                        // print_r($m);
+                        $JS->setLeverage($TargetLog->leverage);// 改變補倉槓桿倍數
+                        $l = $JS->sendLeverage();
+                        // print_r($l);
+                        $JS->setQuantityMax($symbol['maxMoveOrderLimit']);
+                        $JS->setQuantityPrecision($symbol['quantityPrecision']);
+                        $JS->setPricePrecision($symbol['pricePrecision']);
+                        $JS->setTickSize($symbol['tickSize']);
+                        $JS->setValue($TargetLog->value);
+
+                        $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);
+                        $tmpQ = $JS->setFPrice($symbol_hour['price']);
+                        // print_r($tmpQ);
+                        $value = $tmpQ['price'] * $tmpQ['quantity'];
+                        if ( $value > $l['maxNotionalValue'] ) {
+                            $this->message('#超過槓桿上限');
+                            $remark['msg'][] = ['message' => sprintf('[超過槓桿上限]:槓桿(%s),交易上限(%s),補單價值(%s)', $TargetLog->leverage, $l['maxNotionalValue'], $value)];
+                            $JS->setLeverage($cron_data->leverage);// 改變補倉槓桿倍數
+                            $l = $JS->sendLeverage();
+                            // print_r($l);
+                            $JS->setValue($TargetLog->value * 2);
+                            $tmpQ = $JS->setFPrice($symbol_hour['price']);
+                            // print_r($tmpQ);
+                        }
+                        $TargetLog->quantity = $tmpQ['quantity'];
+                        $TargetLog->remark = json_encode($remark);
+                        $TargetLog->save();
+    
+                        // 建立
+                        $order = $JS->CreateUsdtOrderUpdateModel($TargetLog, $symbol['tickSize']);
+                    } else {
+                        $this->message('#獲取幣種資料:無');
+                    }
+                }
+                break;
+            }
+        } else {
+            $this->message('#獲取排程設定資料:無', 'error');
+        }
 
         $this->message('', 'newLine');
         $this->message($this->description . ':結束', 'alert');

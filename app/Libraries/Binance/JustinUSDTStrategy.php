@@ -116,8 +116,19 @@ class JustinUSDTStrategy extends BinanceFApi
         return $Y;
     }
 
+    // 查詢 策略 任務
+    public function QueryStrategyTasks()
+    {
+        $now = Carbon::now()->tz('Asia/Taipei');
+        $time = $now->format('H:i:s');
+
+        $Tasks = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
+
+        return $Tasks;
+    }
+
     // 購買合約
-    public function createUsdtOrderUpdateModel($Model, $tickSize)
+    public function CreateUsdtOrderUpdateModel($Model, $tickSize)
     {
         if ( $this->Debug ) {
             echo "除錯模式:不購買合約!\n";
@@ -131,11 +142,14 @@ class JustinUSDTStrategy extends BinanceFApi
         $Model->order_response = $order_res;
         if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
             $Model->contract = true;
+            $Model->order_response = $order_res;
             $Model->order_id = $order_res['orderId'];
             $Model->order_status = $order_res['status'];
 
             $usdtOrder = $this->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
             if ( isset($usdtOrder['orderId']) && !empty($usdtOrder['orderId']) ) {
+                $Model->price = $usdtOrder['avgPrice'];
+                $Model->quantity = $usdtOrder['executedQty'];
                 $Model->order_response = $usdtOrder;
                 $Model->order_status = $usdtOrder['status'];
                 // 盈損％
@@ -161,17 +175,6 @@ class JustinUSDTStrategy extends BinanceFApi
             }
         }
         return $Model->save();
-    }
-
-    // 查詢 策略 任務
-    public function QueryStrategyTasks()
-    {
-        $now = Carbon::now()->tz('Asia/Taipei');
-        $time = $now->format('H:i:s');
-
-        $tasks = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
-
-        return $tasks;
     }
 
     public function loadStrategyJson($json = '[]')
