@@ -152,7 +152,7 @@ class HomeController extends Controller
             ->row('策略二')
             ->row(function (Row $row) {
 
-                $row->column(3, function (Column $column) {
+                $row->column(2, function (Column $column) {
                     $hour24 = Carbon::now()->subHours(24);
                     $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $hour24)->count();
 
@@ -175,6 +175,14 @@ class HomeController extends Controller
                     $column->append($infoBox->render());
                 });
 
+                $row->column(2, function (Column $column) {
+                    $hour24 = Carbon::now()->subHours(24);
+                    $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('stop_status', '=', 'CANCELED')->where('created_at', '>=', $hour24)->count();
+
+                    $infoBox = new InfoBox('24H內銷單', 'bitcoin', 'yellow', '/admin/crypto/binance/one/twologs', $count);
+                    $column->append($infoBox->render());
+                });
+
                 $row->column(3, function (Column $column) {
                     $hour24 = Carbon::now()->subHours(24);
                     $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('stop_status', '=', 'OVER')->where('created_at', '>=', $hour24)->count();
@@ -183,7 +191,7 @@ class HomeController extends Controller
                     $column->append($infoBox->render());
                 });
 
-                $row->column(3, function (Column $column) {
+                $row->column(2, function (Column $column) {
                     $hour24 = Carbon::now()->subHours(24);
                     $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('profit_status', '=', 'OVER')->where('created_at', '>=', $hour24)->count();
 
@@ -194,7 +202,7 @@ class HomeController extends Controller
             ->row('策略二-累計')
             ->row(function (Row $row) {
 
-                $row->column(3, function (Column $column) {
+                $row->column(2, function (Column $column) {
                     $hour24 = Carbon::now()->subHours(24);
                     // $today = Carbon::today();
                     $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<', $hour24)->count();
@@ -210,6 +218,13 @@ class HomeController extends Controller
                     $column->append($infoBox->render());
                 });
 
+                $row->column(2, function (Column $column) {
+                    $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('stop_status', '=', 'CANCELED')->count();
+
+                    $infoBox = new InfoBox('累計銷單', 'chevron-up', 'yellow', '/admin/crypto/binance/one/twologs', $count);
+                    $column->append($infoBox->render());
+                });
+
                 $row->column(3, function (Column $column) {
                     $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('stop_status', '=', 'OVER')->count();
 
@@ -217,7 +232,7 @@ class HomeController extends Controller
                     $column->append($infoBox->render());
                 });
 
-                $row->column(3, function (Column $column) {
+                $row->column(2, function (Column $column) {
                     $count = CryptoTargetLog::where('way', '=', '2')->where('contract', '=', true)->where('profit_status', '=', 'OVER')->count();
                     
 
