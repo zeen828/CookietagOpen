@@ -115,7 +115,47 @@ class JustinUSDTStrategy extends BinanceFApi
         return $Y;
     }
 
+    // 購買合約
+    public function createUsdtOrderUpdateModel($Model, $tickSize)
+    {
+        // 合約
+        $order_data = $this->tidyMarketOrderApiData();
+        $Model->order_data = $order_data;
+        $order_res = $this->sendUsdtOrder();
+        $Model->order_response = $order_res;
+        if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
+            $Model->contract = true;
+            $Model->order_id = $order_res['orderId'];
+            $Model->order_status = $order_res['status'];
 
+            $usdtOrder = $this->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
+            if ( isset($usdtOrder['orderId']) && !empty($usdtOrder['orderId']) ) {
+                $Model->order_response = $usdtOrder;
+                $Model->order_status = $usdtOrder['status'];
+                // 盈損％
+                $t = $this->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+                // 止盈
+                $profit_data = $this->tidyProfitMarketOrderApiData($order_res['orderId'], $tickSize);
+                $Model->profit_data = $profit_data;
+                $profit_res = $this->sendUsdtProfit();// 止盈合約訂單
+                if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
+                    $Model->profit_response = $profit_res;
+                    $Model->profit_id = $profit_res['orderId'];
+                    $Model->profit_status = $profit_res['status'];
+                }
+                // 止損
+                $stop_data = $this->tidyStorMarketOrderApiData($order_res['orderId'], $tickSize);
+                $Model->stop_data = $stop_data;
+                $stop_res = $this->sendUsdtStop();// 止損合約訂單
+                if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
+                    $Model->stop_response = $stop_res;
+                    $Model->stop_id = $profit_res['orderId'];
+                    $Model->stop_status = $profit_res['status'];
+                }
+            }
+        }
+        return $Model->save();
+    }
 
     // 查詢 策略 任務
     public function QueryStrategyTasks()

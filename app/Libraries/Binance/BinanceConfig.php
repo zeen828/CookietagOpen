@@ -21,6 +21,7 @@ class BinanceConfig
     protected $Quantity = 1;// 單位
     protected $QuantityPrecision = 0;
     protected $QuantityMax = 10000;// 最大單位數量
+    protected $TickSize = 0;
     protected $Price;// 價錢
     protected $PricePrecision = 0;
     protected $Profit = 200;// 止盈%
@@ -116,6 +117,13 @@ class BinanceConfig
     public function setQuantityMax($val)
     {
         $this->QuantityMax = $val;
+
+        return $this;
+    }
+
+    public function setTickSize($val)
+    {
+        $this->TickSize = $val;
 
         return $this;
     }
