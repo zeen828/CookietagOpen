@@ -7,6 +7,7 @@ namespace App\Libraries\Binance;
  */
 class BinanceConfig
 {
+    protected $Debug;
     protected $Conf;
     protected $RedisKey;
     //

@@ -15,7 +15,7 @@ use Carbon\Carbon;
 // 自訂幣安api
 use App\Libraries\Binance\JustinUSDTStrategy;
 
-class CryptoBinanceJustinMarginCall extends Command
+class CryptoBinanceJustinStrategyMarginCall extends Command
 {
     /**
      * The name and signature of the console command.
@@ -70,6 +70,23 @@ class CryptoBinanceJustinMarginCall extends Command
             $remark_main['msg'][] = ['message' => '「補倉」:排程時段'];
             foreach ( $CronDatas as $fck=>$cron_data ) {
                 // print_r($cron_data);
+
+                # 間隔十分鐘才能執行一次
+                $runKey = sprintf($redis['run']['key'],  $cron_data->id);
+                $runKeyTime = $redis['run']['time'];
+                $this->message('間隔十分鐘Key: ' . $runKey);
+                if ( $debug ) {
+                    $this->message('DEBUG模式:開啟', 'question');
+                    Cache::pull($runKey);// 清除
+                }
+                if ( Cache::has($runKey) ) {
+                    // 未超過9分鍾
+                    $time = Cache::get($runKey);
+                    $this->message('時間間隔太短上次建立時間:' . $time, 'error');
+                    exit();
+                }
+                Cache::put($runKey, $time, $runKeyTime);// 更新緩存9分鐘
+
 
                 $this->message('＃二、獲取U本位交易對資訊', 'line');
                 $symbols = $JS->getUsdtSymbolsInfo();

@@ -17,6 +17,7 @@ class JustinUSDTStrategy extends BinanceFApi
     public function __construct()
     {
         parent::__construct();
+        $this->Debug = env('BINANCE_DEBUG', true);
     }
 
     // 浮動價值換算
@@ -118,6 +119,13 @@ class JustinUSDTStrategy extends BinanceFApi
     // 購買合約
     public function createUsdtOrderUpdateModel($Model, $tickSize)
     {
+        if ( $this->Debug ) {
+            echo "除錯模式:不購買合約!\n";
+            return false;
+        }
+
+        return false;
+        
         // 合約
         $order_data = $this->tidyMarketOrderApiData();
         $Model->order_data = $order_data;
