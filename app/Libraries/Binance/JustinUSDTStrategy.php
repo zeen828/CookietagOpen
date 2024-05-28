@@ -124,8 +124,6 @@ class JustinUSDTStrategy extends BinanceFApi
             return false;
         }
 
-        return false;
-        
         // 合約
         $order_data = $this->tidyMarketOrderApiData();
         $Model->order_data = $order_data;

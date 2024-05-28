@@ -28,15 +28,17 @@ class Kernel extends ConsoleKernel
         Log::info('運行策略編號：' . $strategyNo);
         switch ($strategyNo) {
             case 1:
-                // 每五分鐘執行加密貨幣策略一
-                // $schedule->command('crypto-binance:justin-route')->everyFiveMinutes();
+                // 每五分鐘執行加密貨幣(策略一)
+                $schedule->command('crypto-binance:justin-strategy-one')->everyFiveMinutes();
                 break;
             case 2:
-                // 每五分鐘執行加密貨幣策略二
+                // 每五分鐘執行加密貨幣(策略二)
                 $schedule->command('crypto-binance:justin-strategy-two')->everyFiveMinutes();
                 break;
             case 3:
-                // 每五分鐘執行加密貨幣策略三
+                // 每五分鐘執行加密貨幣(策略-補倉)
+                $schedule->command('crypto-binance:justin-strategy-margin-call')->everyFiveMinutes();
+                // 每五分鐘執行加密貨幣(策略三)
                 $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
                 break;
             default:
