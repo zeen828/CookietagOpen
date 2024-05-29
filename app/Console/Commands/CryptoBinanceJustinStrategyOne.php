@@ -95,11 +95,11 @@ class CryptoBinanceJustinStrategyOne extends Command
             $sort_symbols = array_slice($symbols, 0, 3);// 取前三筆（陣列，開始筆數，取幾筆）
             foreach ($sort_symbols as $key=>$sort) {
                 $remark = [];// 備註用
-                $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr']];
+                $remark['refer'] = ['symbol'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr']];
                 $remark['where'] = ['profit' => $cron_data->profit, 'stop' => $cron_data->stop];
                 # 確認交易對:未持單
-                // $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('way', '=', '2')->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
-                $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                // $modelLog = CryptoTargetLog::where('symbol', '=', $sort['symbol'])->where('way', '=', '2')->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                $modelLog = CryptoTargetLog::where('symbol', '=', $sort['symbol'])->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                 $logExecuted = $modelLog->exists();//->toSql();
                 // $logExecuted = true;
                 if ( $logExecuted ) {
@@ -113,7 +113,7 @@ class CryptoBinanceJustinStrategyOne extends Command
                 // 建立紀錄
                 $data = [
                     'target_id' => $cron_data->id,
-                    'crypto' => $sort['symbol'],
+                    'symbol' => $sort['symbol'],
                     'way' => 2,
                     'round' => 1,
                     'cdr' => $sort['cdr'],

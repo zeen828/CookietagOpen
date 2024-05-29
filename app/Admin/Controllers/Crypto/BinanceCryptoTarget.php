@@ -25,6 +25,15 @@ class BinanceCryptoTarget extends AdminController
      */
     protected $title = 'CryptoTarget';
 
+    protected $parameter_arr = [
+        'ty' => [
+            '1' => '策略一',
+            '2' => '策略二',
+            '3' => '策略三',
+            '10' => '沖單',
+        ],
+    ];
+
     /**
      * Make a grid builder.
      *
@@ -68,7 +77,7 @@ class BinanceCryptoTarget extends AdminController
 
         $grid->column('id', __('field.id'));
         $grid->column('title', __('field.crypto_target.title'));
-        // $grid->column('side', __('field.crypto_target.side'))->using(['BUY' => '做多', 'SELL' => '做空']);
+        $grid->column('ty', __('field.crypto_target.ty'))->using($this->parameter_arr['ty']);
         // $grid->column('margintype', __('field.crypto_target.margintype'))->using(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
         // $grid->column('leverage', __('field.crypto_target.leverage'))->display(function ($leverage) {
         //     return $leverage . ' X';
@@ -173,7 +182,7 @@ class BinanceCryptoTarget extends AdminController
 
         $show->field('id', __('field.id'));
         $show->field('title', __('field.crypto_target.title'));
-        $show->field('side', __('field.crypto_target.side'));
+        $show->field('ty', __('field.crypto_target.ty'));
         $show->field('margintype', __('field.crypto_target.margintype'));
         $show->field('leverage', __('field.crypto_target.leverage'));
         $show->field('value', __('field.crypto_target.value'));
@@ -209,8 +218,7 @@ class BinanceCryptoTarget extends AdminController
         $form = new Form(new CryptoTarget());
 
         $form->text('title', __('field.crypto_target.title'))->rules('required');
-        // $form->text('side', __('field.crypto_target.side'))->default('SELL');
-        $form->radio('side', __('field.crypto_target.side'))->default('SELL')->options(['BUY' => '做多', 'SELL' => '做空']);
+        $form->radio('ty', __('field.crypto_target.ty'))->default(1)->options($this->parameter_arr['ty']);
         $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉'])->help('保證金模式');
         $form->number('leverage', __('field.crypto_target.leverage'))->default(10)->help('槓桿倍數策略10X');
         $form->number('value', __('field.crypto_target.value'))->default(10)->rules('max:9')->help('目標價錢');

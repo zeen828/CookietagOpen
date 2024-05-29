@@ -40,6 +40,7 @@ return [
     // field __('field.crypto_target.title')
     'crypto_target' => [
         'title' => 'Title',
+        'ty' => 'Type',
         'symbol' => 'Symbol',
         'side' => 'Side',
         'margintype' => 'Margintype',

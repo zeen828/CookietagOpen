@@ -66,6 +66,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
         if ( $CronDatas->isNotEmpty() ) {
             $this->message('#獲取排程設定資料:有', 'warn');
 
+            $remark_main = [];
             $remark_main['remark'] = '補倉';
             $remark_main['msg'][] = ['message' => '「補倉」:排程時段'];
             foreach ( $CronDatas as $fck=>$cron_data ) {
@@ -95,7 +96,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                     $this->message('', 'newLine');
 
                     $this->message(sprintf('＃三、查詢[%s]最新訂單', $symbol['symbol']), 'line');
-                    $ModelTargetLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->orderBy('id', 'desc');
+                    $ModelTargetLog = CryptoTargetLog::where('symbol', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->orderBy('id', 'desc');
                     if ( $ModelTargetLog->exists() ) {
                         $this->message('#獲取幣種資料:有');
                         $target = $ModelTargetLog->first();
@@ -124,7 +125,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                         $this->message('＃五、建立資料', 'line');
                         $data = [
                             'target_id' => $cron_data->id,
-                            'crypto' => $symbol['symbol'],
+                            'symbol' => $symbol['symbol'],
                             'side' => $target->side,
                             'way' => $strategy['replenish'],// 補單號碼
                             'round' => $target->round + 1,
@@ -146,12 +147,12 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                                 $this->message('1:現價 > 24-C, 1-CDR < 0:做空後三');
                                 $openSide = 'SELL';// 開單方向
                                 $poenUSDT = true;// 是否開單
-                                $remark['msg'][] = ['message' => sprintf('[開單策略]:1.現價(%s) > 24-C(%s), 1-CDR(%s) < 0:做空', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
+                                $remark['msg'][] = ['message' => sprintf('[開單策略]:1.現價(%s) > 24-C(%s), 1-CDR(%s) < 0:<span class="label label-danger">做空</span>', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
                                 // 拉力推力
                                 if ( $pull_where > 0 && $symbol_price['price'] >= min($open_1c, $open_24c) && $symbol_price['price'] <= max($open_1c, $open_24c) ) {
                                     $openSide = 'BUY';
                                     $remark['remark'] = '反向補倉';
-                                    $remark['msg'][] = ['message' => sprintf('[開單策略-推力反向]:推力(%s), 現價(%s)介於24-C(%s)~24-C(%s):反向做多', $pull_where, $symbol_price['price'], $open_1c, $open_24c)];
+                                    $remark['msg'][] = ['message' => sprintf('[開單策略-推力反向]:推力(%s), 現價(%s)介於24-C(%s)~24-C(%s):反向<span class="label label-success">做多</span>', $pull_where, $symbol_price['price'], $open_1c, $open_24c)];
                                 }
                             } else{
                                 // C < Btc, Btc CDR > 0 不動作
@@ -167,12 +168,12 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                                 $this->message('3:現價 < 24-C, 1-CDR > 0:做多前三');
                                 $openSide = 'BUY';
                                 $poenUSDT = true;
-                                $remark['msg'][] = ['message' => sprintf('[開單策略]:3.現價(%s) < 24-C(%s), 1-CDR(%s) > 0:做多', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
+                                $remark['msg'][] = ['message' => sprintf('[開單策略]:3.現價(%s) < 24-C(%s), 1-CDR(%s) > 0:<span class="label label-success">做多</span>', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
                                 // 拉力推力
                                 if ( $pull_where < 0 && $symbol_price['price'] >= min($open_1c, $open_24c) && $symbol_price['price'] <= max($open_1c, $open_24c) ) {
                                     $openSide = 'SELL';
                                     $remark['remark'] = '反向補倉';
-                                    $remark['msg'][] = ['message' => sprintf('[開單策略-拉力反向]:拉力(%s), 現價(%s)介於24-C(%s)~24-C(%s):反向做空', $pull_where, $symbol_price['price'], $open_1c, $open_24c)];
+                                    $remark['msg'][] = ['message' => sprintf('[開單策略-拉力反向]:拉力(%s), 現價(%s)介於24-C(%s)~24-C(%s):反向<span class="label label-danger">做空</span>', $pull_where, $symbol_price['price'], $open_1c, $open_24c)];
                                 }
                             } else{
                                 // C > Btc, Btc CDR < 0 不動作

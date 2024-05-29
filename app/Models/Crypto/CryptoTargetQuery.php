@@ -16,7 +16,7 @@ class CryptoTargetQuery extends Model
      *
      * @var string
      */
-    protected $table = 'crypto_target_log_0522';
+    protected $table = 'crypto_target_log_query';
 
     /**
      * The attributes that are mass assignable.
@@ -25,7 +25,7 @@ class CryptoTargetQuery extends Model
      */
     protected $fillable = [
         'target_id',
-        'crypto',
+        'symbol',
         'side',
         'way',
         'round',

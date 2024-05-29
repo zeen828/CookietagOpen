@@ -141,7 +141,7 @@ class BinanceCryptoTargetLog extends AdminController
 
         $grid = new Grid($this->queryModel);
 
-        $grid->quickSearch('crypto');// 搜尋
+        $grid->quickSearch('symbol');// 搜尋
 
         $strategy = $conf['strategy'][$this->strategyNo];
         $grid->model()->whereIn('way', $strategy)->orderBy('id', 'desc');
@@ -155,7 +155,7 @@ class BinanceCryptoTargetLog extends AdminController
 
         $grid->column('id', __('field.id'));
         $grid->column('rbTarget.title', __('field.crypto_target_log.target_id'));
-        $grid->column('crypto', __('field.crypto_target_log.crypto'))->expand(function ($model) {
+        $grid->column('symbol', __('field.crypto_target_log.symbol'))->expand(function ($model) {
             $html = '';
             if (!empty($model->order_data)) {
                 $data = json_decode($model->order_data, true);
@@ -357,7 +357,7 @@ class BinanceCryptoTargetLog extends AdminController
 
         $show->field('id', __('field.id'));
         $show->field('target_id', __('field.crypto_target_log.target_id'));
-        $show->field('crypto', __('field.crypto_target_log.crypto'));
+        $show->field('symbol', __('field.crypto_target_log.symbol'));
         $show->field('side', __('field.crypto_target_log.side'));
         $show->field('way', __('field.crypto_target_log.way'));
         $show->field('round', __('field.crypto_target_log.round'));
@@ -409,7 +409,7 @@ class BinanceCryptoTargetLog extends AdminController
 
         // $form->number('target_id', __('field.crypto_target_log.target_id'))->required();
         $form->select('target_id', __('field.crypto_target_log.target_id'))->options(CryptoTarget::all()->pluck('title', 'id'))->required();
-        $form->text('crypto', __('field.crypto_target_log.crypto'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
+        $form->text('symbol', __('field.crypto_target_log.symbol'))->required()->help('這要參考幣安交易對(Ex:BTCUSDT,ETHUSDT,SOLUSDT)');
         $form->radio('side', __('field.crypto_target_log.side'))->default('SELL')->options($this->parameter_arr['side']);
         $form->radio('way', __('field.crypto_target_log.way'))->default('1')->options($this->parameter_arr['way']);
         $form->radio('round', __('field.crypto_target_log.round'))->default('1')->options(['1' => '1', '2' => '2', '3' => '3']);

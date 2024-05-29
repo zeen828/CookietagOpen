@@ -117,12 +117,23 @@ class JustinUSDTStrategy extends BinanceFApi
     }
 
     // 查詢 策略 任務
-    public function QueryStrategyTasks()
+    public function QueryStrategyTasks($strategy = 2)
     {
         $now = Carbon::now()->tz('Asia/Taipei');
         $time = $now->format('H:i:s');
 
-        $Tasks = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
+        $Tasks = CryptoTarget::where('ty', '=', $strategy)->where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
+
+        return $Tasks;
+    }
+
+    // 查詢 對衝(反向消單) 任務
+    public function QueryHedgingTasks()
+    {
+        $now = Carbon::now()->tz('Asia/Taipei');
+        $time = $now->format('H:i:s');
+
+        $Tasks = CryptoTarget::where('ty', '=', '10')->where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
 
         return $Tasks;
     }

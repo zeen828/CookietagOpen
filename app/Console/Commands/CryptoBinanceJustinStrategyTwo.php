@@ -75,7 +75,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
         $this->message('現在時間:' . $time);
 
         # 任務時段
-        $records = CryptoTarget::where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
+        $records = CryptoTarget::where('ty', '=', '2')->where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
         if ( $records->isNotEmpty() ) {
             $this->message('＃時間段是否有任務:有', 'line');
 
@@ -420,7 +420,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 }
 
                 // 查詢交易對的最後一筆成立訂單
-                $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->orderBy('id', 'desc');
+                $modelLog = CryptoTargetLog::where('symbol', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->orderBy('id', 'desc');
                 $logExecuted = $modelLog->exists();//->toSql();
                 if ( $logExecuted ) {
                     $this->message('「補倉」:[' . $symbol['symbol'] . ']查訂單資料:有');
@@ -446,7 +446,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
 
                     $data = [
                         'target_id' => $cron_data->id,
-                        'crypto' => $symbol['symbol'],
+                        'symbol' => $symbol['symbol'],
                         'side' => $targetLog->side,
                         'way' => $strategy['replenish'],// 補單號碼
                         'round' => $targetLog->round + 1,
@@ -470,7 +470,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     }    
 
                     // 確認交易對:未持單
-                    $modelLog = CryptoTargetLog::where('crypto', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
+                    $modelLog = CryptoTargetLog::where('symbol', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->where('order_status', '!=', 'READY')->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->orderBy('id', 'desc');
                     $logExecuted = $modelLog->exists();//->toSql();
                     // $logExecuted = true;
                     if ( $logExecuted ) {
@@ -777,7 +777,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 大於 [%s]最新價(%s): &#8743; 1 4 & CDR(%s)負向:右下(2):<span class="label label-warning">不動作</span>:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, time())];
                     $data = [
                         'target_id' => $cron_data->id,
-                        'crypto' => $refer_hour['symbol'],
+                        'symbol' => $refer_hour['symbol'],
                         'side' => 'PAUSE',
                         'way' => $strategy['no'],// 策略編號
                         'round' => 1,
@@ -800,7 +800,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:C(%s) 小於 [%s]最新價(%s): &#8744; 1 4 & CDR(%s)正向:左上(3):<span class="label label-warning">不動作</span>:time(%s)', $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr, time())];
                     $data = [
                         'target_id' => $cron_data->id,
-                        'crypto' => $refer_hour['symbol'],
+                        'symbol' => $refer_hour['symbol'],
                         'side' => 'PAUSE',
                         'way' => $strategy['no'],// 策略編號
                         'round' => 1,
@@ -862,7 +862,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                 foreach ($sort_symbols as $key=>$sort) {
                     // print_r($sort);break;
                     $remark = $remark_main;// 主備註延續
-                    $remark['refer'] = ['crypto'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr'], 'x' => $refer_x];
+                    $remark['refer'] = ['symbol'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr'], 'x' => $refer_x];
                     $remark['where'] = ['buy_profit' => $refer_buy_profit, 'sell_profit' => $refer_sell_profit, 'stop' => $cron_data->stop];
                     $remark['msg'][] = ( $side == 'BUY' )? ['message' => sprintf('「策略二」:[%s]前三排名第%d名', $sort['symbol'], $key + 1)] : ['message' => sprintf('[%s]後三排名第%d名', $sort['symbol'], abs($key - 3))];
 
@@ -907,7 +907,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     // 建立紀錄
                     $data = [
                         'target_id' => $cron_data->id,
-                        'crypto' => $sort['symbol'],
+                        'symbol' => $sort['symbol'],
                         'side' => $symbol_side,
                         'way' => $strategy['no'],// 策略編號
                         'round' => 1,
@@ -983,7 +983,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
 
                     // 確認交易對:未持單
                     // 改策略,有需要補單的狀態不進策略二需調整這段
-                    $modelLog = CryptoTargetLog::where('crypto', '=', $sort['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->where('order_status', '!=', 'READY')->orderBy('id', 'desc');
+                    $modelLog = CryptoTargetLog::where('symbol', '=', $sort['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->where('order_status', '!=', 'READY')->orderBy('id', 'desc');
                     $logExecuted = $modelLog->exists();//->toSql();
                     // $logExecuted = true;
                     if ( $logExecuted ) {

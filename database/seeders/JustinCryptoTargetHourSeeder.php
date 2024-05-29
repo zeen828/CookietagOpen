@@ -82,7 +82,7 @@ class JustinCryptoTargetHourSeeder extends Seeder
 // 加強區間
             [
                 'title' => '開發用全時段',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -105,7 +105,7 @@ class JustinCryptoTargetHourSeeder extends Seeder
             // 杜拜時間 2330-0030 轉換為台灣時間是 0330-0430（隔天）。
             [
                 'title' => '凌晨-1',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -128,7 +128,7 @@ class JustinCryptoTargetHourSeeder extends Seeder
             // 杜拜時間 0630-0730 轉換為台灣時間是 1030-1130。
             [
                 'title' => '上午-1',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -151,7 +151,7 @@ class JustinCryptoTargetHourSeeder extends Seeder
             // 杜拜時間 1215-1315 轉換為台灣時間是 1615-1715。
             [
                 'title' => '下午-1',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -174,7 +174,7 @@ class JustinCryptoTargetHourSeeder extends Seeder
             // 杜拜時間 1545-1645 轉換為台灣時間是 1945-2045。
             [
                 'title' => '晚上-1',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,

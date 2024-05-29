@@ -38,13 +38,12 @@ return new class extends Migration
             Schema::create('crypto_target', function (Blueprint $table) {
                 $table->id();
                 $table->string('title', 255)->comment('標題');
-                // $table->string('crypto', 20)->comment('交易對(貨幣代號)');
-                $table->enum('side', ['BUY', 'SELL'])->default('SELL')->comment('做單方向(BUY:做多,SELL:做空');
+                $table->tinyInteger('ty')->default(1)->comment('類型(1:策略一,2:策略二,3:策略三,10:沖單)');
                 $table->enum('margintype', ['ISOLATED', 'CROSSED'])->default('ISOLATED')->comment('保證金模式(ISOLATED:逐倉,CROSSED:全倉');
                 $table->tinyInteger('leverage')->default(10)->comment('槓桿0~127');
-                $table->integer('value')->default(10)->comment('目標價錢');
                 $table->integer('value_min')->default(10)->comment('最小目標價錢');
-                $table->integer('value_max')->default(30)->comment('最大目標價錢');
+                $table->integer('value')->default(10)->comment('目標價錢');
+                $table->integer('value_max')->default(10)->comment('最大目標價錢');
                 // 策略壓縮
                 $table->json('strategy')->nullable()->comment('策略JSON');
                 // 條件一：CDR(現階段漲幅)>40%
@@ -66,7 +65,7 @@ return new class extends Migration
                 $table->timestamps();
                 $table->softDeletes();
                 // 索引
-                $table->index(['start_time', 'end_time', 'status', 'deleted_at'], 'cron_index');
+                $table->index(['ty', 'start_time', 'end_time', 'status', 'deleted_at'], 'cron_index');
             });
             DB::statement("ALTER TABLE `crypto_target` comment '加密貨幣-排程運作目標設定'");
         }
@@ -76,7 +75,7 @@ return new class extends Migration
             Schema::create('crypto_target_log', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('target_id')->comment('目標ID');
-                $table->string('crypto', 20)->comment('交易對(貨幣代號)');
+                $table->string('symbol', 20)->comment('交易對(貨幣代號)');
                 $table->enum('side', ['PAUSE', 'BUY', 'SELL'])->default('PAUSE')->comment('做單方向(PAUSE:暫停,BUY:做多,SELL:做空');
                 $table->tinyInteger('way')->default(1)->comment('方式(1:策略一,2:策略二,3:策略一補倉,4:策略二補倉)');
                 $table->tinyInteger('round')->default(1)->comment('回合');
@@ -116,12 +115,12 @@ return new class extends Migration
                 $table->index(['way', 'one_term', 'two_term', 'three_term', 'four_term', 'contract'], 'query_index');// 取任務
                 // 後台
                 $table->index(['way', 'round', 'contract', 'order_status', 'profit_status', 'stop_status', 'created_at'], 'chart_index');// 圖表用
-                $table->index(['crypto', 'way', 'contract', 'profit_status', 'stop_status'], 'admin_query_index');
+                $table->index(['symbol', 'way', 'contract', 'profit_status', 'stop_status'], 'admin_query_index');
                 // 策略二
-                $table->index(['crypto', 'way', 'contract'], 'last_index');// 查詢交易對的最後一筆成立訂單
-                $table->index(['crypto', 'way', 'contract', 'order_status', 'profit_status', 'stop_status'], 'no_repeating_index');// 確認交易對:未持單
+                $table->index(['symbol', 'way', 'contract'], 'last_index');// 查詢交易對的最後一筆成立訂單
+                $table->index(['symbol', 'way', 'contract', 'order_status', 'profit_status', 'stop_status'], 'no_repeating_index');// 確認交易對:未持單
                 $table->index(['side', 'way', 'contract', 'profit_status'], 'side_count_index');// 判斷多空各三單上限
-                $table->index(['crypto', 'way', 'contract', 'order_status'], 'no_order_index');// 確認交易對:未持單
+                $table->index(['symbol', 'way', 'contract', 'order_status'], 'no_order_index');// 確認交易對:未持單
                 // 更新任務
                 $table->index(['contract', 'order_status', 'profit_status', 'stop_status'], 'update_status_index');// 開立合約訂單記錄NEW需要更新
                 // 補止盈止損單

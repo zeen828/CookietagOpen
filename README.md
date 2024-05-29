@@ -400,6 +400,7 @@ php artisan make:command CryptoBinanceJustinStrategyFour
 php artisan make:command CryptoBinanceJustinMarginCall
 php artisan make:command CryptoBinanceJustinUpdateStatus
 php artisan make:command CryptoBinanceJustinProfitStop
+php artisan make:command CryptoBinanceJustinHedging
 
 php artisan make:command CryptoBinanceWillStrategyOne
 php artisan make:command CryptoBinanceTest

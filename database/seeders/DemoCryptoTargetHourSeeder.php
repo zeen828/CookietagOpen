@@ -32,7 +32,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
         CryptoTarget::insert([
             [
                 'title' => '1整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -54,7 +54,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '2整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -76,7 +76,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '3整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -98,7 +98,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '4整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -120,7 +120,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '5整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -142,7 +142,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '6整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -164,7 +164,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '7整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -186,7 +186,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '8整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -208,7 +208,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '9整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -230,7 +230,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '10整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -252,7 +252,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '11整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -274,7 +274,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '12整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -296,7 +296,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '13整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -318,7 +318,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '14整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -340,7 +340,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '15整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -362,7 +362,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '16整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -384,7 +384,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '17整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -406,7 +406,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '18整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -428,7 +428,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '19整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -450,7 +450,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '20整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -472,7 +472,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '21整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -494,7 +494,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '22整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -516,7 +516,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '23整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -538,7 +538,7 @@ class DemoCryptoTargetHourSeeder extends Seeder
             ],
             [
                 'title' => '0整點',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,

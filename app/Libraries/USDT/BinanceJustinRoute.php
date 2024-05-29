@@ -168,7 +168,7 @@ class BinanceJustinRoute
 
         // return true;
         return [
-            'crypto' => $crypto,
+            'symbol' => $crypto,
             'refer_cdr' => $this->ReferCDR,
         ];
     }

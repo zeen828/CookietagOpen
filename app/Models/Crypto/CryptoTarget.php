@@ -28,9 +28,7 @@ class CryptoTarget extends Model
      */
     protected $fillable = [
         'title',
-        // 'crypto',
-        // 'quantity',
-        'side',
+        'ty',
         'margintype',
         'leverage',
         'value',
@@ -55,7 +53,7 @@ class CryptoTarget extends Model
      * 給定預設值
      */
     protected $attributes = [
-        'side' => 'SELL',
+        'ty' => 1,
         'margintype' => 'ISOLATED',
         'leverage' => 10,
         'value' => 10,

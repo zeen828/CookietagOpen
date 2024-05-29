@@ -25,7 +25,7 @@ class CryptoTargetLog extends Model
      */
     protected $fillable = [
         'target_id',
-        'crypto',
+        'symbol',
         'side',
         'way',
         'round',

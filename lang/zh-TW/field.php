@@ -40,6 +40,7 @@ return [
     // field __('field.crypto_target.title')
     'crypto_target' => [
         'title' => '標題',
+        'ty' => '類型',
         'symbol' => '交易對',
         'side' => '方向',
         'margintype' => '倉位',

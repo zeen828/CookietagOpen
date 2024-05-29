@@ -32,7 +32,7 @@ class JustinAllCryptoTargetSeeder extends Seeder
         CryptoTarget::insert([
             [
                 'title' => '開發用全時段',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -55,7 +55,7 @@ class JustinAllCryptoTargetSeeder extends Seeder
 
             [
                 'title' => '凌晨-1',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -78,7 +78,7 @@ class JustinAllCryptoTargetSeeder extends Seeder
 
             [
                 'title' => '凌晨-2',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -101,7 +101,7 @@ class JustinAllCryptoTargetSeeder extends Seeder
 
             [
                 'title' => '上午-1',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -124,7 +124,7 @@ class JustinAllCryptoTargetSeeder extends Seeder
 
             [
                 'title' => '上午-2',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -147,7 +147,7 @@ class JustinAllCryptoTargetSeeder extends Seeder
 
             [
                 'title' => '上午-3',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -170,7 +170,7 @@ class JustinAllCryptoTargetSeeder extends Seeder
 
             [
                 'title' => '下午-1',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -193,7 +193,7 @@ class JustinAllCryptoTargetSeeder extends Seeder
 
             [
                 'title' => '下午-2',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -216,7 +216,7 @@ class JustinAllCryptoTargetSeeder extends Seeder
 
             [
                 'title' => '晚上-1',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
@@ -239,7 +239,7 @@ class JustinAllCryptoTargetSeeder extends Seeder
 
             [
                 'title' => '晚上-2',
-                'side' => 'SELL',
+                'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,
                 'value' => $value,
