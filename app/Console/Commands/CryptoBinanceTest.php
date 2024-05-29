@@ -7,6 +7,7 @@ use Illuminate\Console\Command;
 use App\Models\Crypto\CryptoTarget;
 use App\Models\Crypto\CryptoTargetLog;
 // Redis
+use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Cache;
 // Log
 use Illuminate\Support\Facades\Log;
@@ -41,8 +42,8 @@ class CryptoBinanceTest extends Command
      */
     public static $logo = <<<LOGO
 __   ___   __   _    __   __            _____
-| | /   | / /  (_)  / /  / /           / ___ \
-| |/ /| |/ /  __   / /  / /  ______   / /  /_/
+| | /   | / /  (_)  / /  / /           / ____\
+| |/ /| |/ /  __   / /  / /  ______   / /
 |   / |   /  / /  / /  / /  /_____/  / /____
 |__/  |__/  /_/  /_/  /_/            \_____/ rypto
 
@@ -60,16 +61,18 @@ LOGO;
         $this->message($this->description . ':開始');
 
         // 基礎資料預設
-        $debug = env('BINANCE_DEBUG', true);// 除錯
         $app = env('APP_NAME');
+        $debug = env('BINANCE_DEBUG', true);// 除錯
+        $conf = config('binance');
         $redis = [];// 緩存用
-        $redis['usdt_symbol'] = ['key' => 'binance_usdt_symbols', 'time'=> 60 * 60,];// 交易對
-        $redis['usdt_24hour_all'] = ['key' => 'binance_usdt_24hour_all', 'time'=> 60 * 3,];
-        $redis['usdt_symbol_24hour'] = ['key' => 'binance_usdt_symbols_24hour', 'time'=> 60 * 6,];// 交易對 & 查CDR
-        $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
-        $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
-        $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
-        $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
+        $redis = $conf['redisKey'];
+        // $redis['usdt_symbol'] = ['key' => 'binance_usdt_symbols', 'time'=> 60 * 60,];// 交易對
+        // $redis['usdt_24hour_all'] = ['key' => 'binance_usdt_24hour_all', 'time'=> 60 * 3,];
+        // $redis['usdt_symbol_24hour'] = ['key' => 'binance_usdt_symbols_24hour', 'time'=> 60 * 6,];// 交易對 & 查CDR
+        // $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
+        // $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
+        // $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
+        // $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
 
         // 接收變數
         // $no = 'USDT_CACHE_CLEAR';
@@ -87,6 +90,13 @@ LOGO;
         // print_r($JS);
 
         switch ($no) {
+            case 'GET_REDIS_KEYS':
+                // php artisan crypto-binance:test GET_REDIS_KEYS
+                $this->message('執行[' . $no . ']:取得Redis所有key');
+                $keys = Redis::keys('*');
+                print_r($keys);
+                break;
+
             case 'CLEAR_USDT_CACHE':
                 // php artisan crypto-binance:test CLEAR_USDT_CACHE
                 $this->message('執行[' . $no . ']:清除U本位合約-緩存資料');

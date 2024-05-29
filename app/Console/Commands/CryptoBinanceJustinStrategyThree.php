@@ -70,13 +70,12 @@ class CryptoBinanceJustinStrategyThree extends Command
 
             $remark_main['remark'] = '策略二(3)';
             $remark_main['msg'][] = ['message' => '「策略二」:排程時段'];
-
             foreach ( $CronDatas as $fck=>$cron_data ) {
                 // print_r($cron_data);
 
                 # 間隔十分鐘才能執行一次
-                $runKey = sprintf($redis['run']['key'],  $cron_data->id);
-                $runKeyTime = $redis['run']['time'];
+                $runKey = sprintf($redis['run_two']['key'],  $cron_data->id);
+                $runKeyTime = $redis['run_two']['time'];
                 $this->message('間隔十分鐘Key: ' . $runKey);
                 if ( $debug ) {
                     $this->message('DEBUG模式:開啟', 'question');
@@ -90,6 +89,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                 }
                 Cache::put($runKey, $now, $runKeyTime);// 更新緩存9分鐘
 
+                $this->message('＃二、變數調整', 'line');
                 // 從策略轉換出變數
                 $opt['strategy'] = $cron_data->strategy;// 轉換策略
                 // print_r($opt);
@@ -183,6 +183,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                 // 統計公式結果
                 $remark_main['msg'][] = ['message' => sprintf('「統計結果」:A(%s), B(%s), C(%s), X(%s), 作多獲利(%s), 作空獲利(%s)', $openA, $openB, $openC, $refer_x, $refer_buy_profit, $refer_sell_profit)];
 
+                print_r($opt);
+                print_r($formula);
+                print_r($remark_main);
 
                 break;
             }

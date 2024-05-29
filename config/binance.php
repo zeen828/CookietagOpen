@@ -18,20 +18,24 @@ return [
         ],
     ],
     'redisKey' => [
-        'run' => ['key' => $app . '_run_two_9month_%s', 'time' => 60 * 9],// 限制執行區間
-        'profit_count' => ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 60 * 720],// 止盈計數，第二次後12小時後才能開單
-        'profit_time' => ['key' => $app . '_%s_PROFIT_TIME', 'time' => 60 * 720],// 止盈計數
-        'stop_count' => ['key' => $app . '_%s_STOP_COUNT', 'time' => 60 * 720],// 止損計數
-        'stop_time' => ['key' => $app . '_%s_STOP_TIME', 'time' => 60 * 720],// 止損計數
+        'run' => ['key' => $app . ':run:one:%s', 'time' => 60 * 9],// 限制執行區間
+        'run_two' => ['key' => $app . ':run:two:%s', 'time' => 60 * 9],// 限制執行區間
+        'run_margin' => ['key' => $app . ':run:margin:%s', 'time' => 60 * 9],// 限制執行區間
+        'profit_count' => ['key' => $app . ':%s:profit:count', 'time' => 60 * 720],// 止盈計數，第二次後12小時後才能開單
+        'profit_time' => ['key' => $app . ':%s:profit:time', 'time' => 60 * 720],// 止盈計數
+        'stop_count' => ['key' => $app . ':%s:stop:count', 'time' => 60 * 720],// 止損計數
+        'stop_time' => ['key' => $app . ':%s:stop:time', 'time' => 60 * 720],// 止損計數
+        'canceled_count' => ['key' => $app . ':%s:canceled:count', 'time' => 60 * 60],// 取消計數
+        'canceled_time' => ['key' => $app . ':%s:canceled:time', 'time' => 60 * 60],// 取消計數
 
-        'spot_symbols_info' => ['key' => 'binance_spot_symbols_info', 'time'=> 60 * 60],// 現貨
-        'spot_all_24hour' => ['key' => 'binance_spot_all_24hour', 'time'=> 60 * 3],// 現貨
+        'spot_symbols_info' => ['key' => 'binance:spot:symbols:info', 'time'=> 60 * 60],// 現貨
+        'spot_all_24hour' => ['key' => 'binance:spot:all:24hour', 'time'=> 60 * 3],// 現貨
 
-        'coin_symbols_info' => ['key' => 'binance_coin_symbols_info', 'time'=> 60 * 60],// 幣本位合約
+        'coin_symbols_info' => ['key' => 'binance:coin:symbols:info', 'time'=> 60 * 60],// 幣本位合約
 
-        'usdt_symbols_info' => ['key' => 'binance_usdt_symbols_info', 'time'=> 60 * 60],// U本位合約，資訊
-        'usdt_all_24hour' => ['key' => 'binance_usdt_all_24hour', 'time'=> 60 * 3],// U本位合約，全部，24HOUR-CDR
-        'usdt_symbol_24hour' => ['key' => 'binance_usdt_symbol_24hour', 'time'=> 60 * 3],// U本位合約，交易對，資訊＆24HOUR-CDR
+        'usdt_symbols_info' => ['key' => 'binance:usdt:symbols:info', 'time'=> 60 * 60],// U本位合約，資訊
+        'usdt_all_24hour' => ['key' => 'binance:usdt:all:24hour', 'time'=> 60 * 3],// U本位合約，全部，24HOUR-CDR
+        'usdt_symbol_24hour' => ['key' => 'binance:usdt:symbol:24hour', 'time'=> 60 * 3],// U本位合約，交易對，資訊＆24HOUR-CDR
     ],
     'demo' => [
         'title' => '標題',  // 標題
