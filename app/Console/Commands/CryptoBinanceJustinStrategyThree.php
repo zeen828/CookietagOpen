@@ -549,7 +549,8 @@ class CryptoBinanceJustinStrategyThree extends Command
                         $Target->save();
 
                         // 建立
-                        $order = $JS->CreateUsdtOrderUpdateModel($Target, $sort['symbol']);
+                        $this->message('[' . $sort['symbol'] . ']建立:合約&止盈&止損');
+                        $order = $JS->CreateUsdtOrderUpdateModel($Target, $sort['tickSize']);
                     }
                 }
                 break;

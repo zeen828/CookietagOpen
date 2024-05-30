@@ -139,53 +139,54 @@ class JustinUSDTStrategy extends BinanceFApi
     }
 
     // 購買合約
-    public function CreateUsdtOrderUpdateModel($Model, $tickSize)
+    public function CreateUsdtOrderUpdateModel($ModelTarget, $tickSize)
     {
-        if ( $this->Debug ) {
+        $debug = env('BINANCE_DEBUG', true);// 除錯
+        if ( $debug ) {
             echo "除錯模式:不購買合約!\n";
             return false;
         }
 
         // 合約
         $order_data = $this->tidyMarketOrderApiData();
-        $Model->order_data = $order_data;
+        $ModelTarget->order_data = $order_data;
         $order_res = $this->sendUsdtOrder();
-        $Model->order_response = $order_res;
+        $ModelTarget->order_response = $order_res;
         if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
-            $Model->contract = true;
-            $Model->order_response = $order_res;
-            $Model->order_id = $order_res['orderId'];
-            $Model->order_status = $order_res['status'];
+            $ModelTarget->contract = true;
+            $ModelTarget->order_response = $order_res;
+            $ModelTarget->order_id = $order_res['orderId'];
+            $ModelTarget->order_status = $order_res['status'];
 
             $usdtOrder = $this->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
             if ( isset($usdtOrder['orderId']) && !empty($usdtOrder['orderId']) ) {
-                $Model->price = $usdtOrder['avgPrice'];
-                $Model->quantity = $usdtOrder['executedQty'];
-                $Model->order_response = $usdtOrder;
-                $Model->order_status = $usdtOrder['status'];
+                $ModelTarget->price = $usdtOrder['avgPrice'];
+                $ModelTarget->quantity = $usdtOrder['executedQty'];
+                $ModelTarget->order_response = $usdtOrder;
+                $ModelTarget->order_status = $usdtOrder['status'];
                 // 盈損％
                 $t = $this->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
                 // 止盈
                 $profit_data = $this->tidyProfitMarketOrderApiData($order_res['orderId'], $tickSize);
-                $Model->profit_data = $profit_data;
+                $ModelTarget->profit_data = $profit_data;
                 $profit_res = $this->sendUsdtProfit();// 止盈合約訂單
                 if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
-                    $Model->profit_response = $profit_res;
-                    $Model->profit_id = $profit_res['orderId'];
-                    $Model->profit_status = $profit_res['status'];
+                    $ModelTarget->profit_response = $profit_res;
+                    $ModelTarget->profit_id = $profit_res['orderId'];
+                    $ModelTarget->profit_status = $profit_res['status'];
                 }
                 // 止損
                 $stop_data = $this->tidyStorMarketOrderApiData($order_res['orderId'], $tickSize);
-                $Model->stop_data = $stop_data;
+                $ModelTarget->stop_data = $stop_data;
                 $stop_res = $this->sendUsdtStop();// 止損合約訂單
                 if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
-                    $Model->stop_response = $stop_res;
-                    $Model->stop_id = $profit_res['orderId'];
-                    $Model->stop_status = $profit_res['status'];
+                    $ModelTarget->stop_response = $stop_res;
+                    $ModelTarget->stop_id = $profit_res['orderId'];
+                    $ModelTarget->stop_status = $profit_res['status'];
                 }
             }
         }
-        return $Model->save();
+        return $ModelTarget->save();
     }
 
     public function loadStrategyJson($json = '[]')

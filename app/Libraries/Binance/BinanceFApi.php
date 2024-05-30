@@ -820,12 +820,20 @@ class BinanceFApi extends BinanceApi
     // 幣安止損止盈的價錢規則，要參考交易對info filters 中 PRICE_FILTER 的 tickSize
     public function formatPriceTickSize($price, $tickSize)
     {
-        // 计算价格与tickSize的倍数
-        $multiplier = 1 / $tickSize;
-        // 四舍五入价格到最近的tickSize
-        $adjustedPrice = round($price * $multiplier) / $multiplier;
-
-        return $adjustedPrice;
+        $price = floatval($price);
+        // var_dump($price);
+        $tickSize = floatval($tickSize);
+        // var_dump($tickSize);
+        
+        if( empty($tickSize) ) {
+            return $price;
+        } else {
+            // 计算价格与tickSize的倍数
+            $multiplier = 1 / $tickSize;
+            // 四舍五入价格到最近的tickSize
+            $adjustedPrice = round($price * $multiplier) / $multiplier;
+            return $adjustedPrice;
+        }
     }
 
     public function tidyProfitMarketOrderApiData($orderId, $tickSize)
