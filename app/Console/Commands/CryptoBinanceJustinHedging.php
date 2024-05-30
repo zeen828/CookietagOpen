@@ -74,8 +74,8 @@ class CryptoBinanceJustinHedging extends Command
                 // print_r($cron_data);
 
                 # 間隔十分鐘才能執行一次
-                $runKey = sprintf($redis['run_two']['key'],  $cron_data->id);
-                $runKeyTime = $redis['run_two']['time'];
+                $runKey = sprintf($redis['run_hedging']['key'],  $cron_data->id);
+                $runKeyTime = $redis['run_hedging']['time'];
                 $this->message('間隔十分鐘Key: ' . $runKey);
                 if ( $debug ) {
                     $this->message('DEBUG模式:開啟', 'question');
