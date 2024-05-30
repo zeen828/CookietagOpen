@@ -195,6 +195,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                                 $remark['msg'][] = ['message' => sprintf('「開單策略」:4.現價(%s) < 24-C(%s), 1-CDR(%s) < 0:<span class="label label-warning">不動作</span>', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
                             }
                         }
+                        $TargetLog->side = $openSide;// 多空重新判斷方向
                         // 不做單跳過
                         if ( $poenUSDT == false ) {
                             $this->message('#開單判斷:不動作');
@@ -204,7 +205,6 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                             $TargetLog->save();
                             continue;
                         }
-                        $TargetLog->side = $openSide;// 多空重新判斷方向
 
                         $this->message('＃七、開單價錢比較', 'line');
                         if ( $TargetLog->side == 'BUY' ) {
