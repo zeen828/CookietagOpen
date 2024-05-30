@@ -41,7 +41,6 @@ class CryptoBinanceJustinStrategyThree extends Command
         $this->message($this->description . ':開始', 'alert');
 
         // 變數整理
-        $app = env('APP_NAME');
         $debug = env('BINANCE_DEBUG', true);// 除錯
         $envCloseStrategy = env('BINANCE_STRATEGY_TWO_CLOSE_DATA', false);
 

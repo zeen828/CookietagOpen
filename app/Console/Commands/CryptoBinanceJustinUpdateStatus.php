@@ -41,15 +41,9 @@ class CryptoBinanceJustinUpdateStatus extends Command
         $this->message($this->description . ':開始', 'alert');
 
         // 變數整理
-        $app = env('APP_NAME');
         $redis = [];// 緩存用
         $conf = config('binance');
         $redis = $conf['redisKey'];
-        // 原本12改6再改8
-        // $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 60 * 720,];// 止盈計數，第二次後12小時後才能開單
-        // $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 60 * 720,];// 止盈計數
-        // $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 60 * 720,];// 止損計數
-        // $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 60 * 720,];// 止損計數
 
         // 開立合約訂單記錄NEW需要更新
         // $targetLogs = CryptoTargetLog::whereIn('way', [2, 4])->where('contract', '=', true)->where(function ($query) {

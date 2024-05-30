@@ -40,10 +40,6 @@ class CryptoBinanceJustinProfitStop extends Command
         Log::info($this->description);
         $this->message($this->description . ':開始', 'alert');
 
-        // 變數整理
-        $app = env('APP_NAME');
-        $redis = [];// 緩存用
-
         // 查無止盈止損ID,補止盈止損
         // $targetLogs = CryptoTargetLog::whereIn('way', [2, 4])->where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {
         $TargetLogs = CryptoTargetLog::where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {

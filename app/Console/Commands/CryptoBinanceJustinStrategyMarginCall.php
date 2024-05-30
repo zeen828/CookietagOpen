@@ -41,7 +41,6 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
         $this->message($this->description . ':開始', 'alert');
 
         // 變數整理
-        $app = env('APP_NAME');
         $debug = env('BINANCE_DEBUG', true);// 除錯
 
         $conf = config('binance');

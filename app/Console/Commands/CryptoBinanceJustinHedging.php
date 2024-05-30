@@ -41,7 +41,6 @@ class CryptoBinanceJustinHedging extends Command
         $this->message($this->description . ':開始', 'alert');
 
         // 變數整理
-        $app = env('APP_NAME');
         $debug = env('BINANCE_DEBUG', true);// 除錯
 
         $conf = config('binance');
@@ -95,8 +94,6 @@ class CryptoBinanceJustinHedging extends Command
                 // print_r($opt);
                 $formula = $opt['strategy']['formula'];// 獨立出公式用變數
                 // print_r($formula);
-                $trade = $opt['strategy']['trade'];// 交易量
-                // print_r($trade);
 
                 // 公式前防呆預設值
                 (!isset($formula['one_sub']))? $formula['one_sub'] = 60000 : null;
