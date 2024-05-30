@@ -223,6 +223,7 @@ class CryptoBinanceJustinHedging extends Command
     public function closeModelUsdtOrder($Target)
     {
         $debug = env('BINANCE_DEBUG', true);// 除錯
+        $now = Carbon::now()->tz('Asia/Taipei');
 
         if ( !$debug ) {
             $JS->closeUsdtOrder($Target->symbol, $Target->order_id, $Target->profit_id, $Target->stop_id);
