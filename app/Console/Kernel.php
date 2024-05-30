@@ -36,6 +36,8 @@ class Kernel extends ConsoleKernel
                 $schedule->command('crypto-binance:justin-strategy-two')->everyFiveMinutes();
                 break;
             case 3:
+                // 每五分鐘執行加密貨幣(策略-對衝)
+                $schedule->command('crypto-binance:justin-hedging')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略-補倉)
                 $schedule->command('crypto-binance:justin-strategy-margin-call')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略三)

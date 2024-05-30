@@ -43,7 +43,6 @@ class CryptoBinanceJustinHedging extends Command
         // 變數整理
         $app = env('APP_NAME');
         $debug = env('BINANCE_DEBUG', true);// 除錯
-        $envCloseStrategy = env('BINANCE_STRATEGY_TWO_CLOSE_DATA', false);
 
         $conf = config('binance');
         $redis = [];// 緩存用
@@ -69,8 +68,8 @@ class CryptoBinanceJustinHedging extends Command
             $this->message('#獲取排程設定資料:有', 'warn');
 
             $remark_main = [];
-            $remark_main['remark'] = '策略二(3)';
-            $remark_main['msg'][] = ['message' => '「策略二」:排程時段'];
+            $remark_main['remark'] = '策略二-對衝';
+            $remark_main['msg'][] = ['message' => '「策略二-對衝」:排程時段'];
             foreach ( $CronDatas as $fck=>$cron_data ) {
                 // print_r($cron_data);
 
@@ -161,100 +160,52 @@ class CryptoBinanceJustinHedging extends Command
                 if ( $refer_price['price'] > $open_24c ) {
                     if ( $refer_1hk['cdr'] < 0) {
                         // C < Btc, Btc CDR < 0 做空後三
-                        $this->message('4:C < Btc, Btc CDR < 0 做空後三');
+                        $this->message('1:現價 > 24-C, 1-CDR < 0: 做空後三');
                         // 逆向關單
-                        if ( $envCloseStrategy ) {
-                            $this->message('逆向關單');
-                            $closeTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
-                            if ( $closeTargets->isNotEmpty() ) {
-                                $this->message('逆向關單:有資料');
-                                foreach ( $closeTargets as $mstK=>$closeTarget ) {
-                                    if ( !$debug ) {
-                                        $JS->closeUsdtOrder($closeTarget->crypto, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
-                                    }
-                                    $closeTarget_remark = json_decode($closeTarget->remark, true);
-                                    // print_r($closeTarget_remark);
-                                    $closeTarget_remark['msg'][] = ['message' => sprintf('「逆向關單」:<span class="label label-warning">訂單取消</span>:TW-%s C(%s) 大於 [%s]最新價(%s) & CDR(%s)負向:右下(2):<span class="label label-warning">不動作</span>', $now, $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr)];
-                                    $closeTarget->order_status = 'CANCELED';
-                                    $closeTarget->profit_status = 'CANCELED';
-                                    $closeTarget->stop_status = 'CANCELED';
-                                    $closeTarget->remark = json_encode($closeTarget_remark);
-                                    $closeTarget->save();
-                                }
+                        $this->message('逆向關單');
+                        $closeTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        if ( $closeTargets->isNotEmpty() ) {
+                            $this->message('逆向關單:有資料');
+                            foreach ( $closeTargets as $mstK=>$closeTarget ) {
+                                $this->closeModelUsdtOrder($closeTarget);
                             }
                         }
                     } else{
                         // C < Btc, Btc CDR > 0 不動作
-                        $this->message('3:C < Btc, Btc CDR > 0 不動作');
+                        $this->message('2:現價 > 24-C, 1-CDR > 0: 不動作');
                         // 逆向關單
-                        if ( $envCloseStrategy ) {
-                            $this->message('逆向關單');
-                            $closeTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
-                            if ( $closeTargets->isNotEmpty() ) {
-                                $this->message('逆向關單:有資料');
-                                foreach ( $closeTargets as $mbtK=>$closeTarget ) {
-                                    if ( !$debug ) {
-                                        $JS->closeUsdtOrder($closeTarget->crypto, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
-                                    }
-                                    $closeTarget_remark = json_decode($closeTarget->remark, true);
-                                    // print_r($closeTarget_remark);
-                                    $closeTarget_remark['msg'][] = ['message' => sprintf('「逆向關單」:<span class="label label-warning">訂單取消</span>:TW-%s C(%s) 大於 [%s]最新價(%s) & CDR(%s)正向:左上(3):<span class="label label-warning">不動作</span>', $now, $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr)];
-                                    $closeTarget->order_status = 'CANCELED';
-                                    $closeTarget->profit_status = 'CANCELED';
-                                    $closeTarget->stop_status = 'CANCELED';
-                                    $closeTarget->remark = json_encode($closeTarget_remark);
-                                    $closeTarget->save();
-                                }
+                        $this->message('逆向關單');
+                        $closeTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        if ( $closeTargets->isNotEmpty() ) {
+                            $this->message('逆向關單:有資料');
+                            foreach ( $closeTargets as $mbtK=>$closeTarget ) {
+                                $this->closeModelUsdtOrder($closeTarget);
                             }
                         }
                     }
                 } else {
                     if ( $refer_1hk['cdr'] > 0) {
                         // C > Btc, Btc CDR > 0 做多前三
-                        $this->message('1:C > Btc:&#8743;, Btc CDR > 0 做多前三');
+                        $this->message('3:現價 < 24-C, 1-CDR > 0: 做多前三');
                         // 逆向關單
-                        if ( $envCloseStrategy ) {
-                            $this->message('逆向關單');
-                            $closeTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
-                            if ( $closeTargets->isNotEmpty() ) {
-                                $this->message('逆向關單:有資料');
-                                foreach ( $closeTargets as $mbtK=>$closeTarget ) {
-                                    if ( !$debug ) {
-                                        $JS->closeUsdtOrder($closeTarget->crypto, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
-                                    }
-                                    $closeTarget_remark = json_decode($closeTarget->remark, true);
-                                    // print_r($closeTarget_remark);
-                                    $closeTarget_remark['msg'][] = ['message' => sprintf('「逆向關單」:<span class="label label-warning">訂單取消</span>:TW-%s C(%s) 大於 [%s]最新價(%s) & CDR(%s)正向:左下(1):做多前三', $now, $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr)];
-                                    $closeTarget->order_status = 'CANCELED';
-                                    $closeTarget->profit_status = 'CANCELED';
-                                    $closeTarget->stop_status = 'CANCELED';
-                                    $closeTarget->remark = json_encode($closeTarget_remark);
-                                    $closeTarget->save();
-                                }
+                        $this->message('逆向關單');
+                        $closeTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        if ( $closeTargets->isNotEmpty() ) {
+                            $this->message('逆向關單:有資料');
+                            foreach ( $closeTargets as $mbtK=>$closeTarget ) {
+                                $this->closeModelUsdtOrder($closeTarget);
                             }
                         }
                     } else{
                         // C > Btc, Btc CDR < 0 不動作
-                        $this->message('2:C > Btc, Btc CDR < 0 不動作');
+                        $this->message('4:現價 < 24-C, 1-CDR < 0: 不動作');
                         // 逆向關單
-                        if ( $envCloseStrategy ) {
-                            $this->message('逆向關單');
-                            $closeTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
-                            if ( $closeTargets->isNotEmpty() ) {
-                                $this->message('逆向關單:有資料');
-                                foreach ( $closeTargets as $mstK=>$closeTarget ) {
-                                    if ( !$debug ) {
-                                        $JS->closeUsdtOrder($closeTarget->crypto, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
-                                    }
-                                    $closeTarget_remark = json_decode($closeTarget->remark, true);
-                                    // print_r($closeTarget_remark);
-                                    $closeTarget_remark['msg'][] = ['message' => sprintf('「逆向關單」:<span class="label label-warning">訂單取消</span>:TW-%s C(%s) 大於 [%s]最新價(%s) & CDR(%s)負向:右下(2):<span class="label label-warning">不動作</span>', $now, $openC, $opt['strategy']['refer'], $refer_price['price'], $cdr)];
-                                    $closeTarget->order_status = 'CANCELED';
-                                    $closeTarget->profit_status = 'CANCELED';
-                                    $closeTarget->stop_status = 'CANCELED';
-                                    $closeTarget->remark = json_encode($closeTarget_remark);
-                                    $closeTarget->save();
-                                }
+                        $this->message('逆向關單');
+                        $closeTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        if ( $closeTargets->isNotEmpty() ) {
+                            $this->message('逆向關單:有資料');
+                            foreach ( $closeTargets as $mstK=>$closeTarget ) {
+                                $this->closeModelUsdtOrder($closeTarget);
                             }
                         }
                     }
@@ -267,6 +218,46 @@ class CryptoBinanceJustinHedging extends Command
 
         $this->message('', 'newLine');
         $this->message($this->description . ':結束', 'alert');
+    }
+
+    public function closeModelUsdtOrder($Target)
+    {
+        $debug = env('BINANCE_DEBUG', true);// 除錯
+
+        if ( !$debug ) {
+            $JS->closeUsdtOrder($Target->symbol, $Target->order_id, $Target->profit_id, $Target->stop_id);
+        }
+        $remark = json_decode($closeTarget->remark, true);
+        // print_r($remark);
+        $remark['msg'][] = ['message' => sprintf('「逆向關單」:<span class="label label-warning">訂單取消</span>:TW-%s', $now)];
+        $Target->order_status = 'CANCELED';
+        $Target->profit_status = 'CANCELED';
+        $Target->stop_status = 'CANCELED';
+        $Target->remark = json_encode($remark);
+        $Target->save();
+
+        $redisCountKey = sprintf($redis['canceled_count']['key'], $Target->symbol);
+        $redisTimeKey = sprintf($redis['canceled_time']['key'], $Target->symbol);
+        $time = $redis['canceled_count']['time'];
+        // $this->message('KEY:' . $redisCountKey);
+        // Cache::pull($redisCountKey);// 清除
+        if ( Cache::has($redisCountKey) ) {
+            $this->message('緩存:有');
+
+            $count = Cache::get($redisCountKey);
+            // var_dump($count);
+            $count++;
+            Cache::put($redisCountKey, $count, $time);
+            Cache::put($redisTimeKey, time(), $time);
+        } else {
+            $this->message('緩存:無');
+
+            $count = 1;
+            Cache::put($redisCountKey, $count, $time);
+            Cache::put($redisTimeKey, time(), $time);
+        }
+
+        return true;
     }
 
     // 自訂輸出,為了在Controller跑時不用刪除輸出

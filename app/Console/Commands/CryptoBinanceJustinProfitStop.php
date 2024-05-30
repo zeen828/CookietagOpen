@@ -46,29 +46,29 @@ class CryptoBinanceJustinProfitStop extends Command
 
         // 查無止盈止損ID,補止盈止損
         // $targetLogs = CryptoTargetLog::whereIn('way', [2, 4])->where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {
-        $targetLogs = CryptoTargetLog::where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {
+        $TargetLogs = CryptoTargetLog::where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {
             $query->whereNull('profit_id')->orWhereNull('stop_id');
         })->get();//->get();->toSql();
 
-        if ( !$targetLogs->isNotEmpty() ) {
+        if ( !$TargetLogs->isNotEmpty() ) {
             $this->message('查詢有無需更新資料:無', 'warn');
         } else {
-            $count = $targetLogs->count();
+            $count = $TargetLogs->count();
             $this->message(sprintf('查詢有無需更新資料:有%s筆', $count));
 
             // lib
             $JS = new JustinUSDTStrategy();// Lib創建
 
-            foreach ( $targetLogs as $k=>$target ) {
+            foreach ( $TargetLogs as $k=>$target ) {
                 $this->message(sprintf('開始搶救ID:%s', $target->id));
                 // print_r($target);
-                $symbolInfo = $JS->queryUsdtSymbolsInfo($target->crypto);// 查詢Symbols規則資訊
+                $symbolInfo = $JS->queryUsdtSymbolsInfo($target->symbol);// 查詢Symbols規則資訊
                 $cron_data = CryptoTarget::find($target->target_id);
                 // print_r($cron_data);
                 $remark = json_decode($target->remark, true);
                 // print_r($remark);
 
-                $JS->setSymbol($target->crypto);
+                $JS->setSymbol($target->symbol);
                 $JS->setSide($target->side);
                 $JS->setValue($target->value);
                 $JS->setMarginType($cron_data->margintype)->setLeverage($target->leverage);
@@ -94,7 +94,7 @@ class CryptoBinanceJustinProfitStop extends Command
                 $remark['msg'][] = ['message' => sprintf('<span class="label label-danger">「警告」</span>:該筆資料顯示缺失止瑩或止損，進入補單排程需要觀察,UTC+0:%s', date('Y-m-d H:i:s'))];
 
                 // 補單環節
-                $usdtOrder = $JS->queryUsdtOrder($target->crypto, $target->order_id);
+                $usdtOrder = $JS->queryUsdtOrder($target->symbol, $target->order_id);
                 // print_r($usdtOrder);
                 if ( isset($usdtOrder['orderId']) && isset($usdtOrder['avgPrice']) && isset($usdtOrder['executedQty']) && isset($usdtOrder['cumQuote']) ) {
                     $this->message('查詢幣安訂單資料:有');

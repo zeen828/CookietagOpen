@@ -73,11 +73,11 @@ class CryptoBinanceJustinUpdateStatus extends Command
                 $remark = json_decode($target->remark, true);
                 // print_r($remark);
 
-                $this->message(sprintf('U本位合約記錄[ID:%s]-交易對:%s', $target->id, $target->crypto));
+                $this->message(sprintf('U本位合約記錄[ID:%s]-交易對:%s', $target->id, $target->symbol));
 
                 $this->message('1.查詢訂單');
                 if ( !empty($target->order_id) ) {
-                    $data['Order'] = $JS->queryUsdtOrder($target->crypto, $target->order_id);
+                    $data['Order'] = $JS->queryUsdtOrder($target->symbol, $target->order_id);
                     // print_r($data['Order']);
                     if ( isset($data['Order']['code']) ) {
                         $target->order_status = 'REJECTED';
@@ -95,7 +95,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
 
                 $this->message('2.查詢止盈');
                 if ( !empty($target->profit_id) ) {
-                    $data['Profit'] = $JS->queryUsdtOrder($target->crypto, $target->profit_id);
+                    $data['Profit'] = $JS->queryUsdtOrder($target->symbol, $target->profit_id);
                     // print_r($data['Profit']);
                     if ( isset($data['Profit']['code']) ) {
                         $target->profit_status = 'REJECTED';
@@ -113,7 +113,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
 
                 $this->message('3.查詢止損');
                 if ( !empty($target->stop_id) ) {
-                    $data['Stop'] = $JS->queryUsdtOrder($target->crypto, $target->stop_id);
+                    $data['Stop'] = $JS->queryUsdtOrder($target->symbol, $target->stop_id);
                     // print_r($data['Stop']);
                     if ( isset($data['Stop']['code']) ) {
                         $target->stop_status = 'REJECTED';
@@ -136,15 +136,15 @@ class CryptoBinanceJustinUpdateStatus extends Command
                     if ( isset($data['Profit']['status']) && in_array($data['Profit']['status'], ['FILLED', 'PARTIALLY_FILLED']) ) {
                         $this->message('止盈單:撤單:止盈');
 
-                        $data['DelStop'] = $JS->deleteUsdtOrder($target->crypto, $target->stop_id);
+                        $data['DelStop'] = $JS->deleteUsdtOrder($target->symbol, $target->stop_id);
                         // $target->stop_response = $data['DelStop'];
                         $target->stop_status = 'OVER';
 
                         if ( $target->way == 2 ) {
                             $this->message('限定策略二，止盈單計數第二次止盈後12小時才能再開單');
 
-                            $redisCountKey = sprintf($redis['profit_count']['key'], $target->crypto);
-                            $redisTimeKey = sprintf($redis['profit_time']['key'], $target->crypto);
+                            $redisCountKey = sprintf($redis['profit_count']['key'], $target->symbol);
+                            $redisTimeKey = sprintf($redis['profit_time']['key'], $target->symbol);
                             $time = $redis['profit_count']['time'];
                             // $this->message('KEY:' . $redisCountKey);
                             // Cache::pull($redisCountKey);// 清除
@@ -169,15 +169,15 @@ class CryptoBinanceJustinUpdateStatus extends Command
                     if ( isset($data['Stop']['status']) && in_array($data['Stop']['status'], ['FILLED', 'PARTIALLY_FILLED']) ) {
                         $this->message('止損單:撤單:止損');
 
-                        $data['DelProfit'] = $JS->deleteUsdtOrder($target->crypto, $target->profit_id);
+                        $data['DelProfit'] = $JS->deleteUsdtOrder($target->symbol, $target->profit_id);
                         // $target->profit_response = $data['DelProfit'];
                         $target->profit_status = 'OVER';
 
                         if ( $target->way == 2 ) {
                             $this->message('限定策略二，止盈單計數第二次止盈後12小時才能再開單');
 
-                            $redisCountKey = sprintf($redis['stop_count']['key'], $target->crypto);
-                            $redisTimeKey = sprintf($redis['stop_time']['key'], $target->crypto);
+                            $redisCountKey = sprintf($redis['stop_count']['key'], $target->symbol);
+                            $redisTimeKey = sprintf($redis['stop_time']['key'], $target->symbol);
                             $time = $redis['profit_count']['time'];
                             // $this->message('KEY:' . $redisCountKey);
                             // Cache::pull($redisCountKey);// 清除

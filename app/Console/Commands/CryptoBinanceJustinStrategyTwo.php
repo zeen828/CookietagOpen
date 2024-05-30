@@ -291,7 +291,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             $this->message('逆勢取消:有資料');
                             foreach ( $closeTargets as $mbtK=>$closeTarget ) {
                                 if ( !$debug ) {
-                                    $JS->closeUsdtOrder($closeTarget->crypto, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
+                                    $JS->closeUsdtOrder($closeTarget->symbol, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
                                 }
                                 $closeTarget_remark = json_decode($closeTarget->remark, true);
                                 // print_r($closeTarget_remark);
@@ -319,7 +319,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             $this->message('逆勢取消:有資料');
                             foreach ( $closeTargets as $mstK=>$closeTarget ) {
                                 if ( !$debug ) {
-                                    $JS->closeUsdtOrder($closeTarget->crypto, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
+                                    $JS->closeUsdtOrder($closeTarget->symbol, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
                                 }
                                 $closeTarget_remark = json_decode($closeTarget->remark, true);
                                 // print_r($closeTarget_remark);
@@ -349,7 +349,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             $this->message('逆勢取消:有資料');
                             foreach ( $closeTargets as $mbtK=>$closeTarget ) {
                                 if ( !$debug ) {
-                                    $JS->closeUsdtOrder($closeTarget->crypto, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
+                                    $JS->closeUsdtOrder($closeTarget->symbol, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
                                 }
                                 $closeTarget_remark = json_decode($closeTarget->remark, true);
                                 // print_r($closeTarget_remark);
@@ -377,7 +377,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                             $this->message('逆勢取消:有資料');
                             foreach ( $closeTargets as $mstK=>$closeTarget ) {
                                 if ( !$debug ) {
-                                    $JS->closeUsdtOrder($closeTarget->crypto, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
+                                    $JS->closeUsdtOrder($closeTarget->symbol, $closeTarget->order_id, $closeTarget->profit_id, $closeTarget->stop_id);
                                 }
                                 $closeTarget_remark = json_decode($closeTarget->remark, true);
                                 // print_r($closeTarget_remark);
