@@ -210,7 +210,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                 # 2.策略二開單
                 $this->message('＃五、策略二流程' . time(), 'line');
 
-                $remark_main['msg'][] = ['message' => '「策略二」:抓全部交易對資訊 & 24Hour, &and; &#8743; , &or; &#8744; '];
+                $remark_main['msg'][] = ['message' => '「策略二」:抓全部交易對資訊 & 24Hour'];
                 // 幣種資訊 & 24hour資訊
                 $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
                 // print_r($symbols);
