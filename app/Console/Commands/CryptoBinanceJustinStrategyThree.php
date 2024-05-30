@@ -123,19 +123,19 @@ class CryptoBinanceJustinStrategyThree extends Command
 
                 // BTC查詢api的CRD
                 $refer_hour = $JS->queryUsdtSymbol24Hour($opt['strategy']['refer']);
+                $remark_main['hour'] = $refer_hour;
                 // print_r($refer_hour);
-                $remark_main['msg'][] = ['message' => sprintf('「%s」抓24H資料:24H開盤(X),24H最高(%s),24H最低(%s),24H收盤(X),24H-CDR(%s),最新成交價(%s),time(%s)', $opt['strategy']['refer'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['cdr'], $refer_hour['price'], time())];
-                $remark_main['data']['refer_hour'] = $refer_hour;
+                // $remark_main['msg'][] = ['message' => sprintf('「%s」抓24H資料:24H開盤(X),24H最高(%s),24H最低(%s),24H收盤(X),24H-CDR(%s),最新成交價(%s),time(%s)', $opt['strategy']['refer'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['cdr'], $refer_hour['price'], time())];
 
                 $refer_1hk = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer'], 1);
+                $remark_main['1hk'] = $refer_1hk;
                 // print_r($refer_1hk);
-                $remark_main['msg'][] = ['message' => sprintf('「%s」抓 1H資料: 1H開盤(%s), 1H最高(%s), 1H最低(%s), 1H收盤(%s), 1H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_1hk['open'], $refer_1hk['high'], $refer_1hk['low'], $refer_1hk['close'], $refer_1hk['cdr'], time())];
-                $remark_main['data']['refer_1hk'] = $refer_1hk;
+                // $remark_main['msg'][] = ['message' => sprintf('「%s」抓 1H資料: 1H開盤(%s), 1H最高(%s), 1H最低(%s), 1H收盤(%s), 1H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_1hk['open'], $refer_1hk['high'], $refer_1hk['low'], $refer_1hk['close'], $refer_1hk['cdr'], time())];
 
                 $refer_price = $JS->queryUsdtSymbolPrice($opt['strategy']['refer']);
+                $remark_main['price'] = $refer_price;
                 // print_r($refer_price);
-                $remark_main['msg'][] = ['message' => sprintf('「%s」抓價錢資料:最新價(%s),api-time(%s),time(%s)', $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'], time())];
-                $remark_main['data']['refer_price'] = $refer_price;
+                // $remark_main['msg'][] = ['message' => sprintf('「%s」抓價錢資料:最新價(%s),api-time(%s),time(%s)', $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'], time())];
 
                 # 開倉判斷用公式參數計算
                 // 2024-05-11 Line 調整新策略第二版本
