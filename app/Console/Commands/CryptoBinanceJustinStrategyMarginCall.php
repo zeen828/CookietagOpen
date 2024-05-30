@@ -101,7 +101,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                     $ModelTargetLog = CryptoTargetLog::where('symbol', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->orderBy('id', 'desc');
                     if ( $ModelTargetLog->exists() ) {
                         $this->message('#獲取幣種資料:有');
-                        $target = $ModelTargetLog->first();
+                        $target = $ModelTargetLog->first();// 只能取一筆
                         // print_r($target);
 
                         if ( $target->round >= 3 || $target->stop_status != 'FILLED' ) {
@@ -158,6 +158,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                                 $remark['msg'][] = ['message' => sprintf('[開單策略]:1.現價(%s) > 24-C(%s), 1-CDR(%s) < 0:<span class="label label-danger">做空</span>', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
                                 // 拉力推力
                                 if ( $pull_where > 0 && $symbol_price['price'] >= min($open_1c, $open_24c) && $symbol_price['price'] <= max($open_1c, $open_24c) ) {
+                                    $this->message('空單遇到推力反向開多單');
                                     $openSide = 'BUY';
                                     $remark['remark'] = '反向補倉';
                                     $remark['msg'][] = ['message' => sprintf('[開單策略-推力反向]:推力(%s), 現價(%s)介於24-C(%s)~24-C(%s):反向<span class="label label-success">做多</span>', $pull_where, $symbol_price['price'], $open_1c, $open_24c)];
@@ -179,6 +180,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                                 $remark['msg'][] = ['message' => sprintf('[開單策略]:3.現價(%s) < 24-C(%s), 1-CDR(%s) > 0:<span class="label label-success">做多</span>', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
                                 // 拉力推力
                                 if ( $pull_where < 0 && $symbol_price['price'] >= min($open_1c, $open_24c) && $symbol_price['price'] <= max($open_1c, $open_24c) ) {
+                                    $this->message('多單遇到拉力反向開空單');
                                     $openSide = 'SELL';
                                     $remark['remark'] = '反向補倉';
                                     $remark['msg'][] = ['message' => sprintf('[開單策略-拉力反向]:拉力(%s), 現價(%s)介於24-C(%s)~24-C(%s):反向<span class="label label-danger">做空</span>', $pull_where, $symbol_price['price'], $open_1c, $open_24c)];
@@ -201,49 +203,41 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                             $TargetLog->save();
                             continue;
                         }
+                        $TargetLog->side = $openSide;// 多空重新判斷方向
 
                         $this->message('＃七、開單價錢比較', 'line');
-                        if ( $TargetLog->remark == 'BUY' ) {
-                            echo 'A';
+                        if ( $TargetLog->side == 'BUY' ) {
                             if ( isset($old_stop['stopPrice']) && $symbol_price['price'] > $old_stop['stopPrice']) {
-                                echo 'A1';
                                 $this->message('#做多價錢高於止損價:不動作');
                                 $remark['msg'][] = ['message' => sprintf('[開單價錢比較-做多]:現價(%s) > 止損價(%s):<span class="label label-warning">不動作</span>', $symbol_price['price'], $old_stop['stopPrice'])];
                                 $TargetLog->remark = json_encode($remark);
                                 $TargetLog->save();
                                 continue;
-                                echo 'A1沒跳過？';
                             } else {
-                                echo 'A2';
                                 $remark['msg'][] = ['message' => sprintf('[開單價錢比較-做多]:現價(%s) < 止損價(%s):補倉開單', $symbol_price['price'], $old_stop['stopPrice'])];
                             }
                         } else {
-                            echo 'B';
                             if ( isset($old_stop['stopPrice']) && $symbol_price['price'] < $old_stop['stopPrice']) {
-                                echo 'B1';
                                 $this->message('#做空價錢低於止損價:不動作');
                                 $remark['msg'][] = ['message' => sprintf('[開單價錢比較-做空]:現價(%s) < 止損價(%s):<span class="label label-warning">不動作</span>', $symbol_price['price'], $old_stop['stopPrice'])];
                                 $TargetLog->remark = json_encode($remark);
                                 $TargetLog->save();
                                 continue;
-                                echo 'B1沒跳過？';
                             } else {
-                                echo 'B2';
                                 $remark['msg'][] = ['message' => sprintf('[開單價錢比較-做空]:現價(%s) > 止損價(%s):補倉開單', $symbol_price['price'], $old_stop['stopPrice'])];
                             }
                         }
 
-                        $this->message('＃八、補倉動作整理', 'line');
-                        $TargetLog->side = $openSide; // 
-                        if ( $TargetLog->round == 1 ) {
+                        $this->message('＃八、補倉整理', 'line');
+                        if ( $target->round == 1 ) {
                             $this->message('#第一次補倉');
                             $TargetLog->value = $target->value * 1;
-                            $remark['msg'][] = ['message' => sprintf('「補倉」:第(%d)次,價值變為(%d)', $TargetLog->round, $TargetLog->value)];
+                            $remark['msg'][] = ['message' => sprintf('[補倉整理]:第(%d)次,價值變為(%d) 20X', $target->round, $target->value * 1)];
                         }
-                        if ( $TargetLog->round == 2 ) {
+                        if ( $target->round == 2 ) {
                             $this->message('#第二次補倉');
                             $TargetLog->value = $target->value * 2;
-                            $remark['msg'][] = ['message' => sprintf('「補倉」:第(%d)次,價值變為(%d)', $TargetLog->round, $TargetLog->value)];
+                            $remark['msg'][] = ['message' => sprintf('[補倉整理]:第(%d)次,價值變為(%d) 20X', $target->round, $target->value * 2)];
                         }
                         $JS->setSymbol($TargetLog->symbol);
                         $JS->setSide($TargetLog->side);
