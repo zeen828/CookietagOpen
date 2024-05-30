@@ -94,6 +94,8 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
 
                 foreach ( $symbols as $key=>$symbol ) {
                     $this->message('', 'newLine');
+// $symbol['symbol'] = '1000BONKUSDT';
+// $symbol['symbol'] = 'MYROUSDT';
 
                     $this->message(sprintf('＃三、查詢[%s]最新訂單', $symbol['symbol']), 'line');
                     $ModelTargetLog = CryptoTargetLog::where('symbol', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->orderBy('id', 'desc');
@@ -139,6 +141,12 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                         ];
                         $TargetLog = CryptoTargetLog::create($data);
 
+// [開單策略]:3.現價(0.2639400) < 24-C(0.27097), 1-CDR(0.97607655502392) > 0:做多
+// [開單價錢比較]:做多-現價(0.2639400) > 止損價(0.2628100):不動作
+// $symbol_price['price'] = 0.2639400;
+// $old_stop['stopPrice'] = 0.2628100;
+// $open_24c = 0.27097;
+// $symbol_1hk['cdr'] = 0.97607655502392;
                         // 開單策略
                         $this->message('＃六、開單策略', 'line');
                         if ( $symbol_price['price'] > $open_24c ) {
@@ -196,20 +204,32 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
 
                         $this->message('＃七、開單價錢比較', 'line');
                         if ( $TargetLog->remark == 'BUY' ) {
+                            echo 'A';
                             if ( isset($old_stop['stopPrice']) && $symbol_price['price'] > $old_stop['stopPrice']) {
+                                echo 'A1';
                                 $this->message('#做多價錢高於止損價:不動作');
-                                $remark['msg'][] = ['message' => sprintf('做多:現價(%s) > 止損價(%s):<span class="label label-warning">不動作</span>', $symbol_price['price'], $old_stop['stopPrice'])];
+                                $remark['msg'][] = ['message' => sprintf('[開單價錢比較-做多]:現價(%s) > 止損價(%s):<span class="label label-warning">不動作</span>', $symbol_price['price'], $old_stop['stopPrice'])];
                                 $TargetLog->remark = json_encode($remark);
                                 $TargetLog->save();
-                                continue;    
+                                continue;
+                                echo 'A1沒跳過？';
+                            } else {
+                                echo 'A2';
+                                $remark['msg'][] = ['message' => sprintf('[開單價錢比較-做多]:現價(%s) < 止損價(%s):補倉開單', $symbol_price['price'], $old_stop['stopPrice'])];
                             }
                         } else {
+                            echo 'B';
                             if ( isset($old_stop['stopPrice']) && $symbol_price['price'] < $old_stop['stopPrice']) {
+                                echo 'B1';
                                 $this->message('#做空價錢低於止損價:不動作');
-                                $remark['msg'][] = ['message' => sprintf('做空:現價(%s) < 止損價(%s):<span class="label label-warning">不動作</span>', $symbol_price['price'], $old_stop['stopPrice'])];
+                                $remark['msg'][] = ['message' => sprintf('[開單價錢比較-做空]:現價(%s) < 止損價(%s):<span class="label label-warning">不動作</span>', $symbol_price['price'], $old_stop['stopPrice'])];
                                 $TargetLog->remark = json_encode($remark);
                                 $TargetLog->save();
-                                continue;    
+                                continue;
+                                echo 'B1沒跳過？';
+                            } else {
+                                echo 'B2';
+                                $remark['msg'][] = ['message' => sprintf('[開單價錢比較-做空]:現價(%s) > 止損價(%s):補倉開單', $symbol_price['price'], $old_stop['stopPrice'])];
                             }
                         }
 
@@ -218,12 +238,12 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                         if ( $TargetLog->round == 1 ) {
                             $this->message('#第一次補倉');
                             $TargetLog->value = $target->value * 1;
-                            $remark['msg'][] = ['message' => sprintf('[開單價錢比較]:做多-現價(%s) > 止損價(%s):<span class="label label-warning">不動作</span>', $symbol_price['price'], $old_stop['stopPrice'])];
+                            $remark['msg'][] = ['message' => sprintf('「補倉」:第(%d)次,價值變為(%d)', $TargetLog->round, $TargetLog->value)];
                         }
                         if ( $TargetLog->round == 2 ) {
                             $this->message('#第二次補倉');
                             $TargetLog->value = $target->value * 2;
-                            $remark['msg'][] = ['message' => sprintf('[開單價錢比較]:做多-現價(%s) > 止損價(%s):<span class="label label-warning">不動作</span>', $symbol_price['price'], $old_stop['stopPrice'])];
+                            $remark['msg'][] = ['message' => sprintf('「補倉」:第(%d)次,價值變為(%d)', $TargetLog->round, $TargetLog->value)];
                         }
                         $JS->setSymbol($TargetLog->symbol);
                         $JS->setSide($TargetLog->side);
@@ -254,9 +274,11 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                             $remark['msg'][] = ['message' => sprintf('[超過槓桿上限]:槓桿(%s),交易上限(%s),補單價值(%s),調整槓桿(%s)=>交易上限(%s)', $TargetLog->leverage, $l['maxNotionalValue'], $value, $cron_data->leverage, $newl['maxNotionalValue'])];
                         }
                         $TargetLog->quantity = $tmpQ['quantity'];
+
+                        $remark['msg'][] = ['message' => '準備開單'];
                         $TargetLog->remark = json_encode($remark);
                         $TargetLog->save();
-    
+// exit();
                         // 建立
                         $order = $JS->CreateUsdtOrderUpdateModel($TargetLog, $symbol['tickSize']);
                     } else {
