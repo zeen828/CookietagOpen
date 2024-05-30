@@ -181,8 +181,8 @@ class JustinUSDTStrategy extends BinanceFApi
                 $stop_res = $this->sendUsdtStop();// 止損合約訂單
                 if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
                     $ModelTarget->stop_response = $stop_res;
-                    $ModelTarget->stop_id = $profit_res['orderId'];
-                    $ModelTarget->stop_status = $profit_res['status'];
+                    $ModelTarget->stop_id = $stop_res['orderId'];
+                    $ModelTarget->stop_status = $stop_res['status'];
                 }
             }
         }
