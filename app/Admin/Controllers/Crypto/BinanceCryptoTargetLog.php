@@ -287,6 +287,7 @@ class BinanceCryptoTargetLog extends AdminController
             $html = '';
             $remark  = json_decode($model->remark, true);
             if (!empty($remark['refer'])) {
+                $html .= '<b class="text-primary">參考幣資料</b>';
                 $html .= new Table(array_keys($remark['refer']), [$remark['refer']]);
             }
 

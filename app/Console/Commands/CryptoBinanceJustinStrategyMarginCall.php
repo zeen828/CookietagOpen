@@ -240,6 +240,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                             $TargetLog->value = $target->value * 2;
                             $remark['msg'][] = ['message' => sprintf('「補倉整理」:第(%d)次,價值變為(%d) 20X', $target->round, $target->value * 2)];
                         }
+                        // 合約動作
                         $JS->setSymbol($TargetLog->symbol);
                         $JS->setSide($TargetLog->side);
                         $JS->setMarginType($cron_data->margintype);
@@ -248,6 +249,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                         $JS->setLeverage($TargetLog->leverage);// 改變補倉槓桿倍數
                         $l = $JS->sendLeverage();
                         // print_r($l);
+                        $remark['msg'][] = ['message' => sprintf('「補倉」:保證金模式:%s, 槓桿倍數:%s', $cron_data->margintype, $cron_data->leverage)];
                         $JS->setQuantityMax($symbol['maxMoveOrderLimit']);
                         $JS->setQuantityPrecision($symbol['quantityPrecision']);
                         $JS->setPricePrecision($symbol['pricePrecision']);
@@ -275,6 +277,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                         $TargetLog->save();
 // exit();
                         // 建立
+                        $this->message('[' . $sort['symbol'] . ']建立:合約&止盈&止損');
                         $order = $JS->CreateUsdtOrderUpdateModel($TargetLog, $symbol['tickSize']);
                     } else {
                         $this->message('#獲取幣種資料:無');

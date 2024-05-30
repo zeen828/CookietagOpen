@@ -477,7 +477,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             }
 
                             // if ( $targetStatus->profit_status == 'OVER' || $targetStatus->stop_status == 'FILLED') {
-                            if ( in_array($targetStatus->stop_status, ['PARTIALLY_FILLED', 'FILLED']) ) {
+                            if ( in_array($targetStatus->stop_status, ['PARTIALLY_FILLED', 'FILLED']) || $targetStatus->way == $strategy['replenish'] ) {
                                 // 止損單
                                 $remark['msg'][] = ['message' => '「策略二」:止損單等待補單:<span class="label label-warning">不開單</span>'];
                                 $Target->remark = json_encode($remark);
@@ -518,32 +518,38 @@ class CryptoBinanceJustinStrategyThree extends Command
                             // 做空倉位,優化倉位成1單位* (1+X*10%)
                             $newValue = (1 + ($refer_x * 0.1)) * $dynValue;
                         }
-                        $JS->setValue($newValue);
-                        $Target->value = $newValue;
                         // 浮動價值備註
+                        $Target->value = $newValue;
                         $remark['msg'][] = ['message' => sprintf('「策略二」:[浮動價值]24H成交額:%s,最小平均:%s,最大平均:%s,浮動價值:%s,多空加成後價值:%s,運算區間:%s', $symbol_Trades['totalAmountQty'], $trade['min'], $trade['max'], $dynValue, $newValue, $trade['dynamically'])];
-                        $Target->remark = json_encode($remark);
 
+                        // 幣24Hour
+                        $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
                         // 購買合約設定
                         $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
+
+                        // 合約動作
                         $JS->setSymbol($sort['symbol']);
                         $JS->setSide($symbol_side);
-                        $JS->setMarginType($cron_data->margintype)->setLeverage($cron_data->leverage);
+                        $JS->setMarginType($cron_data->margintype);
                         $m = $JS->sendMarginType();
+                        // print_r($m);
+                        $JS->setLeverage($cron_data->leverage);
                         $l = $JS->sendLeverage();
+                        // print_r($l);
                         $remark['msg'][] = ['message' => sprintf('「策略二」:保證金模式:%s, 槓桿倍數:%s', $cron_data->margintype, $cron_data->leverage)];
-                        $Target->remark = json_encode($remark);
-
                         // 誤差設定
                         $JS->setQuantityMax($sort['maxMoveOrderLimit']);
                         $JS->setQuantityPrecision($sort['quantityPrecision']);
                         $JS->setPricePrecision($sort['pricePrecision']);
+                        $JS->setTickSize($sort['tickSize']);
+                        $JS->setValue($Target->value);
 
-                        // $JS->setValue($cron_data->value);// 上面使用掛單平均值換算浮動價值
-                        // $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);// 排程的設定止損止盈％
                         $JS->setProfit($refer_profit)->setStop($cron_data->stop);// 參考CDR公式彈性止盈％,止損一樣看排程
                         $tmpQ = $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
+                        // print_r($tmpQ);
                         $Target->quantity = $tmpQ['quantity'];
+
+                        $remark['msg'][] = ['message' => '準備開單'];
                         $Target->remark = json_encode($remark);
                         $Target->save();
 

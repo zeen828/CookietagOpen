@@ -403,6 +403,8 @@ LOGO;
                 $this->message('交易對:訂單發送資料');
                 print_r($orderData);
 
+                exit();
+
                 // $orderRes = $JS->sendUsdtOrder();// 合約訂單
                 $orderRes = $JS->queryUsdtOrder($symbol, 925431820);
                 $this->message('交易對:訂單回傳');
