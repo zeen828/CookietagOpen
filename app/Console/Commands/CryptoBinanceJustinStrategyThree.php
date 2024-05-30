@@ -179,6 +179,8 @@ class CryptoBinanceJustinStrategyThree extends Command
                 if ( $debug ) {
                     // $refer_hour['cdr'] = -5;// 空
                     // $refer_hour['cdr'] = 5;// 多
+                    // $refer_1hk['cdr'] = -5;// 空
+                    // $refer_1hk['cdr'] = 6;// 多
                     // $cdr = -5;// 空
                     // $cdr = 5;// 多
                     // $refer_price['price'] = 5000;// 多
