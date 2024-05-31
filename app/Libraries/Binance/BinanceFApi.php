@@ -1028,7 +1028,7 @@ class BinanceFApi extends BinanceApi
      */
     public function closeUsdtOrder($symbol, $orderId, $profitId, $stopId)
     {
-        if ( empty($orderId) || empty($profitId) || emp($stopId) ) {
+        if ( empty($orderId) || empty($profitId) || empty($stopId) ) {
             return false;
         }
 
