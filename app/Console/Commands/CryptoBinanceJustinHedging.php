@@ -221,11 +221,14 @@ class CryptoBinanceJustinHedging extends Command
     {
         $debug = env('BINANCE_DEBUG', true);// 除錯
         $now = Carbon::now()->tz('Asia/Taipei');
+        $conf = config('binance');
+        $redis = [];// 緩存用
+        $redis = $conf['redisKey'];
 
         if ( !$debug ) {
             $JS->closeUsdtOrder($Target->symbol, $Target->order_id, $Target->profit_id, $Target->stop_id);
         }
-        $remark = json_decode($closeTarget->remark, true);
+        $remark = json_decode($Target->remark, true);
         // print_r($remark);
         $remark['remark'] = '對衝取消';
         $remark['msg'][] = ['message' => sprintf('「對衝取消」:<span class="label label-warning">訂單取消</span>:TW-%s', $now)];
