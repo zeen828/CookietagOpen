@@ -324,7 +324,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                         $TargetLog->save();
 // exit();
                         // 建立
-                        $this->message('[' . $sort['symbol'] . ']建立:合約&止盈&止損');
+                        $this->message('[' . $symbol['symbol'] . ']建立:合約&止盈&止損');
                         $order = $JS->CreateUsdtOrderUpdateModel($TargetLog, $symbol['tickSize']);
                     } else {
                         $this->message('#獲取幣種資料:無');
