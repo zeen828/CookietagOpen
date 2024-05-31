@@ -147,11 +147,15 @@ class JustinUSDTStrategy extends BinanceFApi
             return false;
         }
 
+        $remark = json_decode($ModelTarget->remark, true);
+
         // 合約
         $order_data = $this->tidyMarketOrderApiData();
         $ModelTarget->order_data = $order_data;
         $order_res = $this->sendUsdtOrder();
-        $ModelTarget->order_response = $order_res;
+        if ( isset($order_res['code']) ) {
+            $remark['msg'][] = ['message' => sprintf('主合約API錯誤:%s', $order_res['msg'])];
+        }
         if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
             $ModelTarget->contract = true;
             $ModelTarget->order_response = $order_res;
@@ -170,6 +174,9 @@ class JustinUSDTStrategy extends BinanceFApi
                 $profit_data = $this->tidyProfitMarketOrderApiData($order_res['orderId'], $tickSize);
                 $ModelTarget->profit_data = $profit_data;
                 $profit_res = $this->sendUsdtProfit();// 止盈合約訂單
+                if ( isset($profit_res['code']) ) {
+                    $remark['msg'][] = ['message' => sprintf('止盈API錯誤:%s', $profit_res['msg'])];
+                }
                 if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
                     $ModelTarget->profit_response = $profit_res;
                     $ModelTarget->profit_id = $profit_res['orderId'];
@@ -179,6 +186,9 @@ class JustinUSDTStrategy extends BinanceFApi
                 $stop_data = $this->tidyStorMarketOrderApiData($order_res['orderId'], $tickSize);
                 $ModelTarget->stop_data = $stop_data;
                 $stop_res = $this->sendUsdtStop();// 止損合約訂單
+                if ( isset($stop_res['code']) ) {
+                    $remark['msg'][] = ['message' => sprintf('止損API錯誤:%s', $stop_res['msg'])];
+                }
                 if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
                     $ModelTarget->stop_response = $stop_res;
                     $ModelTarget->stop_id = $stop_res['orderId'];
@@ -186,6 +196,9 @@ class JustinUSDTStrategy extends BinanceFApi
                 }
             }
         }
+
+        $ModelTarget->remark = json_encode($remark);
+
         return $ModelTarget->save();
     }
 
