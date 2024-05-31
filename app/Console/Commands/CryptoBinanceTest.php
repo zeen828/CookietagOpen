@@ -98,12 +98,38 @@ LOGO;
                 break;
 
             case 'CLEAR_USDT_CACHE':
-                // php artisan crypto-binance:test CLEAR_USDT_CACHE
+                // php artisan crypto-binance:test CLEAR_USDT_CACHE T 1 1
                 $this->message('執行[' . $no . ']:清除U本位合約-緩存資料');
+                if ( empty($value1) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    $this->message('未設定選項: value1', 'warn');
+                    break;
+                }
                 // 參考最上面REDIS資料
-                Cache::pull($redis['usdt_symbol']['key']);// 清除
-                Cache::pull($redis['usdt_24hour_all']['key']);// 清除
-                Cache::pull($redis['usdt_symbol_24hour']['key']);// 清除
+                switch ($value1) {
+                    case '1':
+                        Cache::pull($redis['run']['key']);// 清除
+                        break;
+                    case '2':
+                        Cache::pull($redis['run_two']['key']);// 清除
+                        break;
+                    case '3':
+                        Cache::pull($redis['run_margin']['key']);// 清除
+                        break;
+                    case '4':
+                        Cache::pull($redis['run_hedging']['key']);// 清除
+                        break;
+                    case '5':
+                        Cache::pull($redis['usdt_symbols_info']['key']);// 清除
+                        break;
+                    case '5':
+                        Cache::pull($redis['usdt_all_24hour']['key']);// 清除
+                        break;
+                    case '5':
+                        Cache::pull($redis['usdt_symbol_24hour']['key']);// 清除
+                        break;
+                }
                 break;
 
             case 'CALCULATE_JUSTIN_FORMULA':
