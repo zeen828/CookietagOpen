@@ -164,11 +164,15 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
 
 // [開單策略]:3.現價(0.2639400) < 24-C(0.27097), 1-CDR(0.97607655502392) > 0:做多
 // [開單價錢比較]:做多-現價(0.2639400) > 止損價(0.2628100):不動作
-// if ( $debug && $symbol['symbol'] == 'TRUUSDT' ) {
-//     $symbol_price['price'] = 0.2639400;
-//     $old_stop['stopPrice'] = 0.17;
-//     $open_24c = 0.27097;
-//     $symbol_1hk['cdr'] = 0.97607655502392;
+// if ( $debug && $symbol['symbol'] == '1000RATSUSDT' ) {
+//     echo 'OOXX123';
+//     $remark['msg'][] = ['message' => '「測試改值」'];
+//     $symbol_price['price'] = 0.1638300;
+//     $open_24c = 0.150535;
+//     // $open_24c = 0.170535;
+//     // $symbol_1hk['cdr'] = 0.0366367466569;
+//     $symbol_1hk['cdr'] = -0.0366367466569;
+//     $old_stop['stopPrice'] = 0.1647900;
 //     $pull_where = ( ( $symbol_price['price'] - $symbol_1hk['open'] ) - ( $open_1c - $symbol_price['price'] ) );// 拉力推力
 // }
                         // 開單策略
@@ -190,7 +194,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                                 } else {
                                     $answer_str = '不反向';
                                 }
-                                $remark['msg'][] = ['message' => sprintf('「開單策略-推力反向」:推力(%s), 現價(%s)介於24-C(%s)~24-C(%s): %s', $pull_where, $symbol_price['price'], $open_1c, $open_24c, $answer_1_str)];
+                                $remark['msg'][] = ['message' => sprintf('「開單策略-推力反向」:推力(%s), 現價(%s)介於24-C(%s)~24-C(%s): %s', $pull_where, $symbol_price['price'], $open_1c, $open_24c, $answer_str)];
                                 unset($answer_str);
                             } else{
                                 // C < Btc, Btc CDR > 0 不動作
