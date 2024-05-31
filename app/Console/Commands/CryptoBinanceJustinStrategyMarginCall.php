@@ -33,7 +33,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
     protected $description = '加密貨幣-幣安:Justin-策略二-補倉(2024-05-28)';
 
     protected $strategy = '
-    策略:<br/>
+    <b>補倉策略:</b><br/>
     1.工作時段<br/>
     2.交易對最後一筆有開單資料<br/>
     3.最後一筆資料是不是補單回合(止損單|round二次補單內)<br/>

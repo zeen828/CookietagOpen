@@ -32,6 +32,13 @@ class CryptoBinanceJustinHedging extends Command
      */
     protected $description = '加密貨幣-幣安:Justin-對衝消單(2024-05-29)';
 
+    protected $strategy = '
+    <b>對衝策略:</b><br/>
+    1.工作時段<br/>
+    2.參考交易對獲取資料跟算公式資料<br/>
+    3.開單判斷<br/>
+    4.與開單但斷反向的關閉<br/>';
+
     /**
      * Execute the console command.
      */
@@ -225,12 +232,17 @@ class CryptoBinanceJustinHedging extends Command
         $redis = [];// 緩存用
         $redis = $conf['redisKey'];
 
-        if ( !$debug ) {
-            $JS->closeUsdtOrder($Target->symbol, $Target->order_id, $Target->profit_id, $Target->stop_id);
-        }
         $remark = json_decode($Target->remark, true);
         // print_r($remark);
         $remark['remark'] = '對衝取消';
+        $remark['msg'][] = ['message' => $this->strategy];
+        
+        if ( !$debug ) {
+            $closeStart = $JS->closeUsdtOrder($Target->symbol, $Target->order_id, $Target->profit_id, $Target->stop_id);
+            if ( $closeStart == false ) {
+                $remark['msg'][] = ['message' => sprintf('「對衝取消」:幣安取消失敗:TW-%s', $now)];
+            }
+        }
         $remark['msg'][] = ['message' => sprintf('「對衝取消」:<span class="label label-warning">訂單取消</span>:TW-%s', $now)];
         $Target->order_status = 'CANCELED';
         $Target->profit_status = 'CANCELED';
