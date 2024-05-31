@@ -232,6 +232,8 @@ class CryptoBinanceJustinHedging extends Command
         $redis = [];// 緩存用
         $redis = $conf['redisKey'];
 
+        $JS = new JustinUSDTStrategy();// Lib創建
+
         $remark = json_decode($Target->remark, true);
         // print_r($remark);
         $remark['remark'] = '對衝取消';
