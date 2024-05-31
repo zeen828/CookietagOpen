@@ -98,7 +98,7 @@ LOGO;
                 break;
 
             case 'CLEAR_USDT_CACHE':
-                // php artisan crypto-binance:test CLEAR_USDT_CACHE T 1 1
+                // php artisan crypto-binance:test CLEAR_USDT_CACHE symbol orderid 4 2
                 $this->message('執行[' . $no . ']:清除U本位合約-緩存資料');
                 if ( empty($value1) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -109,16 +109,16 @@ LOGO;
                 // 參考最上面REDIS資料
                 switch ($value1) {
                     case '1':
-                        Cache::pull($redis['run']['key']);// 清除
+                        Cache::pull(sprintf($redis['run']['key'], $value2));// 清除
                         break;
                     case '2':
-                        Cache::pull($redis['run_two']['key']);// 清除
+                        Cache::pull(sprintf($redis['run_two']['key'], $value2));// 清除
                         break;
                     case '3':
-                        Cache::pull($redis['run_margin']['key']);// 清除
+                        Cache::pull(sprintf($redis['run_margin']['key'], $value2));// 清除
                         break;
                     case '4':
-                        Cache::pull($redis['run_hedging']['key']);// 清除
+                        Cache::pull(sprintf($redis['run_hedging']['key'], $value2));// 清除
                         break;
                     case '5':
                         Cache::pull($redis['usdt_symbols_info']['key']);// 清除
