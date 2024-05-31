@@ -35,7 +35,7 @@ class CryptoBinanceJustinStrategyThree extends Command
     protected $strategy = '
     <b>策略二策略:</b><br/>
     1.工作時段<br/>
-    2.資料整理
+    2.資料整理<br/>
     3-1.參考交易對獲取資料跟算公式資料<br/>
     3-2.浮動獲利<br/>
     4-1.開單判斷<br/>
