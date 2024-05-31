@@ -134,7 +134,11 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                         $remark['msg'][] = ['message' => sprintf('「公式」:[ ( 24H最高(%s) + 24H最低(%s) ) / 2 ] = 24-C(%s)', $symbol_hour['day_high'], $symbol_hour['day_low'], $open_24c)];
                         $open_1c = ( $symbol_1hk['high'] + $symbol_1hk['low'] ) / 2;
                         $remark['msg'][] = ['message' => sprintf('「公式」:[ ( 1H最高(%s) + 1H最低(%s) ) / 2 ] = 1-C(%s)', $symbol_1hk['high'], $symbol_1hk['low'], $open_1c)];
-                        $pull_where = ( ( $symbol_price['price'] - $symbol_1hk['open'] ) - ( $open_1c - $symbol_price['price'] ) );// 拉力推力
+
+                        // 推力&拉力
+                        $pull_where = ( ( $symbol_price['price'] - $symbol_1hk['open'] ) - ( $open_1c - $symbol_price['price'] ) );
+
+                        // 止損單資料
                         $old_stop = json_decode($target->stop_response, true);
 
                         // 建立資料

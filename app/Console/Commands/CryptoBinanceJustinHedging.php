@@ -36,8 +36,9 @@ class CryptoBinanceJustinHedging extends Command
     <b>對衝策略:</b><br/>
     1.工作時段<br/>
     2.參考交易對獲取資料跟算公式資料<br/>
-    3.開單判斷<br/>
-    4.與開單但斷反向的關閉<br/>';
+    3-1.開單判斷<br/>
+    3-2.推力&拉力反向開單方向<br/>
+    4.與開趨勢反向的關閉<br/>';
 
     /**
      * Execute the console command.
@@ -150,6 +151,9 @@ class CryptoBinanceJustinHedging extends Command
                     // $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 1H最高(%s) - 1H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 1H最低(%s) = 1-C(%s)', $refer_1hk['high'], $refer_1hk['low'], $open_b, $formula['three_refer'], $refer_1hk['low'], $open_1c)];
                 }
 
+                // 推力&拉力
+                $pullWhere = (($refer_price['price'] - $refer_1hk['open']) - ($open_1c - $refer_price['price']));
+
                 // 測試用
                 if ( $debug ) {
                     // $refer_hour['cdr'] = -5;// 空
@@ -164,10 +168,20 @@ class CryptoBinanceJustinHedging extends Command
                 if ( $refer_price['price'] > $open_24c ) {
                     if ( $refer_1hk['cdr'] < 0) {
                         // C < Btc, Btc CDR < 0 做空後三
-                        $this->message('1:現價 > 24-C, 1-CDR < 0: 做空後三');
+                        $this->message('1:現價 > 24-C, 1-CDR < 0(空): 做空後三');
+                        $openSide = 'SELL';// 開單方向
+                        $reverseSide = 'BUY';// 開單反向
+
+                        // 推拉力反向開單
+                        if ( $pullWhere > 0 && $refer_price['price'] >= min($open_1c, $open_24c) && $refer_price['price'] <= max($open_1c, $open_24c) ) {
+                            $this->message('反向');
+                            $openSide = 'BUY';// 開單方向
+                            $reverseSide = 'SELL';// 開單反向    
+                        }
+
                         // 逆向關單
                         $this->message('逆向關單(多)');
-                        $closeTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        $closeTargets = CryptoTargetLog::where('side', '=', $reverseSide)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
                         if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆向關單(多):有資料');
                             foreach ( $closeTargets as $mstK=>$closeTarget ) {
@@ -176,10 +190,20 @@ class CryptoBinanceJustinHedging extends Command
                         }
                     } else{
                         // C < Btc, Btc CDR > 0 不動作
-                        $this->message('2:現價 > 24-C, 1-CDR > 0: 不動作');
+                        $this->message('2:現價 > 24-C, 1-CDR > 0(多): 不動作');
+                        $openSide = 'BUY';// 開單方向
+                        $reverseSide = 'SELL';// 開單反向
+
+                        // 推拉力反向開單
+                        if ( $pullWhere < 0 && $refer_price['price'] >= min($open_1c, $open_24c) && $refer_price['price'] <= max($open_1c, $open_24c) ) {
+                            $this->message('反向');
+                            $openSide = 'SELL';// 開單方向
+                            $reverseSide = 'BUY';// 開單反向    
+                        }
+
                         // 逆向關單
                         $this->message('逆向關單(空)');
-                        $closeTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        $closeTargets = CryptoTargetLog::where('side', '=', $reverseSide)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
                         if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆向關單(空):有資料');
                             foreach ( $closeTargets as $mbtK=>$closeTarget ) {
@@ -190,10 +214,20 @@ class CryptoBinanceJustinHedging extends Command
                 } else {
                     if ( $refer_1hk['cdr'] > 0) {
                         // C > Btc, Btc CDR > 0 做多前三
-                        $this->message('3:現價 < 24-C, 1-CDR > 0: 做多前三');
+                        $this->message('3-1:現價 < 24-C, 1-CDR > 0(多): 做多前三');
+                        $openSide = 'BUY';// 開單方向
+                        $reverseSide = 'SELL';// 開單反向
+
+                        // 推拉力反向開單
+                        if ( $pullWhere < 0 && $refer_price['price'] >= min($open_1c, $open_24c) && $refer_price['price'] <= max($open_1c, $open_24c) ) {
+                            $this->message('反向');
+                            $openSide = 'SELL';// 開單方向
+                            $reverseSide = 'BUY';// 開單反向    
+                        }
+
                         // 逆向關單
                         $this->message('逆向關單(空)');
-                        $closeTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        $closeTargets = CryptoTargetLog::where('side', '=', $reverseSide)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
                         if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆向關單(空):有資料');
                             foreach ( $closeTargets as $mbtK=>$closeTarget ) {
@@ -202,10 +236,20 @@ class CryptoBinanceJustinHedging extends Command
                         }
                     } else{
                         // C > Btc, Btc CDR < 0 不動作
-                        $this->message('4:現價 < 24-C, 1-CDR < 0: 不動作');
+                        $this->message('4:現價 < 24-C, 1-CDR < 0(空): 不動作');
+                        $openSide = 'SELL';// 開單方向
+                        $reverseSide = 'BUY';// 開單反向
+
+                        // 推拉力反向開單
+                        if ( $pullWhere > 0 && $refer_price['price'] >= min($open_1c, $open_24c) && $refer_price['price'] <= max($open_1c, $open_24c) ) {
+                            $this->message('反向');
+                            $openSide = 'BUY';// 開單方向
+                            $reverseSide = 'SELL';// 開單反向    
+                        }
+
                         // 逆向關單
                         $this->message('逆向關單(多)');
-                        $closeTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        $closeTargets = CryptoTargetLog::where('side', '=', $reverseSide)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
                         if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆向關單(多):有資料');
                             foreach ( $closeTargets as $mstK=>$closeTarget ) {

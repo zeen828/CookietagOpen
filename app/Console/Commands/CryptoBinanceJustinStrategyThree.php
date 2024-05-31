@@ -187,6 +187,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                     $remark_main['msg'][] = ['message' => sprintf('「公式」:[ ( 1H最高(%s) - 1H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 1H最低(%s) = 1-C(%s)', $refer_1hk['high'], $refer_1hk['low'], $open_b, $formula['three_refer'], $refer_1hk['low'], $open_1c)];
                 }
 
+                // 推力&拉力
+                $pullWhere = (($refer_price['price'] - $refer_1hk['open']) - ($open_1c - $refer_price['price']));
+
                 $remark_main['msg'][] = ['message' => '使用1H資料跑「開單策略」'];
                 $open_c = $open_24c;
                 $openXC = $open_1c;
