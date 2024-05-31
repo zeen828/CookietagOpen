@@ -166,10 +166,10 @@ class CryptoBinanceJustinHedging extends Command
                         // C < Btc, Btc CDR < 0 做空後三
                         $this->message('1:現價 > 24-C, 1-CDR < 0: 做空後三');
                         // 逆向關單
-                        $this->message('逆向關單');
+                        $this->message('逆向關單(多)');
                         $closeTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
                         if ( $closeTargets->isNotEmpty() ) {
-                            $this->message('逆向關單:有資料');
+                            $this->message('逆向關單(多):有資料');
                             foreach ( $closeTargets as $mstK=>$closeTarget ) {
                                 $this->closeModelUsdtOrder($closeTarget);
                             }
@@ -178,10 +178,10 @@ class CryptoBinanceJustinHedging extends Command
                         // C < Btc, Btc CDR > 0 不動作
                         $this->message('2:現價 > 24-C, 1-CDR > 0: 不動作');
                         // 逆向關單
-                        $this->message('逆向關單');
+                        $this->message('逆向關單(空)');
                         $closeTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
                         if ( $closeTargets->isNotEmpty() ) {
-                            $this->message('逆向關單:有資料');
+                            $this->message('逆向關單(空):有資料');
                             foreach ( $closeTargets as $mbtK=>$closeTarget ) {
                                 $this->closeModelUsdtOrder($closeTarget);
                             }
@@ -192,10 +192,10 @@ class CryptoBinanceJustinHedging extends Command
                         // C > Btc, Btc CDR > 0 做多前三
                         $this->message('3:現價 < 24-C, 1-CDR > 0: 做多前三');
                         // 逆向關單
-                        $this->message('逆向關單');
+                        $this->message('逆向關單(空)');
                         $closeTargets = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
                         if ( $closeTargets->isNotEmpty() ) {
-                            $this->message('逆向關單:有資料');
+                            $this->message('逆向關單(空):有資料');
                             foreach ( $closeTargets as $mbtK=>$closeTarget ) {
                                 $this->closeModelUsdtOrder($closeTarget);
                             }
@@ -204,10 +204,10 @@ class CryptoBinanceJustinHedging extends Command
                         // C > Btc, Btc CDR < 0 不動作
                         $this->message('4:現價 < 24-C, 1-CDR < 0: 不動作');
                         // 逆向關單
-                        $this->message('逆向關單');
+                        $this->message('逆向關單(多)');
                         $closeTargets = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
                         if ( $closeTargets->isNotEmpty() ) {
-                            $this->message('逆向關單:有資料');
+                            $this->message('逆向關單(多):有資料');
                             foreach ( $closeTargets as $mstK=>$closeTarget ) {
                                 $this->closeModelUsdtOrder($closeTarget);
                             }
