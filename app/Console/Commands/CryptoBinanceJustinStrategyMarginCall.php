@@ -38,11 +38,11 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
     2.交易對最後一筆有開單資料<br/>
     3.最後一筆資料是不是補單回合(止損單|round二次補單內)<br/>
     4.交易對獲取資料跟算公式資料<br/>
-    5.開單判斷<br/>
-    6.推力&拉力反向開單方向<br/>
-    7.止損單與開單方向順勢才開單<br/>
-    8.作多價錢要低於止損,做空價錢要高於止損<br/>
-    9.補倉開單<br/>';
+    5-1.開單判斷<br/>
+    5-2.推力&拉力反向開單方向<br/>
+    6.止損單與開單方向順勢才開單<br/>
+    7.作多價錢要低於止損,做空價錢要高於止損<br/>
+    8.開單<br/>';
 
     /**
      * Execute the console command.

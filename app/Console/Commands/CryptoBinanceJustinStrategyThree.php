@@ -32,6 +32,24 @@ class CryptoBinanceJustinStrategyThree extends Command
      */
     protected $description = '加密貨幣-幣安:Justin-策略二(3)(2024-05-28)';
 
+    protected $strategy = '
+    <b>策略二策略:</b><br/>
+    1.工作時段<br/>
+    2.資料整理
+    3-1.參考交易對獲取資料跟算公式資料<br/>
+    3-2.浮動獲利<br/>
+    4-1.開單判斷<br/>
+    4-2.推力&拉力反向開單方向<br/>
+    5.交易對資料開單反轉<br/>
+    6.止盈次數限制<br/>
+    7.對衝次數限制<br/>
+    8.多空最多線上各三筆(不算補倉)<br/>
+    9-1.一個交易對線上維持一單<br/>
+    9-2.止損單補倉回圈不開單<br/>
+    10.成交量判斷<br/>
+    11.開單浮動價值<br/>
+    12.開單<br/>';
+
     /**
      * Execute the console command.
      */
@@ -70,6 +88,7 @@ class CryptoBinanceJustinStrategyThree extends Command
 
             $remark_main = [];
             $remark_main['remark'] = '策略二(3)';
+            $remark_main['msg'][] = ['message' => $this->strategy];
             $remark_main['msg'][] = ['message' => '「策略二(3)」:排程時段'];
             foreach ( $CronDatas as $fck=>$cron_data ) {
                 // print_r($cron_data);
