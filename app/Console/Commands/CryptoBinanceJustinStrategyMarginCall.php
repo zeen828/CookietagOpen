@@ -32,6 +32,18 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
      */
     protected $description = '加密貨幣-幣安:Justin-策略二-補倉(2024-05-28)';
 
+    protected $strategy = '
+    策略:<br/>
+    1.工作時段<br/>
+    2.交易對最後一筆有開單資料<br/>
+    3.最後一筆資料是不是補單回合(止損單|round二次補單內)<br/>
+    4.交易對獲取資料跟算公式資料<br/>
+    5.開單判斷<br/>
+    6.推力&拉力反向開單方向<br/>
+    7.止損單與開單方向順勢才開單<br/>
+    8.作多價錢要低於止損,做空價錢要高於止損<br/>
+    9.補倉開單<br/>';
+
     /**
      * Execute the console command.
      */
@@ -67,6 +79,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
 
             $remark_main = [];
             $remark_main['remark'] = '補倉';
+            $remark_main['msg'][] = ['message' => $this->strategy];
             $remark_main['msg'][] = ['message' => '「補倉」:排程時段'];
             foreach ( $CronDatas as $fck=>$cron_data ) {
                 // print_r($cron_data);
@@ -144,10 +157,13 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
 
 // [開單策略]:3.現價(0.2639400) < 24-C(0.27097), 1-CDR(0.97607655502392) > 0:做多
 // [開單價錢比較]:做多-現價(0.2639400) > 止損價(0.2628100):不動作
-// $symbol_price['price'] = 0.2639400;
-// $old_stop['stopPrice'] = 0.2628100;
-// $open_24c = 0.27097;
-// $symbol_1hk['cdr'] = 0.97607655502392;
+// if ( $debug && $symbol['symbol'] == 'MYROUSDT' ) {
+//     $symbol_price['price'] = 0.2639400;
+//     $old_stop['stopPrice'] = 0.2628100;
+//     $open_24c = 0.27097;
+//     $symbol_1hk['cdr'] = 0.97607655502392;
+//     $pull_where = ( ( $symbol_price['price'] - $symbol_1hk['open'] ) - ( $open_1c - $symbol_price['price'] ) );// 拉力推力
+// }
                         // 開單策略
                         $this->message('＃六、開單策略', 'line');
                         if ( $symbol_price['price'] > $open_24c ) {
@@ -195,12 +211,20 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                                 $remark['msg'][] = ['message' => sprintf('「開單策略」:4.現價(%s) ＜ 24-C(%s), 1-CDR(%s) ＜ 0:<span class="label label-warning">不動作</span>', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
                             }
                         }
-                        $TargetLog->side = $openSide;// 多空重新判斷方向
                         // 不做單跳過
                         if ( $poenUSDT == false ) {
                             $this->message('#開單判斷:不動作');
                             // $TargetLog->side = $openSide;
                             $remark['msg'][] = ['message' => '「開單判斷」:<span class="label label-warning">不開單</span>'];
+                            $TargetLog->remark = json_encode($remark);
+                            $TargetLog->save();
+                            continue;
+                        }
+                        // 不是順勢不開單
+                        if ( $TargetLog->side != $openSide ) {
+                            $this->message('#不是順勢:不動作');
+                            // $TargetLog->side = $openSide;
+                            $remark['msg'][] = ['message' => '「不是順勢」:<span class="label label-warning">不開單</span>'];
                             $TargetLog->remark = json_encode($remark);
                             $TargetLog->save();
                             continue;
