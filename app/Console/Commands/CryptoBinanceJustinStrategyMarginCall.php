@@ -180,6 +180,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                                 $openSide = 'SELL';// 開單方向
                                 $poenUSDT = true;// 是否開單
                                 $remark['msg'][] = ['message' => sprintf('「開單策略」:1.現價(%s) ＞ 24-C(%s), 1-CDR(%s) ＜ 0:<span class="label label-danger">做空</span>', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
+
                                 // 拉力推力
                                 if ( $pull_where > 0 && $symbol_price['price'] >= min($open_1c, $open_24c) && $symbol_price['price'] <= max($open_1c, $open_24c) ) {
                                     $this->message('空單遇到推力反向開多單');
@@ -206,6 +207,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                                 $openSide = 'BUY';
                                 $poenUSDT = true;
                                 $remark['msg'][] = ['message' => sprintf('「開單策略」:3.現價(%s) ＜ 24-C(%s), 1-CDR(%s) ＞ 0:<span class="label label-success">做多</span>', $symbol_price['price'], $open_24c, $symbol_1hk['cdr'])];
+
                                 // 拉力推力
                                 if ( $pull_where < 0 && $symbol_price['price'] >= min($open_1c, $open_24c) && $symbol_price['price'] <= max($open_1c, $open_24c) ) {
                                     $this->message('多單遇到拉力反向開空單');
