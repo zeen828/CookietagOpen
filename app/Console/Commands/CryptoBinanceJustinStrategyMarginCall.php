@@ -109,8 +109,6 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
 
                 foreach ( $symbols as $key=>$symbol ) {
                     $this->message('', 'newLine');
-// $symbol['symbol'] = '1000BONKUSDT';
-// $symbol['symbol'] = 'MYROUSDT';
 
                     $this->message(sprintf('＃三、查詢[%s]最新訂單', $symbol['symbol']), 'line');
                     $ModelTargetLog = CryptoTargetLog::where('symbol', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->orderBy('id', 'desc');
@@ -162,19 +160,20 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                         ];
                         $TargetLog = CryptoTargetLog::create($data);
 
-// [開單策略]:3.現價(0.2639400) < 24-C(0.27097), 1-CDR(0.97607655502392) > 0:做多
-// [開單價錢比較]:做多-現價(0.2639400) > 止損價(0.2628100):不動作
-// if ( $debug && $symbol['symbol'] == '1000RATSUSDT' ) {
-//     echo 'OOXX123';
-//     $remark['msg'][] = ['message' => '「測試改值」'];
-//     $symbol_price['price'] = 0.1638300;
-//     $open_24c = 0.150535;
-//     // $open_24c = 0.170535;
-//     // $symbol_1hk['cdr'] = 0.0366367466569;
-//     $symbol_1hk['cdr'] = -0.0366367466569;
-//     $old_stop['stopPrice'] = 0.1647900;
-//     $pull_where = ( ( $symbol_price['price'] - $symbol_1hk['open'] ) - ( $open_1c - $symbol_price['price'] ) );// 拉力推力
-// }
+                        // [開單策略]:3.現價(0.2639400) < 24-C(0.27097), 1-CDR(0.97607655502392) > 0:做多
+                        // [開單價錢比較]:做多-現價(0.2639400) > 止損價(0.2628100):不動作
+                        // if ( $debug && $symbol['symbol'] == '1000RATSUSDT' ) {
+                        //     echo 'OOXX123';
+                        //     $remark['msg'][] = ['message' => '「測試改值」'];
+                        //     $symbol_price['price'] = 0.1638300;
+                        //     $open_24c = 0.150535;
+                        //     // $open_24c = 0.170535;
+                        //     // $symbol_1hk['cdr'] = 0.0366367466569;
+                        //     $symbol_1hk['cdr'] = -0.0366367466569;
+                        //     $old_stop['stopPrice'] = 0.1647900;
+                        //     $pull_where = ( ( $symbol_price['price'] - $symbol_1hk['open'] ) - ( $open_1c - $symbol_price['price'] ) );// 拉力推力
+                        // }
+
                         // 開單策略
                         $this->message('＃六、開單策略', 'line');
                         if ( $symbol_price['price'] > $open_24c ) {
@@ -326,7 +325,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                         $remark['msg'][] = ['message' => '準備開單'];
                         $TargetLog->remark = json_encode($remark);
                         $TargetLog->save();
-// exit();
+
                         // 建立
                         $this->message('[' . $symbol['symbol'] . ']建立:合約&止盈&止損');
                         $order = $JS->CreateUsdtOrderUpdateModel($TargetLog, $symbol['tickSize']);
