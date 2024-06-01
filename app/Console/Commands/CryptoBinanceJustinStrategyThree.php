@@ -43,7 +43,7 @@ class CryptoBinanceJustinStrategyThree extends Command
     5.開單判斷<br/>
     6.交易對資料開單反轉<br/>
     7.止盈次數限制<br/>
-    8.對衝次數限制<br/>
+    8.對沖次數限制<br/>
     9.成交量判斷<br/>
     10.多空最多線上各三筆(不算補倉)<br/>
     11-1.一個交易對線上維持一單<br/>
@@ -269,7 +269,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         } else {
                             $judge_1_str = '不反向-X';
                         }
-                        $remark_main['msg'][] = ['message' => sprintf('「反向開單」:((現價(%s) - 1Hopen(%s)) - (1C(%s) -  現價(%s))) = (%s) > 0:做多, 現價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $refer_price['price'], $refer_1hk['open'], $open_1c, $refer_price['price'], $pull_where, $refer_price['price'], $open_1c, $open_24c, $judge_1_str)];
+                        $remark_main['msg'][] = ['message' => sprintf('「策略二-反向」:((現價(%s) - 1Hopen(%s)) - (1C(%s) -  現價(%s))) = (%s) > 0:做多, 現價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $refer_price['price'], $refer_1hk['open'], $open_1c, $refer_price['price'], $pull_where, $refer_price['price'], $open_1c, $open_24c, $judge_1_str)];
                         unset($judge_1_str);
                     } else{
                         // C < Btc, Btc CDR > 0 不動作
@@ -308,7 +308,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         } else {
                             $judge_1_str = '不反向-X';
                         }
-                        $remark_main['msg'][] = ['message' => sprintf('「反向開單」:((現價(%s) - 1Hopen(%s)) - (1C(%s) -  現價(%s))) = (%s) < 0:做空, 現價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $refer_price['price'], $refer_1hk['open'], $open_1c, $refer_price['price'], $pull_where, $refer_price['price'], $open_1c, $open_24c, $judge_1_str)];
+                        $remark_main['msg'][] = ['message' => sprintf('「策略二-反向」:((現價(%s) - 1Hopen(%s)) - (1C(%s) -  現價(%s))) = (%s) < 0:做空, 現價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $refer_price['price'], $refer_1hk['open'], $open_1c, $refer_price['price'], $pull_where, $refer_price['price'], $open_1c, $open_24c, $judge_1_str)];
                         unset($judge_1_str);
                     } else{
                         // C > Btc, Btc CDR < 0 不動作
@@ -325,7 +325,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                 if ( $poenUSDT == false ) {
                     $this->message('#開單判斷:不開單');
                     $remark_main['remark'] = '不開單';
-                    $remark_main['msg'][] = ['message' => '「開單判斷」:<span class="label-warning">不開單</span>'];
+                    $remark_main['msg'][] = ['message' => '「策略二-開單」:<span class="label-warning">不開單</span>'];
 
                     $data = [
                         'target_id' => $cron_data->id,
@@ -380,7 +380,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             } else {
                                 $judge_2_str = sprintf('不反轉:%s to %s:獲益%s％', $openSide, $symbol_side, $refer_profit);
                             }
-                            $remark['msg'][] = ['message' => sprintf('「策略二」:做多反轉條件:[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) * 100 ] - 該幣CDR(%s) = %s％:大於%s％才反轉:%s', $sort['day_high'], $sort['day_low'], $sort['day_low'], $sort['cdr'], $reverse_buy, $reverse_buy_where, $judge_2_str)];
+                            $remark['msg'][] = ['message' => sprintf('「策略二-反轉」:做多反轉條件:[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) * 100 ] - 該幣CDR(%s) = %s％:大於%s％才反轉:%s', $sort['day_high'], $sort['day_low'], $sort['day_low'], $sort['cdr'], $reverse_buy, $reverse_buy_where, $judge_2_str)];
                             unset($judge_2_str);
                         } else {
                             // 空的反轉條件
@@ -394,7 +394,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             } else {
                                 $judge_2_str = sprintf('不反轉:%s to %s:獲益%s％', $openSide, $symbol_side, $refer_profit);
                             }
-                            $remark['msg'][] = ['message' => sprintf('「策略二」:做空反轉條件:｜ [該幣]CDR(%s) - [%s]CDR(%s) ｜ = %s％:大於 1.1^%s * 28 = %s％才反轉:%s', $sort['cdr'], $opt['strategy']['refer'], $refer_hour['cdr'], $reverse_sell, $refer_x, $reverse_where, $judge_2_str)];
+                            $remark['msg'][] = ['message' => sprintf('「策略二-反轉」:做空反轉條件:｜ [該幣]CDR(%s) - [%s]CDR(%s) ｜ = %s％:大於 1.1^%s * 28 = %s％才反轉:%s', $sort['cdr'], $opt['strategy']['refer'], $refer_hour['cdr'], $reverse_sell, $refer_x, $reverse_where, $judge_2_str)];
                             unset($judge_2_str);
                         }
 
@@ -428,7 +428,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                                 if ( $Target->side == 'BUY' ) {
                                     // 多
                                     if ( $pCount >= 2 && $pHour < 8 ) {
-                                        $remark['msg'][] = ['message' => sprintf('「策略二」止盈:1H-CDR正：多2次8小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                                        $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR正：多2次8小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
                                         $Target->remark = json_encode($remark);
                                         $Target->save();
                                         continue;
@@ -436,7 +436,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                                 } else {
                                     // 空
                                     if ( $pCount >= 1 && $pHour < 12 ) {
-                                        $remark['msg'][] = ['message' => sprintf('「策略二」止盈:1H-CDR正：空1次12小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                                        $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR正：空1次12小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
                                         $Target->remark = json_encode($remark);
                                         $Target->save();
                                         continue;
@@ -447,7 +447,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                                 if ( $Target->side == 'BUY' ) {
                                     // 多
                                     if ( $pCount >= 1 && $pHour < 12 ) {
-                                        $remark['msg'][] = ['message' => sprintf('「策略二」止盈:1H-CDR負：多1次12小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                                        $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR負：多1次12小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
                                         $Target->remark = json_encode($remark);
                                         $Target->save();
                                         continue;
@@ -455,7 +455,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                                 } else {
                                     // 空
                                     if ( $pCount >= 2 && $pHour < 8 ) {
-                                        $remark['msg'][] = ['message' => sprintf('「策略二」止盈:1H-CDR負：空2次8小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                                        $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR負：空2次8小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
                                         $Target->remark = json_encode($remark);
                                         $Target->save();
                                         continue;
@@ -463,15 +463,15 @@ class CryptoBinanceJustinStrategyThree extends Command
                                 }
                             }
                         } else {
-                            $remark['msg'][] = ['message' => '「策略二」止盈:無止盈紀錄'];
+                            $remark['msg'][] = ['message' => '「策略二-止盈」:無止盈紀錄'];
                         }
 
-                        // 限定策略二,對衝二次後一小時不在開單
+                        // 限定策略二,對沖二次後一小時不在開單
                         $redisCanceledCountKey = sprintf($redis['canceled_count']['key'], $Target->symbol);
                         if ( Cache::has($redisCanceledCountKey) ) {
                             $cCount = Cache::get($redisCanceledCountKey);
                             if ( $cCount >= 2 ) {
-                                $remark['msg'][] = ['message' => sprintf('「策略二」對衝:一小時內對衝%s次:<span class="label-warning">不開單</span>', $cCount)];
+                                $remark['msg'][] = ['message' => sprintf('「策略二-對沖」:一小時內對沖%s次:<span class="label-warning">不開單</span>', $cCount)];
                                 $Target->remark = json_encode($remark);
                                 $Target->save();
                                 continue;
@@ -487,7 +487,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         // 成交量不做單條件
                         if ( $symbol_trades['totalAmountQty'] < $trade['pass_min'] || $symbol_trades['totalAmountQty'] > $trade['pass_max'] ) {
                             $this->message('[' . $sort['symbol'] . ']成交量未達標:避開幣種');
-                            $remark['msg'][] = ['message' => sprintf('「策略二」:「避開幣種」成交量%s,小於%s,大於%s:<span class="label-warning">不開單</span>', $symbol_trades['totalAmountQty'], $trade['pass_min'], $trade['pass_max'])];
+                            $remark['msg'][] = ['message' => sprintf('「策略二-成交量」:「避開幣種」成交量%s,小於%s,大於%s:<span class="label-warning">不開單</span>', $symbol_trades['totalAmountQty'], $trade['pass_min'], $trade['pass_max'])];
                             $Target->remark = json_encode($remark);
                             $Target->save();
                             continue;
@@ -514,7 +514,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             // print_r($targetStatus);
                             if ( $targetStatus->profit_status == 'NEW' || $targetStatus->stop_status == 'NEW') {
                                 // 線上有單
-                                $remark['msg'][] = ['message' => '「策略二」:紀錄上該交易對查到有合約:<span class="label-warning">不開單</span>'];
+                                $remark['msg'][] = ['message' => '「策略二-有在線單」:紀錄上該交易對查到有合約:<span class="label-warning">不開單</span>'];
                                 $Target->remark = json_encode($remark);
                                 $Target->save();
                                 continue;    
@@ -523,7 +523,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             // if ( $targetStatus->profit_status == 'OVER' || $targetStatus->stop_status == 'FILLED') {
                             if ( in_array($targetStatus->stop_status, ['PARTIALLY_FILLED', 'FILLED']) || $targetStatus->way == $strategy['replenish'] ) {
                                 // 止損單
-                                $remark['msg'][] = ['message' => '「策略二」:止損單等待補單:<span class="label-warning">不開單</span>'];
+                                $remark['msg'][] = ['message' => '「策略二-需補單」:止損單等待補單:<span class="label-warning">不開單</span>'];
                                 $Target->remark = json_encode($remark);
                                 $Target->save();
                                 continue;    
@@ -548,7 +548,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         }
                         // 浮動價值備註
                         $Target->value = $newValue;
-                        $remark['msg'][] = ['message' => sprintf('「策略二」:[浮動價值]24H成交額:%s,最小平均:%s,最大平均:%s,浮動價值:%s,多空加成後價值:%s,運算區間:%s', $symbol_trades['totalAmountQty'], $trade['min'], $trade['max'], $dynValue, $newValue, $trade['dynamically'])];
+                        $remark['msg'][] = ['message' => sprintf('「策略二-浮動價值」:24H成交額:%s,最小平均:%s,最大平均:%s,浮動價值:%s,多空加成後價值:%s,運算區間:%s', $symbol_trades['totalAmountQty'], $trade['min'], $trade['max'], $dynValue, $newValue, $trade['dynamically'])];
 
                         // 購買合約設定
                         $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
