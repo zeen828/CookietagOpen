@@ -247,7 +247,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         $openSide = 'SELL';// 開單方向
                         $poenUSDT = true;// 是否開單
 
-                        $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
+                        $sort_symbols = array_slice($symbols, (0 - ($formula['items'] * 2)));// 取後三個元素,用二倍去跑成交量取樣
                         $sort_symbols = array_reverse($sort_symbols);// 順序逆排為了從倒數一開始
                         $refer_profit = $refer_sell_profit;
 
@@ -260,7 +260,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             $openSide = 'BUY';
                             $poenUSDT = true;
 
-                            $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
+                            $sort_symbols = array_slice($symbols, 0, ($formula['items'] * 2));// 取前三個元素,用二倍去跑成交量取樣
                             $refer_profit = $refer_buy_profit;
 
                             $judge_1_str = sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-success">做多</span>前三:獲利%s％', $refer_profit);
@@ -284,7 +284,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         $openSide = 'BUY';
                         $poenUSDT = true;
 
-                        $sort_symbols = array_slice($symbols, 0, $formula['items']);// 取前三個元素
+                        $sort_symbols = array_slice($symbols, 0, ($formula['items'] * 2));// 取前三個元素,用二倍去跑成交量取樣
                         $refer_profit = $refer_buy_profit;
 
                         $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:3.C(%s) 大於 [%s]最新價(%s): &#8743; 2 3 & CDR(%s)正向:左下(1):<span class="label label-success">做多</span>前三:獲利%s％:time(%s)', $open_24c, $opt['strategy']['refer'], $refer_price['price'], $refer_1hk['cdr'], $refer_profit, time())];
@@ -296,7 +296,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             $openSide = 'SELL';
                             $poenUSDT = true;
 
-                            $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
+                            $sort_symbols = array_slice($symbols, (0 - ($formula['items'] * 2)));// 取後三個元素,用二倍去跑成交量取樣
                             $sort_symbols = array_reverse($sort_symbols);// 順序逆排為了從倒數一開始
                             $refer_profit = $refer_sell_profit;
 
@@ -343,6 +343,8 @@ class CryptoBinanceJustinStrategyThree extends Command
                 // 逆轉比對條件,放這邊是因為不需要重複計算
                 $reverse_where = intval(pow($formula['reverse'], $refer_x) * 28);
 
+                // 做執行筆數標記
+                $run_count = 0;
                 // 目標回圈
                 if ( isset($sort_symbols) && count($sort_symbols) >= 1 ) {
                     foreach ($sort_symbols as $key=>$sort) {
@@ -575,6 +577,11 @@ class CryptoBinanceJustinStrategyThree extends Command
                         // 建立
                         $this->message('[' . $sort['symbol'] . ']建立:合約&止盈&止損');
                         $order = $JS->CreateUsdtOrderUpdateModel($Target, $sort['tickSize']);
+                        // 累計執行次數
+                        $run_count++;
+                        if ($run_count == $formula['items']) {
+                            break;
+                        }
                     }
                 }
                 break;
