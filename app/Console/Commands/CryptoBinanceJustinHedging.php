@@ -176,7 +176,7 @@ class CryptoBinanceJustinHedging extends Command
                         $open_side = 'SELL';// 開單方向
                         $reverse_side = 'BUY';// 開單反向
 
-                        $remark['msg'][] = ['message' => sprintf('<span class="label label-info">「對沖-策略」</span>:1.現價(%s) ＞ 24-C(%s), 1-CDR(%s) ＜ 0(空):<span class="label label-danger">做空</span>', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
+                        $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-策略」</span>:1.現價(%s) ＞ 24-C(%s), 1-CDR(%s) ＜ 0(空):<span class="label-danger">做空</span>', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
 
                         // 推拉力反向開單
                         if ( $pull_where > 0 && $refer_price['price'] >= min($open_1c, $open_24c) && $refer_price['price'] <= max($open_1c, $open_24c) ) {
@@ -184,7 +184,7 @@ class CryptoBinanceJustinHedging extends Command
                             $open_side = 'BUY';// 開單方向
                             $reverse_side = 'SELL';// 開單反向
 
-                            $answer_str = '反向<span class="label label-success">做多</span>';
+                            $answer_str = '反向<span class="label-success">做多</span>';
                         } else {
                             $answer_str = '不反向';
                         }
@@ -206,7 +206,7 @@ class CryptoBinanceJustinHedging extends Command
                         $open_side = 'BUY';// 開單方向
                         $reverse_side = 'SELL';// 開單反向
 
-                        $remark['msg'][] = ['message' => sprintf('<span class="label label-info">「對沖-策略」</span>:2.現價(%s) ＞ 24-C(%s), 1-CDR(%s) ＞ 0(多):<span class="label label-warning">不動作</span>', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
+                        $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-策略」</span>:2.現價(%s) ＞ 24-C(%s), 1-CDR(%s) ＞ 0(多):<span class="label-warning">不動作</span>', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
 
                         // 推拉力反向開單
                         if ( $pull_where < 0 && $refer_price['price'] >= min($open_1c, $open_24c) && $refer_price['price'] <= max($open_1c, $open_24c) ) {
@@ -214,7 +214,7 @@ class CryptoBinanceJustinHedging extends Command
                             $open_side = 'SELL';// 開單方向
                             $reverse_side = 'BUY';// 開單反向
 
-                            $answer_str = '反向<span class="label label-danger">做空</span>';
+                            $answer_str = '反向<span class="label-danger">做空</span>';
                         } else {
                             $answer_str = '不反向';
                         }
@@ -238,7 +238,7 @@ class CryptoBinanceJustinHedging extends Command
                         $open_side = 'BUY';// 開單方向
                         $reverse_side = 'SELL';// 開單反向
 
-                        $remark['msg'][] = ['message' => sprintf('<span class="label label-info">「對沖-策略」</span>:3.現價(%s) ＜ 24-C(%s), 1-CDR(%s) ＞ 0(多):<span class="label label-success">做多</span>', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
+                        $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-策略」</span>:3.現價(%s) ＜ 24-C(%s), 1-CDR(%s) ＞ 0(多):<span class="label-success">做多</span>', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
 
                         // 推拉力反向開單
                         if ( $pull_where < 0 && $refer_price['price'] >= min($open_1c, $open_24c) && $refer_price['price'] <= max($open_1c, $open_24c) ) {
@@ -246,7 +246,7 @@ class CryptoBinanceJustinHedging extends Command
                             $open_side = 'SELL';// 開單方向
                             $reverse_side = 'BUY';// 開單反向
 
-                            $answer_str = '反向<span class="label label-danger">做空</span>';
+                            $answer_str = '反向<span class="label-danger">做空</span>';
                         } else {
                             $answer_str = '不反向';
                         }
@@ -268,7 +268,7 @@ class CryptoBinanceJustinHedging extends Command
                         $open_side = 'SELL';// 開單方向
                         $reverse_side = 'BUY';// 開單反向
 
-                        $remark['msg'][] = ['message' => sprintf('<span class="label label-info">「對沖-策略」</span>:4.現價(%s) ＜ 24-C(%s), 1-CDR(%s) ＜ 0(空):<span class="label label-warning">不動作</span>', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
+                        $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-策略」</span>:4.現價(%s) ＜ 24-C(%s), 1-CDR(%s) ＜ 0(空):<span class="label-warning">不動作</span>', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
 
                         // 推拉力反向開單
                         if ( $pull_where > 0 && $refer_price['price'] >= min($open_1c, $open_24c) && $refer_price['price'] <= max($open_1c, $open_24c) ) {
@@ -276,7 +276,7 @@ class CryptoBinanceJustinHedging extends Command
                             $open_side = 'BUY';// 開單方向
                             $reverse_side = 'SELL';// 開單反向
 
-                            $answer_str = '反向<span class="label label-success">做多</span>';
+                            $answer_str = '反向<span class="label-success">做多</span>';
                         } else {
                             $answer_str = '不反向';
                         }
@@ -326,7 +326,7 @@ class CryptoBinanceJustinHedging extends Command
                 $remark['msg'][] = ['message' => sprintf('「對沖取消」:幣安api取消失敗:TW-%s', $now)];
             }
         }
-        $remark['msg'][] = ['message' => sprintf('「對沖取消」:<span class="label label-warning">訂單取消</span>:TW-%s', $now)];
+        $remark['msg'][] = ['message' => sprintf('「對沖取消」:<span class="label-warning">訂單取消</span>:TW-%s', $now)];
         $Target->order_status = 'CANCELED';
         $Target->profit_status = 'CANCELED';
         $Target->stop_status = 'CANCELED';

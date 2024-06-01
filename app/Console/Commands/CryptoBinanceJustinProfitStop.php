@@ -87,8 +87,9 @@ class CryptoBinanceJustinProfitStop extends Command
                 $JS->setProfit($profit)->setStop($stop);// 參考CDR公式彈性止盈％,止損一樣看排程
 
                 // 觸發補單提示
-                $remark['remark'] = '<span class="label label-danger">「警告」</span>';
-                $remark['msg'][] = ['message' => sprintf('<span class="label label-danger">「警告」</span>:該筆資料顯示缺失止盈或止損，進入補單排程需要觀察,UTC+0:%s', date('Y-m-d H:i:s'))];
+                // $remark['remark'] = '<span class="label-danger">「警告」</span>';
+                $remark['remark'] = ( isset($remark['remark']) )? sprintf('<span class="label-danger">警</span>%s', $remark['remark']) : '<span class="label-danger">「警告」</span>';
+                $remark['msg'][] = ['message' => sprintf('<span class="label-danger">「警告」</span>:該筆資料顯示缺失止盈或止損，進入補單排程需要觀察,UTC+0:%s', date('Y-m-d H:i:s'))];
 
                 // 補單環節
                 $usdtOrder = $JS->queryUsdtOrder($target->symbol, $target->order_id);
