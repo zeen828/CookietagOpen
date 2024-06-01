@@ -49,6 +49,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
         // $targetLogs = CryptoTargetLog::whereIn('way', [2, 4])->where('contract', '=', true)->where(function ($query) {
         $targetLogs = CryptoTargetLog::where('contract', '=', true)->where(function ($query) {
             $query->where('order_status', '=', 'NEW')->orWhere('profit_status', '=', 'NEW')->orWhere('stop_status', '=', 'NEW');
+            $query->orWhere('profit_status', '=', 'PARTIALLY_FILLED')->orWhere('stop_status', '=', 'PARTIALLY_FILLED');
         })->get();//->toSql();
 
         if ( $targetLogs->isNotEmpty() ) {
