@@ -195,7 +195,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                                 } else {
                                     $answer_str = '不反向';
                                 }
-                                $remark['msg'][] = ['message' => sprintf('「補倉-策略-反向」:推力(%s), 現價(%s)介於24-C(%s)~24-C(%s): %s', $pull_where, $symbol_price['price'], $open_1c, $open_24c, $answer_str)];
+                                $remark['msg'][] = ['message' => sprintf('「補倉-策略-反向」:1-2.推力(%s), 現價(%s)介於24-C(%s)~24-C(%s): %s', $pull_where, $symbol_price['price'], $open_1c, $open_24c, $answer_str)];
                                 unset($answer_str);
                             } else{
                                 // C < Btc, Btc CDR > 0 不動作
@@ -224,7 +224,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                                 } else {
                                     $answer_str = '不反向';
                                 }
-                                $remark['msg'][] = ['message' => sprintf('「補倉-策略-反向」:拉力(%s), 現價(%s)介於24-C(%s)~24-C(%s): %s', $pull_where, $symbol_price['price'], $open_1c, $open_24c, $answer_str)];
+                                $remark['msg'][] = ['message' => sprintf('「補倉-策略-反向」:3-2.拉力(%s), 現價(%s)介於24-C(%s)~24-C(%s): %s', $pull_where, $symbol_price['price'], $open_1c, $open_24c, $answer_str)];
                                 unset($answer_str);
                             } else{
                                 // C > Btc, Btc CDR < 0 不動作

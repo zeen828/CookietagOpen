@@ -265,12 +265,13 @@ class CryptoBinanceJustinStrategyThree extends Command
                             $sort_symbols = array_slice($symbols, 0, ($formula['items'] * 2));// 取前三個元素,用二倍去跑成交量取樣
                             $refer_profit = $refer_buy_profit;
 
-                            $judge_1_str = sprintf('<span class="label-warning">「反向開單」</span>:<span class="label-success">做多</span>前三:獲利%s％', $refer_profit);
+                            $answer_str = sprintf('<span class="label-warning">「反向開單」</span>:<span class="label-success">做多</span>前三:獲利%s％', $refer_profit);
                         } else {
-                            $judge_1_str = '不反向-X';
+                            $answer_str = '不反向-X';
                         }
-                        $remark_main['msg'][] = ['message' => sprintf('「策略二-反向」:((現價(%s) - 1Hopen(%s)) - (1C(%s) -  現價(%s))) = (%s) > 0:做多, 現價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $refer_price['price'], $refer_1hk['open'], $open_1c, $refer_price['price'], $pull_where, $refer_price['price'], $open_1c, $open_24c, $judge_1_str)];
-                        unset($judge_1_str);
+                        // $remark_main['msg'][] = ['message' => sprintf('「策略二-反向」:((現價(%s) - 1Hopen(%s)) - (1C(%s) -  現價(%s))) = (%s) > 0:做多, 現價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $refer_price['price'], $refer_1hk['open'], $open_1c, $refer_price['price'], $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
+                        $remark_main['msg'][] = ['message' => sprintf('「策略二-反向」:1-2.拉力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
+                        unset($answer_str);
                     } else{
                         // C < Btc, Btc CDR > 0 不動作
                         $this->message('2:現價 > 24-C, 1-CDR > 0: 不動作');
@@ -304,12 +305,13 @@ class CryptoBinanceJustinStrategyThree extends Command
                             $sort_symbols = array_reverse($sort_symbols);// 順序逆排為了從倒數一開始
                             $refer_profit = $refer_sell_profit;
 
-                            $judge_1_str = sprintf('<span class="label-warning">「反向開單」</span>:<span class="label-danger">做空</span>後三:獲利%s％', $refer_profit);
+                            $answer_str = sprintf('<span class="label-warning">「反向開單」</span>:<span class="label-danger">做空</span>後三:獲利%s％', $refer_profit);
                         } else {
-                            $judge_1_str = '不反向-X';
+                            $answer_str = '不反向-X';
                         }
-                        $remark_main['msg'][] = ['message' => sprintf('「策略二-反向」:((現價(%s) - 1Hopen(%s)) - (1C(%s) -  現價(%s))) = (%s) < 0:做空, 現價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $refer_price['price'], $refer_1hk['open'], $open_1c, $refer_price['price'], $pull_where, $refer_price['price'], $open_1c, $open_24c, $judge_1_str)];
-                        unset($judge_1_str);
+                        // $remark_main['msg'][] = ['message' => sprintf('「策略二-反向」:((現價(%s) - 1Hopen(%s)) - (1C(%s) -  現價(%s))) = (%s) < 0:做空, 現價(%s) 介於 [1-C(%s) ~ 24-C(%s)]:%s', $refer_price['price'], $refer_1hk['open'], $open_1c, $refer_price['price'], $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
+                        $remark_main['msg'][] = ['message' => sprintf('「策略二-反向」:3-2.拉力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
+                        unset($answer_str);
                     } else{
                         // C > Btc, Btc CDR < 0 不動作
                         $this->message('4:現價 < 24-C, 1-CDR < 0: 不動作');
@@ -353,6 +355,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                 // 目標回圈
                 if ( isset($sort_symbols) && count($sort_symbols) >= 1 ) {
                     foreach ($sort_symbols as $key=>$sort) {
+                        // 累計執行次數
+                        $run_count++;
+
                         // print_r($sort);break;
                         $remark = $remark_main;// 主備註延續
                         $remark['refer'] = ['symbol'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr'], 'x' => $refer_x];
@@ -487,6 +492,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         // 成交量不做單條件
                         if ( $symbol_trades['totalAmountQty'] < $trade['pass_min'] || $symbol_trades['totalAmountQty'] > $trade['pass_max'] ) {
                             $this->message('[' . $sort['symbol'] . ']成交量未達標:避開幣種');
+                            $run_count--;
                             $remark['msg'][] = ['message' => sprintf('「策略二-成交量」:「避開幣種」成交量%s,小於%s,大於%s:<span class="label-warning">不開單</span>', $symbol_trades['totalAmountQty'], $trade['pass_min'], $trade['pass_max'])];
                             $Target->remark = json_encode($remark);
                             $Target->save();
@@ -582,8 +588,8 @@ class CryptoBinanceJustinStrategyThree extends Command
                         // 建立
                         $this->message('[' . $sort['symbol'] . ']建立:合約&止盈&止損');
                         $order = $JS->CreateUsdtOrderUpdateModel($Target, $sort['tickSize']);
-                        // 累計執行次數
-                        $run_count++;
+
+                        // 要執行的筆數
                         if ($run_count == $formula['items']) {
                             break;
                         }

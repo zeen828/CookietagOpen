@@ -188,7 +188,7 @@ class CryptoBinanceJustinHedging extends Command
                         } else {
                             $answer_str = '不反向';
                         }
-                        $remark['msg'][] = ['message' => sprintf('「對沖-策略-反向」:拉力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
+                        $remark['msg'][] = ['message' => sprintf('「對沖-策略-反向」:1-2.拉力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
                         unset($answer_str);
 
                         // 逆向關單
@@ -218,7 +218,7 @@ class CryptoBinanceJustinHedging extends Command
                         } else {
                             $answer_str = '不反向';
                         }
-                        $remark['msg'][] = ['message' => sprintf('「對沖-策略-反向」:推力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
+                        $remark['msg'][] = ['message' => sprintf('「對沖-策略-反向」:2-2.推力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
                         unset($answer_str);
 
                         // 逆向關單
@@ -250,7 +250,7 @@ class CryptoBinanceJustinHedging extends Command
                         } else {
                             $answer_str = '不反向';
                         }
-                        $remark['msg'][] = ['message' => sprintf('「對沖-策略-反向」:推力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
+                        $remark['msg'][] = ['message' => sprintf('「對沖-策略-反向」:3-2.推力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
                         unset($answer_str);
 
                         // 逆向關單
@@ -280,7 +280,7 @@ class CryptoBinanceJustinHedging extends Command
                         } else {
                             $answer_str = '不反向';
                         }
-                        $remark['msg'][] = ['message' => sprintf('「對沖-策略-反向」:拉力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
+                        $remark['msg'][] = ['message' => sprintf('「對沖-策略-反向」:4-2.拉力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
                         unset($answer_str);
 
                         // 逆向關單
