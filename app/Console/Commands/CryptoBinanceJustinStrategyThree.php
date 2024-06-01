@@ -350,7 +350,8 @@ class CryptoBinanceJustinStrategyThree extends Command
                         $remark = $remark_main;// 主備註延續
                         $remark['refer'] = ['symbol'=> $refer_hour['symbol'], 'cdr' => $refer_hour['cdr'], 'x' => $refer_x];
                         $remark['where'] = ['buy_profit' => $refer_buy_profit, 'sell_profit' => $refer_sell_profit, 'stop' => $cron_data->stop];
-                        $remark['msg'][] = ( $openSide != 'PAUSE' && $openSide == 'BUY' )? ['message' => sprintf('「策略二」:[%s]前三排名第%d名', $sort['symbol'], $key + 1)] : ['message' => sprintf('[%s]後三排名第%d名', $sort['symbol'], abs($key - 3))];
+                        // $remark['msg'][] = ( $openSide != 'PAUSE' && $openSide == 'BUY' )? ['message' => sprintf('「策略二」:[%s]前三排名第%d名', $sort['symbol'], $key + 1)] : ['message' => sprintf('[%s]後三排名第%d名', $sort['symbol'], abs($key - 3))];
+                        $remark['msg'][] = ( $openSide != 'PAUSE' && $openSide == 'BUY' )? ['message' => sprintf('「策略二」:[%s]前三排名第%d名', $sort['symbol'], $key + 1)] : ['message' => sprintf('[%s]後三排名第%d名', $sort['symbol'], $key + 1)];
 
                         // 開單方向完,再次反轉
                         // 14:45 酷奇鐵克:Justin.TMC 把做多的反轉條件改成這個
