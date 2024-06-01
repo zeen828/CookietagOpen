@@ -183,7 +183,7 @@ class CryptoBinanceJustinHedging extends Command
                             $open_side = 'BUY';// 開單方向
                             $reverse_side = 'SELL';// 開單反向
 
-                            $answer_str = '反向<span class="label label-danger">做空</span>';
+                            $answer_str = '反向<span class="label label-success">做多</span>';
                         } else {
                             $answer_str = '不反向';
                         }
@@ -213,7 +213,7 @@ class CryptoBinanceJustinHedging extends Command
                             $open_side = 'SELL';// 開單方向
                             $reverse_side = 'BUY';// 開單反向
 
-                            $answer_str = '反向<span class="label label-success">做多</span>';
+                            $answer_str = '反向<span class="label label-danger">做空</span>';
                         } else {
                             $answer_str = '不反向';
                         }
@@ -245,7 +245,7 @@ class CryptoBinanceJustinHedging extends Command
                             $open_side = 'SELL';// 開單方向
                             $reverse_side = 'BUY';// 開單反向
 
-                            $answer_str = '反向<span class="label label-success">做多</span>';
+                            $answer_str = '反向<span class="label label-danger">做空</span>';
                         } else {
                             $answer_str = '不反向';
                         }
@@ -275,7 +275,7 @@ class CryptoBinanceJustinHedging extends Command
                             $open_side = 'BUY';// 開單方向
                             $reverse_side = 'SELL';// 開單反向
 
-                            $answer_str = '反向<span class="label label-danger">做空</span>';
+                            $answer_str = '反向<span class="label label-success">做多</span>';
                         } else {
                             $answer_str = '不反向';
                         }
