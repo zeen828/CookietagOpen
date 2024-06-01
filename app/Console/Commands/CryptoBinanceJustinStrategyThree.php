@@ -248,6 +248,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         $poenUSDT = true;// 是否開單
 
                         $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
+                        $sort_symbols = array_reverse($sort_symbols);// 順序逆排為了從倒數一開始
                         $refer_profit = $refer_sell_profit;
 
                         $remark_main['msg'][] = ['message' => sprintf('<span class="label label-info">「策略二判斷」</span>:1.C(%s) 小於 [%s]最新價(%s): &#8744; 2 3 & CDR(%s)負向:右上(4):<span class="label label-danger">做空</span>後三:獲利%s％:time(%s)', $open_24c, $opt['strategy']['refer'], $refer_price['price'], $refer_1hk['cdr'], $refer_profit, time())];
@@ -296,6 +297,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             $poenUSDT = true;
 
                             $sort_symbols = array_slice($symbols, (0 - $formula['items']));// 取後三個元素
+                            $sort_symbols = array_reverse($sort_symbols);// 順序逆排為了從倒數一開始
                             $refer_profit = $refer_sell_profit;
 
                             $judge_1_str = sprintf('<span class="label label-warning">「反向開單」</span>:<span class="label label-danger">做空</span>後三:獲利%s％', $refer_profit);
