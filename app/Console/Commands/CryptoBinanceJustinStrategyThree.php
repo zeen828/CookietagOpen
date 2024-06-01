@@ -327,7 +327,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                 if ( $poenUSDT == false ) {
                     $this->message('#開單判斷:不開單');
                     $remark_main['remark'] = '不開單';
-                    $remark_main['msg'][] = ['message' => '「策略二-開單」:<span class="label-warning">不開單</span>'];
+                    $remark_main['msg'][] = ['message' => '「策略二-開單」:逆勢<span class="label-warning">不開單</span>'];
 
                     $data = [
                         'target_id' => $cron_data->id,
@@ -345,6 +345,8 @@ class CryptoBinanceJustinStrategyThree extends Command
                     ];
                     $Target = CryptoTargetLog::create($data);
                     continue;
+                } else {
+                    $remark_main['msg'][] = ['message' => '「策略二-開單」:順勢可開單'];
                 }
 
                 // 逆轉比對條件,放這邊是因為不需要重複計算
