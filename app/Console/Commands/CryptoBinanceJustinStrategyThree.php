@@ -543,20 +543,26 @@ class CryptoBinanceJustinStrategyThree extends Command
                             $Target->remark = json_encode($remark);
                         }
 
-                        // 浮動價值
-                        // $symbol_trades['average_amount'] = 500;// 測試數值用
-                        $dynValue = $JS->adjustValueDynamically($symbol_trades['totalAmountQty'], $trade['min'], $trade['max'], $trade['dynamically']);
-                        // 2024-05-13 09:15 酷奇鐵克:Justin.TMC 做空倉位,優化倉位成1單位* (1+X*10%),做多倉位,優化倉位成1單位* (1+X*5%)
-                        if ( $symbol_side == 'BUY' ) {
-                            // 做多倉位,優化倉位成1單位* (1+X*5%)
-                            $newValue = (1 + ($refer_x * 0.05)) * $dynValue;
+                        // 最小價值最大價值跟價值依樣就直接用價值
+                        if ( $cron_data->value == $cron_data->value_min && $cron_data->value == $cron_data->value_max ) {
+                            $Target->value = $cron_data->value;
+                            $remark['msg'][] = ['message' => sprintf('「策略二-固定價值」:設定最小價值&價值&最大價值,三個都一樣用價值(%s)', $cron_data->value)];    
                         } else {
-                            // 做空倉位,優化倉位成1單位* (1+X*10%)
-                            $newValue = (1 + ($refer_x * 0.1)) * $dynValue;
+                            // 浮動價值
+                            // $symbol_trades['average_amount'] = 500;// 測試數值用
+                            $dynValue = $JS->adjustValueDynamically($symbol_trades['totalAmountQty'], $trade['min'], $trade['max'], $trade['dynamically']);
+                            // 2024-05-13 09:15 酷奇鐵克:Justin.TMC 做空倉位,優化倉位成1單位* (1+X*10%),做多倉位,優化倉位成1單位* (1+X*5%)
+                            if ( $symbol_side == 'BUY' ) {
+                                // 做多倉位,優化倉位成1單位* (1+X*5%)
+                                $newValue = (1 + ($refer_x * 0.05)) * $dynValue;
+                            } else {
+                                // 做空倉位,優化倉位成1單位* (1+X*10%)
+                                $newValue = (1 + ($refer_x * 0.1)) * $dynValue;
+                            }
+                            // 浮動價值備註
+                            $Target->value = $newValue;
+                            $remark['msg'][] = ['message' => sprintf('「策略二-浮動價值」:24H成交額:%s,最小平均:%s,最大平均:%s,浮動價值:%s,多空加成後價值:%s,運算區間:%s', $symbol_trades['totalAmountQty'], $trade['min'], $trade['max'], $dynValue, $newValue, $trade['dynamically'])];    
                         }
-                        // 浮動價值備註
-                        $Target->value = $newValue;
-                        $remark['msg'][] = ['message' => sprintf('「策略二-浮動價值」:24H成交額:%s,最小平均:%s,最大平均:%s,浮動價值:%s,多空加成後價值:%s,運算區間:%s', $symbol_trades['totalAmountQty'], $trade['min'], $trade['max'], $dynValue, $newValue, $trade['dynamically'])];
 
                         // 購買合約設定
                         $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
