@@ -129,7 +129,7 @@ class CryptoBinanceJustinHedging extends Command
                 $open_a = abs( ( $refer_price['price'] - $formula['one_sub'] ) / $formula['one_div'] );
                 ( $open_a <= $formula['a_min'] )? $open_a = $formula['a_min'] : null;
                 ( $open_a >= $formula['a_max'] )? $open_a = $formula['a_max'] : null;
-                // $remark['msg'][] = ['message' => sprintf('「對沖-公式」:| ( [%s]最新價(%s) - %s ) / %s ) | = A(%s), A介於%s~%s', $opt['strategy']['refer'], $refer_price['price'], $formula['one_sub'], $formula['one_div'], $open_a, $formula['a_min'], $formula['a_max'] )];
+                // $remark['msg'][] = ['message' => sprintf('「對沖-公式」:| ( [%s]現價(%s) - %s ) / %s ) | = A(%s), A介於%s~%s', $opt['strategy']['refer'], $refer_price['price'], $formula['one_sub'], $formula['one_div'], $open_a, $formula['a_min'], $formula['a_max'] )];
 
                 // A * ( 1.02^A ) = B
                 $open_b = $open_a * ( pow( $formula['two_refer'], $open_a ) );
