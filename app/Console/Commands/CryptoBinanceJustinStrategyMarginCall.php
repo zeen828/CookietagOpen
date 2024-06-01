@@ -138,6 +138,7 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
 
                         // 推力&拉力
                         $pull_where = ( ( $symbol_price['price'] - $symbol_1hk['open'] ) - ( $open_1c - $symbol_price['price'] ) );
+                        $remark_main['msg'][] = ['message' => sprintf('「公式」:推拉力(%s) = [現價(%s) - 1h開盤(%s)] - [1C(%s) - 現價(%s)]', $pull_where, $symbol_price['price'], $symbol_1hk['open'], $open_1c, $symbol_price['price'])];
 
                         // 止損單資料
                         $old_stop = json_decode($target->stop_response, true);

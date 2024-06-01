@@ -156,6 +156,7 @@ class CryptoBinanceJustinHedging extends Command
 
                 // 推力&拉力
                 $pull_where = (($refer_price['price'] - $refer_1hk['open']) - ($open_1c - $refer_price['price']));
+                // $remark_main['msg'][] = ['message' => sprintf('「公式」:推拉力(%s) = [現價(%s) - 1h開盤(%s)] - [1C(%s) - 現價(%s)]', $pull_where, $refer_price['price'], $refer_1hk['open'], $open_1c, $refer_price['price'])];
 
                 // 測試用
                 if ( $debug ) {
