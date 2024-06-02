@@ -136,6 +136,12 @@ class CryptoBinanceWillStrategyOne extends Command
                     $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉漲幅,角度%s-<span class="label-success">做多</span>', $cron_tak->symbol, $angle)];
 
                     $side = 'BUY';
+
+                    if ( $angle < 25 ) {
+                        $remark['msg'][] = ['message' => sprintf('[開單判斷]:作多,角度%s小於25-<span class="label-warning">不開單</span>', $angle)];
+
+                        $side = 'PAUSE';
+                    }
                 } else if ( $firstSma > $firstBsma && $lastSma < $lastBsma ) {
                     //  sma   bsma
                     //      \
@@ -146,6 +152,12 @@ class CryptoBinanceWillStrategyOne extends Command
                     $remark['msg'][] = ['message' => sprintf('[開單判斷]:%s有交叉跌幅,角度%s-<span class="label-danger">做空</span>', $cron_tak->symbol, $angle)];
 
                     $side = 'SELL';
+
+                    if ( $angle > 145 ) {
+                        $remark['msg'][] = ['message' => sprintf('[開單判斷]:作空,角度%s大於145-<span class="label-warning">不開單</span>', $angle)];
+
+                        $side = 'PAUSE';
+                    }
                 } else {
                     //  sma    sma
                     //      =
