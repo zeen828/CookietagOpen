@@ -254,12 +254,12 @@ class CryptoBinanceJustinStrategyMarginCall extends Command
                             $this->message('#不是順勢:不開單');
                             // $TargetLog->side = $openSide;
                             $remark['remark'] = '不是順勢';
-                            $remark['msg'][] = ['message' => '「補倉-順勢」:不是順勢<span class="label-warning">不開單</span>'];
+                            $remark['msg'][] = ['message' => '「補倉-倉位順勢」:補倉單不是順勢<span class="label-warning">不開單</span>'];
                             $TargetLog->remark = json_encode($remark);
                             $TargetLog->save();
                             continue;
                         } else {
-                            $remark['msg'][] = ['message' => '「補倉-順勢」:順勢開單'];
+                            $remark['msg'][] = ['message' => '「補倉-倉位順勢」:補倉單順勢開單'];
                         }
 
                         $this->message('＃七、開單價錢比較', 'line');
