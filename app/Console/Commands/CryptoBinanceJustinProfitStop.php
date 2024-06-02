@@ -88,7 +88,7 @@ class CryptoBinanceJustinProfitStop extends Command
 
                 // 觸發補單提示
                 // $remark['remark'] = '<span class="label-danger">「警告」</span>';
-                $remark['remark'] = ( isset($remark['remark']) )? sprintf('<span class="label-danger">警</span>%s', $remark['remark']) : '<span class="label-danger">「警告」</span>';
+                $remark['remark'] = ( isset($remark['remark']) )? sprintf('「※」%s', $remark['remark']) : '「警告」';
                 $remark['msg'][] = ['message' => sprintf('<span class="label-danger">「警告」</span>:該筆資料顯示缺失止盈或止損，進入補單排程需要觀察,UTC+0:%s', date('Y-m-d H:i:s'))];
 
                 // 補單環節
