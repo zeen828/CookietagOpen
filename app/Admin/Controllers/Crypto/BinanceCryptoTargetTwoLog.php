@@ -329,10 +329,10 @@ class BinanceCryptoTargetTwoLog extends AdminController
             // return $output;
         });
         $grid->column('updated_at', __('field.updated_at'))->display(function () {
-            $taipeiTime = Carbon::parse($this->created_at, 'Asia/Taipei')->tz('Asia/Taipei');
+            $taipeiTime = Carbon::parse($this->updated_at, 'Asia/Taipei')->tz('Asia/Taipei');
             return $taipeiTime->format('m-d H:i:s');
-            // $dubaiTime = Carbon::parse($this->created_at, 'Asia/Taipei')->tz('Asia/Dubai');
-            // $output = sprintf('資料：%s<br/>台灣：%s<br/>杜拜：%s', $this->created_at, $taipeiTime->format('m-d H:i:s'), $dubaiTime->format('m-d H:i:s'));
+            // $dubaiTime = Carbon::parse($this->updated_at, 'Asia/Taipei')->tz('Asia/Dubai');
+            // $output = sprintf('資料：%s<br/>台灣：%s<br/>杜拜：%s', $this->updated_at, $taipeiTime->format('m-d H:i:s'), $dubaiTime->format('m-d H:i:s'));
             // $output = sprintf('台灣：%s<br/>杜拜：%s', $taipeiTime->format('m-d H:i:s'), $dubaiTime->format('m-d H:i:s'));
             // return $output;
         });
