@@ -322,12 +322,20 @@ class BinanceCryptoTargetTwoLog extends AdminController
         });
         $grid->column('created_at', __('field.created_at'))->display(function () {
             $taipeiTime = Carbon::parse($this->created_at, 'Asia/Taipei')->tz('Asia/Taipei');
-            $dubaiTime = Carbon::parse($this->created_at, 'Asia/Taipei')->tz('Asia/Dubai');
+            return $taipeiTime->format('m-d H:i:s');
+            // $dubaiTime = Carbon::parse($this->created_at, 'Asia/Taipei')->tz('Asia/Dubai');
             // $output = sprintf('資料：%s<br/>台灣：%s<br/>杜拜：%s', $this->created_at, $taipeiTime->format('m-d H:i:s'), $dubaiTime->format('m-d H:i:s'));
-            $output = sprintf('台灣：%s<br/>杜拜：%s', $taipeiTime->format('m-d H:i:s'), $dubaiTime->format('m-d H:i:s'));
-            return $output;
+            // $output = sprintf('台灣：%s<br/>杜拜：%s', $taipeiTime->format('m-d H:i:s'), $dubaiTime->format('m-d H:i:s'));
+            // return $output;
         });
-        // $grid->column('updated_at', __('field.updated_at'));
+        $grid->column('updated_at', __('field.updated_at'))->display(function () {
+            $taipeiTime = Carbon::parse($this->created_at, 'Asia/Taipei')->tz('Asia/Taipei');
+            return $taipeiTime->format('m-d H:i:s');
+            // $dubaiTime = Carbon::parse($this->created_at, 'Asia/Taipei')->tz('Asia/Dubai');
+            // $output = sprintf('資料：%s<br/>台灣：%s<br/>杜拜：%s', $this->created_at, $taipeiTime->format('m-d H:i:s'), $dubaiTime->format('m-d H:i:s'));
+            // $output = sprintf('台灣：%s<br/>杜拜：%s', $taipeiTime->format('m-d H:i:s'), $dubaiTime->format('m-d H:i:s'));
+            // return $output;
+        });
 
         return $grid;
     }
