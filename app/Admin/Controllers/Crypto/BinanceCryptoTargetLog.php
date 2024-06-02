@@ -147,6 +147,7 @@ class BinanceCryptoTargetLog extends AdminController
         $grid->model()->whereIn('way', $strategy)->orderBy('id', 'desc');
 
         $grid->selector(function (Grid\Tools\Selector $selector) {
+            $selector->select('side', '方向', $this->parameter_arr['side']);
             $selector->select('way', '方式', $this->parameter_arr['way']);
             $selector->select('contract', '合約', $this->parameter_arr['contract']);
             $selector->select('profit_status', '狀態', $this->parameter_arr['profit']);
