@@ -69,6 +69,10 @@ class CryptoBinanceWillStrategyOne extends Command
                 $remark['open'] = $symbolPrice;
                 // print_r($symbolPrice);
 
+                $symbol1MKlines = $WS->queryUsdtSymbol1MinuteKlines($cron_tak->symbol, 5);
+                $remark['kline1m'] = $symbol1MKlines;
+                // print_r($symbol1MKlines);
+
                 // 抓開單判斷資料
                 $symbolSma = $WS->getUsdtSymbolSmaData($cron_tak->symbol);
                 $remark['ma'] = $symbolSma;
@@ -112,6 +116,13 @@ class CryptoBinanceWillStrategyOne extends Command
                 // 算度數(X放價錢,Y放時間)
                 $angle = $WS->calculateAngle($firstSma, -1, $lastSma, 0);
 
+                $angle1mOpen = $WS->calculateAngle($symbol1MKlines[0][1], -1, $symbol1MKlines[4][1], 0);
+                $angle1mHigh = $WS->calculateAngle($symbol1MKlines[0][2], -1, $symbol1MKlines[4][2], 0);
+                $angle1mLow = $WS->calculateAngle($symbol1MKlines[0][3], -1, $symbol1MKlines[4][3], 0);
+                $angle1mClose = $WS->calculateAngle($symbol1MKlines[0][4], -1, $symbol1MKlines[4][4], 0);
+
+                $remark['msg'][] = ['message' => sprintf('[角度]:角度%s,<br/>1M開盤角度%s,<br/>1M最高角度%s,<br/>1M最低角度%s,<br/>1M收盤角度%s,<br/>', $angle, $angle1mOpen, $angle1mHigh, $angle1mLow, $angle1mClose)];
+
                 $this->message('四、線上反向單結算，避免蜻蜓點水', 'line');
                 // $WS->PriceReverseCloseUsdtOrder($cron_tak->symbol, $symbolPrice['price']);
                 if ( $lastSma > $lastBsma ) {
@@ -137,11 +148,11 @@ class CryptoBinanceWillStrategyOne extends Command
 
                     $side = 'BUY';
 
-                    if ( $angle < 25 ) {
-                        $remark['msg'][] = ['message' => sprintf('[開單判斷]:作多,角度%s小於25-<span class="label-warning">不開單</span>', $angle)];
+                    // if ( $angle < 25 ) {
+                    //     $remark['msg'][] = ['message' => sprintf('[開單判斷]:作多,角度%s小於25-<span class="label-warning">不開單</span>', $angle)];
 
-                        $side = 'PAUSE';
-                    }
+                    //     $side = 'PAUSE';
+                    // }
                 } else if ( $firstSma > $firstBsma && $lastSma < $lastBsma ) {
                     //  sma   bsma
                     //      \
@@ -153,11 +164,11 @@ class CryptoBinanceWillStrategyOne extends Command
 
                     $side = 'SELL';
 
-                    if ( $angle > 145 ) {
-                        $remark['msg'][] = ['message' => sprintf('[開單判斷]:作空,角度%s大於145-<span class="label-warning">不開單</span>', $angle)];
+                    // if ( $angle > 145 ) {
+                    //     $remark['msg'][] = ['message' => sprintf('[開單判斷]:作空,角度%s大於145-<span class="label-warning">不開單</span>', $angle)];
 
-                        $side = 'PAUSE';
-                    }
+                    //     $side = 'PAUSE';
+                    // }
                 } else {
                     //  sma    sma
                     //      =
@@ -218,7 +229,6 @@ class CryptoBinanceWillStrategyOne extends Command
                     $symbolsHour = $WS->queryUsdtSymbol24Hour($cron_tak->symbol);
                     $remark['hour'] = $symbolsHour;
                     // print_r($symbolsHour);
-
 
                     $TargetLog->cdr = $symbolsHour['cdr'];
                     $TargetLog->price = $symbolsHour['price'];
