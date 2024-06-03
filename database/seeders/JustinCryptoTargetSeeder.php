@@ -81,7 +81,7 @@ class JustinCryptoTargetSeeder extends Seeder
         CryptoTarget::insert([
 // 加強區間
             [
-                'title' => '開發用全時段',
+                'title' => '開發用全時段' . __CLASS__,
                 'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,

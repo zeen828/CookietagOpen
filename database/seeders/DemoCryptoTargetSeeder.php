@@ -69,9 +69,9 @@ class DemoCryptoTargetSeeder extends Seeder
         //
         $margintype = 'ISOLATED';
         $leverage = 10;
-        $value_min = 20;
-        $value = 20;
-        $value_max = 20;
+        $value_min = 140;
+        $value = 140;
+        $value_max = 140;
         $strategy = json_encode($opt);
         $profit = 100;
         $stop = 50;
@@ -81,7 +81,7 @@ class DemoCryptoTargetSeeder extends Seeder
         CryptoTarget::insert([
 // 加強區間
             [
-                'title' => '開發用全時段',
+                'title' => '開發用全時段' . __CLASS__,
                 'ty' => 2,
                 'margintype' => $margintype,
                 'leverage' => $leverage,

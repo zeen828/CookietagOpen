@@ -80,7 +80,7 @@ class DemoTwoCryptoTargetSeeder extends Seeder
         CryptoTargetTwo::truncate();
         CryptoTargetTwo::insert([
             [
-                'title' => '開發用全時段',
+                'title' => '開發用全時段' . __CLASS__,
                 'symbol' => 'BTCUSDT',
                 'margintype' => $margintype,
                 'leverage' => $leverage,
