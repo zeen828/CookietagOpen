@@ -352,15 +352,17 @@ class CryptoBinanceJustinStrategyThree extends Command
                 // 逆轉比對條件,放這邊是因為不需要重複計算
                 $reverse_where = intval(pow($formula['reverse'], $refer_x) * 28);
 
+                // 線上開單數
+                $count = 0;
                 // 做執行筆數標記
                 $run_count = 0;
                 // 目標回圈
                 if ( isset($sort_symbols) && count($sort_symbols) >= 1 ) {
                     foreach ($sort_symbols as $key=>$sort) {
                         // 累計執行次數
-                        if ($run_count >= $formula['items']) {
-                            break;
-                        }
+                        // if ($run_count >= $formula['items']) {
+                        //     break;
+                        // }
                         $run_count++;
 
                         // print_r($sort);break;
