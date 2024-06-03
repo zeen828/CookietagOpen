@@ -358,6 +358,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                 if ( isset($sort_symbols) && count($sort_symbols) >= 1 ) {
                     foreach ($sort_symbols as $key=>$sort) {
                         // 累計執行次數
+                        if ($run_count >= $formula['items']) {
+                            break;
+                        }
                         $run_count++;
 
                         // print_r($sort);break;
@@ -494,6 +497,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         // 成交量不做單條件
                         if ( $symbol_trades['totalAmountQty'] < $trade['pass_min'] || $symbol_trades['totalAmountQty'] > $trade['pass_max'] ) {
                             $this->message('[' . $sort['symbol'] . ']成交量未達標:避開幣種');
+                            // 成交量剔除
                             $run_count--;
                             $remark['msg'][] = ['message' => sprintf('「策略二-成交量」:「避開幣種」成交量%s,小於%s,大於%s:<span class="label-warning">不開單</span>', $symbol_trades['totalAmountQty'], $trade['pass_min'], $trade['pass_max'])];
                             $Target->remark = json_encode($remark);
@@ -596,11 +600,6 @@ class CryptoBinanceJustinStrategyThree extends Command
                         // 建立
                         $this->message('[' . $sort['symbol'] . ']建立:合約&止盈&止損');
                         $order = $JS->CreateUsdtOrderUpdateModel($Target, $sort['tickSize']);
-
-                        // 要執行的筆數
-                        if ($run_count == $formula['items']) {
-                            break;
-                        }
                     }
                 }
                 break;
