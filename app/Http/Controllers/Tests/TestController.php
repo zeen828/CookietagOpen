@@ -41,6 +41,8 @@ use Illuminate\Support\Facades\Mail;// 信箱
 use App\Libraries\USDT\BinanceJustinRoute;
 use App\Libraries\USDT\BinanceApiOrder;
 use App\Libraries\Binance\JustinStrategy;
+// 藍新
+use App\Libraries\PayPay\NewebPay;
 
 class TestController extends Controller
 {
@@ -536,6 +538,41 @@ class TestController extends Controller
         // $data['ProfitPrice'] = $binance->sendOrderProfitPrice($orderId);
         // 止損止盈OCO #2
         // $data['OcoOrder'] = $binance->createOcoOrder();
+
+        return response()->json($data);
+    }
+
+    public function TestPayPay(Request $request)
+    {
+        // NewebPay
+        $data = [];
+        // Get變數處理
+        $no = $request->input('no', 0);
+        $data['no'] = $no;
+        switch ($no) {
+            case 1:
+                $newebPay = new NewebPay();
+                $newebPay->loadPro();
+                // $newebPay->loadTest();
+
+                $orderNo = 'to_' . time();
+                $amt = 350;
+                $itemDesc = 'Test Product';
+                $response = $newebPay->sendPaymentRequest($orderNo, $amt, $itemDesc);
+                
+                // $data['response'] = $response;
+                // var_dump($response);
+
+                echo $response;
+                exit();
+                break;
+
+            case 2:
+                break;
+
+            default:
+                break;
+        }
 
         return response()->json($data);
     }

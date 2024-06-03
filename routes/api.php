@@ -69,4 +69,6 @@ Route::group([
         Route::get('justin', [TestController::class, 'TestBinanceJustinRoute'])->name('JustinRoute');
         Route::get('order', [TestController::class, 'TestBinanceApiOrder'])->name('Order');
     });
+    // Pay
+    Route::get('paypay', [TestController::class, 'TestPayPay'])->name('PayPay');
 });
