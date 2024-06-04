@@ -8,6 +8,8 @@ use App\Http\Controllers\Btcs\BtcsController;
 use App\Http\Controllers\Btcs\BinanceController;
 # 交易所
 use App\Http\Controllers\CryptoCoins\CryptoCoinController;
+# 支付
+use App\Http\Controllers\Tests\WebTestController;
 
 /*
 |--------------------------------------------------------------------------
@@ -85,3 +87,11 @@ Route::group([
     Route::get('/contact', [CryptoCoinController::class, 'ContactPage'])->name('Contact');
 });
 
+// 支付
+Route::group([
+    'prefix' => 'paypay',
+    'as' => 'PayPay.',
+], function ($router) {
+    Route::get('/newebpay/index', [WebTestController::class, 'NewebPayIndex'])->name('NewebPay.Index');
+    Route::post('/newebpay/post', [WebTestController::class, 'NewebPayPost'])->name('NewebPay.Post');
+});

@@ -42,7 +42,8 @@ use App\Libraries\USDT\BinanceJustinRoute;
 use App\Libraries\USDT\BinanceApiOrder;
 use App\Libraries\Binance\JustinStrategy;
 // 藍新
-use App\Libraries\PayPay\NewebPay;
+use App\Libraries\PayPay\NewebPay as LibNewebPay;
+use Ycs77\NewebPay\Facades\NewebPay;
 
 class TestController extends Controller
 {
@@ -551,7 +552,7 @@ class TestController extends Controller
         $data['no'] = $no;
         switch ($no) {
             case 1:
-                $newebPay = new NewebPay();
+                $newebPay = new LibNewebPay();
                 $newebPay->loadPro();
                 // $newebPay->loadTest();
 
@@ -568,6 +569,17 @@ class TestController extends Controller
                 break;
 
             case 2:
+                // 使用套件
+                // https://github.com/ycs77/laravel-newebpay
+
+                $no = 'Test_Order_' . time();   // 訂單編號
+                $amt = 320;                     // 交易金額
+                $desc = '客戶智能服務';           // 商品名稱
+                $email = 'will@cookietag.com';  // 付款人信箱
+
+                $res = NewebPay::payment($no, $amt, $desc, $email)->submit();
+                var_dump($res);
+                // return $res;
                 break;
 
             default:
