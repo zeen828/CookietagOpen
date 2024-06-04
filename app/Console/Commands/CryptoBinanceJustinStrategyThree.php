@@ -396,7 +396,8 @@ class CryptoBinanceJustinStrategyThree extends Command
                             // 空的反轉條件
                             // | 該幣[CDR] - BTC[cdr] | >= 1.1^X * 28 (比對值放到迴圈外算不用一直重算)
                             // 2024-06-04 空的反轉條件28改35
-                            $reverse_where = intval(pow($formula['reverse'], $refer_x) * 35);
+                            // 改30
+                            $reverse_where = intval(pow($formula['reverse'], $refer_x) * 30);
                             $reverse_sell = abs($sort['cdr'] - $refer_hour['cdr']);
                             // $reverse_sell = 60;
                             if ( $reverse_sell > $reverse_where ) {
@@ -406,7 +407,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             } else {
                                 $judge_2_str = sprintf('不反轉:%s to %s:獲益%s％', $openSide, $symbol_side, $refer_profit);
                             }
-                            $remark['msg'][] = ['message' => sprintf('「策略二-反轉」:做空反轉條件:｜ [該幣]CDR(%s) - [%s]CDR(%s) ｜ = %s％:大於 1.1^%s * 35 = %s％才反轉:%s', $sort['cdr'], $opt['strategy']['refer'], $refer_hour['cdr'], $reverse_sell, $refer_x, $reverse_where, $judge_2_str)];
+                            $remark['msg'][] = ['message' => sprintf('「策略二-反轉」:做空反轉條件:｜ [該幣]CDR(%s) - [%s]CDR(%s) ｜ = %s％:大於 1.1^%s * 30 = %s％才反轉:%s', $sort['cdr'], $opt['strategy']['refer'], $refer_hour['cdr'], $reverse_sell, $refer_x, $reverse_where, $judge_2_str)];
                             unset($judge_2_str);
                         }
 
