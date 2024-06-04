@@ -360,9 +360,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                 if ( isset($sort_symbols) && count($sort_symbols) >= 1 ) {
                     foreach ($sort_symbols as $key=>$sort) {
                         // 累計執行次數
-                        // if ($run_count >= $formula['items']) {
-                        //     break;
-                        // }
+                        if ($run_count >= $formula['items']) {
+                            break;
+                        }
                         $run_count++;
 
                         // print_r($sort);break;
