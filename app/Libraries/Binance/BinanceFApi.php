@@ -116,8 +116,8 @@ class BinanceFApi extends BinanceApi
                 // 抓不到CDR
 
                 // 排除:https://www.binance.com/en/support/announcement/binance-will-delist-omg-waves-wnxm-xem-on-2024-06-17-f65faeeefe07417a8b6dd2900ba8da7e
-                'OMG', 'WAVES', 'WNXM', 'XEM',
-                'OMGUSDT', 'WAVESUSDT', 'WNXMUSDT', 'XEMUSDT',
+                // 'OMG', 'WAVES', 'WNXM', 'XEM',
+                // 'OMGUSDT', 'WAVESUSDT', 'WNXMUSDT', 'XEMUSDT',
             ];// 黑名單
             $black = [];
             $usdt_symol = [];// 資料容器
