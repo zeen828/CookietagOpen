@@ -62,6 +62,7 @@ class CryptoBinanceJustinStrategyThree extends Command
         // 變數整理
         $debug = env('BINANCE_DEBUG', true);// 除錯
         $envCloseStrategy = env('BINANCE_STRATEGY_TWO_CLOSE_DATA', false);
+        $envRunStrategy = env('APP_RUN_STRATEGY_NO', 0);
 
         $conf = config('binance');
         $redis = [];// 緩存用
@@ -535,13 +536,15 @@ class CryptoBinanceJustinStrategyThree extends Command
                                 continue;    
                             }
 
-                            // if ( $targetStatus->profit_status == 'OVER' || $targetStatus->stop_status == 'FILLED') {
-                            if ( in_array($targetStatus->stop_status, ['PARTIALLY_FILLED', 'FILLED']) || $targetStatus->way == $strategy['replenish'] ) {
-                                // 止損單
-                                $remark['msg'][] = ['message' => '「策略二-需補單」:止損單等待補單:<span class="label-warning">不開單</span>'];
-                                $Target->remark = json_encode($remark);
-                                $Target->save();
-                                continue;    
+                            if ( in_array($envRunStrategy, [3, 4])) {
+                                // if ( $targetStatus->profit_status == 'OVER' || $targetStatus->stop_status == 'FILLED') {
+                                if ( in_array($targetStatus->stop_status, ['PARTIALLY_FILLED', 'FILLED']) || $targetStatus->way == $strategy['replenish'] ) {
+                                    // 止損單
+                                    $remark['msg'][] = ['message' => '「策略二-需補單」:止損單等待補單:<span class="label-warning">不開單</span>'];
+                                    $Target->remark = json_encode($remark);
+                                    $Target->save();
+                                    continue;    
+                                }
                             }
                             unset($targetStatus);
                         } else {
