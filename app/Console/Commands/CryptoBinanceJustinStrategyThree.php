@@ -190,6 +190,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                 }
 
                 // 推力&拉力
+                // 推力&拉力 = [(現價 - 1H開盤) - (1C - 現價)]
                 $pull_where = (($refer_price['price'] - $refer_1hk['open']) - ($open_1c - $refer_price['price']));
                 $remark_main['msg'][] = ['message' => sprintf('「公式」:推拉力(%s) = [現價(%s) - 1h開盤(%s)] - [1C(%s) - 現價(%s)]', $pull_where, $refer_price['price'], $refer_1hk['open'], $open_1c, $refer_price['price'])];
 
@@ -257,7 +258,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         $remark_main['msg'][] = ['message' => sprintf('<span class="label-info">「開單策略」</span>:1.現價(%s) ＞ 24-C(%s), 1-CDR(%s) ＜ 0(空):<span class="label-danger">做空</span>後三', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
 
                         // 做空後三-反向開單：3C < 現價
-                        // (Btc - 1Hopen) - (1C - Btc) > 0, 做多
+                        // (Btc - 1Hopen) - (1C - Btc) > 0, 反向做多
                         // (($refer_price['price'] - $refer_1hk['open']) - ($open_1c - $refer_price['price'])) > 0
                         if ( $pull_where > 0 && $refer_price['price'] >= min($open_1c, $open_24c) && $refer_price['price'] <= max($open_1c, $open_24c) ) {
                             $openSide = 'BUY';
@@ -296,7 +297,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         $remark_main['msg'][] = ['message' => sprintf('<span class="label-info">「開單策略」</span>:3.現價(%s) ＜ 24-C(%s), 1-CDR(%s) ＞ 0(多):<span class="label-success">做多</span>前三', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
 
                         // 做多前三-反向開單：3C > 現價
-                        // (Btc - 1Hopen) - (1C - Btc) < 0, 做多
+                        // (Btc - 1Hopen) - (1C - Btc) < 0, 反向做空
                         // (($refer_price['price'] - $refer_1hk['open']) - ($open_1c - $refer_price['price'])) > 0
                         if ( $pull_where < 0 && $refer_price['price'] >= min($open_1c, $open_24c) && $refer_price['price'] <= max($open_1c, $open_24c) ) {
                             $openSide = 'SELL';
