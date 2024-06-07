@@ -163,7 +163,7 @@ class JustinUSDTStrategy extends BinanceFApi
             $ModelTarget->order_status = $order_res['status'];
 
             $usdtOrder = $this->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
-            if ( isset($usdtOrder['orderId']) && !empty($usdtOrder['orderId']) && in_array($usdtOrder['status'], ['FILLED', 'PARTIALLY_FILLED']) ) {
+            if ( isset($usdtOrder['orderId']) && !empty($usdtOrder['orderId']) && isset($usdtOrder['status']) && $usdtOrder['status'] == 'FILLED' ) {
                 $ModelTarget->price = $usdtOrder['avgPrice'];
                 $ModelTarget->quantity = $usdtOrder['executedQty'];
                 $ModelTarget->order_response = $usdtOrder;
