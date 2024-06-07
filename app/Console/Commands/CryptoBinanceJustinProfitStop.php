@@ -78,11 +78,11 @@ class CryptoBinanceJustinProfitStop extends Command
 
                 // print_r($remark);
                 if ( $target->side == 'BUY' ) {
-                    ( isset($remark['where']['buy_profit']) )? $profit = $remark['where']['buy_profit'] : $profit = $remark['where']['profit'];
-                    ( isset($remark['where']['stop']) )? $stop = $remark['where']['stop'] : null;    
+                    ( isset($remark['where']['buy_profit']) )? $profit = $remark['where']['buy_profit'] : $profit = 10;
+                    ( isset($remark['where']['stop']) )? $stop = $remark['where']['stop'] : $stop = 30;
                 } else {
-                    ( isset($remark['where']['sell_profit']) )? $profit = $remark['where']['sell_profit'] : $profit = $remark['where']['profit'];
-                    ( isset($remark['where']['stop']) )? $stop = $remark['where']['stop'] : null;                        
+                    ( isset($remark['where']['sell_profit']) )? $profit = $remark['where']['sell_profit'] : $profit = 10;
+                    ( isset($remark['where']['stop']) )? $stop = $remark['where']['stop'] : $stop = 30;
                 }
                 $JS->setProfit($profit)->setStop($stop);// 參考CDR公式彈性止盈％,止損一樣看排程
 
