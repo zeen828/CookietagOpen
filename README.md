@@ -10,6 +10,51 @@ openai-php/laravel
 <summary>安裝紀錄</summary>
 <pre><code>
 
+
+### 安裝
+```bash
+# 安裝
+git clone https://github.com/Laradock/laradock.git Laradock
+# 切換到固定一個版本，有白痴一直亂修改又不除錯
+git checkout 0d213effcc06de905c6c24e48a76eab5a2451554
+# 設定檔調整
+vi .env
+PHP_VERSION=8.2
+
+MYSQL_VERSION=8.4
+MYSQL_PORT=33066
+```
+
+### 有白痴亂更新lardocker最好先測試Mysql
+```bash
+# 調整讀取權限
+sudo chmod -R 755 Laradock
+# 改mysql設定檔，參考下面一段
+vi Laradock/mysql/my.cnf
+# 只啟動mysql小規模測試
+docker-compose up -d mysql
+```
+
+#### mysql設定檔 my.cnf
+```bash
+# The MySQL  Client configuration file.
+#
+# For explanations see
+# http://dev.mysql.com/doc/mysql/en/server-system-variables.html
+
+[mysql]
+
+[mysqld]
+sql-mode="STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+character-set-server=utf8
+# default-authentication-plugin=mysql_native_password
+innodb_use_native_aio=0
+
+[mysqld-8.4]
+mysql_native_password=on
+```
+
+### 操作docler容器跟映像檔
 ```bash
 # mac上使用建議env設定Nginx網站8801、44301
 
@@ -20,15 +65,12 @@ docker rm $(docker ps -aq)
 # 刪除所有 Docker 映像文件
 docker rmi $(docker images -q)
 
-# 安裝
-git clone https://github.com/Laradock/laradock.git Laradock
-
-vi .env
-MYSQL_VERSION=8.3
-
 # 啟動服務器
 docker-compose up -d nginx mysql redis workspace phpmyadmin
 # 進入工作區，並到達bash命令互動介面
+docker-compose exec workspace bash
+docker-compose exec workspace-82 bash
+# 進入Nginx容器
 docker-compose exec nginx bash
 # 重啟Nginx服務
 docker-compose restart nginx
@@ -36,31 +78,12 @@ docker-compose restart nginx
 docker-compose logs nginx
 # 查看Nginx即時紀錄
 docker-compose logs -f nginx
-
-# 刪除所有容器
-docker rm `docker ps -a -q`
-# 刪除所有映象
-docker rmi `docker images -q`
 ```
 
+### 設定排程
 ```bash
-# 安裝套件
-composer install
-# 產生Laravel金鑰
-php artisan key:generate
-# 產生JWT金鑰
-php artisan jwt:secret
-# 遷移
-php artisan migrate
-# 返回遷移
-php artisan migrate:rollback
-```
-
-```bash
-composer dump-autoload
-php artisan cache:clear
-php artisan config:clear
-php artisan view:clear
+crontab -e
+* * * * * php /var/www/openai-admin/artisan schedule:run >> /dev/null 2>&1
 ```
 
 </code></pre>
@@ -72,12 +95,25 @@ php artisan view:clear
 <summary>安裝紀錄</summary>
 <pre><code>
 
-### LaraDock
+### 安裝步驟
 ```bash
-docker-compose exec workspace-82 bash
+# 安裝套件
+composer install
+# 產生Laravel金鑰
+php artisan key:generate
+# 產生JWT金鑰
+php artisan jwt:secret
+# 遷移
+php artisan migrate
+# 返回遷移
+php artisan migrate:rollback
+# 清除混存
+composer dump-autoload
+php artisan cache:clear
+php artisan config:clear
+php artisan view:clear
+# 查詢錯誤Log
 tail -f storage/logs/laravel.log
-crontab -e
-* * * * * php /var/www/openai-admin/artisan schedule:run >> /dev/null 2>&1
 ```
 
 #### Controllers：指令
