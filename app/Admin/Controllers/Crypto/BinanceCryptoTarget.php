@@ -30,7 +30,7 @@ class BinanceCryptoTarget extends AdminController
             '1' => '策略一',
             '2' => '策略二',
             '3' => '策略三',
-            '10' => '對衝',
+            '10' => '對沖',
         ],
     ];
 
