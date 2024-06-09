@@ -541,7 +541,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             // print_r($targetStatus);
                             if ( $targetStatus->profit_status == 'NEW' || $targetStatus->stop_status == 'NEW') {
                                 // 線上有單
-                                $remark['remark'] = '已有單';
+                                $remark['remark'] = '已持單';
                                 $remark['msg'][] = ['message' => '「策略二-有在線單」:紀錄上該交易對查到有合約:<span class="label-warning">不開單</span>'];
                                 $Target->remark = json_encode($remark);
                                 $Target->save();
