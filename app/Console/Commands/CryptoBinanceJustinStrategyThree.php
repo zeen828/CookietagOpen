@@ -385,7 +385,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             // 多的反轉條件
                             // | ((該幣24h最大 - 該幣24h最小) / 該幣24h最小) - 該幣CDR |  > 5%
                             // 改10%又改8%
-                            // 負職改用 cdr <  (8 / 24)
+                            // cdr負值 改 用 cdr <  (8 / 24)
                             $reverse_buy = ( ( $sort['day_high'] - $sort['day_low'] ) / $sort['day_low'] * 100 ) - $sort['cdr'];
                             // $reverse_buy = 1;
                             $reverse_buy_where = 8;// 多單反轉條件
@@ -404,6 +404,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             // | 該幣[CDR] - BTC[cdr] | >= 1.1^X * 28 (比對值放到迴圈外算不用一直重算)
                             // 2024-06-04 空的反轉條件28改35
                             // 改30
+                            // cdr正值 改 用 cdr >  (30 / 24)
                             $reverse_sell_where = intval(pow($formula['reverse'], $refer_x) * 30);
                             $reverse_sell_1hcdr_where = 30 / 24;
                             $reverse_sell = abs($sort['cdr'] - $refer_hour['cdr']);
@@ -551,6 +552,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                                 continue;    
                             }
 
+                            // 沒補倉的不要卡補倉查詢
                             if ( in_array($envRunStrategy, [3, 4])) {
                                 // if ( $targetStatus->profit_status == 'OVER' || $targetStatus->stop_status == 'FILLED') {
                                 if ( in_array($targetStatus->stop_status, ['PARTIALLY_FILLED', 'FILLED']) || $targetStatus->way == $strategy['replenish'] ) {
