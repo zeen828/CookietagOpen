@@ -385,34 +385,37 @@ class CryptoBinanceJustinStrategyThree extends Command
                             // 多的反轉條件
                             // | ((該幣24h最大 - 該幣24h最小) / 該幣24h最小) - 該幣CDR |  > 5%
                             // 改10%又改8%
+                            // 負職改用 cdr <  (8 / 24)
                             $reverse_buy = ( ( $sort['day_high'] - $sort['day_low'] ) / $sort['day_low'] * 100 ) - $sort['cdr'];
                             // $reverse_buy = 1;
                             $reverse_buy_where = 8;// 多單反轉條件
-                            if ( $reverse_buy > $reverse_buy_where && $symbol_1hk['cdr'] < 0 ) {
+                            $reverse_buy_1hcdr_where = $reverse_buy_where / 24;
+                            if ( $reverse_buy > $reverse_buy_where && $symbol_1hk['cdr'] < $reverse_buy_1hcdr_where ) {
                                 $symbol_side = 'SELL';
                                 $refer_profit = $refer_sell_profit;
                                 $judge_2_str = sprintf('反轉:<span class="label-success">%s</span> to <span class="label-danger">%s</span>:獲益%s％', $openSide, $symbol_side, $refer_profit);
                             } else {
                                 $judge_2_str = sprintf('不反轉:%s to %s:獲益%s％', $openSide, $symbol_side, $refer_profit);
                             }
-                            $remark['msg'][] = ['message' => sprintf('「策略二-反轉」:做多反轉條件:[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) * 100 ] - 該幣24hCDR(%s) = %s％:大於%s％:該幣1hCDR(%s)負的:才反轉:%s', $sort['day_high'], $sort['day_low'], $sort['day_low'], $sort['cdr'], $reverse_buy, $reverse_buy_where, $symbol_1hk['cdr'], $judge_2_str)];
+                            $remark['msg'][] = ['message' => sprintf('「策略二-反轉」:做多反轉條件:[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) * 100 ] - 該幣24hCDR(%s) = %s％:大於%s％:該幣1hCDR(%s)小於(%s):才反轉:%s', $sort['day_high'], $sort['day_low'], $sort['day_low'], $sort['cdr'], $reverse_buy, $reverse_buy_where, $symbol_1hk['cdr'], $reverse_buy_1hcdr_where, $judge_2_str)];
                             unset($judge_2_str);
                         } else {
                             // 空的反轉條件
                             // | 該幣[CDR] - BTC[cdr] | >= 1.1^X * 28 (比對值放到迴圈外算不用一直重算)
                             // 2024-06-04 空的反轉條件28改35
                             // 改30
-                            $reverse_where = intval(pow($formula['reverse'], $refer_x) * 30);
+                            $reverse_sell_where = intval(pow($formula['reverse'], $refer_x) * 30);
+                            $reverse_sell_1hcdr_where = 30 / 24;
                             $reverse_sell = abs($sort['cdr'] - $refer_hour['cdr']);
                             // $reverse_sell = 60;
-                            if ( $reverse_sell > $reverse_where && $symbol_1hk['cdr'] > 0 ) {
+                            if ( $reverse_sell > $reverse_sell_where && $symbol_1hk['cdr'] > $reverse_sell_1hcdr_where ) {
                                 $symbol_side = 'BUY';
                                 $refer_profit = $refer_buy_profit;
                                 $judge_2_str = sprintf('反轉:<span class="label-danger">%s</span> to <span class="label-success">%s</span>:獲益%s％', $openSide, $symbol_side, $refer_profit);
                             } else {
                                 $judge_2_str = sprintf('不反轉:%s to %s:獲益%s％', $openSide, $symbol_side, $refer_profit);
                             }
-                            $remark['msg'][] = ['message' => sprintf('「策略二-反轉」:做空反轉條件:｜ [該幣]24hCDR(%s) - [%s]24hCDR(%s) ｜ = %s％:大於 1.1^%s * 30 = %s％:該幣1hCDR(%s)正的:才反轉:%s', $sort['cdr'], $opt['strategy']['refer'], $refer_hour['cdr'], $reverse_sell, $refer_x, $reverse_where, $symbol_1hk['cdr'], $judge_2_str)];
+                            $remark['msg'][] = ['message' => sprintf('「策略二-反轉」:做空反轉條件:｜ [該幣]24hCDR(%s) - [%s]24hCDR(%s) ｜ = %s％:大於 1.1^%s * 30 = %s％:該幣1hCDR(%s)大於(%s):才反轉:%s', $sort['cdr'], $opt['strategy']['refer'], $refer_hour['cdr'], $reverse_sell, $refer_x, $reverse_sell_where, $symbol_1hk['cdr'], $reverse_sell_1hcdr_where, $judge_2_str)];
                             unset($judge_2_str);
                         }
 
