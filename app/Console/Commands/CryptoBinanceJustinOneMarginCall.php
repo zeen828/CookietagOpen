@@ -15,22 +15,22 @@ use Carbon\Carbon;
 // 自訂幣安api
 use App\Libraries\Binance\JustinUSDTStrategy;
 
-class CryptoBinanceJustinStrategyMarginCall extends Command
+class CryptoBinanceJustinOneMarginCall extends Command
 {
     /**
      * The name and signature of the console command.
-     * php artisan crypto-binance:justin-strategy-margin-call
+     * php artisan crypto-binance:justin-one-margin-call
      *
      * @var string
      */
-    protected $signature = 'crypto-binance:justin-strategy-margin-call';
+    protected $signature = 'crypto-binance:justin-one-margin-call';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安:Justin-策略二-補倉(2024-05-28)';
+    protected $description = '加密貨幣-幣安:Justin-(一)補倉(2024-06-12)';
 
     protected $strategy = '
     <b>補倉策略:</b><br/>
