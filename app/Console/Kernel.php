@@ -39,8 +39,8 @@ class Kernel extends ConsoleKernel
                 // 每五分鐘執行加密貨幣(策略-對衝)
                 $schedule->command('crypto-binance:justin-hedging')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略-補倉)
-                // $schedule->command('crypto-binance:justin-one-margin-call')->everyFiveMinutes();
-                $schedule->command('crypto-binance:justin-two-margin-call')->everyFiveMinutes();
+                // $schedule->command('crypto-binance:justin-margin-call-one')->everyFiveMinutes();
+                $schedule->command('crypto-binance:justin-margin-call-two')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略三)
                 $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
                 break;
@@ -56,7 +56,7 @@ class Kernel extends ConsoleKernel
                 // 每五分鐘執行加密貨幣(策略-對衝)
                 $schedule->command('crypto-binance:justin-hedging')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略-補倉)
-                // $schedule->command('crypto-binance:justin-one-margin-call')->everyFiveMinutes();
+                // $schedule->command('crypto-binance:justin-margin-call-one')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略三)
                 $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
                 break;
@@ -64,7 +64,7 @@ class Kernel extends ConsoleKernel
                 // 每五分鐘執行加密貨幣(策略-對衝)
                 // $schedule->command('crypto-binance:justin-hedging')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略-補倉)
-                // $schedule->command('crypto-binance:justin-one-margin-call')->everyFiveMinutes();
+                // $schedule->command('crypto-binance:justin-margin-call-one')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略三)
                 $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
                 break;
