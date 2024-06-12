@@ -120,7 +120,6 @@ class BinanceFApi extends BinanceApi
                 // 'OMGUSDT', 'WAVESUSDT', 'WNXMUSDT', 'XEMUSDT',
                 'HIGHUSDT',
             ];// 黑名單
-            $black = [];
             $usdt_symol = [];// 資料容器
             if ( isset($data['symbols']) ) {
                 foreach ($data['symbols'] as $symbol) {
