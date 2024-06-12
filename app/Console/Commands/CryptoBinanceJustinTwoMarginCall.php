@@ -71,9 +71,13 @@ class CryptoBinanceJustinTwoMarginCall extends Command
             $ModelTargetLog = CryptoTargetLog::where('symbol', '=', $symbol['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->where('updated_at', '>=', $inTenMinutes)->orderBy('id', 'desc');
             // echo $ModelTargetLog->toSql();
             if ( $ModelTargetLog->exists() ) {
+                $remark = $remark_main;
+
                 $this->message('#獲取幣種開單資料:有');
                 $target = $ModelTargetLog->first();// 只能取一筆
                 // print_r($target);
+
+                $remark['msg'][] = ['message' => sprintf('「補倉」:針對ID(%d)做補倉', $target->id)];
 
                 // 不是需要補倉單
                 if ( $target->round >= 3 || $target->stop_status != 'FILLED' ) {
@@ -84,7 +88,7 @@ class CryptoBinanceJustinTwoMarginCall extends Command
                 $cron_data = CryptoTarget::find($target->target_id);
                 // print_r($cron_data);
 
-                $remark = $remark_main;
+                
 
                 $symbol_hour = $JS->queryUsdtSymbol24Hour($symbol['symbol']);
                 $remark['hour'] = $symbol_hour;
