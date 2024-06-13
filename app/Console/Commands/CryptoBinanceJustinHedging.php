@@ -204,7 +204,8 @@ class CryptoBinanceJustinHedging extends Command
                         if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆向關單(多):有資料');
                             foreach ( $closeTargets as $mstK=>$closeTarget ) {
-                                $this->closeModelUsdtOrder($closeTarget, $remark['msg']);
+                                $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
+                                // $this->closeModelUsdtOrder($closeTarget, $remark['msg']);
                             }
                         }
                     } else{
@@ -235,7 +236,8 @@ class CryptoBinanceJustinHedging extends Command
                         if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆向關單(空):有資料');
                             foreach ( $closeTargets as $mbtK=>$closeTarget ) {
-                                $this->closeModelUsdtOrder($closeTarget, $remark['msg']);
+                                $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
+                                // $this->closeModelUsdtOrder($closeTarget, $remark['msg']);
                             }
                         }
                     }
@@ -267,7 +269,8 @@ class CryptoBinanceJustinHedging extends Command
                         if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆向關單(空):有資料');
                             foreach ( $closeTargets as $mbtK=>$closeTarget ) {
-                                $this->closeModelUsdtOrder($closeTarget, $remark['msg']);
+                                $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
+                                // $this->closeModelUsdtOrder($closeTarget, $remark['msg']);
                             }
                         }
                     } else{
@@ -297,7 +300,8 @@ class CryptoBinanceJustinHedging extends Command
                         if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆向關單(多):有資料');
                             foreach ( $closeTargets as $mstK=>$closeTarget ) {
-                                $this->closeModelUsdtOrder($closeTarget, $remark['msg']);
+                                $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
+                                // $this->closeModelUsdtOrder($closeTarget, $remark['msg']);
                             }
                         }
                     }

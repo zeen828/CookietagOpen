@@ -202,53 +202,72 @@ class JustinUSDTStrategy extends BinanceFApi
         return $ModelTarget->save();
     }
 
-    public function CloseUsdtOrderUpdateModel($ModelTarget)
+    public function CloseUsdtOrderUpdateModel($ModelTarget, $MsgArray=array())
     {
         // print_r($ModelTarget);
         $debug = env('BINANCE_DEBUG', true);// 除錯
-        if ( $debug && false ) {
+        if ( $debug ) {
             echo "除錯模式:不購買合約!\n";
             return false;
         }
 
+        // 標記取消單
         $ModelTarget->order_status = 'CANCELED';
-
-        // $order = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->order_id);
-        $order = $this->queryUsdtOrder('OMUSDT', 1414639369);
-        print_r($order);
-        // $datas = $this->queryUsdtRiskOrder($ModelTarget->symbol);
-        $datas = $this->queryUsdtRiskOrder('OMUSDT');
-        print_r($datas);
-
         $remark = json_decode($ModelTarget->remark, true);
+        $remark['remark'] = '對沖取消';
+        $remark['msg'] = array_merge($remark['msg'], $MsgArray);
+        $remark['msg'][] = ['message' => '取消倉位'];
 
-        // 清除倉位訂單
-        // https://fapi.binance.com/fapi/v1/order
-        $method = 'POST';
-        $uri = '/fapi/v1/order';
-        $params = [
-            'symbol' => $order['symbol'],
-            'side' => ( $order['side'] == 'BUY' )? 'SELL' : 'BUY',
-            'type' => 'MARKET',
-            'quantity' => $order['executedQty'],
-            'timestamp' => round(microtime(true) * 1000),
-        ];
-        // $closeOrder = $this->SendRestFApi($method, $uri, $params);
-        $closeOrder = $this->queryUsdtOrder('TRUUSDT', 1408939921);
-        if ( isset($closeOrder['orderId']) && isset($closeOrder['status']) ) {
-
-            $delProfit = $this->deleteUsdtOrder($ModelTarget->symbol, $ModelTarget->profit_id);
-            $profit = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->profit_id);
-            if ( isset($profit['orderId']) && isset($profit['status']) ) {
-                $ModelTarget->profit_status = $profit['status'];
+        // 查風險倉位價值
+        $risks = $this->queryUsdtRiskOrder($ModelTarget->symbol);
+        // $risks = $this->queryUsdtRiskOrder('OMUSDT');
+        $risk = reset($risks);// 第一個陣列
+        // print_r($risk);
+        $remark['risk'] = $risk;
+        if ( $risk['isolatedMargin'] > 0 ) {
+            $remark['msg'][] = ['message' => '倉位尚有保證金'];
+            // 還有價值做對沖艙位
+            $order = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->order_id);
+            // $order = $this->queryUsdtOrder('OMUSDT', 1414639369);
+            // print_r($order);
+            if ( isset($order['orderId']) ) {
+                // 清除倉位訂單
+                // https://fapi.binance.com/fapi/v1/order
+                $method = 'POST';
+                $uri = '/fapi/v1/order';
+                $params = [
+                    'symbol' => $order['symbol'],
+                    'side' => ( $order['side'] == 'BUY' )? 'SELL' : 'BUY',
+                    'type' => 'MARKET',
+                    'quantity' => $order['executedQty'],
+                    'timestamp' => round(microtime(true) * 1000),
+                ];
+                $closeOrder = $this->SendRestFApi($method, $uri, $params);
+                // $closeOrder = $this->queryUsdtOrder('TRUUSDT', 1408939921);
+                $remark['closeOrder'] = $closeOrder;
             }
-
-            $delStop = $this->deleteUsdtOrder($ModelTarget->symbol, $ModelTarget->stop_id);
-            $stop = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->stop_id);
-            if ( isset($stop['orderId']) && isset($stop['status']) ) {
-                $ModelTarget->stop_status = $stop['status'];
-            }
+        } else {
+            $remark['msg'][] = ['message' => '倉位已無保證金'];
         }
+
+        // 取消止盈
+        $delProfit = $this->deleteUsdtOrder($ModelTarget->symbol, $ModelTarget->profit_id);
+        $remark['delProfit'] = $delProfit;
+        $profit = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->profit_id);
+        if ( isset($profit['orderId']) && isset($profit['status']) ) {
+            $remark['msg'][] = ['message' => '取消止盈'];
+            $ModelTarget->profit_status = $profit['status'];
+        }
+
+        // 取消止損
+        $delStop = $this->deleteUsdtOrder($ModelTarget->symbol, $ModelTarget->stop_id);
+        $remark['delStop'] = $delStop;
+        $stop = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->stop_id);
+        if ( isset($stop['orderId']) && isset($stop['status']) ) {
+            $remark['msg'][] = ['message' => '取消止損'];
+            $ModelTarget->stop_status = $stop['status'];
+        }
+
         $ModelTarget->remark = json_encode($remark);
         $ModelTarget->save();
     }
