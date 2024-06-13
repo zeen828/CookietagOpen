@@ -45,21 +45,25 @@ class CryptoBinanceJustinUpdateCanceledOne extends Command
         $conf = config('binance');
         $redis = $conf['redisKey'];
 
+        $remark_main = [];
+        // $remark_main['remark'] = '對沖';
+        $remark_main['msg'][] = ['message' => '補對衝漏單'];
+
         // 開立合約訂單記錄NEW需要更新
         // $targetLogs = CryptoTargetLog::whereIn('way', [2, 4])->where('contract', '=', true)->where(function ($query) {
-        $targetLogs = CryptoTargetLog::where('contract', '=', true)->where('order_status', '=', 'CANCELED')->where(function ($query) {
+        $ModelTargets = CryptoTargetLog::where('contract', '=', true)->where('order_status', '=', 'CANCELED')->where(function ($query) {
             $query->where('profit_status', '!=', 'CANCELED')->orWhere('stop_status', '!=', 'CANCELED');
         })->get();//->toSql();
 
-        if ( $targetLogs->isNotEmpty() ) {
+        if ( $ModelTargets->isNotEmpty() ) {
             $this->message('查詢有無需更新資料:有');
 
             // lib
             $JS = new JustinUSDTStrategy();// Lib創建
 
-            foreach ( $targetLogs as $key=>$Target ) {
-                // print_r($target);
-                $JS->CloseUsdtOrderUpdateModel($Target);
+            foreach ( $ModelTargets as $key=>$ModelTarget ) {
+                // print_r($ModelTarget);
+                $JS->CloseUsdtOrderUpdateModel($ModelTarget, $remark_main['msg']);
             }
         } else {
             $this->message('查詢有無需更新資料:無', 'warn');
