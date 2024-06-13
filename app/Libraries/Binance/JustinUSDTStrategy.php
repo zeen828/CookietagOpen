@@ -202,6 +202,57 @@ class JustinUSDTStrategy extends BinanceFApi
         return $ModelTarget->save();
     }
 
+    public function CloseUsdtOrderUpdateModel($ModelTarget)
+    {
+        // print_r($ModelTarget);
+        $debug = env('BINANCE_DEBUG', true);// 除錯
+        if ( $debug && false ) {
+            echo "除錯模式:不購買合約!\n";
+            return false;
+        }
+
+        $ModelTarget->order_status = 'CANCELED';
+
+        // $order = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->order_id);
+        $order = $this->queryUsdtOrder('OMUSDT', 1414639369);
+        print_r($order);
+        // $datas = $this->queryUsdtRiskOrder($ModelTarget->symbol);
+        $datas = $this->queryUsdtRiskOrder('OMUSDT');
+        print_r($datas);
+
+        $remark = json_decode($ModelTarget->remark, true);
+
+        // 清除倉位訂單
+        // https://fapi.binance.com/fapi/v1/order
+        $method = 'POST';
+        $uri = '/fapi/v1/order';
+        $params = [
+            'symbol' => $order['symbol'],
+            'side' => ( $order['side'] == 'BUY' )? 'SELL' : 'BUY',
+            'type' => 'MARKET',
+            'quantity' => $order['executedQty'],
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+        // $closeOrder = $this->SendRestFApi($method, $uri, $params);
+        $closeOrder = $this->queryUsdtOrder('TRUUSDT', 1408939921);
+        if ( isset($closeOrder['orderId']) && isset($closeOrder['status']) ) {
+
+            $delProfit = $this->deleteUsdtOrder($ModelTarget->symbol, $ModelTarget->profit_id);
+            $profit = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->profit_id);
+            if ( isset($profit['orderId']) && isset($profit['status']) ) {
+                $ModelTarget->profit_status = $profit['status'];
+            }
+
+            $delStop = $this->deleteUsdtOrder($ModelTarget->symbol, $ModelTarget->stop_id);
+            $stop = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->stop_id);
+            if ( isset($stop['orderId']) && isset($stop['status']) ) {
+                $ModelTarget->stop_status = $stop['status'];
+            }
+        }
+        $ModelTarget->remark = json_encode($remark);
+        $ModelTarget->save();
+    }
+
     public function loadStrategyJson($json = '[]')
     {
         $this->strategy = json_decode($json, true);

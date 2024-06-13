@@ -356,28 +356,6 @@ LOGO;
                 print_r($datas);
                 break;
 
-            case 'TEST_BOLLINGER':
-                // php artisan crypto-binance:test TEST_BOLLINGER SOLUSDT
-                $this->message('執行[' . $no . ']:測試-布林通道bollinger_bands');
-                if ( empty($symbol) ){
-                    $this->message('未設定選項: symbol', 'warn');
-                    break;
-                }
-                $closePrices = $JS->GetUsdtBollingerDatas($symbol);
-                print_r($closePrices);
-                
-                // 輸出結果
-                echo "收盤價: \n";
-                // print_r($closePrices);
-                echo "移動平均線 (SMA): \n";
-                // print_r($sma);
-                echo "上通道 (Upper Band): \n";
-                // print_r($upperBand);
-                echo "下通道 (Lower Band): \n";
-                // print_r($lowerBand);
-
-                break;
-
             case 'TEST_USDT_CREATE_ORDER':
                 // php artisan crypto-binance:test TEST_USDT_CREATE_ORDER SOLUSDT
                 // php artisan crypto-binance:test TEST_USDT_CREATE_ORDER MYROUSDT
@@ -519,10 +497,10 @@ LOGO;
                 $datas = $JS->queryUsdtRiskOrder($symbol);
                 print_r($datas);
                 break;
-
+//
             case 'QUERY_USDT_USER_TRADES':
                 // php artisan crypto-binance:test QUERY_USDT_USER_TRADES SOLUSDT
-                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-交易對-訂單');
+                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-交易對-交易訂單');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
@@ -593,6 +571,19 @@ LOGO;
                 $time = $redis['profit_count']['time'];
                 Cache::put($redisCountKey, $value1, 60 * $time);
                 Cache::put($redisTimeKey, time(), 60 * $time);
+                break;
+
+            case 'TEST_MODEL_CLOSE':
+                // php artisan crypto-binance:test TEST_MODEL_CLOSE
+                $this->message('測試 Model 取消');
+                $ModelTarget = CryptoTargetLog::find(814);
+                // var_dump($ModelTarget);
+
+                $datas = $JS->CloseUsdtOrderUpdateModel($ModelTarget);
+
+
+
+
                 break;
 
             case 'TEST_PROFIT_ROUTE':

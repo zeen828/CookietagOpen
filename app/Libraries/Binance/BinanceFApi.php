@@ -1134,7 +1134,7 @@ class BinanceFApi extends BinanceApi
     /**
      * 發送「合約Rest Api」
      */
-    private function SendRestFApi($method, $uri, $params)
+    protected function SendRestFApi($method, $uri, $params)
     {
         try {
             if ($method == 'GET') {
