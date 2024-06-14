@@ -83,20 +83,20 @@ class CryptoBinanceJustinHedging extends Command
                 // print_r($cron_data);
 
                 # 間隔十分鐘才能執行一次
-                $runKey = sprintf($redis['run_hedging']['key'],  $cron_data->id);
-                $runKeyTime = $redis['run_hedging']['time'];
-                $this->message('間隔三十分鐘Key: ' . $runKey);
-                if ( $debug ) {
-                    $this->message('DEBUG模式:開啟', 'question');
-                    Cache::pull($runKey);// 清除
-                }
-                if ( Cache::has($runKey) ) {
-                    // 未超過9分鍾
-                    $at = Cache::get($runKey);
-                    $this->message('時間間隔太短上次建立時間:' . $at, 'error');
-                    break;
-                }
-                Cache::put($runKey, $now, $runKeyTime);// 更新緩存9分鐘
+                // $runKey = sprintf($redis['run_hedging']['key'],  $cron_data->id);
+                // $runKeyTime = $redis['run_hedging']['time'];
+                // $this->message('間隔三十分鐘Key: ' . $runKey);
+                // if ( $debug ) {
+                //     $this->message('DEBUG模式:開啟', 'question');
+                //     Cache::pull($runKey);// 清除
+                // }
+                // if ( Cache::has($runKey) ) {
+                //     // 未超過9分鍾
+                //     $at = Cache::get($runKey);
+                //     $this->message('時間間隔太短上次建立時間:' . $at, 'error');
+                //     break;
+                // }
+                // Cache::put($runKey, $now, $runKeyTime);// 更新緩存9分鐘
 
                 $this->message('＃二、變數調整', 'line');
 
