@@ -34,9 +34,9 @@ class CryptoBinanceJustinHedging extends Command
 
     protected $strategy = '
     <b>對沖策略:</b><br/>
-    1.每十分鐘<br/>
+    1.每三十分鐘<br/>
     2.參考交易對BTC獲取資料跟算公式資料<br/>
-    3.十分鐘Ｋ線最高最低達到現價1.5%<br/>
+    3.十分鐘Ｋ線最高最低達到現價1.2%<br/>
     4-1.開單判斷<br/>
     4-2.推力&拉力反向開單方向<br/>
     5.與開趨勢反向的關閉<br/>';
@@ -85,7 +85,7 @@ class CryptoBinanceJustinHedging extends Command
                 # 間隔十分鐘才能執行一次
                 $runKey = sprintf($redis['run_hedging']['key'],  $cron_data->id);
                 $runKeyTime = $redis['run_hedging']['time'];
-                $this->message('間隔十分鐘Key: ' . $runKey);
+                $this->message('間隔三十分鐘Key: ' . $runKey);
                 if ( $debug ) {
                     $this->message('DEBUG模式:開啟', 'question');
                     Cache::pull($runKey);// 清除
@@ -130,18 +130,18 @@ class CryptoBinanceJustinHedging extends Command
                 // 震幅
                 $amplitude = abs($refer_10mk['high'] - $refer_10mk['low']);
                 // var_dump($amplitude);
-                $amplitude_where = $refer_price['price'] * 0.015;
+                $amplitude_where = $refer_price['price'] * 0.012;
                 // var_dump($amplitude_where);
                 if ( $amplitude < $amplitude_where ) {
                     // 未滿足條件不執行
                     $this->message('未滿足漲幅達1.5%條件不執行對沖', 'warn');
 
-                    Log::info(sprintf('未滿足漲幅(%s)達1.5％條件不執行對沖', $amplitude));
+                    Log::info(sprintf('未滿足漲幅(%s)達現價(%s)1.2％(%s)條件不執行對沖', $amplitude, $refer_price['price'], $amplitude_where));
                     break;
                 } else {
-                    $remark['msg'][] = ['message' => sprintf('「%s」震幅(%s)大於現價1.5(%s)', $opt['strategy']['refer'], $amplitude, $amplitude_where)];
+                    $remark['msg'][] = ['message' => sprintf('「%s」震幅(%s)大於現價(%s)1.2％(%s)', $opt['strategy']['refer'], $amplitude, $refer_price['price'], $amplitude_where)];
 
-                    Log::info(sprintf('滿足漲幅(%s)達1.5％條件執行對沖', $amplitude));
+                    Log::info(sprintf('滿足漲幅(%s)達現價(%s)1.2％(%s)條件執行對沖', $amplitude, $refer_price['price'], $amplitude_where));
                 }
 
                 $this->message('＃四、公式驗算', 'line');
