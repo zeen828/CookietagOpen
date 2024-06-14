@@ -122,7 +122,7 @@ class CryptoBinanceJustinHedging extends Command
                 $remark['msg'][] = ['message' => sprintf('「%s」抓價錢資料:現價(%s),api-time(%s),time(%s)', $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'], time())];
 
                 // BTC查詢api的10分鐘K線
-                $refer_10mk = $JS->queryUsdtSymbolKlinesMinute($opt['strategy']['refer'], 10);
+                $refer_10mk = $JS->queryUsdtSymbolKlinesMinute($opt['strategy']['refer'], 30);
                 // print_r($refer_10mk);
                 $remark['msg'][] = ['message' => sprintf('「%s」抓 10M資料: 10M開盤(%s), 10M最高(%s), 10M最低(%s), 10M收盤(%s), 10M-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_10mk['open'], $refer_10mk['high'], $refer_10mk['low'], $refer_10mk['close'], $refer_10mk['cdr'], time())];
 
@@ -134,7 +134,7 @@ class CryptoBinanceJustinHedging extends Command
                 // var_dump($amplitude_where);
                 if ( $amplitude < $amplitude_where ) {
                     // 未滿足條件不執行
-                    $this->message('未滿足漲幅達1.5%條件不執行對沖', 'warn');
+                    $this->message('未滿足漲幅達1.2%條件不執行對沖', 'warn');
 
                     Log::info(sprintf('未滿足漲幅(%s)達現價(%s)1.2％(%s)條件不執行對沖', $amplitude, $refer_price['price'], $amplitude_where));
                     break;
