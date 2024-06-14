@@ -135,11 +135,15 @@ class CryptoBinanceJustinHedging extends Command
                 if ( $amplitude < $amplitude_where ) {
                     // 未滿足條件不執行
                     $this->message('未滿足漲幅達1.5%條件不執行對沖', 'warn');
-                    Log::info(sprintf('未滿足漲幅(%s)達1.5%條件不執行對沖', $amplitude));
+
+                    $log = sprintf('未滿足漲幅(%s)達1.5%條件不執行對沖', $amplitude);
+                    Log::info($log);
                     break;
                 } else {
                     $remark['msg'][] = ['message' => sprintf('「%s」震幅(%s)大於現價1.5(%s)', $opt['strategy']['refer'], $amplitude, $amplitude_where)];
-                    Log::info(sprintf('滿足漲幅(%s)達1.5%條件執行對沖', $amplitude));
+
+                    $log = sprintf('滿足漲幅(%s)達1.5%條件執行對沖', $amplitude);
+                    Log::info($log);
                 }
 
                 $this->message('＃四、公式驗算', 'line');
