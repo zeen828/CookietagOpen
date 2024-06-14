@@ -34,11 +34,12 @@ class CryptoBinanceJustinHedging extends Command
 
     protected $strategy = '
     <b>對沖策略:</b><br/>
-    1.工作時段<br/>
-    2.參考交易對獲取資料跟算公式資料<br/>
-    3-1.開單判斷<br/>
-    3-2.推力&拉力反向開單方向<br/>
-    4.與開趨勢反向的關閉<br/>';
+    1.每十分鐘<br/>
+    2.參考交易對BTC獲取資料跟算公式資料<br/>
+    3.十分鐘Ｋ線最高最低達到現價1.5%<br/>
+    4-1.開單判斷<br/>
+    4-2.推力&拉力反向開單方向<br/>
+    5.與開趨勢反向的關閉<br/>';
 
     /**
      * Execute the console command.
@@ -115,18 +116,40 @@ class CryptoBinanceJustinHedging extends Command
                 (!isset($formula['three_refer']))? $formula['three_refer'] = 0.5 : null;
                 (!isset($formula['three_add_where']))? $formula['three_add_where'] = 60000 : null;
 
+                // BTC查詢api的價值
+                $refer_price = $JS->queryUsdtSymbolPrice($opt['strategy']['refer']);
+                // print_r($refer_price);
+                $remark['msg'][] = ['message' => sprintf('「%s」抓價錢資料:現價(%s),api-time(%s),time(%s)', $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'], time())];
+
+                // BTC查詢api的10分鐘K線
+                $refer_10mk = $JS->queryUsdtSymbolKlinesMinute($opt['strategy']['refer'], 10);
+                // print_r($refer_10mk);
+                $remark['msg'][] = ['message' => sprintf('「%s」抓 10M資料: 10M開盤(%s), 10M最高(%s), 10M最低(%s), 10M收盤(%s), 10M-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_10mk['open'], $refer_10mk['high'], $refer_10mk['low'], $refer_10mk['close'], $refer_10mk['cdr'], time())];
+
+                $this->message('＃三、漲幅判斷', 'line');
+                // 震幅
+                $amplitude = abs($refer_10mk['high'] - $refer_10mk['low']);
+                // var_dump($amplitude);
+                $amplitude_where = $refer_price['price'] * 0.015;
+                // var_dump($amplitude_where);
+                if ( $amplitude < $amplitude_where ) {
+                    // 未滿足條件不執行
+                    $this->message('未滿足漲幅達1.5%條件不執行', 'warn');
+                    break;
+                } else {
+                    $remark['msg'][] = ['message' => sprintf('「%s」震幅(%s)大於現價1.5(%s)', $opt['strategy']['refer'], $amplitude, $amplitude_where)];
+                }
+
+                $this->message('＃四、公式驗算', 'line');
                 // BTC查詢api的CRD
                 $refer_hour = $JS->queryUsdtSymbol24Hour($opt['strategy']['refer']);
                 // print_r($refer_hour);
                 $remark['msg'][] = ['message' => sprintf('「%s」抓24H資料:24H開盤(X),24H最高(%s),24H最低(%s),24H收盤(X),24H-CDR(%s),最新成交價(%s),time(%s)', $opt['strategy']['refer'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['cdr'], $refer_hour['price'], time())];
 
+                // BTC查詢api的1小時K線
                 $refer_1hk = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer'], 1);
                 // print_r($refer_1hk);
                 $remark['msg'][] = ['message' => sprintf('「%s」抓 1H資料: 1H開盤(%s), 1H最高(%s), 1H最低(%s), 1H收盤(%s), 1H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_1hk['open'], $refer_1hk['high'], $refer_1hk['low'], $refer_1hk['close'], $refer_1hk['cdr'], time())];
-
-                $refer_price = $JS->queryUsdtSymbolPrice($opt['strategy']['refer']);
-                // print_r($refer_price);
-                $remark['msg'][] = ['message' => sprintf('「%s」抓價錢資料:現價(%s),api-time(%s),time(%s)', $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'], time())];
 
                 # 開倉判斷用公式參數計算
                 // 2024-05-11 Line 調整新策略第二版本
@@ -174,6 +197,7 @@ class CryptoBinanceJustinHedging extends Command
                     // $refer_price['price'] = 100000;// 空
                 }
 
+                $this->message('＃五、象限判斷', 'line');
                 // 策略二開單判定
                 if ( $refer_price['price'] > $open_24c ) {
                     if ( $refer_1hk['cdr'] < 0) {
