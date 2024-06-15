@@ -52,8 +52,6 @@ class CryptoBinanceJustinStrategyFour extends Command
                 $JS->loadStrategyJson(json_encode($tak->strategy));
                 $JS->loadStrategyData($tak->strategy);
 
-                $refer_datas = $JS->QueryUsdtReferDatas();
-                print_r($refer_datas);
 
             }
         } else {

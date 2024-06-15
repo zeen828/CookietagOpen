@@ -357,50 +357,42 @@ class BinanceFApi extends BinanceApi
         return $data;
     }
 
-    public function queryUsdtSymbolKlines24Hour($symbol)
-    {
-        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=2
-
-        $method = 'GET';
-        $uri = '/fapi/v1/klines';
-        $params = [
-            'symbol' => $symbol,
-            'interval' => '1m',
-            'limit' => (60 * 24) + 1,
-        ];
-
-        $datas = $this->SendGetRestFApi($method, $uri, $params);
-        if ( isset($data['code']) ) {
-            return $data;
-        }
-
-        $klinesData = [];
-        $klinesData['24hk'] = $this->formatKlinesDatas(array_slice($datas, 0, 1441));
-        $klinesData['3hk'] = $this->formatKlinesDatas(array_slice($datas, 0, 181));
-        $klinesData['1hk'] = $this->formatKlinesDatas(array_slice($datas, 0, 61));
-
-        return $klinesData;
-    }
-
     public function formatKlinesDatas($datas)
     {
-        echo '筆數', count($datas), "\n";
-        $hour = [];
-        // $hour['symbol'] = $symbol;
-        $hour['openDate'] = '';
-        $hour['open'] = 0;
-        $hour['high'] = 0;
-        $hour['high_k'] = 0;
-        $hour['low'] = 0;
-        $hour['low_k'] = 0;
-        $hour['close'] = 0;
-        $hour['closeDate'] = '';
-        $hour['cdr'] = 0;
-        if ( count($datas) >=1 ) {
-            $hour['openDate'] = date('Y-m-d H:i:s', $datas[0][0] / 1000);
-            $hour['open'] = $datas[0][1];
-            $hour['high'] = $datas[0][2];
-            $hour['low'] = $datas[0][3];    
+        // [
+        //     [
+        //       1499040000000,      // 开盘时间
+        //       "0.01634790",       // 开盘价
+        //       "0.80000000",       // 最高价
+        //       "0.01575800",       // 最低价
+        //       "0.01577100",       // 收盘价(当前K线未结束的即为最新价)
+        //       "148976.11427815",  // 成交量
+        //       1499644799999,      // 收盘时间
+        //       "2434.19055334",    // 成交额
+        //       308,                // 成交笔数
+        //       "1756.87402397",    // 主动买入成交量
+        //       "28.46694368",      // 主动买入成交额
+        //       "17928899.62484339" // 请忽略该参数
+        //     ]
+        //   ]
+
+        $fData = [];
+        // $fData['symbol'] = $symbol;
+        $fData['openDate'] = '';
+        $fData['open'] = 0;
+        $fData['high'] = 0;
+        $fData['high_k'] = 0;
+        $fData['low'] = 0;
+        $fData['low_k'] = 0;
+        $fData['close'] = 0;
+        $fData['closeDate'] = '';
+        $fData['cdr'] = 0;
+        $fData['count'] = count($datas);
+        if ( $fData['count'] >=1 ) {
+            $fData['openDate'] = date('Y-m-d H:i:s', $datas[0][0] / 1000);
+            $fData['open'] = $datas[0][1];
+            $fData['high'] = $datas[0][2];
+            $fData['low'] = $datas[0][3];    
             foreach ( $datas as $k=>$kline ) {
                 // echo date('Y-m-d H:i:s', $kline[0] / 1000) . "\n";
                 // $kline['openDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
@@ -408,33 +400,33 @@ class BinanceFApi extends BinanceApi
                 // $kline['high'] = $kline[2];
                 // $kline['low'] = $kline[3];
                 // print_r($kline);
-                if ( $kline[2] > $hour['high'] ){
-                    $hour['high'] = $kline[2];
-                    $hour['high_k'] = $k;
+                if ( $kline[2] > $fData['high'] ){
+                    $fData['high'] = $kline[2];
+                    $fData['high_k'] = $k + 1;
                 }
                     
-                if ( $kline[3] < $hour['low'] ){
-                    $hour['low'] = $kline[3];
-                    $hour['low_k'] = $k;
+                if ( $kline[3] < $fData['low'] ){
+                    $fData['low'] = $kline[3];
+                    $fData['low_k'] = $k + 1;
                 }
-                $hour['close'] = $kline[4];
-                $hour['closeDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
+                $fData['close'] = $kline[4];
+                $fData['closeDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
             }
             // 2024-05-14 J的公式 CDR = (收盤 - 開盤) / 開盤
-            $hour['cdr'] = ($hour['close'] - $hour['open']) / $hour['open'] * 100;
+            $fData['cdr'] = ($fData['close'] - $fData['open']) / $fData['open'] * 100;
             // // CDR = (High - Low) / Open
-            // if ($hour['open'] < $hour['close']) {
+            // if ($fData['open'] < $fData['close']) {
             //     // 漲幅
             //     // 涨幅CDR = ( High − Open ) / Open
-            //     $hour['cdr'] = ($hour['high'] - $hour['open']) / $hour['open'];
+            //     $fData['cdr'] = ($fData['high'] - $fData['open']) / $fData['open'];
             // } else {
             //     // 跌幅
             //     // 跌幅CDR= ( Open − Low ) / Open
-            //     $hour['cdr'] = - ($hour['open'] - $hour['low']) / $hour['open'];
+            //     $fData['cdr'] = - ($fData['open'] - $fData['low']) / $fData['open'];
             // }
         }
 
-        return $hour;
+        return $fData;
     }
 
     public function queryUsdtSymbolKlinesMinute($symbol, $minute=1)
@@ -454,40 +446,11 @@ class BinanceFApi extends BinanceApi
             return $data;
         }
 
-        $hour = [];
-        $hour['symbol'] = $symbol;
-        $hour['openDate'] = '';
-        $hour['open'] = 0;
-        $hour['high'] = 0;
-        $hour['high_k'] = 0;
-        $hour['low'] = 0;
-        $hour['low_k'] = 0;
-        $hour['close'] = 0;
-        $hour['closeDate'] = '';
-        $hour['cdr'] = 0;
-        if ( count($data) >=1 ) {
-            $hour['openDate'] = date('Y-m-d H:i:s', $data[0][0] / 1000);
-            $hour['open'] = $data[0][1];
-            $hour['high'] = $data[0][2];
-            $hour['low'] = $data[0][3];    
-            foreach ( $data as $k=>$kline ) {
-                if ( $kline[2] > $hour['high'] ){
-                    $hour['high'] = $kline[2];
-                    $hour['high_k'] = $k;
-                }
-                    
-                if ( $kline[3] < $hour['low'] ){
-                    $hour['low'] = $kline[3];
-                    $hour['low_k'] = $k;
-                }
-                $hour['close'] = $kline[4];
-                $hour['closeDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
-            }
-            // 2024-05-14 J的公式 CDR = (收盤 - 開盤) / 開盤
-            $hour['cdr'] = ($hour['close'] - $hour['open']) / $hour['open'] * 100;
-        }
+        // 統一K線取資料公式做format
+        $minute = $this->formatKlinesDatas($data);
+        $minute['symbol'] = $symbol;
 
-        return $hour;
+        return $minute;
     }
 
     public function queryUsdtSymbolKlinesHour($symbol, $hour=1)
@@ -499,77 +462,17 @@ class BinanceFApi extends BinanceApi
         $params = [
             'symbol' => $symbol,
             'interval' => '1m',
-            'limit' => (60 * $hour) + 1,
+            'limit' => 60 * $hour,// 分鐘算一小時，為了知道Ｋ棒動線在哪一分鐘
         ];
 
         $data = $this->SendGetRestFApi($method, $uri, $params);
         if ( isset($data['code']) ) {
             return $data;
         }
-        // [
-        //     [
-        //       1499040000000,      // 开盘时间
-        //       "0.01634790",       // 开盘价
-        //       "0.80000000",       // 最高价
-        //       "0.01575800",       // 最低价
-        //       "0.01577100",       // 收盘价(当前K线未结束的即为最新价)
-        //       "148976.11427815",  // 成交量
-        //       1499644799999,      // 收盘时间
-        //       "2434.19055334",    // 成交额
-        //       308,                // 成交笔数
-        //       "1756.87402397",    // 主动买入成交量
-        //       "28.46694368",      // 主动买入成交额
-        //       "17928899.62484339" // 请忽略该参数
-        //     ]
-        //   ]
 
-        $hour = [];
+        // 統一K線取資料公式做format
+        $hour = $this->formatKlinesDatas($data);
         $hour['symbol'] = $symbol;
-        $hour['openDate'] = '';
-        $hour['open'] = 0;
-        $hour['high'] = 0;
-        $hour['high_k'] = 0;
-        $hour['low'] = 0;
-        $hour['low_k'] = 0;
-        $hour['close'] = 0;
-        $hour['closeDate'] = '';
-        $hour['cdr'] = 0;
-        if ( count($data) >=1 ) {
-            $hour['openDate'] = date('Y-m-d H:i:s', $data[0][0] / 1000);
-            $hour['open'] = $data[0][1];
-            $hour['high'] = $data[0][2];
-            $hour['low'] = $data[0][3];    
-            foreach ( $data as $k=>$kline ) {
-                // $kline['openDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
-                // $kline['open'] = $kline[2];
-                // $kline['high'] = $kline[2];
-                // $kline['low'] = $kline[3];
-                // print_r($kline);
-                if ( $kline[2] > $hour['high'] ){
-                    $hour['high'] = $kline[2];
-                    $hour['high_k'] = $k;
-                }
-                    
-                if ( $kline[3] < $hour['low'] ){
-                    $hour['low'] = $kline[3];
-                    $hour['low_k'] = $k;
-                }
-                $hour['close'] = $kline[4];
-                $hour['closeDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
-            }
-            // 2024-05-14 J的公式 CDR = (收盤 - 開盤) / 開盤
-            $hour['cdr'] = ($hour['close'] - $hour['open']) / $hour['open'] * 100;
-            // // CDR = (High - Low) / Open
-            // if ($hour['open'] < $hour['close']) {
-            //     // 漲幅
-            //     // 涨幅CDR = ( High − Open ) / Open
-            //     $hour['cdr'] = ($hour['high'] - $hour['open']) / $hour['open'];
-            // } else {
-            //     // 跌幅
-            //     // 跌幅CDR= ( Open − Low ) / Open
-            //     $hour['cdr'] = - ($hour['open'] - $hour['low']) / $hour['open'];
-            // }
-        }
 
         return $hour;
     }
