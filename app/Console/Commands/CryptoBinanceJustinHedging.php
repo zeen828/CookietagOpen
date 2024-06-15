@@ -122,26 +122,30 @@ class CryptoBinanceJustinHedging extends Command
                 $remark['msg'][] = ['message' => sprintf('「%s」抓價錢資料:現價(%s),api-time(%s),time(%s)', $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'], time())];
 
                 // BTC查詢api的10分鐘K線
-                $refer_10mk = $JS->queryUsdtSymbolKlinesMinute($opt['strategy']['refer'], 30);
-                // print_r($refer_10mk);
-                $remark['msg'][] = ['message' => sprintf('「%s」抓 10M資料: 10M開盤(%s), 10M最高(%s), 10M最低(%s), 10M收盤(%s), 10M-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_10mk['open'], $refer_10mk['high'], $refer_10mk['low'], $refer_10mk['close'], $refer_10mk['cdr'], time())];
+                $refer_30mk = $JS->queryUsdtSymbolKlinesMinute($opt['strategy']['refer'], 30);
+                // print_r($refer_30mk);
+                $remark['msg'][] = ['message' => sprintf('「%s」抓 10M資料: 10M開盤(%s), 10M最高(%s), 10M最低(%s), 10M收盤(%s), 10M-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_30mk['open'], $refer_30mk['high'], $refer_30mk['low'], $refer_30mk['close'], $refer_30mk['cdr'], time())];
 
                 $this->message('＃三、漲幅判斷', 'line');
                 // 震幅
-                $amplitude = abs($refer_10mk['high'] - $refer_10mk['low']);
+                $amplitude = abs($refer_30mk['high'] - $refer_30mk['low']);
                 // var_dump($amplitude);
                 $amplitude_where = $refer_price['price'] * 0.012;
                 // var_dump($amplitude_where);
                 if ( $amplitude < $amplitude_where ) {
                     // 未滿足條件不執行
-                    $this->message('未滿足漲幅達1.2%條件不執行對沖', 'warn');
+                    $msg = sprintf('未滿足漲幅(%s)達現價(%s)1.2％(%s)條件不執行對沖', $amplitude, $refer_price['price'], $amplitude_where);
 
-                    Log::info(sprintf('未滿足漲幅(%s)達現價(%s)1.2％(%s)條件不執行對沖', $amplitude, $refer_price['price'], $amplitude_where));
+                    $this->message($msg, 'warn');
+                    Log::info($msg);
                     break;
                 } else {
-                    $remark['msg'][] = ['message' => sprintf('「%s」震幅(%s)大於現價(%s)1.2％(%s)', $opt['strategy']['refer'], $amplitude, $refer_price['price'], $amplitude_where)];
+                    $msg = sprintf('滿足漲幅(%s)達現價(%s)1.2％(%s)條件執行對沖', $amplitude, $refer_price['price'], $amplitude_where);
 
-                    Log::info(sprintf('滿足漲幅(%s)達現價(%s)1.2％(%s)條件執行對沖', $amplitude, $refer_price['price'], $amplitude_where));
+                    $this->message($msg, 'warn');
+                    Log::info($msg);
+
+                    $remark['msg'][] = ['message' => sprintf('「%s」震幅(%s)大於現價(%s)1.2％(%s)', $opt['strategy']['refer'], $amplitude, $refer_price['price'], $amplitude_where)];
                 }
 
                 $this->message('＃四、公式驗算', 'line');
