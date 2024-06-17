@@ -279,6 +279,44 @@ LOGO;
                 print_r($data);
                 break;
 
+            case 'QUERY_USDT_SYMBOL_MINUTE_KLINE':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_MINUTE_KLINE BTCUSDT 0 30 48
+                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-分鐘Ｋ線資料' . $value1 . '幾分鐘線');
+                if ( empty($symbol) || empty($value1) || empty($value2) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    $this->message('未設定選項: value1', 'warn');
+                    $this->message('未設定選項: value2', 'warn');
+                    break;
+                }
+
+                switch ($value1) {
+                    case 30:
+                        $data = $JS->queryUsdtSymbol30MinuteKlines($symbol, $value2);
+                        break;
+                    case 5:
+                        $data = $JS->queryUsdtSymbol5MinuteKlines($symbol, $value2);
+                        break;
+                    default:
+                        $data = $JS->queryUsdtSymbol1MinuteKlines($symbol, $value2);
+                }
+
+                $fData = [];
+                foreach ( $data as $k=>$kline ) {
+                    $fData[$k]['openDate'] = date('Y-m-d H:i:s', ($kline[0] / 1000) + (8 * 3600));
+                    $fData[$k]['open'] = $kline[1];
+                    $fData[$k]['high'] = $kline[2];
+                    $fData[$k]['low'] = $kline[3];
+                    $fData[$k]['close'] = $kline[4];
+                    $fData[$k]['closeDate'] = date('Y-m-d H:i:s', ($kline[6] / 1000) + (8 * 3600));
+
+                    $fData[$k]['amplitude'] = abs($kline[2] - $kline[3]);
+                    $fData[$k]['where'] = $kline[4] * 0.012;
+
+                }
+                print_r($fData);
+                break;
+    
             case 'QUERY_USDT_SYMBOL_PRICE':
                 // php artisan crypto-binance:test QUERY_USDT_SYMBOL_PRICE SOLUSDT
                 $this->message('執行[' . $no . ']:查詢Ｕ本位合約-交易對-價錢');
@@ -574,15 +612,21 @@ LOGO;
                 break;
 
             case 'TEST_MODEL_CLOSE':
-                // php artisan crypto-binance:test TEST_MODEL_CLOSE
+                // php artisan crypto-binance:test TEST_MODEL_CLOSE SOLUSDT 1439
                 $this->message('測試 Model 取消');
-                $ModelTarget = CryptoTargetLog::find(814);
-                // var_dump($ModelTarget);
+                if ( empty($symbol) || empty($orderId) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    break;
+                }
 
-                $datas = $JS->CloseUsdtOrderUpdateModel($ModelTarget);
+                $ModelTarget = CryptoTargetLog::find($orderId);
+                // print_r($ModelTarget);
 
-
-
+                $remark = [];
+                $remark['msg'][] = ['message' => '補對衝漏單'];
+        
+                $datas = $JS->CloseUsdtOrderUpdateModel($ModelTarget, $remark['msg']);
 
                 break;
 

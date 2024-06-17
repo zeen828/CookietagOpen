@@ -410,7 +410,7 @@ class BinanceFApi extends BinanceApi
                     $fData['low_k'] = $k + 1;
                 }
                 $fData['close'] = $kline[4];
-                $fData['closeDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
+                $fData['closeDate'] = date('Y-m-d H:i:s', $kline[6] / 1000);
             }
             // 2024-05-14 J的公式 CDR = (收盤 - 開盤) / 開盤
             $fData['cdr'] = ($fData['close'] - $fData['open']) / $fData['open'] * 100;
@@ -505,6 +505,25 @@ class BinanceFApi extends BinanceApi
         $params = [
             'symbol' => $symbol,
             'interval' => '5m',
+            'limit' => $limit,
+        ];
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+        return $data;
+    }
+
+    public function queryUsdtSymbol30MinuteKlines($symbol, $limit = 20)
+    {
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=2
+
+        $method = 'GET';
+        $uri = '/fapi/v1/klines';
+        $params = [
+            'symbol' => $symbol,
+            'interval' => '30m',
             'limit' => $limit,
         ];
 

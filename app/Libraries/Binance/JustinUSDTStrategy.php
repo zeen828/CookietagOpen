@@ -214,7 +214,7 @@ class JustinUSDTStrategy extends BinanceFApi
         // 標記取消單
         $ModelTarget->order_status = 'CANCELED';
         $remark = json_decode($ModelTarget->remark, true);
-        $remark['remark'] = '對沖取消';
+        $remark['remark'] = '取消倉位';
         $remark['msg'] = array_merge($remark['msg'], $MsgArray);
         $remark['msg'][] = ['message' => '取消倉位'];
 
@@ -257,6 +257,8 @@ class JustinUSDTStrategy extends BinanceFApi
         if ( isset($profit['orderId']) && isset($profit['status']) ) {
             $remark['msg'][] = ['message' => '取消止盈'];
             $ModelTarget->profit_status = $profit['status'];
+        } else {
+            print_r($profit);
         }
 
         // 取消止損
@@ -266,6 +268,8 @@ class JustinUSDTStrategy extends BinanceFApi
         if ( isset($stop['orderId']) && isset($stop['status']) ) {
             $remark['msg'][] = ['message' => '取消止損'];
             $ModelTarget->stop_status = $stop['status'];
+        } else {
+            print_r($stop);
         }
 
         $ModelTarget->remark = json_encode($remark);
@@ -290,18 +294,5 @@ class JustinUSDTStrategy extends BinanceFApi
             $this->refer = $this->strategy['refer'];
         }
         // print_r($this->refer);
-    }
-
-    // 取得 U本位 參考 資料
-    public function QueryUsdtReferDatas()
-    {
-        // $refer = [];
-        $refer['all'] = $this->queryUsdtSymbolKlines24Hour($this->refer);
-        $refer['hour'] = $this->queryUsdtSymbol24Hour($this->refer);
-        $refer['24hk'] = $this->queryUsdtSymbolKlinesHour($this->refer, 24);
-        $refer['3hk'] = $this->queryUsdtSymbolKlinesHour($this->refer, 3);
-        $refer['1hk'] = $this->queryUsdtSymbolKlinesHour($this->refer, 1);
-
-        return $refer;
     }
 }
