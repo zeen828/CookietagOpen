@@ -357,6 +357,11 @@ class BinanceFApi extends BinanceApi
         return $data;
     }
 
+    /**
+     * 下面幾個函式用來整理資料的
+     * queryUsdtSymbolKlinesMinute
+     * queryUsdtSymbolKlinesHour
+     */
     public function formatKlinesDatas($datas)
     {
         // [
