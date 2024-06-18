@@ -236,6 +236,58 @@ class BinanceApi extends BinanceConfig
         return $this->SendRestApi($method, $uri, $params);
     }
 
+    public function querySpotOrderSymbol($symbol)
+    {
+        // https://api.binance.com/api/v3/allOrders
+        $method = 'GET';
+        $uri = '/api/v3/allOrders';
+        $params = [
+            'symbol' => $symbol,
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->SendRestApi($method, $uri, $params);
+    }
+
+    public function querySpotOrder($symbol, $orderId)
+    {
+        // https://api.binance.com/api/v3/order
+        $method = 'GET';
+        $uri = '/api/v3/order';
+        $params = [
+            'symbol' => $symbol,
+            'orderId' => $orderId,
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->SendRestApi($method, $uri, $params);
+    }
+
+    public function querySpotOpenOrderAll()
+    {
+        // https://api.binance.com/api/v3/openOrders
+        $method = 'GET';
+        $uri = '/api/v3/openOrders';
+        $params = [
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->SendRestApi($method, $uri, $params);
+    }
+
+    public function querySpotOpenOrderSymbol($symbol)
+    {
+        // https://api.binance.com/api/v3/openOrders
+        $method = 'GET';
+        $uri = '/api/v3/openOrders';
+        $params = [
+            'symbol' => $symbol,
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->SendRestApi($method, $uri, $params);
+    }
+
     /**
      * 發送「現貨Rest Api」
      */

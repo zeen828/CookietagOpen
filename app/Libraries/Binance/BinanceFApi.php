@@ -957,6 +957,23 @@ class BinanceFApi extends BinanceApi
         return $this->SendRestFApi($method, $uri, $params);
     }
 
+    /**
+     * 查詢「合約訂單」
+     */
+    public function queryUsdtOrder($symbol, $orderId)
+    {
+        // https://fapi.binance.com/fapi/v1/order
+        $method = 'GET';
+        $uri = '/fapi/v1/order';
+        $params = [
+            'symbol' => $symbol,
+            'orderid' => $orderId,
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->SendRestFApi($method, $uri, $params);
+    }
+
     public function queryUsdtOpenOrderAll()
     {
         // https://fapi.binance.com/fapi/v1/openOrders
@@ -1001,23 +1018,6 @@ class BinanceFApi extends BinanceApi
         $uri = '/fapi/v2/positionRisk';
         $params = [
             'symbol' => $symbol,
-            'timestamp' => round(microtime(true) * 1000),
-        ];
-
-        return $this->SendRestFApi($method, $uri, $params);
-    }
-
-    /**
-     * 查詢「合約訂單」
-     */
-    public function queryUsdtOrder($symbol, $orderId)
-    {
-        // https://fapi.binance.com/fapi/v1/order
-        $method = 'GET';
-        $uri = '/fapi/v1/order';
-        $params = [
-            'symbol' => $symbol,
-            'orderid' => $orderId,
             'timestamp' => round(microtime(true) * 1000),
         ];
 
