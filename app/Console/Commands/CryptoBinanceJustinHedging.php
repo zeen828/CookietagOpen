@@ -142,20 +142,28 @@ class CryptoBinanceJustinHedging extends Command
                 $this->message('＃三、漲幅判斷', 'line');
                 // 震幅 3H
                 $amplitude_3h = abs($refer_3hk['high'] - $refer_3hk['low']);
+                // $amplitude_3h = 20;
                 $amplitude_3h_where = $refer_price['price'] * 0.01;
                 // 震幅 6H
                 $amplitude_6h = abs($refer_6hk['high'] - $refer_6hk['low']);
+                // $amplitude_6h = 50;
                 $amplitude_6h_where = $refer_price['price'] * 0.015;
                 // 震幅 12H
                 $amplitude_12h = abs($refer_12hk['high'] - $refer_12hk['low']);
+                // $amplitude_12h = 100;
                 $amplitude_12h_where = $refer_price['price'] * 0.02;
                 if ( $amplitude_3h < $amplitude_3h_where && $amplitude_6h < $amplitude_6h_where && $amplitude_12h < $amplitude_12h_where ) {
+                    $msg = sprintf('[%s]現價(%s), 3H漲幅(%s)1％(%s), 6H漲幅(%s)1.5％(%s), 12H漲幅(%s)2％(%s)', $opt['strategy']['refer'], $refer_price['price'], $amplitude_3h, $amplitude_3h_where, $amplitude_6h, $amplitude_6h_where, $amplitude_12h, $amplitude_12h_where);
 
+                    $this->message($msg, 'warn');
+                    Log::info($msg);
                     break;
                 } else {
-                    $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-條件」</span>:[%s] 3H漲幅(%s), 現價(%s)1.0％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_3h, $refer_price['price'], $amplitude_3h_where)];
-                    $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-條件」</span>:[%s] 6H漲幅(%s), 現價(%s)1.5％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_6h, $refer_price['price'], $amplitude_6h_where)];
-                    $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-條件」</span>:[%s]12H漲幅(%s), 現價(%s)2.0％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_12h, $refer_price['price'], $amplitude_12h_where)];
+                    $msg = sprintf('[%s]現價(%s), 3H漲幅(%s)1％(%s), 6H漲幅(%s)1.5％(%s), 12H漲幅(%s)2％(%s)', $opt['strategy']['refer'], $refer_price['price'], $amplitude_3h, $amplitude_3h_where, $amplitude_6h, $amplitude_6h_where, $amplitude_12h, $amplitude_12h_where);
+
+                    $this->message($msg, 'warn');
+                    Log::info($msg);
+                    $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-條件」</span>:%s', $msg)];
                 }
 
                 $this->message('＃四、公式驗算', 'line');
