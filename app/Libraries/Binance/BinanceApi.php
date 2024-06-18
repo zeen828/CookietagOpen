@@ -5,6 +5,8 @@ namespace App\Libraries\Binance;
 use App\Libraries\Binance\BinanceConfig;
 // Cache
 use Illuminate\Support\Facades\Cache;
+// Str;
+use Illuminate\Support\Str;
 // http
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
@@ -22,6 +24,8 @@ class BinanceApi extends BinanceConfig
     protected $ApiKey;
     protected $ApiSecretKey;
     protected $ApiClient;
+    //
+    protected $OrderData = [];
 
     public function __construct()
     {
@@ -188,6 +192,33 @@ class BinanceApi extends BinanceConfig
             'day_high' => $this->DayHigh,
             'day_low' => $this->DayLow,
         ];
+    }
+
+    public function tidyLimitSpotOrderApiData()
+    {
+        $this->OrderData = [
+            'symbol' => $this->Symbol,                      // 交易對：幣種
+            'side' => $this->Side,                          // BUY：多，SELL：空
+            'type' => 'LIMIT',                             // MARKET：市價，LIMIT：限價
+            'quantity' => $this->Quantity,                  // 訂單數
+            'price' => $this->Price,                        // 訂單價格
+            'timeinforce' => 'GTC',                         // GTC，IOC，FOK，GTX，GTD 參考：https://binance-docs.github.io/apidocs/futures/cn/#api
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->OrderData;
+    }
+
+    public function sendSpotOrderTest()
+    {
+        // https://api.binance.com/api/v3/order/test';
+
+        $method = 'POST';
+        $uri = '/api/v3/order/test';
+        $params = $this->OrderData;
+        print_r($params);
+
+        return $this->SendRestApi($method, $uri, $params);
     }
 
     /**
