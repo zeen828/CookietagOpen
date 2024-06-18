@@ -270,6 +270,7 @@ LOGO;
             case 'TEST_SPOT_ORDER':
                 // php artisan crypto-binance:test TEST_SPOT_ORDER
                 $this->message('執行[' . $no . ']:2-1:取得現貨-全部交易對-24小時資料');
+                $JSS->tidyMarketSpotOrderApiData();
                 $data = $JSS->sendSpotOrderTest();
                 print_r($data);
                 break;

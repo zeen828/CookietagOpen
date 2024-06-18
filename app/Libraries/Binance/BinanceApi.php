@@ -194,6 +194,21 @@ class BinanceApi extends BinanceConfig
         ];
     }
 
+    public function tidyMarketSpotOrderApiData()
+    {
+        $this->OrderData = [
+            'symbol' => $this->Symbol,                      // 交易對：幣種
+            'side' => $this->Side,                          // BUY：多，SELL：空
+            'type' => 'MARKET',                             // MARKET：市價，LIMIT：限價
+            'quantity' => $this->Quantity,                  // 訂單數
+            // 'price' => $this->Price,                        // 訂單價格
+            // 'timeinforce' => 'GTC',                         // GTC，IOC，FOK，GTX，GTD 參考：https://binance-docs.github.io/apidocs/futures/cn/#api
+            'timestamp' => round(microtime(true) * 1000),
+        ];
+
+        return $this->OrderData;
+    }
+
     public function tidyLimitSpotOrderApiData()
     {
         $this->OrderData = [
