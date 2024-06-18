@@ -47,7 +47,7 @@ class BinanceCryptoTarget extends AdminController
         $grid->header(function ($query) {
             // lib
             $JS = new JustinUSDTStrategy();// Lib創建
-        //     // $refer_1hk = $JS->queryUsdtSymbolKlinesHour('BTCUSDT');
+        //     // $refer_1hk = $JS->queryUsdtSymbolMinuteKlinesHour('BTCUSDT');
         //     // print_r($refer_1hk);
         //     // $refer_price = $JS->queryUsdtSymbolPrice('BTCUSDT');
         //     // print_r($refer_price);

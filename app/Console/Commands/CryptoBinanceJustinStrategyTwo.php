@@ -144,17 +144,17 @@ class CryptoBinanceJustinStrategyTwo extends Command
             $remark_main['msg'][] = ['message' => sprintf('「%s」抓24H資料:24H開盤(X),24H最高(%s),24H最低(%s),24H收盤(X),24H-CDR(%s),最新成交價(%s),time(%s)', $opt['strategy']['refer'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['cdr'], $refer_hour['price'], time())];
             $remark_main['data']['refer_hour'] = $refer_hour;
 
-            // $refer_6hk = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer'], 6);
+            // $refer_6hk = $JS->queryUsdtSymbolMinuteKlinesHour($opt['strategy']['refer'], 6);
             // print_r($refer_6hk);
             // $remark_main['msg'][] = ['message' => sprintf('「%s」抓 6H資料: 6H開盤(%s), 6H最高(%s), 6H最低(%s), 6H收盤(%s), 6H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_6hk['open'], $refer_6hk['high'], $refer_6hk['low'], $refer_6hk['close'], $refer_6hk['cdr'], time())];
             // $remark_main['data']['refer_6hk'] = $refer_6hk;
 
-            $refer_3hk = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer'], 3);
+            $refer_3hk = $JS->queryUsdtSymbolMinuteKlinesHour($opt['strategy']['refer'], 3);
             // print_r($refer_3hk);
             $remark_main['msg'][] = ['message' => sprintf('「%s」抓 3H資料: 3H開盤(%s), 3H最高(%s), 3H最低(%s), 3H收盤(%s), 3H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_3hk['open'], $refer_3hk['high'], $refer_3hk['low'], $refer_3hk['close'], $refer_3hk['cdr'], time())];
             $remark_main['data']['refer_3hk'] = $refer_3hk;
 
-            $refer_1hk = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer'], 1);
+            $refer_1hk = $JS->queryUsdtSymbolMinuteKlinesHour($opt['strategy']['refer'], 1);
             // print_r($refer_1hk);
             $remark_main['msg'][] = ['message' => sprintf('「%s」抓 1H資料: 1H開盤(%s), 1H最高(%s), 1H最低(%s), 1H收盤(%s), 1H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_1hk['open'], $refer_1hk['high'], $refer_1hk['low'], $refer_1hk['close'], $refer_1hk['cdr'], time())];
             $remark_main['data']['refer_1hk'] = $refer_1hk;

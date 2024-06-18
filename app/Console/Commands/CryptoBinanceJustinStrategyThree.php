@@ -148,7 +148,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                 // print_r($refer_hour);
                 // $remark_main['msg'][] = ['message' => sprintf('「%s」抓24H資料:24H開盤(X),24H最高(%s),24H最低(%s),24H收盤(X),24H-CDR(%s),最新成交價(%s),time(%s)', $opt['strategy']['refer'], $refer_hour['day_high'], $refer_hour['day_low'], $refer_hour['cdr'], $refer_hour['price'], time())];
 
-                $refer_1hk = $JS->queryUsdtSymbolKlinesHour($opt['strategy']['refer'], 1);
+                $refer_1hk = $JS->queryUsdtSymbolMinuteKlinesHour($opt['strategy']['refer'], 1);
                 $remark_main['1hk'] = $refer_1hk;
                 // print_r($refer_1hk);
                 // $remark_main['msg'][] = ['message' => sprintf('「%s」抓 1H資料: 1H開盤(%s), 1H最高(%s), 1H最低(%s), 1H收盤(%s), 1H-CDR(%s),time(%s)', $opt['strategy']['refer'], $refer_1hk['open'], $refer_1hk['high'], $refer_1hk['low'], $refer_1hk['close'], $refer_1hk['cdr'], time())];
@@ -371,7 +371,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         // $remark['msg'][] = ( $openSide != 'PAUSE' && $openSide == 'BUY' )? ['message' => sprintf('「策略二」:[%s]前三排名第%d名', $sort['symbol'], $key + 1)] : ['message' => sprintf('[%s]後三排名第%d名', $sort['symbol'], abs($key - 3))];
                         $remark['msg'][] = ( $openSide != 'PAUSE' && $openSide == 'BUY' )? ['message' => sprintf('「策略二」:[%s]前三排名第%d名', $sort['symbol'], $key + 1)] : ['message' => sprintf('[%s]後三排名第%d名', $sort['symbol'], $key + 1)];
 
-                        $symbol_1hk = $JS->queryUsdtSymbolKlinesHour($sort['symbol'], 1);
+                        $symbol_1hk = $JS->queryUsdtSymbolMinuteKlinesHour($sort['symbol'], 1);
                         $remark['symbol_1hk'] = $symbol_1hk;
         
                         // 開單方向完,再次反轉

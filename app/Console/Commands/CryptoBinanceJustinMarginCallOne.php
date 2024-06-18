@@ -127,7 +127,7 @@ class CryptoBinanceJustinMarginCallOne extends Command
                         $remark = $remark_main;
                         $symbol_hour = $JS->queryUsdtSymbol24Hour($symbol['symbol']);
                         $remark['hour'] = $symbol_hour;
-                        $symbol_1hk = $JS->queryUsdtSymbolKlinesHour($symbol['symbol'], 1);
+                        $symbol_1hk = $JS->queryUsdtSymbolMinuteKlinesHour($symbol['symbol'], 1);
                         $remark['1hk'] = $symbol_1hk;
                         $symbol_price = $JS->queryUsdtSymbolPrice($symbol['symbol']);
                         $remark['price'] = $symbol_price;

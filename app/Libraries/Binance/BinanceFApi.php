@@ -359,7 +359,8 @@ class BinanceFApi extends BinanceApi
 
     /**
      * 下面幾個函式用來整理資料的
-     * queryUsdtSymbolKlinesMinute
+     * queryUsdtSymbolMinuteKlinesMinute
+     * queryUsdtSymbolMinuteKlinesHour
      * queryUsdtSymbolKlinesHour
      */
     public function formatKlinesDatas($datas)
@@ -434,9 +435,9 @@ class BinanceFApi extends BinanceApi
         return $fData;
     }
 
-    public function queryUsdtSymbolKlinesMinute($symbol, $minute=1)
+    public function queryUsdtSymbolMinuteKlinesMinute($symbol, $minute=1)
     {
-        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&limit=2
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&limit=10
 
         $method = 'GET';
         $uri = '/fapi/v1/klines';
@@ -458,9 +459,9 @@ class BinanceFApi extends BinanceApi
         return $minute;
     }
 
-    public function queryUsdtSymbolKlinesHour($symbol, $hour=1)
+    public function queryUsdtSymbolMinuteKlinesHour($symbol, $hour=1)
     {
-        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=2
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&limit=10
 
         $method = 'GET';
         $uri = '/fapi/v1/klines';
@@ -468,6 +469,30 @@ class BinanceFApi extends BinanceApi
             'symbol' => $symbol,
             'interval' => '1m',
             'limit' => 60 * $hour,// 分鐘算一小時，為了知道Ｋ棒動線在哪一分鐘
+        ];
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        // 統一K線取資料公式做format
+        $hour = $this->formatKlinesDatas($data);
+        $hour['symbol'] = $symbol;
+
+        return $hour;
+    }
+
+    public function queryUsdtSymbolHourKlinesHour($symbol, $hour=1)
+    {
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=1
+
+        $method = 'GET';
+        $uri = '/fapi/v1/klines';
+        $params = [
+            'symbol' => $symbol,
+            'interval' => '1h',
+            'limit' => $hour,
         ];
 
         $data = $this->SendGetRestFApi($method, $uri, $params);

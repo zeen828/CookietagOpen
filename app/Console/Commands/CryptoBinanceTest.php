@@ -275,7 +275,7 @@ LOGO;
                     $this->message('未設定選項: value1', 'warn');
                     break;
                 }
-                $data = $JS->queryUsdtSymbolKlinesHour($symbol, $value1);
+                $data = $JS->queryUsdtSymbolMinuteKlinesHour($symbol, $value1);
                 print_r($data);
                 break;
 
