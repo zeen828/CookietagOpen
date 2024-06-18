@@ -13,6 +13,7 @@ use Carbon\Carbon;
 
 /**
  * 現貨 - Spot
+ * 參考文件 : https://binance-docs.github.io/apidocs/spot/cn/
  */
 class BinanceApi extends BinanceConfig
 {
@@ -35,6 +36,9 @@ class BinanceApi extends BinanceConfig
         $this->RedisKey = $this->Conf['redisKey'];
     }
 
+    /**
+     * 取得(現貨)交易對資訊
+     */
     public function getSpotSymbolsInfo()
     {
         // https://api.binance.com/api/v3/exchangeInfo
@@ -84,6 +88,24 @@ class BinanceApi extends BinanceConfig
         return $spot_symol;
     }
 
+    /**
+     * 查詢(現貨)交易對資訊
+     */
+    public function querySpotSymbolsInfo($symbol)
+    {
+        $datas = $this->getSpotSymbolsInfo();
+        foreach ($datas as $k=>$data) {
+            if ( $symbol == $data['symbol'] ) {
+                return $data;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * 取得(現貨)交易對24hour資訊
+     */
     public function getSpotSymbols24Hour()
     {
         // https://api.binance.com/api/v3/ticker/24hr
@@ -107,11 +129,13 @@ class BinanceApi extends BinanceConfig
             if ( count($data) > 1 ) {
                 foreach ($data as $key=>$symbol) {
                     $spot_24hour[$symbol['symbol']] = [
+                        'symbol' => $symbol['symbol'],
                         'cdr' => $symbol['priceChangePercent'],// priceChangePercent：24小时内的价格变动百分比。
+                        'quoteVolume' => $symbol['quoteVolume'],// quoteVolume：24小时成交额
                         'price' => $symbol['lastPrice'],// lastPrice：最新成交价格。
                         'day_high' => $symbol['highPrice'],// highPrice：24小时内的最高价格。
                         'day_low' => $symbol['lowPrice'],// lowPrice：24小时内的最低价格。
-                    ];    
+                    ];
                 }
             }
             Cache::put($cacheKey, $spot_24hour, $cacheTime);// 更新緩存
@@ -120,11 +144,12 @@ class BinanceApi extends BinanceConfig
         return $spot_24hour;
     }
 
+    /**
+     * 查詢(現貨)交易對24hour資訊
+     */
     public function querySpotSymbol24Hour($symbol)
     {
         // https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT
-
-        // https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=ZETAUSDT
 
         $method = 'GET';
         $uri = '/api/v3/ticker/24hr';
@@ -136,8 +161,10 @@ class BinanceApi extends BinanceConfig
         if ( isset($data['code']) ) {
             return $data;
         }
+        // print_r($data);
 
         $this->CDR = $data['priceChangePercent'];// priceChangePercent：24小时内的价格变动百分比。
+        // $this->quoteVolume = $data['quoteVolume'];// quoteVolume：24小时成交额
         $this->Price = $data['lastPrice'];// lastPrice：最新成交价格。
         $this->DayHigh = $data['highPrice'];// highPrice：24小时内的最高价格。
         $this->DayLow = $data['lowPrice'];// lowPrice：24小时内的最低价格。
@@ -145,84 +172,17 @@ class BinanceApi extends BinanceConfig
         return [
             'symbol' => $data['symbol'],
             'cdr' => $this->CDR,
+            'quoteVolume' => $data['quoteVolume'],
             'price' => $this->Price,
             'day_high' => $this->DayHigh,
             'day_low' => $this->DayLow,
         ];
     }
 
-    public function querySpotSymbol3Month($symbol)
-    {
-        // https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1w&limit=12
-
-        $response = $this->ApiClient->request('GET', '/api/v3/klines', [
-            'query' => [
-                'symbol' => $symbol,
-                // 週
-                'interval' => '1w',
-                'limit' => 12,
-            ]
-        ]);
-
-        $data = json_decode($response->getBody()->getContents(), true);
-
-        foreach ($data as $kLine) {
-            if ( $this->MonthHigh < $kLine[2] ) {
-                $this->MonthHigh = $kLine[2];// 高點
-            }
-            if ( $this->MonthLow > $kLine[3] ) {
-                $this->MonthLow = $kLine[3];// 低點
-            }
-        }
-    
-        // return true;
-        return [
-            'month_high' => $this->MonthHigh,
-            'month_low' => $this->MonthLow,
-        ];
-    }
-
-    public function querySpotSymbolYear($symbol)
-    {
-        // https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=3m&limit=4
-        // *想用1個月的去跑但是1M會被誤會成1分鐘1m，只能用天或周去處理
-        // https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1d&limit=365
-        // https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1w&limit=52
-
-        $response = $this->ApiClient->request('GET', '/api/v3/klines', [
-            'query' => [
-                'symbol' => $symbol,
-                // 天
-                // 'interval' => '1d',
-                // 'limit' => 365,
-                // 週
-                'interval' => '1w',
-                'limit' => 52,
-                // 月
-                // 'interval' => '1M',
-                // 'limit' => 4,
-            ]
-        ]);
-
-        $data = json_decode($response->getBody()->getContents(), true);
-
-        foreach ($data as $kLine) {
-            if ( $this->YearHigh < $kLine[2] ) {
-                $this->YearHigh = $kLine[2];// 高點
-            }
-            if ( $this->YearLow > $kLine[3] ) {
-                $this->YearLow = $kLine[3];// 低點
-            }
-        }
-
-        // return true;
-        return [
-            'year_high' => $this->YearHigh,
-            'year_low' => $this->YearLow,
-        ];
-    }
-
-    private function SendGetRestApi($method, $uri, $params)
+    /**
+     * 發送「現貨Rest Api」
+     */
+    protected function SendGetRestApi($method, $uri, $params)
     {
         try {
             $response = $this->ApiClient->request($method, $uri, [
@@ -247,10 +207,17 @@ class BinanceApi extends BinanceConfig
         }
     }
 
-    private function SendRestApi($method, $uri, $params)
+    /**
+     * 發送「現貨Rest Api」
+     */
+    protected function SendRestApi($method, $uri, $params)
     {
         try {
-            if ($method == 'POST') {
+            if ($method == 'GET') {
+                $query = http_build_query($params, '', '&');
+                $signature = hash_hmac('sha256', $query, $this->ApiSecretKey);
+                $params['signature'] = $signature;
+            } else {
                 $query = http_build_query($params, '', '&');
                 $signature = hash_hmac('sha256', $query, $this->ApiSecretKey);
                 $params['signature'] = $signature;

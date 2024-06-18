@@ -13,6 +13,7 @@ use Carbon\Carbon;
 
 /**
  * 幣本位合約 - Coin-Margined Futures 或 Coin Perpetual Contracts
+ * 參考文件 : https://binance-docs.github.io/apidocs/delivery/cn/#185368440e
  */
 class BinanceDApi extends BinanceApi
 {
@@ -34,10 +35,17 @@ class BinanceDApi extends BinanceApi
         $this->RedisKey = $this->Conf['redisKey'];
     }
 
+    /**
+     * 發送「幣本位合約Rest Api」
+     */
     private function SendRestDApi($method, $uri, $params)
     {
         try {
-            if ($method == 'POST') {
+            if ($method == 'GET') {
+                $query = http_build_query($params, '', '&');
+                $signature = hash_hmac('sha256', $query, $this->DApiSecretKey);
+                $params['signature'] = $signature;
+            } else {
                 $query = http_build_query($params, '', '&');
                 $signature = hash_hmac('sha256', $query, $this->DApiSecretKey);
                 $params['signature'] = $signature;

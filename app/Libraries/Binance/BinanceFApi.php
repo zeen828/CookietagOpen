@@ -15,6 +15,7 @@ use Carbon\Carbon;
 
 /**
  * Ｕ本位合約 - USDT-Margined Futures 或 USDT Perpetual Contracts
+ * 參考文件 : https://binance-docs.github.io/apidocs/futures/cn/#185368440e
  */
 class BinanceFApi extends BinanceApi
 {
@@ -64,7 +65,7 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 取得USDT合約交易對(貨幣)資訊
+     * 取得(USDT合約)交易對資訊
      */
     public function getUsdtSymbolsInfo()
     {
@@ -166,7 +167,7 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 查詢USDT合約交易對(貨幣)資訊
+     * 查詢(USDT合約)交易對資訊
      */
     public function queryUsdtSymbolsInfo($symbol)
     {
@@ -181,7 +182,7 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 取得USDT合約交易對24hour資訊
+     * 取得(USDT合約)交易對24hour資訊
      */
     public function getUsdtSymbols24Hour()
     {
@@ -192,7 +193,7 @@ class BinanceFApi extends BinanceApi
         // Cache::pull($cacheKey);// 清除
         if ( Cache::has($cacheKey) ) {
             // echo '取緩存';
-            $spot_24hour = Cache::get($cacheKey);
+            $usdt_24hour = Cache::get($cacheKey);
         } else {
             // echo '取Api';
             $method = 'GET';
@@ -223,10 +224,10 @@ class BinanceFApi extends BinanceApi
 
             // exit();
             $black = [];// 黑名單
-            $spot_24hour = [];// 資料容器
+            $usdt_24hour = [];// 資料容器
             if ( count($data) > 1 ) {
                 foreach ($data as $key=>$symbol) {
-                    $spot_24hour[$symbol['symbol']] = [
+                    $usdt_24hour[$symbol['symbol']] = [
                         'symbol' => $symbol['symbol'],
                         'cdr' => $symbol['priceChangePercent'],// priceChangePercent：24小时内的价格变动百分比。
                         'quoteVolume' => $symbol['quoteVolume'],// quoteVolume：24小时成交额
@@ -236,14 +237,14 @@ class BinanceFApi extends BinanceApi
                     ];    
                 }
             }
-            Cache::put($cacheKey, $spot_24hour, $cacheTime);// 更新緩存
+            Cache::put($cacheKey, $usdt_24hour, $cacheTime);// 更新緩存
         }
 
-        return $spot_24hour;
+        return $usdt_24hour;
     }
 
     /**
-     * 查詢USDT合約交易對24hour資訊
+     * 查詢(USDT合約)交易對24hour資訊
      */
     public function queryUsdtSymbol24Hour($symbol)
     {
@@ -1109,9 +1110,9 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 發送「合約Rest Api」
+     * 發送「U本位合約Rest Api」
      */
-    private function SendGetRestFApi($method, $uri, $params)
+    protected function SendGetRestFApi($method, $uri, $params)
     {
         try {
             $response = $this->FApiClient->request($method, $uri, [
@@ -1137,7 +1138,7 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 發送「合約Rest Api」
+     * 發送「U本位合約Rest Api」
      */
     protected function SendRestFApi($method, $uri, $params)
     {
