@@ -255,7 +255,6 @@ class CryptoBinanceJustinHedging extends Command
                             $this->message('逆向關單(多):有資料');
                             foreach ( $closeTargets as $mstK=>$closeTarget ) {
                                 $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
-                                // $this->closeModelUsdtOrder($closeTarget, $remark['msg']);
                             }
                         }
                     } else{
@@ -287,7 +286,6 @@ class CryptoBinanceJustinHedging extends Command
                             $this->message('逆向關單(空):有資料');
                             foreach ( $closeTargets as $mbtK=>$closeTarget ) {
                                 $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
-                                // $this->closeModelUsdtOrder($closeTarget, $remark['msg']);
                             }
                         }
                     }
@@ -320,7 +318,6 @@ class CryptoBinanceJustinHedging extends Command
                             $this->message('逆向關單(空):有資料');
                             foreach ( $closeTargets as $mbtK=>$closeTarget ) {
                                 $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
-                                // $this->closeModelUsdtOrder($closeTarget, $remark['msg']);
                             }
                         }
                     } else{
@@ -351,7 +348,6 @@ class CryptoBinanceJustinHedging extends Command
                             $this->message('逆向關單(多):有資料');
                             foreach ( $closeTargets as $mstK=>$closeTarget ) {
                                 $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
-                                // $this->closeModelUsdtOrder($closeTarget, $remark['msg']);
                             }
                         }
                     }
@@ -364,59 +360,6 @@ class CryptoBinanceJustinHedging extends Command
 
         $this->message('', 'newLine');
         $this->message($this->description . ':結束', 'alert');
-    }
-
-    public function closeModelUsdtOrder($Target, $MsgArray=[])
-    {
-        $debug = env('BINANCE_DEBUG', true);// 除錯
-        $now = Carbon::now()->tz('Asia/Taipei');
-        $conf = config('binance');
-        $redis = [];// 緩存用
-        $redis = $conf['redisKey'];
-
-        $JS = new JustinUSDTStrategy();// Lib創建
-
-        $remark = json_decode($Target->remark, true);
-        // print_r($remark);
-        $remark['remark'] = '對沖取消';
-        // $remark['msg'][] = ['message' => $this->strategy];
-        $remark['msg'] = array_merge($remark['msg'], $MsgArray);
-        
-        if ( !$debug ) {
-            $closeStart = $JS->closeUsdtOrder($Target->symbol, $Target->order_id, $Target->profit_id, $Target->stop_id);
-            if ( $closeStart == false ) {
-                $remark['msg'][] = ['message' => sprintf('「對沖-取消」:幣安api取消失敗:TW-%s', $now)];
-            }
-        }
-        $remark['msg'][] = ['message' => sprintf('「對沖-取消」:<span class="label-warning">訂單取消</span>:TW-%s', $now)];
-        $Target->order_status = 'CANCELED';
-        $Target->profit_status = 'CANCELED';
-        $Target->stop_status = 'CANCELED';
-        $Target->remark = json_encode($remark);
-        $Target->save();
-
-        $redisCountKey = sprintf($redis['canceled_count']['key'], $Target->symbol);
-        $redisTimeKey = sprintf($redis['canceled_time']['key'], $Target->symbol);
-        $time = $redis['canceled_count']['time'];
-        // $this->message('KEY:' . $redisCountKey);
-        // Cache::pull($redisCountKey);// 清除
-        if ( Cache::has($redisCountKey) ) {
-            $this->message('緩存:有');
-
-            $count = Cache::get($redisCountKey);
-            // var_dump($count);
-            $count++;
-            Cache::put($redisCountKey, $count, $time);
-            Cache::put($redisTimeKey, time(), $time);
-        } else {
-            $this->message('緩存:無');
-
-            $count = 1;
-            Cache::put($redisCountKey, $count, $time);
-            Cache::put($redisTimeKey, time(), $time);
-        }
-
-        return true;
     }
 
     // 自訂輸出,為了在Controller跑時不用刪除輸出
