@@ -213,7 +213,7 @@ class BinanceApiOrder
     /**
      * 整理[限價合約]api用資料
      */
-    public function tidyLimitOrderApiData()
+    public function tidyLimitUsdtOrderApiData()
     {
         $this->OrderData = [
             'symbol' => $this->Symbol,                      // 交易對：幣種

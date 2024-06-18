@@ -149,7 +149,7 @@ class CryptoBinanceJustinStrategyOne extends Command
                 echo 'XXX';
 
                 // $order_data = $JS->tidyMarketUsdtOrderApiData();// 市價整理
-                // $order_data = $JS->tidyLimitOrderApiData();// 現價整理
+                // $order_data = $JS->tidyLimitUsdtOrderApiData();// 現價整理
                 // $Target->order_data = $order_data;
                 // $order_res = $JS->sendUsdtOrder();// 合約訂單
                 // $order_res = [

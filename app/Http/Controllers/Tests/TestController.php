@@ -512,7 +512,7 @@ class TestController extends Controller
 
         // 建立訂單
         $data['ApiDataMarket'] = $binance->tidyMarketUsdtOrderApiData();// 市價單
-        // $data['ApiDataLimit'] = $binance->tidyLimitOrderApiData();// 限價單
+        // $data['ApiDataLimit'] = $binance->tidyLimitUsdtOrderApiData();// 限價單
         // $data['Order'] = $binance->sendOrderData();// 發送訂單
         // $data['TestOrder'] = $binance->sendOrderDataTest();// 測試訂單
 
