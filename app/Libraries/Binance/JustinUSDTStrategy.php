@@ -206,7 +206,7 @@ class JustinUSDTStrategy extends BinanceFApi
     {
         // print_r($ModelTarget);
         $debug = env('BINANCE_DEBUG', true);// 除錯
-        if ( $debug ) {
+        if ( $debug && false ) {
             echo "除錯模式:不購買合約!\n";
             return false;
         }

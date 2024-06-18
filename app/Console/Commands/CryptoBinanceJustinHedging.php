@@ -127,7 +127,7 @@ class CryptoBinanceJustinHedging extends Command
                 // BTC查詢api的10分鐘K線
                 $refer_3hk = $JS->queryUsdtSymbolHourKlinesHour($opt['strategy']['refer'], 3);
                 // print_r($refer_3hk);
-                $remark['msg'][] = ['message' => sprintf('「%s」抓 10M資料: 10M開盤(%s), 10M最高(%s), 10M最低(%s), 10M收盤(%s), 10M-CDR(%s), time(%s)', $opt['strategy']['refer'], $refer_3hk['open'], $refer_3hk['high'], $refer_3hk['low'], $refer_3hk['close'], $refer_3hk['cdr'], time())];
+                $remark['msg'][] = ['message' => sprintf('「%s」抓 3H資料: 開盤(%s), 最高(%s), 最低(%s), 收盤(%s), CDR(%s), time(%s)', $opt['strategy']['refer'], $refer_3hk['open'], $refer_3hk['high'], $refer_3hk['low'], $refer_3hk['close'], $refer_3hk['cdr'], time())];
 
                 // 震幅
                 $amplitude_3h = abs($refer_3hk['high'] - $refer_3hk['low']);
@@ -136,13 +136,13 @@ class CryptoBinanceJustinHedging extends Command
                 // var_dump($amplitude_3h_where);
                 if ( $amplitude_3h < $amplitude_3h_where ) {
                     // 未滿足條件不執行
-                    $msg = sprintf('[%s]未滿足漲幅(%s)達現價(%s)1％(%s)條件不執行對沖', $opt['strategy']['refer'], $amplitude_3h, $refer_price['price'], $amplitude_3h_where);
+                    $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]未滿足漲幅(%s)達現價(%s)1％(%s)條件不執行對沖', $opt['strategy']['refer'], $amplitude_3h, $refer_price['price'], $amplitude_3h_where);
 
                     $this->message($msg, 'warn');
                     Log::info($msg);
                     break;
                 } else {
-                    $msg = sprintf('[%s]滿足漲幅(%s)達現價(%s)1％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_3h, $refer_price['price'], $amplitude_3h_where);
+                    $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]滿足漲幅(%s)達現價(%s)1％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_3h, $refer_price['price'], $amplitude_3h_where);
 
                     $this->message($msg, 'warn');
                     Log::info($msg);
@@ -154,7 +154,7 @@ class CryptoBinanceJustinHedging extends Command
                 // BTC查詢api的10分鐘K線
                 $refer_6hk = $JS->queryUsdtSymbolHourKlinesHour($opt['strategy']['refer'], 6);
                 // print_r($refer_6hk);
-                $remark['msg'][] = ['message' => sprintf('「%s」抓 10M資料: 10M開盤(%s), 10M最高(%s), 10M最低(%s), 10M收盤(%s), 10M-CDR(%s), time(%s)', $opt['strategy']['refer'], $refer_6hk['open'], $refer_6hk['high'], $refer_6hk['low'], $refer_6hk['close'], $refer_6hk['cdr'], time())];
+                $remark['msg'][] = ['message' => sprintf('「%s」抓 6H資料: 開盤(%s), 最高(%s), 最低(%s), 收盤(%s), CDR(%s), time(%s)', $opt['strategy']['refer'], $refer_6hk['open'], $refer_6hk['high'], $refer_6hk['low'], $refer_6hk['close'], $refer_6hk['cdr'], time())];
 
                 // 震幅
                 $amplitude_6h = abs($refer_6hk['high'] - $refer_6hk['low']);
@@ -163,13 +163,13 @@ class CryptoBinanceJustinHedging extends Command
                 // var_dump($amplitude_6h_where);
                 if ( $amplitude_6h < $amplitude_6h_where ) {
                     // 未滿足條件不執行
-                    $msg = sprintf('[%s]未滿足漲幅(%s)達現價(%s)1.5％(%s)條件不執行對沖', $opt['strategy']['refer'], $amplitude_6h, $refer_price['price'], $amplitude_6h_where);
+                    $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]未滿足漲幅(%s)達現價(%s)1.5％(%s)條件不執行對沖', $opt['strategy']['refer'], $amplitude_6h, $refer_price['price'], $amplitude_6h_where);
 
                     $this->message($msg, 'warn');
                     Log::info($msg);
                     break;
                 } else {
-                    $msg = sprintf('[%s]滿足漲幅(%s)達現價(%s)1.5％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_6h, $refer_price['price'], $amplitude_6h_where);
+                    $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]滿足漲幅(%s)達現價(%s)1.5％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_6h, $refer_price['price'], $amplitude_6h_where);
 
                     $this->message($msg, 'warn');
                     Log::info($msg);
@@ -181,7 +181,7 @@ class CryptoBinanceJustinHedging extends Command
                 // BTC查詢api的10分鐘K線
                 $refer_12hk = $JS->queryUsdtSymbolHourKlinesHour($opt['strategy']['refer'], 12);
                 // print_r($refer_12hk);
-                $remark['msg'][] = ['message' => sprintf('「%s」抓 10M資料: 10M開盤(%s), 10M最高(%s), 10M最低(%s), 10M收盤(%s), 10M-CDR(%s), time(%s)', $opt['strategy']['refer'], $refer_12hk['open'], $refer_12hk['high'], $refer_12hk['low'], $refer_12hk['close'], $refer_12hk['cdr'], time())];
+                $remark['msg'][] = ['message' => sprintf('「%s」抓 12H資料: 開盤(%s), 最高(%s), 最低(%s), 收盤(%s), CDR(%s), time(%s)', $opt['strategy']['refer'], $refer_12hk['open'], $refer_12hk['high'], $refer_12hk['low'], $refer_12hk['close'], $refer_12hk['cdr'], time())];
 
                 // 震幅
                 $amplitude_12h = abs($refer_12hk['high'] - $refer_12hk['low']);
@@ -190,13 +190,13 @@ class CryptoBinanceJustinHedging extends Command
                 // var_dump($amplitude_12h_where);
                 if ( $amplitude_12h < $amplitude_12h_where ) {
                     // 未滿足條件不執行
-                    $msg = sprintf('[%s]未滿足漲幅(%s)達現價(%s)2％(%s)條件不執行對沖', $opt['strategy']['refer'], $amplitude_12h, $refer_price['price'], $amplitude_12h_where);
+                    $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]未滿足漲幅(%s)達現價(%s)2％(%s)條件不執行對沖', $opt['strategy']['refer'], $amplitude_12h, $refer_price['price'], $amplitude_12h_where);
 
                     $this->message($msg, 'warn');
                     Log::info($msg);
                     break;
                 } else {
-                    $msg = sprintf('[%s]滿足漲幅(%s)達現價(%s)2％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_12h, $refer_price['price'], $amplitude_12h_where);
+                    $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]滿足漲幅(%s)達現價(%s)2％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_12h, $refer_price['price'], $amplitude_12h_where);
 
                     $this->message($msg, 'warn');
                     Log::info($msg);
