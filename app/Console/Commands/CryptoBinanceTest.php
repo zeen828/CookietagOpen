@@ -16,7 +16,9 @@ use Carbon\Carbon;
 // 自訂幣安api
 use App\Libraries\USDT\BinanceJustinRoute;
 use App\Libraries\USDT\BinanceApiOrder;
+// 策略
 use App\Libraries\Binance\JustinUSDTStrategy;
+use App\Libraries\Binance\JustinSPOTStrategy;
 
 class CryptoBinanceTest extends Command
 {
@@ -86,8 +88,10 @@ LOGO;
         // 老闆策略開始
         // $justinRoute = new BinanceJustinRoute();
         // $binance = new BinanceApiOrder();
-        $JS = new JustinUSDTStrategy();
-        // print_r($JS);
+        $JSS = new JustinSPOTStrategy();
+        // print_r($JSS);
+        $JUS = new JustinUSDTStrategy();
+        // print_r($JUS);
 
         switch ($no) {
             case 'GET_REDIS_KEYS':
@@ -96,7 +100,6 @@ LOGO;
                 $keys = Redis::keys('*');
                 print_r($keys);
                 break;
-
             case 'CLEAR_USDT_CACHE':
                 // php artisan crypto-binance:test CLEAR_USDT_CACHE symbol orderid 4 2
                 $this->message('執行[' . $no . ']:清除U本位合約-緩存資料');
@@ -214,21 +217,51 @@ LOGO;
                 // $X_input = 350000;
                 // $X_input = 4000000;
                 // $X_input = 40000000.08469;
-                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '10_20');
-                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_60');
-                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '50_150');
-                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '100_425');
-                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '200_600');
-                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '250_900');
-                // $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '300_1600');
-                $Y_output = $JS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '500_500');
+                // $Y_output = $JUS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '10_20');
+                // $Y_output = $JUS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '20_60');
+                // $Y_output = $JUS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '50_150');
+                // $Y_output = $JUS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '100_425');
+                // $Y_output = $JUS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '200_600');
+                // $Y_output = $JUS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '250_900');
+                // $Y_output = $JUS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '300_1600');
+                $Y_output = $JUS->adjustValueDynamically($X_input, $trade['min'], $trade['max'], '500_500');
                 echo "當 X = $X_input 時，對應的 Y = $Y_output";
                 break;
+
+/**
+ * 現貨
+ */
+            case 'GET_SPOT_ALL_SYMBOL_INFO':
+                // php artisan crypto-binance:test GET_SPOT_ALL_SYMBOL_INFO
+                $this->message('執行[' . $no . ']:取得現貨-全部交易對-資訊');
+                $datas = $JSS->getSpotSymbolsInfo();
+                print_r($datas);
+                break;
+
+            case 'QUERY_SPOT_SYMBOL_INFO':
+                // php artisan crypto-binance:test QUERY_SPOT_SYMBOL_INFO SOLUSDT
+                $this->message('執行[' . $no . ']:查詢現貨-交易對-資訊');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $datas = $JSS->getUsdtSymbolsInfo();
+                foreach ($datas as $k=>$info) {
+                    if ( $symbol == $info['symbol'] ) {
+                        print_r($info);
+                        break;
+                    }
+                }
+                break;
+    
+/**
+* USDT合約
+*/
 
             case 'GET_USDT_ALL_SYMBOL_INFO':
                 // php artisan crypto-binance:test GET_USDT_ALL_SYMBOL_INFO
                 $this->message('執行[' . $no . ']:取得Ｕ本位合約-全部交易對-資訊');
-                $datas = $JS->getUsdtSymbolsInfo();
+                $datas = $JUS->getUsdtSymbolsInfo();
                 print_r($datas);
                 break;
 
@@ -239,7 +272,7 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $datas = $JS->getUsdtSymbolsInfo();
+                $datas = $JUS->getUsdtSymbolsInfo();
                 foreach ($datas as $k=>$info) {
                     if ( $symbol == $info['symbol'] ) {
                         print_r($info);
@@ -251,7 +284,7 @@ LOGO;
             case 'GET_USDT_ALL_SYMBOL_HOUR':
                 // php artisan crypto-binance:test GET_USDT_ALL_SYMBOL_HOUR
                 $this->message('執行[' . $no . ']:取得Ｕ本位合約-全部交易對-24小時資料');
-                $datas = $JS->getUsdtSymbols24Hour();
+                $datas = $JUS->getUsdtSymbols24Hour();
                 print_r($datas);
                 break;
 
@@ -262,7 +295,7 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $data = $JS->queryUsdtSymbol24Hour($symbol);
+                $data = $JUS->queryUsdtSymbol24Hour($symbol);
                 print_r($data);
                 break;
 
@@ -275,7 +308,7 @@ LOGO;
                     $this->message('未設定選項: value1', 'warn');
                     break;
                 }
-                $data = $JS->queryUsdtSymbolMinuteKlinesHour($symbol, $value1);
+                $data = $JUS->queryUsdtSymbolMinuteKlinesHour($symbol, $value1);
                 print_r($data);
                 break;
 
@@ -292,13 +325,13 @@ LOGO;
 
                 switch ($value1) {
                     case 30:
-                        $data = $JS->queryUsdtSymbol30MinuteKlines($symbol, $value2);
+                        $data = $JUS->queryUsdtSymbol30MinuteKlines($symbol, $value2);
                         break;
                     case 5:
-                        $data = $JS->queryUsdtSymbol5MinuteKlines($symbol, $value2);
+                        $data = $JUS->queryUsdtSymbol5MinuteKlines($symbol, $value2);
                         break;
                     default:
-                        $data = $JS->queryUsdtSymbol1MinuteKlines($symbol, $value2);
+                        $data = $JUS->queryUsdtSymbol1MinuteKlines($symbol, $value2);
                 }
 
                 $fData = [];
@@ -324,7 +357,7 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $data = $JS->queryUsdtSymbolPrice($symbol);
+                $data = $JUS->queryUsdtSymbolPrice($symbol);
                 print_r($data);
                 break;
 
@@ -335,7 +368,7 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $data = $JS->queryUsdtSymbolDepth($symbol);
+                $data = $JUS->queryUsdtSymbolDepth($symbol);
                 print_r($data);
                 break;
 
@@ -346,21 +379,21 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $data = $JS->queryUsdtSymbolTrades($symbol);
+                $data = $JUS->queryUsdtSymbolTrades($symbol);
                 print_r($data);
                 break;
 
             case 'MERGE_USDT_ALL_INFO_HOUER':
                 // php artisan crypto-binance:test MERGE_USDT_ALL_INFO_HOUER
                 $this->message('執行[' . $no . ']:組合Ｕ本位合約-全部交易對-資訊＆24H資料');
-                $datas = $JS->mergeUsdtSymbols24HourInfo();
+                $datas = $JUS->mergeUsdtSymbols24HourInfo();
                 print_r($datas);
                 break;
 
             case 'GET_ACCOUNT_BALANCE':
                 // php artisan crypto-binance:test GET_ACCOUNT_BALANCE
                 $this->message('執行[' . $no . ']:取得-帳號-餘額');
-                $datas = $JS->getUsdtUserBalance();
+                $datas = $JUS->getUsdtUserBalance();
                 print_r($datas);
                 break;
 
@@ -373,9 +406,9 @@ LOGO;
                     $this->message('未設定選項: value1', 'warn');
                     break;
                 }
-                $JS->setSymbol($symbol);
-                $JS->setMarginType($value1);
-                $datas = $JS->sendMarginType();
+                $JUS->setSymbol($symbol);
+                $JUS->setMarginType($value1);
+                $datas = $JUS->sendMarginType();
                 print_r($datas);
                 break;
 
@@ -388,9 +421,9 @@ LOGO;
                     $this->message('未設定選項: value1', 'warn');
                     break;
                 }
-                $JS->setSymbol($symbol);
-                $JS->setLeverage($value1);
-                $datas = $JS->sendLeverage();
+                $JUS->setSymbol($symbol);
+                $JUS->setLeverage($value1);
+                $datas = $JUS->sendLeverage();
                 print_r($datas);
                 break;
 
@@ -404,7 +437,7 @@ LOGO;
                 }
 
                 $symbolInfo = [];
-                $datas = $JS->getUsdtSymbolsInfo();
+                $datas = $JUS->getUsdtSymbolsInfo();
                 foreach ($datas as $k=>$info) {
                     if ( $symbol == $info['symbol'] ) {
                         // print_r($info);
@@ -414,77 +447,77 @@ LOGO;
                 $this->message('交易對:資訊');
                 print_r($symbolInfo);
 
-                $symbolPrice = $JS->queryUsdtSymbolPrice($symbol);// 查詢價錢整理數量
+                $symbolPrice = $JUS->queryUsdtSymbolPrice($symbol);// 查詢價錢整理數量
                 $this->message('交易對:查價錢');
                 print_r($symbolPrice);
 
-                $JS->setSymbol($symbol);
+                $JUS->setSymbol($symbol);
 
-                // $JS->setSide('SELL');
-                $JS->setSide('BUY');
-                $JS->setValue(10);
-                $JS->setMarginType('ISOLATED');
-                $m = $JS->sendMarginType();
+                // $JUS->setSide('SELL');
+                $JUS->setSide('BUY');
+                $JUS->setValue(10);
+                $JUS->setMarginType('ISOLATED');
+                $m = $JUS->sendMarginType();
                 $this->message('交易對:保證金');
                 print_r($m);
-                $JS->setLeverage(10);
-                $l = $JS->sendLeverage();
+                $JUS->setLeverage(10);
+                $l = $JUS->sendLeverage();
                 $this->message('交易對:槓桿');
                 print_r($l);
 
-                $JS->setQuantityMax($symbolInfo['maxMoveOrderLimit']);
-                $JS->setQuantityPrecision($symbolInfo['quantityPrecision']);
-                $JS->setPricePrecision($symbolInfo['pricePrecision']);
+                $JUS->setQuantityMax($symbolInfo['maxMoveOrderLimit']);
+                $JUS->setQuantityPrecision($symbolInfo['quantityPrecision']);
+                $JUS->setPricePrecision($symbolInfo['pricePrecision']);
 
-                $JS->setProfit(10)->setStop(30);
-                $tmpQ = $JS->setFPrice($symbolPrice['price']);
+                $JUS->setProfit(10)->setStop(30);
+                $tmpQ = $JUS->setFPrice($symbolPrice['price']);
                 $this->message('交易對:價錢換算單位');
                 print_r($tmpQ);
 
-                $orderData = $JS->tidyMarketOrderApiData();
+                $orderData = $JUS->tidyMarketOrderApiData();
                 $this->message('交易對:訂單發送資料');
                 print_r($orderData);
 
                 exit();
 
-                // $orderRes = $JS->sendUsdtOrder();// 合約訂單
-                $orderRes = $JS->queryUsdtOrder($symbol, 925431820);
+                // $orderRes = $JUS->sendUsdtOrder();// 合約訂單
+                $orderRes = $JUS->queryUsdtOrder($symbol, 925431820);
                 $this->message('交易對:訂單回傳');
                 print_r($orderRes);
 
                 if (isset($orderRes['status'])) {
                     $this->message('交易對:訂單回傳');
-                    $orderRes = $JS->queryUsdtOrder($orderRes['symbol'], $orderRes['orderId']);
+                    $orderRes = $JUS->queryUsdtOrder($orderRes['symbol'], $orderRes['orderId']);
 
-                    $t = $JS->tidStopProfitData($orderRes['avgPrice'], $orderRes['executedQty'], $orderRes['cumQuote']);
+                    $t = $JUS->tidStopProfitData($orderRes['avgPrice'], $orderRes['executedQty'], $orderRes['cumQuote']);
                     $this->message('交易對:止盈止損價');
                     print_r($t);
 
-                    $profitData = $JS->tidyProfitMarketOrderApiData($orderRes['orderId'], $symbolInfo['tickSize']);
+                    $profitData = $JUS->tidyProfitMarketOrderApiData($orderRes['orderId'], $symbolInfo['tickSize']);
                     $this->message('交易對:止盈發送資料');
                     print_r($orderData);
-                    // $profitRes = $JS->sendUsdtProfit();// 止盈合約訂單
-                    $profitRes = $JS->queryUsdtOrder($symbol, 925434455);
+                    // $profitRes = $JUS->sendUsdtProfit();// 止盈合約訂單
+                    $profitRes = $JUS->queryUsdtOrder($symbol, 925434455);
                     $this->message('交易對:止盈回傳');
                     print_r($profitRes);
 
-                    $stopData = $JS->tidyStorMarketOrderApiData($orderRes['orderId'], $symbolInfo['tickSize']);
+                    $stopData = $JUS->tidyStorMarketOrderApiData($orderRes['orderId'], $symbolInfo['tickSize']);
                     $this->message('交易對:止損發送資料');
                     print_r($orderData);
-                    // $stopRes = $JS->sendUsdtStop();// 止損合約訂單
-                    $stopRes = $JS->queryUsdtOrder($symbol, 925434463);
+                    // $stopRes = $JUS->sendUsdtStop();// 止損合約訂單
+                    $stopRes = $JUS->queryUsdtOrder($symbol, 925434463);
                     $this->message('交易對:止損回傳');
                     print_r($stopRes);
                 }
 
-                // $delRes = $JS->closeUsdtOrder($symbol, 925431820, 925434455, 925434463);
+                // $delRes = $JUS->closeUsdtOrder($symbol, 925431820, 925434455, 925434463);
                 // print_r($delRes);
                 break;
 
             case 'QUERY_USDT_ALL_ORDER':
                 // php artisan crypto-binance:test QUERY_USDT_ALL_ORDER
                 $this->message('執行[' . $no . ']:查詢Ｕ本位合約-全部-訂單');
-                $datas = $JS->queryUsdtOrderAll();
+                $datas = $JUS->queryUsdtOrderAll();
                 print_r($datas);
                 break;
 
@@ -496,14 +529,14 @@ LOGO;
                     $this->message('未設定選項: orderId', 'warn');
                     break;
                 }
-                $data = $JS->queryUsdtOrder($symbol, $orderId);
+                $data = $JUS->queryUsdtOrder($symbol, $orderId);
                 print_r($data);
                 break;
 
             case 'QUERY_USDT_ALL_OPEN_ORDER':
                 // php artisan crypto-binance:test QUERY_USDT_ALL_OPEN_ORDER
                 $this->message('執行[' . $no . ']:查詢Ｕ本位合約-全部-開啟再線預訂單');
-                $datas = $JS->queryUsdtOpenOrderAll();
+                $datas = $JUS->queryUsdtOpenOrderAll();
                 print_r($datas);
                 break;
 
@@ -514,14 +547,14 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $datas = $JS->queryUsdtOpenOrder($symbol);
+                $datas = $JUS->queryUsdtOpenOrder($symbol);
                 print_r($datas);
                 break;
 
             case 'QUERY_USDT_ALL_RISK_ORDER':
                 // php artisan crypto-binance:test QUERY_USDT_ALL_RISK_ORDER
                 $this->message('執行[' . $no . ']:查詢Ｕ本位合約-全部-風險持倉訂單');
-                $datas = $JS->queryUsdtRiskOrderAll();
+                $datas = $JUS->queryUsdtRiskOrderAll();
                 print_r($datas);
                 break;
 
@@ -532,7 +565,7 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $datas = $JS->queryUsdtRiskOrder($symbol);
+                $datas = $JUS->queryUsdtRiskOrder($symbol);
                 print_r($datas);
                 break;
 //
@@ -543,7 +576,7 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $data = $JS->queryUsdtUserTrades($symbol);
+                $data = $JUS->queryUsdtUserTrades($symbol);
                 print_r($data);
                 break;
 
@@ -626,7 +659,7 @@ LOGO;
                 $remark = [];
                 $remark['msg'][] = ['message' => '補對衝漏單'];
         
-                $datas = $JS->CloseUsdtOrderUpdateModel($ModelTarget, $remark['msg']);
+                $datas = $JUS->CloseUsdtOrderUpdateModel($ModelTarget, $remark['msg']);
 
                 break;
 
@@ -729,27 +762,27 @@ LOGO;
                 $quantity = 20068;// 數量
                 $order_price = 0.3233384;// 訂單價格
 
-                $JS->setSymbol($symbol);
-                $JS->setSide($side);
-                $JS->setLeverage($leverage);
+                $JUS->setSymbol($symbol);
+                $JUS->setSide($side);
+                $JUS->setLeverage($leverage);
 
-                $JS->setQuantityMax(10000);
-                $JS->setQuantityPrecision(0);
-                $JS->setPricePrecision(7);
+                $JUS->setQuantityMax(10000);
+                $JUS->setQuantityPrecision(0);
+                $JUS->setPricePrecision(7);
 
-                $JS->setValue($value1);
+                $JUS->setValue($value1);
 
-                $JS->setProfit($profit)->setStop($stop);
-                $tmpQ = $JS->setFPrice($price);// 合約版客制設定
+                $JUS->setProfit($profit)->setStop($stop);
+                $tmpQ = $JUS->setFPrice($price);// 合約版客制設定
                 print_r($tmpQ);
-                $order_data = $JS->tidyMarketOrderApiData();// 市價整理
+                $order_data = $JUS->tidyMarketOrderApiData();// 市價整理
                 print_r($order_data);
 
                 // $order_res = [
                 //     'symbol' => 'POWRUSDT',
                 //     'orderId' => 986558300,
                 // ];
-                // $usdtOrder = $JS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
+                // $usdtOrder = $JUS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
                 // print_r($usdtOrder);
                 // (
                 //     [orderId] => 986558300
@@ -783,22 +816,22 @@ LOGO;
                     'executedQty' => 20068,
                     'cumQuote' => 6488.7562000,
                 ];
-                // $JS->setSymbol($usdtOrder['symbol'])->setSide($usdtOrder['side']);
-                // $JS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
-                $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+                // $JUS->setSymbol($usdtOrder['symbol'])->setSide($usdtOrder['side']);
+                // $JUS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
+                $t = $JUS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
                 print_r($t);
 
-                // $profit_data = $JS->tidyProfitMarketOrderApiData();// 有改版
+                // $profit_data = $JUS->tidyProfitMarketOrderApiData();// 有改版
                 print_r($profit_data);
 
-                // $stop_data = $JS->tidyStorMarketOrderApiData();// 有改版
+                // $stop_data = $JUS->tidyStorMarketOrderApiData();// 有改版
                 print_r($stop_data);
                 break;
 
             case '5':
                 $this->message('執行[' . $no . ']:購買合約');
 
-                $symbols = $JS->mergeUsdtSymbols24HourInfo();
+                $symbols = $JUS->mergeUsdtSymbols24HourInfo();
                 // (
                 //     [symbol] => SOLUSDT
                 //     [baseAsset] => SOL
@@ -818,50 +851,50 @@ LOGO;
                         print_r($symbol);exit();
 
                         $side = 'BUY';
-                        $JS->setSymbol($symbol['symbol'])->setSide($side);
+                        $JUS->setSymbol($symbol['symbol'])->setSide($side);
 
                         $value1 = 10;// 10 = 10U價值
                         $profit = 15;// 止盈15%
                         $stop = 30;// 止損30%
-                        $JS->setValue($value1)->setProfit($profit)->setStop($stop);
+                        $JUS->setValue($value1)->setProfit($profit)->setStop($stop);
 
                         $marginType = 'ISOLATED';// ISOLATED:逐倉
                         // $marginType = 'CROSSED';// CROSSED:全倉
                         $leverage = 10;
-                        $JS->setMarginType($marginType)->sendLeverage($leverage);
-                        $m = $JS->sendMarginType();
-                        $JS->sendLeverage($leverage);
+                        $JUS->setMarginType($marginType)->sendLeverage($leverage);
+                        $m = $JUS->sendMarginType();
+                        $JUS->sendLeverage($leverage);
 
-                        $JS->setQuantityMax($symbol['maxMoveOrderLimit']);
-                        $JS->setQuantityPrecision($symbol['quantityPrecision']);
-                        $JS->setPricePrecision($symbol['pricePrecision']);
+                        $JUS->setQuantityMax($symbol['maxMoveOrderLimit']);
+                        $JUS->setQuantityPrecision($symbol['quantityPrecision']);
+                        $JUS->setPricePrecision($symbol['pricePrecision']);
 
-                        $tmpQ = $JS->setFPrice($symbol['price']);// 合約版客制設定
-                        $order_data = $JS->tidyMarketOrderApiData();// 市價整理
+                        $tmpQ = $JUS->setFPrice($symbol['price']);// 合約版客制設定
+                        $order_data = $JUS->tidyMarketOrderApiData();// 市價整理
                         print_r($order_data);
 
-                        $order_res = $JS->sendUsdtOrder();// 合約訂單
+                        $order_res = $JUS->sendUsdtOrder();// 合約訂單
                         // $order_res = [
                         //     'symbol' => $symbol['symbol'],
                         //     'orderId' => '51118226017'
                         // ];
                         // print_r($order_res);
                         if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
-                            // $usdtOrder = $JS->queryUsdtOrder($symbol['symbol'], '51118226017');
-                            $usdtOrder = $JS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
+                            // $usdtOrder = $JUS->queryUsdtOrder($symbol['symbol'], '51118226017');
+                            $usdtOrder = $JUS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
                             print_r($usdtOrder);
     
-                            $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+                            $t = $JUS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
                             print_r($t);
     
-                            // $profit_data = $JS->tidyProfitMarketOrderApiData($symbol['tickSize']);// 有改版
+                            // $profit_data = $JUS->tidyProfitMarketOrderApiData($symbol['tickSize']);// 有改版
                             print_r($profit_data);
-                            $profit_res = $JS->sendUsdtProfit();// 止盈合約訂單
+                            $profit_res = $JUS->sendUsdtProfit();// 止盈合約訂單
                             print_r($profit_res);
     
-                            // $stop_data = $JS->tidyStorMarketOrderApiData($symbol['tickSize']);// 有改版
+                            // $stop_data = $JUS->tidyStorMarketOrderApiData($symbol['tickSize']);// 有改版
                             print_r($stop_data);
-                            $stop_res = $JS->sendUsdtStop();// 止損合約訂單
+                            $stop_res = $JUS->sendUsdtStop();// 止損合約訂單
                             print_r($stop_res);
                         }
 

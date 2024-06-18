@@ -38,6 +38,7 @@ class CryptoBinanceJustinHedging extends Command
     2-1.180分鐘3HＫ線最高最低達到現價1%<br/>
     2-2.360分鐘6HＫ線最高最低達到現價1.5%<br/>
     2-3.720分鐘12HＫ線最高最低達到現價2%<br/>
+    (三種達成其一即可)<br/>
     3.參考交易對BTC獲取資料跟算公式資料<br/>
     4-1.開單判斷<br/>
     4-2.推力&拉力反向開單方向<br/>
@@ -142,61 +143,68 @@ class CryptoBinanceJustinHedging extends Command
                 // 震幅
                 $amplitude_3h = abs($refer_3hk['high'] - $refer_3hk['low']);
                 $amplitude_3h_where = $refer_price['price'] * 0.01;
-                if ( $amplitude_3h < $amplitude_3h_where ) {
-                    // 未滿足條件不執行
-                    $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]未滿足漲幅(%s)達現價(%s)1％(%s)條件不執行對沖', $opt['strategy']['refer'], $amplitude_3h, $refer_price['price'], $amplitude_3h_where);
-
-                    $this->message($msg, 'warn');
-                    Log::info($msg);
-                    break;
-                } else {
-                    $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]滿足漲幅(%s)達現價(%s)1％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_3h, $refer_price['price'], $amplitude_3h_where);
-
-                    $this->message($msg, 'warn');
-                    Log::info($msg);
-
-                    $remark['msg'][] = ['message' => $msg];
-                }
-
                 $this->message('＃三、漲幅判斷(360m,6h)', 'line');
                 // 震幅
                 $amplitude_6h = abs($refer_6hk['high'] - $refer_6hk['low']);
                 $amplitude_6h_where = $refer_price['price'] * 0.015;
-                if ( $amplitude_6h < $amplitude_6h_where ) {
-                    // 未滿足條件不執行
-                    $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]未滿足漲幅(%s)達現價(%s)1.5％(%s)條件不執行對沖', $opt['strategy']['refer'], $amplitude_6h, $refer_price['price'], $amplitude_6h_where);
-
-                    $this->message($msg, 'warn');
-                    Log::info($msg);
-                    break;
-                } else {
-                    $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]滿足漲幅(%s)達現價(%s)1.5％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_6h, $refer_price['price'], $amplitude_6h_where);
-
-                    $this->message($msg, 'warn');
-                    Log::info($msg);
-
-                    $remark['msg'][] = ['message' => $msg];
-                }
-
                 $this->message('＃三、漲幅判斷(720m,12h)', 'line');
                 // 震幅
                 $amplitude_12h = abs($refer_12hk['high'] - $refer_12hk['low']);
                 $amplitude_12h_where = $refer_price['price'] * 0.02;
-                if ( $amplitude_12h < $amplitude_12h_where ) {
-                    // 未滿足條件不執行
-                    $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]未滿足漲幅(%s)達現價(%s)2％(%s)條件不執行對沖', $opt['strategy']['refer'], $amplitude_12h, $refer_price['price'], $amplitude_12h_where);
+                if ( $amplitude_3h < $amplitude_3h_where && $amplitude_6h < $amplitude_6h_where && $amplitude_12h < $amplitude_12h_where ) {
 
-                    $this->message($msg, 'warn');
-                    Log::info($msg);
                     break;
                 } else {
-                    $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]滿足漲幅(%s)達現價(%s)2％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_12h, $refer_price['price'], $amplitude_12h_where);
 
-                    $this->message($msg, 'warn');
-                    Log::info($msg);
-
-                    $remark['msg'][] = ['message' => $msg];
                 }
+
+                // if ( $amplitude_3h < $amplitude_3h_where ) {
+                //     // 未滿足條件不執行
+                //     $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]未滿足漲幅(%s)達現價(%s)1％(%s)條件不執行對沖', $opt['strategy']['refer'], $amplitude_3h, $refer_price['price'], $amplitude_3h_where);
+
+                //     $this->message($msg, 'warn');
+                //     Log::info($msg);
+                //     break;
+                // } else {
+                //     $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]滿足漲幅(%s)達現價(%s)1％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_3h, $refer_price['price'], $amplitude_3h_where);
+
+                //     $this->message($msg, 'warn');
+                //     Log::info($msg);
+
+                //     $remark['msg'][] = ['message' => $msg];
+                // }
+
+                // if ( $amplitude_6h < $amplitude_6h_where ) {
+                //     // 未滿足條件不執行
+                //     $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]未滿足漲幅(%s)達現價(%s)1.5％(%s)條件不執行對沖', $opt['strategy']['refer'], $amplitude_6h, $refer_price['price'], $amplitude_6h_where);
+
+                //     $this->message($msg, 'warn');
+                //     Log::info($msg);
+                //     break;
+                // } else {
+                //     $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]滿足漲幅(%s)達現價(%s)1.5％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_6h, $refer_price['price'], $amplitude_6h_where);
+
+                //     $this->message($msg, 'warn');
+                //     Log::info($msg);
+
+                //     $remark['msg'][] = ['message' => $msg];
+                // }
+
+                // if ( $amplitude_12h < $amplitude_12h_where ) {
+                //     // 未滿足條件不執行
+                //     $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]未滿足漲幅(%s)達現價(%s)2％(%s)條件不執行對沖', $opt['strategy']['refer'], $amplitude_12h, $refer_price['price'], $amplitude_12h_where);
+
+                //     $this->message($msg, 'warn');
+                //     Log::info($msg);
+                //     break;
+                // } else {
+                //     $msg = sprintf('<span class="label-info">「對沖-條件」</span>:[%s]滿足漲幅(%s)達現價(%s)2％(%s)條件執行對沖', $opt['strategy']['refer'], $amplitude_12h, $refer_price['price'], $amplitude_12h_where);
+
+                //     $this->message($msg, 'warn');
+                //     Log::info($msg);
+
+                //     $remark['msg'][] = ['message' => $msg];
+                // }
 
                 $this->message('＃四、公式驗算', 'line');
                 // BTC查詢api的CRD
