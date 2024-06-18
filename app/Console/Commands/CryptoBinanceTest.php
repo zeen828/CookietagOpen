@@ -280,7 +280,8 @@ LOGO;
 
             case 'QUERY_SPOT_ORDER':
                 // php artisan crypto-binance:test QUERY_SPOT_ORDER TRUUSDT 673014039
-                $this->message('執行[' . $no . ']:3-1:查詢[現貨]-交易對-訂單');
+                // php artisan crypto-binance:test QUERY_SPOT_ORDER TRUUSDT 673050182
+                $this->message('執行[' . $no . ']:3-2:查詢[現貨]-訂單');
                 if ( empty($symbol) || empty($orderId) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
@@ -292,14 +293,14 @@ LOGO;
 
             case 'QUERY_SPOT_ALL_OPEN_ORDER':
                 // php artisan crypto-binance:test QUERY_SPOT_ALL_OPEN_ORDER
-                $this->message('執行[' . $no . ']:4-1:查詢[現貨]-全部-開啟再線預訂單');
+                $this->message('執行[' . $no . ']:4-1:查詢[現貨]-全部-委託訂單');
                 $datas = $JSS->querySpotOpenOrderAll();
                 print_r($datas);
                 break;
 
             case 'QUERY_SPOT_SYMBOL_OPEN_ORDER':
                 // php artisan crypto-binance:test QUERY_SPOT_SYMBOL_OPEN_ORDER TRUUSDT
-                $this->message('執行[' . $no . ']:4-2:查詢[現貨]-交易對-開啟再線預訂單');
+                $this->message('執行[' . $no . ']:4-2:查詢[現貨]-交易對-委託訂單');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
@@ -371,7 +372,7 @@ LOGO;
 
             case 'QUERY_USDT_ORDER':
                 // php artisan crypto-binance:test QUERY_USDT_ORDER SOLUSDT 51128077613
-                $this->message('執行[' . $no . ']:3-2:查詢[Ｕ本位合約]-交易對-訂單');
+                $this->message('執行[' . $no . ']:3-2:查詢[Ｕ本位合約]-訂單');
                 if ( empty($symbol) || empty($orderId) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
@@ -383,14 +384,14 @@ LOGO;
 
             case 'QUERY_USDT_ALL_OPEN_ORDER':
                 // php artisan crypto-binance:test QUERY_USDT_ALL_OPEN_ORDER
-                $this->message('執行[' . $no . ']:4-1:查詢[Ｕ本位合約]-全部-開啟再線預訂單');
+                $this->message('執行[' . $no . ']:4-1:查詢[Ｕ本位合約]-全部-委託訂單');
                 $datas = $JUS->queryUsdtOpenOrderAll();
                 print_r($datas);
                 break;
 
             case 'QUERY_USDT_SYMBOL_OPEN_ORDER':
                 // php artisan crypto-binance:test QUERY_USDT_SYMBOL_OPEN_ORDER SOLUSDT
-                $this->message('執行[' . $no . ']:4-2:查詢[Ｕ本位合約]-交易對-開啟再線預訂單');
+                $this->message('執行[' . $no . ']:4-2:查詢[Ｕ本位合約]-交易對-委託訂單');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
