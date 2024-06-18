@@ -233,25 +233,38 @@ LOGO;
  */
             case 'GET_SPOT_ALL_SYMBOL_INFO':
                 // php artisan crypto-binance:test GET_SPOT_ALL_SYMBOL_INFO
-                $this->message('執行[' . $no . ']:取得現貨-全部交易對-資訊');
+                $this->message('執行[' . $no . ']:1-1:取得現貨-全部交易對-資訊');
                 $datas = $JSS->getSpotSymbolsInfo();
                 print_r($datas);
                 break;
 
             case 'QUERY_SPOT_SYMBOL_INFO':
                 // php artisan crypto-binance:test QUERY_SPOT_SYMBOL_INFO SOLUSDT
-                $this->message('執行[' . $no . ']:查詢現貨-交易對-資訊');
+                $this->message('執行[' . $no . ']:1-2:查詢現貨-交易對-資訊');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $datas = $JSS->getUsdtSymbolsInfo();
-                foreach ($datas as $k=>$info) {
-                    if ( $symbol == $info['symbol'] ) {
-                        print_r($info);
-                        break;
-                    }
+                $data = $JSS->querySpotSymbolsInfo($symbol);
+                print_r($data);
+                break;
+
+            case 'GET_SPOT_ALL_SYMBOL_HOUR':
+                // php artisan crypto-binance:test GET_SPOT_ALL_SYMBOL_HOUR
+                $this->message('執行[' . $no . ']:2-1:取得現貨-全部交易對-24小時資料');
+                $datas = $JSS->getSpotSymbols24Hour();
+                print_r($datas);
+                break;
+
+            case 'QUERY_SPOT_SYMBOL_HOUR':
+                // php artisan crypto-binance:test QUERY_SPOT_SYMBOL_HOUR SOL
+                $this->message('執行[' . $no . ']:2-2:查詢現貨-交易對-24小時資料');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
                 }
+                $data = $JSS->querySpotSymbol24Hour($symbol);
+                print_r($data);
                 break;
     
 /**
@@ -260,37 +273,32 @@ LOGO;
 
             case 'GET_USDT_ALL_SYMBOL_INFO':
                 // php artisan crypto-binance:test GET_USDT_ALL_SYMBOL_INFO
-                $this->message('執行[' . $no . ']:取得Ｕ本位合約-全部交易對-資訊');
+                $this->message('執行[' . $no . ']:1-1:取得Ｕ本位合約-全部交易對-資訊');
                 $datas = $JUS->getUsdtSymbolsInfo();
                 print_r($datas);
                 break;
 
             case 'QUERY_USDT_SYMBOL_INFO':
                 // php artisan crypto-binance:test QUERY_USDT_SYMBOL_INFO SOLUSDT
-                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-交易對-資訊');
+                $this->message('執行[' . $no . ']:1-2:查詢Ｕ本位合約-交易對-資訊');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $datas = $JUS->getUsdtSymbolsInfo();
-                foreach ($datas as $k=>$info) {
-                    if ( $symbol == $info['symbol'] ) {
-                        print_r($info);
-                        break;
-                    }
-                }
+                $data = $JUS->queryUsdtSymbolsInfo($symbol);
+                print_r($data);
                 break;
 
             case 'GET_USDT_ALL_SYMBOL_HOUR':
                 // php artisan crypto-binance:test GET_USDT_ALL_SYMBOL_HOUR
-                $this->message('執行[' . $no . ']:取得Ｕ本位合約-全部交易對-24小時資料');
+                $this->message('執行[' . $no . ']:2-1:取得Ｕ本位合約-全部交易對-24小時資料');
                 $datas = $JUS->getUsdtSymbols24Hour();
                 print_r($datas);
                 break;
 
             case 'QUERY_USDT_SYMBOL_HOUR':
                 // php artisan crypto-binance:test QUERY_USDT_SYMBOL_HOUR SOLUSDT
-                $this->message('執行[' . $no . ']:查詢Ｕ本位合約-交易對-24小時資料');
+                $this->message('執行[' . $no . ']:2-2:查詢Ｕ本位合約-交易對-24小時資料');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;

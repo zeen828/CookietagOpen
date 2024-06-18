@@ -51,8 +51,12 @@ class BinanceApi extends BinanceConfig
             $spot_symol = Cache::get($cacheKey);
         } else {
             // echo '取Api';
-            $response = $this->ApiClient->request('GET', '/api/v3/exchangeInfo');
-            $data = json_decode($response->getBody()->getContents(), true);
+            $method = 'GET';
+            $uri = '/api/v3/exchangeInfo';
+            $params = [];
+            $data = $this->SendGetRestApi($method, $uri, $params);
+            // $response = $this->ApiClient->request('GET', '/api/v3/exchangeInfo');
+            // $data = json_decode($response->getBody()->getContents(), true);
             $black = [];// 黑名單
             $spot_symol = [];// 資料容器
             if ( isset($data['symbols']) ) {
@@ -72,6 +76,13 @@ class BinanceApi extends BinanceConfig
                             // 防呆，之前有用之後再刪除
                             'minQty' => 0,
                         ];
+                        // 收集幣安最小單位資料,(2024/03/27:算不出來沒必要整理)
+                        foreach ( $symbol['filters'] as $kf=>$filter ) {
+                            if ($filter['filterType'] === 'PRICE_FILTER') {
+                                $tmp['tickSize'] = $filter['tickSize'];
+                                continue;
+                            }
+                        }
                         // if ($symbol['symbol'] == 'ICPUSDT') {
                             // print_r($symbol);
                             // print_r($tmp);
@@ -157,7 +168,7 @@ class BinanceApi extends BinanceConfig
             'symbol' => $symbol,
         ];
 
-        $data = $this->SendRestApi($method, $uri, $params);
+        $data = $this->SendGetRestApi($method, $uri, $params);
         if ( isset($data['code']) ) {
             return $data;
         }
