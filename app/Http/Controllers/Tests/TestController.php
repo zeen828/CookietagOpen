@@ -451,7 +451,7 @@ class TestController extends Controller
         $binance->setPrice($day['price']);
 
 
-        $data['order'] = $binance->tidyMarketOrderApiData();
+        $data['order'] = $binance->tidyMarketUsdtOrderApiData();
 
         $data['profit'] = $binance->tidyProfitMarketOrderApiData();
         // $data['profit_res'] = $binance->sendProfitOrderData();
@@ -511,7 +511,7 @@ class TestController extends Controller
         // $data['Leverage'] = $binance->setLeverage($leverage)->sendLeverage();// 槓桿
 
         // 建立訂單
-        $data['ApiDataMarket'] = $binance->tidyMarketOrderApiData();// 市價單
+        $data['ApiDataMarket'] = $binance->tidyMarketUsdtOrderApiData();// 市價單
         // $data['ApiDataLimit'] = $binance->tidyLimitOrderApiData();// 限價單
         // $data['Order'] = $binance->sendOrderData();// 發送訂單
         // $data['TestOrder'] = $binance->sendOrderDataTest();// 測試訂單

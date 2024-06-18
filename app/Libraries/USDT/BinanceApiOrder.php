@@ -197,7 +197,7 @@ class BinanceApiOrder
     /**
      * 整理[市價合約]ap用資料
      */
-    public function tidyMarketOrderApiData()
+    public function tidyMarketUsdtOrderApiData()
     {
         $this->OrderData = [
             'symbol' => $this->Symbol,                      // 交易對：幣種

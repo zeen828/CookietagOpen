@@ -733,7 +733,7 @@ class BinanceFApi extends BinanceApi
     /**
      * 整理「市價合約訂單」資料
      */
-    public function tidyMarketOrderApiData()
+    public function tidyMarketUsdtOrderApiData()
     {
         $this->FOrderData = [
             'symbol' => $this->Symbol,                      // 交易對：幣種

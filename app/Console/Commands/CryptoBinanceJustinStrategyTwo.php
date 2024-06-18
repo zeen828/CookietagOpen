@@ -590,7 +590,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $tmpQ = $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
                     $Target->quantity = $tmpQ['quantity'];
 
-                    $order_data = $JS->tidyMarketOrderApiData();// 市價整理
+                    $order_data = $JS->tidyMarketUsdtOrderApiData();// 市價整理
                     // $order_data = $JS->tidyLimitOrderApiData();// 最新價整理
                     // print_r($order_data);
                     $Target->order_data = $order_data;
@@ -639,7 +639,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                         $tmpQ = $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
                         $Target->quantity = $tmpQ['quantity'];
     
-                        $order_data = $JS->tidyMarketOrderApiData();// 市價整理
+                        $order_data = $JS->tidyMarketUsdtOrderApiData();// 市價整理
                         // $order_data = $JS->tidyLimitOrderApiData();// 最新價整理
                         // print_r($order_data);
                         $Target->order_data = $order_data;
@@ -1068,7 +1068,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
                     $tmpQ = $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
                     $Target->quantity = $tmpQ['quantity'];
 
-                    $order_data = $JS->tidyMarketOrderApiData();// 市價整理
+                    $order_data = $JS->tidyMarketUsdtOrderApiData();// 市價整理
                     // $order_data = $JS->tidyLimitOrderApiData();// 最新價整理
                     // print_r($order_data);
                     $Target->order_data = $order_data;

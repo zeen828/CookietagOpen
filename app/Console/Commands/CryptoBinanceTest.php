@@ -489,7 +489,7 @@ LOGO;
                 $this->message('交易對:價錢換算單位');
                 print_r($tmpQ);
 
-                $orderData = $JUS->tidyMarketOrderApiData();
+                $orderData = $JUS->tidyMarketUsdtOrderApiData();
                 $this->message('交易對:訂單發送資料');
                 print_r($orderData);
 
@@ -790,7 +790,7 @@ LOGO;
                 $JUS->setProfit($profit)->setStop($stop);
                 $tmpQ = $JUS->setFPrice($price);// 合約版客制設定
                 print_r($tmpQ);
-                $order_data = $JUS->tidyMarketOrderApiData();// 市價整理
+                $order_data = $JUS->tidyMarketUsdtOrderApiData();// 市價整理
                 print_r($order_data);
 
                 // $order_res = [
@@ -885,7 +885,7 @@ LOGO;
                         $JUS->setPricePrecision($symbol['pricePrecision']);
 
                         $tmpQ = $JUS->setFPrice($symbol['price']);// 合約版客制設定
-                        $order_data = $JUS->tidyMarketOrderApiData();// 市價整理
+                        $order_data = $JUS->tidyMarketUsdtOrderApiData();// 市價整理
                         print_r($order_data);
 
                         $order_res = $JUS->sendUsdtOrder();// 合約訂單

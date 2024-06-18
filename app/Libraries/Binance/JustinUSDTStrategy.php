@@ -150,7 +150,7 @@ class JustinUSDTStrategy extends BinanceFApi
         $remark = json_decode($ModelTarget->remark, true);
 
         // 合約
-        $order_data = $this->tidyMarketOrderApiData();
+        $order_data = $this->tidyMarketUsdtOrderApiData();
         $ModelTarget->order_data = $order_data;
         $order_res = $this->sendUsdtOrder();
         if ( isset($order_res['code']) ) {
