@@ -73,6 +73,10 @@ class CryptoBinanceJustinHedging extends Command
         $this->message('#現在日期時間:' . $now);
         // $this->message('#現在時間:' . $time);
 
+        $threeHoursAgo = $now->subHours(3);
+        // $threeHoursAgo = Carbon::now()->subHours(3);
+        $this->message('#三小時前:' . $threeHoursAgo);
+
         # 任務時段
         $CronDatas = $JS->QueryHedgingTasks();
         if ( $CronDatas->isNotEmpty() ) {
@@ -250,7 +254,7 @@ class CryptoBinanceJustinHedging extends Command
 
                         // 逆向關單
                         $this->message('逆向關單(多)');
-                        $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $threeHoursAgo)->get();
                         if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆向關單(多):有資料');
                             foreach ( $closeTargets as $mstK=>$closeTarget ) {
@@ -281,7 +285,7 @@ class CryptoBinanceJustinHedging extends Command
 
                         // 逆向關單
                         $this->message('逆向關單(空)');
-                        $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $threeHoursAgo)->get();
                         if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆向關單(空):有資料');
                             foreach ( $closeTargets as $mbtK=>$closeTarget ) {
@@ -313,7 +317,7 @@ class CryptoBinanceJustinHedging extends Command
 
                         // 逆向關單
                         $this->message('逆向關單(空)');
-                        $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $threeHoursAgo)->get();
                         if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆向關單(空):有資料');
                             foreach ( $closeTargets as $mbtK=>$closeTarget ) {
@@ -343,7 +347,7 @@ class CryptoBinanceJustinHedging extends Command
 
                         // 逆向關單
                         $this->message('逆向關單(多)');
-                        $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->get();
+                        $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $threeHoursAgo)->get();
                         if ( $closeTargets->isNotEmpty() ) {
                             $this->message('逆向關單(多):有資料');
                             foreach ( $closeTargets as $mstK=>$closeTarget ) {

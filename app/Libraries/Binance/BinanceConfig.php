@@ -22,7 +22,8 @@ class BinanceConfig
     protected $Quantity = 1;// 單位
     protected $QuantityPrecision = 0;
     protected $QuantityMax = 10000;// 最大單位數量
-    protected $TickSize = 0;
+    protected $TickSize = 0;// U本位合約
+    protected $StepSize = 0;// 現貨
     protected $Price;// 價錢
     protected $PricePrecision = 0;
     protected $Profit = 200;// 止盈%
@@ -126,6 +127,13 @@ class BinanceConfig
     public function setTickSize($val)
     {
         $this->TickSize = $val;
+
+        return $this;
+    }
+
+    public function setStepSize($val)
+    {
+        $this->StepSize = $val;
 
         return $this;
     }
