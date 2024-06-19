@@ -26,6 +26,7 @@ class BinanceApi extends BinanceConfig
     protected $ApiClient;
     //
     protected $OrderData = [];
+    protected $ProfitData = [];
 
     public function __construct()
     {
@@ -40,6 +41,27 @@ class BinanceApi extends BinanceConfig
         $this->RedisKey = $this->Conf['redisKey'];
     }
 
+    public function setAPrice($price)
+    {
+        // 小數點位數 格式化
+        $this->setPrice($price);
+        // $priceKey = "%." . $this->PricePrecision . "f";
+        // $this->Price = sprintf($priceKey , $price);// 浮點數正規劃，避免資料庫塞不下
+
+        // 要購買單位 = ( 目標價錢 * 槓桿 ) / 交易對價錢
+        $this->Quantity = ( $this->Value * $this->Leverage ) / $this->Price;
+
+        // 小數點位數 跟 最大上限 格式化
+        $this->setQuantity($this->Quantity);
+        // $quantityKey = "%." . $this->QuantityPrecision . "f";
+        // $this->Quantity = sprintf($quantityKey , $this->Quantity);// 浮點數正規劃，避免資料庫塞不下
+
+        return [
+            'price' => $this->Price,
+            'quantity' => $this->Quantity,
+        ];
+    }
+
     /**
      * 1-1:取得(現貨)交易對資訊
      */
@@ -49,7 +71,7 @@ class BinanceApi extends BinanceConfig
 
         $cacheKey = $this->RedisKey['spot_symbols_info']['key'];
         $cacheTime = $this->RedisKey['spot_symbols_info']['time'];
-        // Cache::pull($cacheKey);// 清除
+        Cache::pull($cacheKey);// 清除
         if ( Cache::has($cacheKey) ) {
             // echo '取緩存';
             $spot_symol = Cache::get($cacheKey);
@@ -61,20 +83,44 @@ class BinanceApi extends BinanceConfig
             $data = $this->SendGetRestApi($method, $uri, $params);
             // $response = $this->ApiClient->request('GET', '/api/v3/exchangeInfo');
             // $data = json_decode($response->getBody()->getContents(), true);
+            // 參考欄位資料
+            // (
+            //     [symbol] => ZKUSDT                   // 交易對的符號，例如 BOMEUSDC。
+            //     [status] => TRADING                  // 交易對的狀態，例如 TRADING 表示正在交易。
+            //     [baseAsset] => ZK
+            //     [baseAssetPrecision] => 8            // ZK的價錢精度，數量精度
+            //     [quoteAsset] => USDT
+            //     [quotePrecision] => 8                // USDT的價錢精度，價格精度
+            //     [quoteAssetPrecision] => 8           // 顯示價格精度
+            //     [baseCommissionPrecision] => 8       // 佣金
+            //     [quoteCommissionPrecision] => 8      // 佣金
+            //     [icebergAllowed] => 1
+            //     [ocoAllowed] => 1
+            //     [otoAllowed] => 1
+            //     [quoteOrderQtyMarketAllowed] => 1
+            //     [allowTrailingStop] => 1
+            //     [cancelReplaceAllowed] => 1
+            //     [isSpotTradingAllowed] => 1
+            //     [isMarginTradingAllowed] => 1
+            // )
+
+            // exit();
             $black = [];// 黑名單
             $spot_symol = [];// 資料容器
             if ( isset($data['symbols']) ) {
                 foreach ($data['symbols'] as $key=>$symbol) {
+                    // print_r($symbol);exit();
                     if ( $symbol['quoteAsset'] == 'USDT' && $symbol['status'] == 'TRADING' && !in_array($symbol['symbol'], $black) ) {
                         $tmp = [
                             'symbol' => $symbol['symbol'],
                             'baseAsset' => $symbol['baseAsset'],
+                            'quoteAsset' => $symbol['quoteAsset'],
                             // pricePrecision
                             // 意義: 指的是價格的小數位精度。在您提供的例子中，pricePrecision 為 7，這表示交易對的價格可以精確到小數點後七位。這是價格設置時可以包括的最多小數位數。
-                            'pricePrecision' => ( isset($symbol['pricePrecision']) )? $symbol['pricePrecision'] : 0,
+                            'pricePrecision' => ( isset($symbol['quotePrecision']) )? $symbol['quotePrecision'] : 0,
                             // quantityPrecision
                             // 意義: 量的小數位精度。在您的例子中，quantityPrecision 為 0，意味著交易數量必須是整數，不能有小數部分。這通常用於那些以整數單位交易的資產或合約。
-                            'quantityPrecision' => ( isset($symbol['quantityPrecision']) )? $symbol['quantityPrecision'] : 0,
+                            'quantityPrecision' => ( isset($symbol['baseAssetPrecision']) )? $symbol['baseAssetPrecision'] : 0,
                             // 最大移動訂單限制。
                             'maxMoveOrderLimit' => ( isset($symbol['maxMoveOrderLimit']) )? $symbol['maxMoveOrderLimit'] : 0,
                             // 防呆，之前有用之後再刪除
@@ -84,6 +130,10 @@ class BinanceApi extends BinanceConfig
                         foreach ( $symbol['filters'] as $kf=>$filter ) {
                             if ($filter['filterType'] === 'PRICE_FILTER') {
                                 $tmp['tickSize'] = $filter['tickSize'];
+                                continue;
+                            }
+                            if ($filter['filterType'] === 'LOT_SIZE') {
+                                $tmp['stepSize'] = $filter['stepSize'];
                                 continue;
                             }
                         }
@@ -119,7 +169,7 @@ class BinanceApi extends BinanceConfig
     }
 
     /**
-     * 取得(現貨)交易對24hour資訊
+     * 1-3:取得(現貨)交易對24hour資訊
      */
     public function getSpotSymbols24Hour()
     {
@@ -160,7 +210,7 @@ class BinanceApi extends BinanceConfig
     }
 
     /**
-     * 查詢(現貨)交易對24hour資訊
+     * 1-4:查詢(現貨)交易對24hour資訊
      */
     public function querySpotSymbol24Hour($symbol)
     {
@@ -194,6 +244,36 @@ class BinanceApi extends BinanceConfig
         ];
     }
 
+    /**
+     * 查詢現貨交易對價錢
+     */
+    public function querySpotSymbolPrice($symbol)
+    {
+        // https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT
+
+        $method = 'GET';
+        $uri = '/api/v3/ticker/price';
+        $params = [
+            'symbol' => $symbol,
+        ];
+
+        $data = $this->SendGetRestApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        // {
+        //     "symbol": "BTCUSDT",
+        //     "price": "61546.70",
+        //     "time": 1715558576697
+        // }
+
+        return $data;
+    }
+
+    /**
+     * 整理「市價現貨訂單」資料
+     */
     public function tidyMarketSpotOrderApiData()
     {
         $this->OrderData = [
@@ -209,6 +289,9 @@ class BinanceApi extends BinanceConfig
         return $this->OrderData;
     }
 
+    /**
+     * 整理「限價現貨訂單」資料
+     */
     public function tidyLimitSpotOrderApiData()
     {
         $this->OrderData = [
@@ -224,16 +307,36 @@ class BinanceApi extends BinanceConfig
         return $this->OrderData;
     }
 
-    public function sendSpotOrderTest()
+    /**
+     * 設定(下單)「現貨訂單」
+     */
+    public function sendSpotOrder()
     {
-        // https://api.binance.com/api/v3/order/test';
-
+        // https://api.binance.com/api/v3/order';
         $method = 'POST';
-        $uri = '/api/v3/order/test';
+        $uri = '/api/v3/order';
         $params = $this->OrderData;
-        print_r($params);
 
         return $this->SendRestApi($method, $uri, $params);
+    }
+
+    // 幣安止損止盈的價錢規則，要參考交易對info filters 中 PRICE_FILTER 的 tickSize
+    public function formatPriceTickSize($price, $tickSize)
+    {
+        $price = floatval($price);
+        // var_dump($price);
+        $tickSize = floatval($tickSize);
+        // var_dump($tickSize);
+        
+        if( empty($tickSize) ) {
+            return $price;
+        } else {
+            // 计算价格与tickSize的倍数
+            $multiplier = 1 / $tickSize;
+            // 四舍五入价格到最近的tickSize
+            $adjustedPrice = round($price * $multiplier) / $multiplier;
+            return $adjustedPrice;
+        }
     }
 
     /**

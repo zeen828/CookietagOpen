@@ -169,7 +169,7 @@ class JustinUSDTStrategy extends BinanceFApi
                 $ModelTarget->order_response = $usdtOrder;
                 $ModelTarget->order_status = $usdtOrder['status'];
                 // 盈損％
-                $t = $this->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+                $t = $this->tidStopProfitUsdtData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
                 // 止盈
                 $profit_data = $this->tidyProfitMarketOrderApiData($order_res['orderId'], $tickSize);
                 $ModelTarget->profit_data = $profit_data;

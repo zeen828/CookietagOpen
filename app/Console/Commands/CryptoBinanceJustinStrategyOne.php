@@ -168,7 +168,7 @@ class CryptoBinanceJustinStrategyOne extends Command
 
                 //     // $JS->setSymbol($usdtOrder['symbol'])->setSide($usdtOrder['side']);
                 //     // $JS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
-                //     $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+                //     $t = $JS->tidStopProfitUsdtData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
 
                 //     $profit_data = $JS->tidyProfitMarketOrderApiData();
                 //     $Target->profit_data = $profit_data;

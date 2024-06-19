@@ -97,7 +97,7 @@ class CryptoBinanceJustinProfitStop extends Command
                 if ( isset($usdtOrder['orderId']) && isset($usdtOrder['avgPrice']) && isset($usdtOrder['executedQty']) && isset($usdtOrder['cumQuote']) ) {
                     $this->message('查詢幣安訂單資料:有');
                     // 演算止損止盈
-                    $t = $JS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+                    $t = $JS->tidStopProfitUsdtData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
                     // print_r($t);
 
                     if ( empty($target->profit_id) ) {

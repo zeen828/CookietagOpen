@@ -272,9 +272,14 @@ LOGO;
                 // php artisan crypto-binance:test CREATE_SPOT_ORDER
                 $this->message('執行[' . $no . ']:3-1:創建[現貨]-頂單');
 
-                // $symbolPrice = $JSS->queryUsdtSymbolPrice($symbol);// 查詢價錢整理數量
+                // $symbol = 'SOLUSDT';
+                $symbol = 'ZKUSDT';
 
-                $symbol = 'SOLUSDT';
+                $symbolPrice = $JSS->querySpotSymbolPrice($symbol);// 查詢價錢整理數量
+                print_r($symbolPrice);
+
+                $symbolInfo = $JSS->querySpotSymbolsInfo($symbol);// 查詢價錢整理數量
+                print_r($symbolInfo);
 
                 $JSS->setSymbol($symbol);
 
@@ -283,24 +288,34 @@ LOGO;
 
                 $JSS->setValue(10);
 
-                $JSS->setMarginType('ISOLATED');
+                // $JSS->setMarginType('ISOLATED');
                 // $m = $JSS->sendMarginType();
 
-                $JSS->setLeverage(10);
+                $JSS->setLeverage(1);
                 // $l = $JSS->sendLeverage();
 
                 // $JSS->setQuantityMax($symbolInfo['maxMoveOrderLimit']);
-                // $JSS->setQuantityPrecision($symbolInfo['quantityPrecision']);
-                // $JSS->setPricePrecision($symbolInfo['pricePrecision']);
+                $JSS->setQuantityPrecision($symbolInfo['quantityPrecision']);
+                $JSS->setPricePrecision($symbolInfo['pricePrecision']);
 
-                // $JSS->setProfit(10)->setStop(30);
-                // $tmpQ = $JSS->setFPrice($symbolPrice['price']);
+                $JSS->setProfit(10)->setStop(30);
+                $tmpQ = $JSS->setAPrice($symbolPrice['price']);
 
-                // $orderData = $JSS->tidyMarketUsdtOrderApiData();
-                // print_r($orderData);
+                // $tmpQ = $JSS->setQuantity(100);
 
-                // $orderRes = $JSS->sendUsdtOrder();// 合約訂單
-                // $orderRes = $JSS->queryUsdtOrder($symbol, 925431820);
+                $orderData = $JSS->tidyMarketSpotOrderApiData();
+                print_r($orderData);
+
+                $quantity = $JSS->formatPriceTickSize($orderData['quantity'], $symbolInfo['stepSize']);
+                var_dump($quantity);
+                $JSS->setQuantity($quantity);
+
+                $orderData = $JSS->tidyMarketSpotOrderApiData();
+                print_r($orderData);
+
+                // $orderRes = $JSS->sendSpotOrder();// 合約訂單
+                $orderRes = $JSS->querySpotOrder($symbol, 15076481);
+                print_r($orderRes);
 
                 break;
 
@@ -624,7 +639,7 @@ LOGO;
                     $this->message('交易對:訂單回傳');
                     $orderRes = $JUS->queryUsdtOrder($orderRes['symbol'], $orderRes['orderId']);
 
-                    $t = $JUS->tidStopProfitData($orderRes['avgPrice'], $orderRes['executedQty'], $orderRes['cumQuote']);
+                    $t = $JUS->tidStopProfitUsdtData($orderRes['avgPrice'], $orderRes['executedQty'], $orderRes['cumQuote']);
                     $this->message('交易對:止盈止損價');
                     print_r($t);
 
@@ -917,7 +932,7 @@ LOGO;
                 ];
                 // $JUS->setSymbol($usdtOrder['symbol'])->setSide($usdtOrder['side']);
                 // $JUS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
-                $t = $JUS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+                $t = $JUS->tidStopProfitUsdtData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
                 print_r($t);
 
                 // $profit_data = $JUS->tidyProfitMarketOrderApiData();// 有改版
@@ -983,7 +998,7 @@ LOGO;
                             $usdtOrder = $JUS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
                             print_r($usdtOrder);
     
-                            $t = $JUS->tidStopProfitData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+                            $t = $JUS->tidStopProfitUsdtData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
                             print_r($t);
     
                             // $profit_data = $JUS->tidyProfitMarketOrderApiData($symbol['tickSize']);// 有改版

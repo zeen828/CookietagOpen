@@ -178,7 +178,7 @@ class BinanceApiOrder
             $this->Quantity = sprintf("%.4f" , $this->Quantity);// 浮點數正規劃，避免資料庫塞不下
         }
 
-        return $this->tidStopProfitData($this->Price, $this->Quantity, ($this->Quantity * $this->Price));
+        return $this->tidStopProfitUsdtData($this->Price, $this->Quantity, ($this->Quantity * $this->Price));
     }
 
     // 取得浮點數小數點位數
@@ -270,7 +270,7 @@ class BinanceApiOrder
 
 
     // 整理 止損 獲利 資料
-    public function tidStopProfitData($avgPrice, $orderQty, $cumQuote)
+    public function tidStopProfitUsdtData($avgPrice, $orderQty, $cumQuote)
     {
         // 小數點長度
         $f = $this->getFloatDigits($avgPrice);

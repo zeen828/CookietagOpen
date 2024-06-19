@@ -534,7 +534,7 @@ class TestController extends Controller
 
         // 止損止盈 #1
         // $binance->setQuantity($data['GetOrder']['origQty']);
-        // $data['StopProfitData'] = $binance->tidStopProfitData($data['GetOrder']['avgPrice'], $data['GetOrder']['origQty'], $data['GetOrder']['cumQuote'] / $leverage);// 整理止損止盈資料
+        // $data['StopProfitData'] = $binance->tidStopProfitUsdtData($data['GetOrder']['avgPrice'], $data['GetOrder']['origQty'], $data['GetOrder']['cumQuote'] / $leverage);// 整理止損止盈資料
         // $data['StopPrice'] = $binance->sendOrderStopPrice($orderId);
         // $data['ProfitPrice'] = $binance->sendOrderProfitPrice($orderId);
         // 止損止盈OCO #2

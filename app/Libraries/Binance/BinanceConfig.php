@@ -102,6 +102,7 @@ class BinanceConfig
     public function setQuantity($val)
     {
         $quantityKey = "%." . $this->QuantityPrecision . "f";
+        // var_dump($quantityKey);
         $this->Quantity = sprintf($quantityKey , $val);// 浮點數正規劃，避免資料庫塞不下
         // $this->Quantity = ( $this->Quantity > ($this->QuantityMax * $this->Leverage) )? $this->QuantityMax * $this->Leverage : $this->Quantity;// 最大訂單限制10000單位
 
@@ -132,6 +133,7 @@ class BinanceConfig
     public function setPrice($val)
     {
         $priceKey = "%." . $this->PricePrecision . "f";
+        // var_dump($priceKey);
         $this->Price = sprintf($priceKey , $val);// 浮點數正規劃，避免資料庫塞不下
 
         return $this;

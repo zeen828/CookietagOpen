@@ -785,7 +785,7 @@ class BinanceFApi extends BinanceApi
      * float $executedQty=成交數量
      * float $cumQuote=訂單價值
      */
-    public function tidStopProfitData($avgPrice, $executedQty, $cumQuote)
+    public function tidStopProfitUsdtData($avgPrice, $executedQty, $cumQuote)
     {
         $this->setQuantity($executedQty);
         // 基底1%運算
