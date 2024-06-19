@@ -65,7 +65,7 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 取得(USDT合約)交易對資訊
+     * 1-1:取得(USDT合約)交易對資訊
      */
     public function getUsdtSymbolsInfo()
     {
@@ -158,7 +158,7 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 查詢(USDT合約)交易對資訊
+     * 1-2:查詢(USDT合約)交易對資訊
      */
     public function queryUsdtSymbolsInfo($symbol)
     {
@@ -173,7 +173,7 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 取得(USDT合約)交易對24hour資訊
+     * 1-3:取得(USDT合約)交易對24hour資訊
      */
     public function getUsdtSymbols24Hour()
     {
@@ -235,7 +235,7 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 查詢(USDT合約)交易對24hour資訊
+     * 1-4:查詢(USDT合約)交易對24hour資訊
      */
     public function queryUsdtSymbol24Hour($symbol)
     {
@@ -943,7 +943,7 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 查詢全部「合約訂單」
+     * 3-2:查詢全部「合約訂單」
      */
     public function queryUsdtOrderAll()
     {
@@ -958,7 +958,7 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
-     * 查詢「合約訂單」
+     * 3-3:查詢「合約訂單」
      */
     public function queryUsdtOrder($symbol, $orderId)
     {
@@ -974,6 +974,9 @@ class BinanceFApi extends BinanceApi
         return $this->SendRestFApi($method, $uri, $params);
     }
 
+    /**
+     * 4-1:查詢全部「合約委託單」
+     */
     public function queryUsdtOpenOrderAll()
     {
         // https://fapi.binance.com/fapi/v1/openOrders
@@ -986,6 +989,9 @@ class BinanceFApi extends BinanceApi
         return $this->SendRestFApi($method, $uri, $params);
     }
 
+    /**
+     * 4-2:查詢交易對「合約委託單」
+     */
     public function queryUsdtOpenOrder($symbol)
     {
         // https://fapi.binance.com/fapi/v1/openOrders

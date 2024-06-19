@@ -41,7 +41,7 @@ class BinanceApi extends BinanceConfig
     }
 
     /**
-     * 取得(現貨)交易對資訊
+     * 1-1:取得(現貨)交易對資訊
      */
     public function getSpotSymbolsInfo()
     {
@@ -104,7 +104,7 @@ class BinanceApi extends BinanceConfig
     }
 
     /**
-     * 查詢(現貨)交易對資訊
+     * 1-2:查詢(現貨)交易對資訊
      */
     public function querySpotSymbolsInfo($symbol)
     {
@@ -236,6 +236,9 @@ class BinanceApi extends BinanceConfig
         return $this->SendRestApi($method, $uri, $params);
     }
 
+    /**
+     * 3-2:查詢交易對「現貨訂單」
+     */
     public function querySpotOrderSymbol($symbol)
     {
         // https://api.binance.com/api/v3/allOrders
@@ -249,6 +252,9 @@ class BinanceApi extends BinanceConfig
         return $this->SendRestApi($method, $uri, $params);
     }
 
+    /**
+     * 3-3:查詢「現貨訂單」
+     */
     public function querySpotOrder($symbol, $orderId)
     {
         // https://api.binance.com/api/v3/order
@@ -263,6 +269,9 @@ class BinanceApi extends BinanceConfig
         return $this->SendRestApi($method, $uri, $params);
     }
 
+    /**
+     * 4-1:查詢全部「現貨委託單」
+     */
     public function querySpotOpenOrderAll()
     {
         // https://api.binance.com/api/v3/openOrders
@@ -275,6 +284,9 @@ class BinanceApi extends BinanceConfig
         return $this->SendRestApi($method, $uri, $params);
     }
 
+    /**
+     * 4-2:查詢交易對「現貨委託單」
+     */
     public function querySpotOpenOrderSymbol($symbol)
     {
         // https://api.binance.com/api/v3/openOrders

@@ -100,6 +100,7 @@ LOGO;
                 $keys = Redis::keys('*');
                 print_r($keys);
                 break;
+
             case 'CLEAR_USDT_CACHE':
                 // php artisan crypto-binance:test CLEAR_USDT_CACHE symbol orderid 4 2
                 $this->message('執行[' . $no . ']:清除U本位合約-緩存資料');
@@ -251,14 +252,14 @@ LOGO;
 
             case 'GET_SPOT_ALL_SYMBOL_HOUR':
                 // php artisan crypto-binance:test GET_SPOT_ALL_SYMBOL_HOUR
-                $this->message('執行[' . $no . ']:2-1:取得[現貨]-全部交易對-24小時資料');
+                $this->message('執行[' . $no . ']:1-3:取得[現貨]-全部交易對-24小時資料');
                 $datas = $JSS->getSpotSymbols24Hour();
                 print_r($datas);
                 break;
 
             case 'QUERY_SPOT_SYMBOL_HOUR':
                 // php artisan crypto-binance:test QUERY_SPOT_SYMBOL_HOUR SOL
-                $this->message('執行[' . $no . ']:2-2:查詢[現貨]-交易對-24小時資料');
+                $this->message('執行[' . $no . ']:1-4:查詢[現貨]-交易對-24小時資料');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
@@ -267,9 +268,45 @@ LOGO;
                 print_r($data);
                 break;
 
+            case 'CREATE_SPOT_ORDER':
+                // php artisan crypto-binance:test CREATE_SPOT_ORDER
+                $this->message('執行[' . $no . ']:3-1:創建[現貨]-頂單');
+
+                // $symbolPrice = $JSS->queryUsdtSymbolPrice($symbol);// 查詢價錢整理數量
+
+                $symbol = 'SOLUSDT';
+
+                $JSS->setSymbol($symbol);
+
+                // $JUS->setSide('SELL');
+                $JSS->setSide('BUY');
+
+                $JSS->setValue(10);
+
+                $JSS->setMarginType('ISOLATED');
+                // $m = $JSS->sendMarginType();
+
+                $JSS->setLeverage(10);
+                // $l = $JSS->sendLeverage();
+
+                // $JSS->setQuantityMax($symbolInfo['maxMoveOrderLimit']);
+                // $JSS->setQuantityPrecision($symbolInfo['quantityPrecision']);
+                // $JSS->setPricePrecision($symbolInfo['pricePrecision']);
+
+                // $JSS->setProfit(10)->setStop(30);
+                // $tmpQ = $JSS->setFPrice($symbolPrice['price']);
+
+                // $orderData = $JSS->tidyMarketUsdtOrderApiData();
+                // print_r($orderData);
+
+                // $orderRes = $JSS->sendUsdtOrder();// 合約訂單
+                // $orderRes = $JSS->queryUsdtOrder($symbol, 925431820);
+
+                break;
+
             case 'QUERY_SPOT_SYMBOL_ORDER':
                 // php artisan crypto-binance:test QUERY_SPOT_SYMBOL_ORDER TRUUSDT
-                $this->message('執行[' . $no . ']:3-1:查詢[現貨]-交易對-訂單');
+                $this->message('執行[' . $no . ']:3-2:查詢[現貨]-交易對-訂單');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
@@ -281,7 +318,7 @@ LOGO;
             case 'QUERY_SPOT_ORDER':
                 // php artisan crypto-binance:test QUERY_SPOT_ORDER TRUUSDT 673014039
                 // php artisan crypto-binance:test QUERY_SPOT_ORDER TRUUSDT 673050182
-                $this->message('執行[' . $no . ']:3-2:查詢[現貨]-訂單');
+                $this->message('執行[' . $no . ']:3-3:查詢[現貨]-訂單');
                 if ( empty($symbol) || empty($orderId) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
@@ -347,14 +384,14 @@ LOGO;
 
             case 'GET_USDT_ALL_SYMBOL_HOUR':
                 // php artisan crypto-binance:test GET_USDT_ALL_SYMBOL_HOUR
-                $this->message('執行[' . $no . ']:2-1:取得[Ｕ本位合約]-全部交易對-24小時資料');
+                $this->message('執行[' . $no . ']:1-3:取得[Ｕ本位合約]-全部交易對-24小時資料');
                 $datas = $JUS->getUsdtSymbols24Hour();
                 print_r($datas);
                 break;
 
             case 'QUERY_USDT_SYMBOL_HOUR':
                 // php artisan crypto-binance:test QUERY_USDT_SYMBOL_HOUR SOLUSDT
-                $this->message('執行[' . $no . ']:2-2:查詢[Ｕ本位合約]-交易對-24小時資料');
+                $this->message('執行[' . $no . ']:1-4:查詢[Ｕ本位合約]-交易對-24小時資料');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
