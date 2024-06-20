@@ -861,6 +861,18 @@ LOGO;
                     $this->message('未設定選項: value2', 'warn');
                     break;
                 }
+                $conf = config('binance');
+                $strategy = $conf['strategy']['2'];// 策略編號,看設定檔
+                $now = Carbon::now()->tz('Asia/Taipei');
+                $threeHoursAgo = $now->subHours(3);
+
+                $closeTargets = CryptoTargetLog::where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<=', $threeHoursAgo)->get();
+                if ( $closeTargets->isNotEmpty() ) {
+                    foreach ( $closeTargets as $mbtK=>$closeTarget ) {
+                        print_r($closeTarget);
+                    }
+                }
+
                 break;
     
             case 'TEST1':
