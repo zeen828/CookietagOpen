@@ -852,16 +852,10 @@ LOGO;
                 }
                 break;
 
-            case 'TEST_AAA':
-                // php artisan crypto-binance:test TEST_AAA SOLUSDT 1 BUY 5.1
+            case 'TEST_ORM_DB_DATE':
+                // php artisan crypto-binance:test TEST_ORM_DB_DATE
                 $this->message(sprintf('執行[%s]:測試交易對[%s]-止盈統計數判斷:做%s,小時CDR%s', $no, $symbol, $value1, $value2));
-                if ( empty($symbol) || empty($value1) || empty($value2) ){
-                    $this->message('未設定選項: symbol', 'warn');
-                    $this->message('未設定選項: orderId', 'warn');
-                    $this->message('未設定選項: value1', 'warn');
-                    $this->message('未設定選項: value2', 'warn');
-                    break;
-                }
+
                 $conf = config('binance');
                 $strategy = $conf['strategy']['2'];// 策略編號,看設定檔
                 $now = Carbon::now()->tz('Asia/Taipei');
@@ -877,9 +871,8 @@ LOGO;
                 //     }
                 // }
 
-                $currentDateTime = DB::select("SELECT NOW() as now, DATE_SUB(NOW(), INTERVAL 3 HOUR) as 3h");
+                $currentDateTime = DB::select("SELECT @@global.time_zone as globalTimezone, @@session.time_zone as sessionTimezone, NOW() as now, DATE_SUB(NOW(), INTERVAL 3 HOUR) as 3h");
                 print_r($currentDateTime);
-
 
                 // 1小時CDR為正，做多盈利兩次8小時鎖，做空盈利一次12小時鎖
                 // 1小時CDR為負，做多盈利一次12小時鎖，做空盈利兩次8小時鎖
