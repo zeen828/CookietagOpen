@@ -73,7 +73,7 @@ class CryptoBinanceJustinHedging extends Command
         $this->message('#現在日期時間:' . $now);
         // $this->message('#現在時間:' . $time);
 
-        $threeHoursAgo = $now->subHours(3);
+        $threeHoursAgo = $now->copy()->subHours(3);
         // $threeHoursAgo = Carbon::now()->subHours(3);
         $this->message('#三小時前:' . $threeHoursAgo);
 

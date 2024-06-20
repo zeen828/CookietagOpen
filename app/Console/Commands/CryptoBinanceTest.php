@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 // Model
+use Illuminate\Support\Facades\DB;
 use App\Models\Crypto\CryptoTarget;
 use App\Models\Crypto\CryptoTargetLog;
 // Redis
@@ -864,14 +865,24 @@ LOGO;
                 $conf = config('binance');
                 $strategy = $conf['strategy']['2'];// 策略編號,看設定檔
                 $now = Carbon::now()->tz('Asia/Taipei');
-                $threeHoursAgo = $now->subHours(3);
+                $threeHoursAgo = $now->copy()->subHours(3);
 
-                $closeTargets = CryptoTargetLog::where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<=', $threeHoursAgo)->get();
-                if ( $closeTargets->isNotEmpty() ) {
-                    foreach ( $closeTargets as $mbtK=>$closeTarget ) {
-                        print_r($closeTarget);
-                    }
-                }
+                $this->message(sprintf('當前時前 : %s', $now));
+                $this->message(sprintf('三小時前 : %s', $threeHoursAgo));
+
+                // $closeTargets = CryptoTargetLog::where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<=', $threeHoursAgo)->get();
+                // if ( $closeTargets->isNotEmpty() ) {
+                //     foreach ( $closeTargets as $mbtK=>$closeTarget ) {
+                //         print_r($closeTarget);
+                //     }
+                // }
+
+                $currentDateTime = DB::select("SELECT NOW() as now, DATE_SUB(NOW(), INTERVAL 3 HOUR) as 3h");
+                print_r($currentDateTime);
+
+
+                // 1小時CDR為正，做多盈利兩次8小時鎖，做空盈利一次12小時鎖
+                // 1小時CDR為負，做多盈利一次12小時鎖，做空盈利兩次8小時鎖
 
                 break;
     
