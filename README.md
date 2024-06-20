@@ -54,6 +54,17 @@ innodb_use_native_aio=0
 mysql_native_password=on
 ```
 
+#### mysql設定時區
+```sql
+SET GLOBAL time_zone = '+08:00';
+SET GLOBAL time_zone = 'Asia/Taipei';
+
+SET time_zone = '+08:00';
+SET time_zone = 'Asia/Taipei';
+
+SELECT @@global.time_zone as globalTimezone, @@session.time_zone as sessionTimezone, NOW() as now, DATE_SUB(NOW(), INTERVAL 3 HOUR) as 3h
+```
+
 ### 操作docler容器跟映像檔
 ```bash
 # mac上使用建議env設定Nginx網站8801、44301
