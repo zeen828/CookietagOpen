@@ -356,6 +356,8 @@ class CryptoBinanceJustinHedging extends Command
                         }
                     }
                 }
+                // 把取消統一出來
+                
                 break;
             }
         } else {
