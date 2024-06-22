@@ -161,6 +161,8 @@ php artisan make:controller "Telegram/TelegramController"
 php artisan make:controller "Auth/LoginController"
 
 php artisan make:controller "CryptoCoins/CryptoCoinController"
+
+php artisan make:controller "Games/RockmanController"
 ```
 
 #### Controllers：範例

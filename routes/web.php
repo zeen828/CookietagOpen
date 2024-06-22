@@ -95,3 +95,10 @@ Route::group([
     Route::get('/newebpay/index', [WebTestController::class, 'NewebPayIndex'])->name('NewebPay.Index');
     Route::post('/newebpay/post', [WebTestController::class, 'NewebPayPost'])->name('NewebPay.Post');
 });
+
+Route::group([
+    'prefix' => 'games',
+    'as' => 'Games.',
+], function ($router) {
+    Route::get('/rockman/index', [\App\Http\Controllers\Games\RockmanController::class, 'Index'])->name('Rockman.Index');
+});
