@@ -35,9 +35,9 @@ class CryptoBinanceJustinHedging extends Command
     protected $strategy = '
     <b>對沖策略:</b><br/>
     1.每三十分鐘<br/>
-    2-1.180分鐘3HＫ線最高最低達到現價1%<br/>
-    2-2.360分鐘6HＫ線最高最低達到現價1.5%<br/>
-    2-3.720分鐘12HＫ線最高最低達到現價2%<br/>
+    2-1.180分鐘3HＫ線開盤收盤達到現價1%<br/>
+    2-2.360分鐘6HＫ線開盤收盤達到現價1.5%<br/>
+    2-3.720分鐘12HＫ線開盤收盤達到現價2%<br/>
     (三種達成其一即可)<br/>
     3.參考交易對BTC獲取資料跟算公式資料<br/>
     4-1.開單判斷<br/>
@@ -145,15 +145,15 @@ class CryptoBinanceJustinHedging extends Command
 
                 $this->message('＃三、漲幅判斷', 'line');
                 // 震幅 3H
-                $amplitude_3h = abs($refer_3hk['high'] - $refer_3hk['low']);
+                $amplitude_3h = abs($refer_3hk['open'] - $refer_3hk['close']);
                 // $amplitude_3h = 20;
                 $amplitude_3h_where = $refer_price['price'] * 0.01;
                 // 震幅 6H
-                $amplitude_6h = abs($refer_6hk['high'] - $refer_6hk['low']);
+                $amplitude_6h = abs($refer_6hk['open'] - $refer_6hk['close']);
                 // $amplitude_6h = 50;
                 $amplitude_6h_where = $refer_price['price'] * 0.015;
                 // 震幅 12H
-                $amplitude_12h = abs($refer_12hk['high'] - $refer_12hk['low']);
+                $amplitude_12h = abs($refer_12hk['open'] - $refer_12hk['close']);
                 // $amplitude_12h = 100;
                 $amplitude_12h_where = $refer_price['price'] * 0.02;
                 if ( $amplitude_3h < $amplitude_3h_where && $amplitude_6h < $amplitude_6h_where && $amplitude_12h < $amplitude_12h_where ) {
