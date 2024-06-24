@@ -78,10 +78,10 @@ class BinanceCryptoTarget extends AdminController
         $grid->column('id', __('field.id'));
         $grid->column('title', __('field.crypto_target.title'));
         $grid->column('ty', __('field.crypto_target.ty'))->using($this->parameter_arr['ty']);
-        // $grid->column('margintype', __('field.crypto_target.margintype'))->using(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
-        // $grid->column('leverage', __('field.crypto_target.leverage'))->display(function ($leverage) {
-        //     return $leverage . ' X';
-        // });
+        $grid->column('margintype', __('field.crypto_target.margintype'))->using(['ISOLATED' => '逐倉', 'CROSSED' => '全倉']);
+        $grid->column('leverage', __('field.crypto_target.leverage'))->display(function ($leverage) {
+            return $leverage . ' X';
+        });
         $grid->column('value', __('field.crypto_target.value'))->display(function ($value) {
             // return '約 ' . $value / $this->leverage . ' U';
             $html = '';
