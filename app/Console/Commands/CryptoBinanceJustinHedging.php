@@ -35,9 +35,10 @@ class CryptoBinanceJustinHedging extends Command
     protected $strategy = '
     <b>對沖策略:</b><br/>
     1.每三十分鐘<br/>
-    2-1.180分鐘3HＫ線開盤收盤達到現價1%<br/>
-    2-2.360分鐘6HＫ線開盤收盤達到現價1.5%<br/>
-    2-3.720分鐘12HＫ線開盤收盤達到現價2%<br/>
+    2-1.60分鐘1Hk線開盤收盤達到現價0.5％<br/>
+    2-2.180分鐘3Hk線開盤收盤達到現價1％<br/>
+    2-3.360分鐘6Hk線開盤收盤達到現價2％<br/>
+    2-4.720分鐘12Hk線開盤收盤達到現價3％<br/>
     (三種達成其一即可)<br/>
     3.參考交易對BTC獲取資料跟算公式資料<br/>
     4-1.開單判斷<br/>
@@ -129,6 +130,11 @@ class CryptoBinanceJustinHedging extends Command
                 $remark['msg'][] = ['message' => sprintf('「%s」抓價錢資料:現價(%s), api-time(%s), time(%s)', $opt['strategy']['refer'], $refer_price['price'], $refer_price['time'], time())];
 
                 // BTC查詢api的3小時K線
+                $refer_1hk = $JS->queryUsdtSymbolHourKlinesHour($opt['strategy']['refer'], 1);
+                // print_r($refer_1hk);
+                $remark['msg'][] = ['message' => sprintf('「%s」抓 1H資料: 1H開盤(%s), 1H最高(%s), 1H最低(%s), 1H收盤(%s), 1H-CDR(%s), time(%s)', $opt['strategy']['refer'], $refer_1hk['open'], $refer_1hk['high'], $refer_1hk['low'], $refer_1hk['close'], $refer_1hk['cdr'], time())];
+
+                // BTC查詢api的3小時K線
                 $refer_3hk = $JS->queryUsdtSymbolHourKlinesHour($opt['strategy']['refer'], 3);
                 // print_r($refer_3hk);
                 $remark['msg'][] = ['message' => sprintf('「%s」抓 3H資料: 3H開盤(%s), 3H最高(%s), 3H最低(%s), 3H收盤(%s), 3H-CDR(%s), time(%s)', $opt['strategy']['refer'], $refer_3hk['open'], $refer_3hk['high'], $refer_3hk['low'], $refer_3hk['close'], $refer_3hk['cdr'], time())];
@@ -144,26 +150,31 @@ class CryptoBinanceJustinHedging extends Command
                 $remark['msg'][] = ['message' => sprintf('「%s」抓 12H資料: 12H開盤(%s), 12H最高(%s), 12H最低(%s), 12H收盤(%s), 12H-CDR(%s), time(%s)', $opt['strategy']['refer'], $refer_12hk['open'], $refer_12hk['high'], $refer_12hk['low'], $refer_12hk['close'], $refer_12hk['cdr'], time())];
 
                 $this->message('＃三、漲幅判斷', 'line');
+                // 震幅 1H
+                $amplitude_1h = abs($refer_1hk['open'] - $refer_1hk['close']);
+                // $amplitude_1h = 10;
+                $amplitude_1h_where = $refer_price['price'] * 0.005;
                 // 震幅 3H
                 $amplitude_3h = abs($refer_3hk['open'] - $refer_3hk['close']);
-                // $amplitude_3h = 20;
+                // $amplitude_3h = 30;
                 $amplitude_3h_where = $refer_price['price'] * 0.01;
                 // 震幅 6H
                 $amplitude_6h = abs($refer_6hk['open'] - $refer_6hk['close']);
-                // $amplitude_6h = 50;
-                $amplitude_6h_where = $refer_price['price'] * 0.015;
+                // $amplitude_6h = 60;
+                $amplitude_6h_where = $refer_price['price'] * 0.02;
                 // 震幅 12H
                 $amplitude_12h = abs($refer_12hk['open'] - $refer_12hk['close']);
-                // $amplitude_12h = 100;
-                $amplitude_12h_where = $refer_price['price'] * 0.02;
-                if ( $amplitude_3h < $amplitude_3h_where && $amplitude_6h < $amplitude_6h_where && $amplitude_12h < $amplitude_12h_where ) {
-                    $msg = sprintf('[%s]現價(%s), 3H漲幅(%s)1％(%s), 6H漲幅(%s)1.5％(%s), 12H漲幅(%s)2％(%s)', $opt['strategy']['refer'], $refer_price['price'], $amplitude_3h, $amplitude_3h_where, $amplitude_6h, $amplitude_6h_where, $amplitude_12h, $amplitude_12h_where);
+                // $amplitude_12h = 120;
+                $amplitude_12h_where = $refer_price['price'] * 0.03;
+
+                if ( $amplitude_1h < $amplitude_1h_where && $amplitude_3h < $amplitude_3h_where && $amplitude_6h < $amplitude_6h_where && $amplitude_12h < $amplitude_12h_where ) {
+                    $msg = sprintf('未達成！[%s]現價(%s), 1H漲幅(%s)0.5％(%s), 3H漲幅(%s)1％(%s), 6H漲幅(%s)2％(%s), 12H漲幅(%s)3％(%s)', $opt['strategy']['refer'], $refer_price['price'], $amplitude_1h, $amplitude_1h_where, $amplitude_3h, $amplitude_3h_where, $amplitude_6h, $amplitude_6h_where, $amplitude_12h, $amplitude_12h_where);
 
                     $this->message($msg, 'warn');
                     Log::info($msg);
                     break;
                 } else {
-                    $msg = sprintf('[%s]現價(%s), 3H漲幅(%s)1％(%s), 6H漲幅(%s)1.5％(%s), 12H漲幅(%s)2％(%s)', $opt['strategy']['refer'], $refer_price['price'], $amplitude_3h, $amplitude_3h_where, $amplitude_6h, $amplitude_6h_where, $amplitude_12h, $amplitude_12h_where);
+                    $msg = sprintf('達成！[[%s]現價(%s), 1H漲幅(%s)0.5％(%s), 3H漲幅(%s)1％(%s), 6H漲幅(%s)2％(%s), 12H漲幅(%s)3％(%s)', $opt['strategy']['refer'], $refer_price['price'], $amplitude_1h, $amplitude_1h_where, $amplitude_3h, $amplitude_3h_where, $amplitude_6h, $amplitude_6h_where, $amplitude_12h, $amplitude_12h_where);
 
                     $this->message($msg, 'warn');
                     Log::info($msg);
@@ -357,7 +368,7 @@ class CryptoBinanceJustinHedging extends Command
                     }
                 }
                 // 把取消統一出來
-                
+
                 break;
             }
         } else {
