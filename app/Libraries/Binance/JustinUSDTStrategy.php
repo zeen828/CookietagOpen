@@ -205,17 +205,21 @@ class JustinUSDTStrategy extends BinanceFApi
     public function CloseUsdtOrderUpdateModel($ModelTarget, $MsgArray=array())
     {
         // print_r($ModelTarget);
+        // 註解
+        $remark = json_decode($ModelTarget->remark, true);
+        $remark['remark'] = '取消倉位';
+        $remark['msg'] = array_merge($remark['msg'], $MsgArray);
+        $ModelTarget->remark = json_encode($remark);
+        $ModelTarget->save();
+
         $debug = env('BINANCE_DEBUG', true);// 除錯
-        if ( $debug && false ) {
+        if ( $debug ) {
             echo "除錯模式:不購買合約!\n";
             return false;
         }
 
         // 標記取消單
         $ModelTarget->order_status = 'CANCELED';
-        $remark = json_decode($ModelTarget->remark, true);
-        $remark['remark'] = '取消倉位';
-        $remark['msg'] = array_merge($remark['msg'], $MsgArray);
         $remark['msg'][] = ['message' => '取消倉位'];
 
         // 查風險倉位價值
@@ -224,7 +228,7 @@ class JustinUSDTStrategy extends BinanceFApi
         $risk = reset($risks);// 第一個陣列
         // print_r($risk);
         $remark['risk'] = $risk;
-        if ( $risk['isolatedMargin'] > 0 ) {
+        if ( isset($risk['isolatedMargin']) && $risk['isolatedMargin'] > 0 ) {
             $remark['msg'][] = ['message' => '倉位尚有保證金'];
             // 還有價值做對沖艙位
             $order = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->order_id);
