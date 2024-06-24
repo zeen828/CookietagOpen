@@ -30,7 +30,7 @@ class CryptoBinanceJustinUpdateCanceledOne extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安:Justin-更新對沖漏單';
+    protected $description = '加密貨幣-幣安:Justin-更新對沖漏單-One';
 
     /**
      * Execute the console command.

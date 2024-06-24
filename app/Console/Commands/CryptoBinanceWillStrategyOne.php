@@ -30,7 +30,7 @@ class CryptoBinanceWillStrategyOne extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安:Will-策略一-20240524';
+    protected $description = '加密貨幣-幣安:Will-策略-One(20240524)';
 
     /**
      * Execute the console command.

@@ -30,7 +30,7 @@ class CryptoBinanceJustinHedgingOne extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安:Justin-對沖消單(2024-05-29)';
+    protected $description = '加密貨幣-幣安:Justin-對沖消單-One(2024-05-29)';
 
     protected $strategy = '
     <b>對沖策略:</b><br/>

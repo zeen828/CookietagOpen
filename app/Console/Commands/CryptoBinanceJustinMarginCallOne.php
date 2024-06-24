@@ -30,7 +30,7 @@ class CryptoBinanceJustinMarginCallOne extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安:Justin-補倉一(2024-06-12)';
+    protected $description = '加密貨幣-幣安:Justin-補倉-One(2024-06-12)';
 
     protected $strategy = '
     <b>補倉策略:</b><br/>

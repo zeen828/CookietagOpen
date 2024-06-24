@@ -30,7 +30,7 @@ class CryptoBinanceJustinStrategyTwo extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安:Justin-策略二(2024-05-14)';
+    protected $description = '加密貨幣-幣安:Justin-策略-Two(2024-05-14)';
 
     /**
      * Execute the console command.
