@@ -772,7 +772,7 @@ LOGO;
                 // print_r($ModelTarget);
 
                 $remark = [];
-                $remark['msg'][] = ['message' => '補對衝漏單'];
+                $remark['msg'][] = ['message' => '補對沖漏單'];
         
                 $datas = $JUS->CloseUsdtOrderUpdateModel($ModelTarget, $remark['msg']);
 

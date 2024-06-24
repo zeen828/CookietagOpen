@@ -47,7 +47,7 @@ class CryptoBinanceJustinUpdateCanceledOne extends Command
 
         $remark_main = [];
         // $remark_main['remark'] = '對沖';
-        $remark_main['msg'][] = ['message' => '補對衝漏單'];
+        $remark_main['msg'][] = ['message' => '補對沖漏單'];
 
         // 開立合約訂單記錄NEW需要更新
         // $targetLogs = CryptoTargetLog::whereIn('way', [2, 4])->where('contract', '=', true)->where(function ($query) {

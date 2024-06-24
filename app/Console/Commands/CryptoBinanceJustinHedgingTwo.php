@@ -15,15 +15,15 @@ use Carbon\Carbon;
 // 自訂幣安api
 use App\Libraries\Binance\JustinUSDTStrategy;
 
-class CryptoBinanceJustinHedging extends Command
+class CryptoBinanceJustinHedgingTwo extends Command
 {
     /**
      * The name and signature of the console command.
-     * php artisan crypto-binance:justin-hedging
+     * php artisan crypto-binance:justin-hedging-two
      *
      * @var string
      */
-    protected $signature = 'crypto-binance:justin-hedging';
+    protected $signature = 'crypto-binance:justin-hedging-two';
 
     /**
      * The console command description.

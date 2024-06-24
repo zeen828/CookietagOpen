@@ -127,7 +127,7 @@ class JustinUSDTStrategy extends BinanceFApi
         return $Tasks;
     }
 
-    // 查詢 對衝(反向消單) 任務
+    // 查詢 對沖(反向消單) 任務
     public function QueryHedgingTasks()
     {
         $now = Carbon::now()->tz('Asia/Taipei');
