@@ -223,7 +223,6 @@ class CryptoBinanceJustinHedgingTwo extends Command
                     $remark['msg'][] = ['message' => sprintf('「對沖-公式」:[ ( 1H最高(%s) - 1H最低(%s) ) * ( 1 - ( B(%s) / 100)) * %s ] + 1H最低(%s) = 1-C(%s)', $refer_1hk['high'], $refer_1hk['low'], $open_b, $formula['three_refer'], $refer_1hk['low'], $open_1c)];
                 }
 
-                // 推力&拉力
                 // 推力&拉力 = [(現價 - 1H開盤) - (1C - 現價)]
                 $pull_where = (($refer_price['price'] - $refer_1hk['open']) - ($open_1c - $refer_price['price']));
                 $remark['msg'][] = ['message' => sprintf('「公式」:推拉力(%s) = [現價(%s) - 1h開盤(%s)] - [1C(%s) - 現價(%s)]', $pull_where, $refer_price['price'], $refer_1hk['open'], $open_1c, $refer_price['price'])];
@@ -243,11 +242,13 @@ class CryptoBinanceJustinHedgingTwo extends Command
                 if ( $refer_price['price'] > $open_24c ) {
                     if ( $refer_1hk['cdr'] < 0) {
                         // C < Btc, Btc CDR < 0 做空後三
-                        $this->message('1:現價 > 24-C, 1-CDR < 0(空): 做空後三');
+                        $quadrant = sprintf('1.現價(%s) ＞ 24-C(%s) ＆ 1-CDR(%s) ＜ 0(空):象限一空走勢-做空後三', $refer_price['price'], $open_24c, $refer_1hk['cdr']);
+                        $this->message($quadrant);
+
                         $open_side = 'SELL';// 開單方向
                         $reverse_side = 'BUY';// 開單反向
 
-                        $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-策略」</span>:1.現價(%s) ＞ 24-C(%s), 1-CDR(%s) ＜ 0(空):<span class="label-danger">做空</span>', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
+                        $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-策略」</span>:%s:<span class="label-danger">做空</span>', $quadrant)];
 
                         // 推拉力反向開單
                         // 空反轉 推力&拉力 > 0 && 現價 介於 1C~24C
@@ -261,24 +262,15 @@ class CryptoBinanceJustinHedgingTwo extends Command
                             $answer_str = '不反向';
                         }
                         $remark['msg'][] = ['message' => sprintf('「對沖-策略-反向」:1-2.拉力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
-                        unset($answer_str);
-
-                        // 逆向關單
-                        $this->message('逆向關單(多)');
-                        $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<=', $threeHoursAgo)->get();
-                        if ( $closeTargets->isNotEmpty() ) {
-                            $this->message('逆向關單(多):有資料');
-                            foreach ( $closeTargets as $mstK=>$closeTarget ) {
-                                $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
-                            }
-                        }
                     } else{
                         // C < Btc, Btc CDR > 0 不動作
-                        $this->message('2:現價 > 24-C, 1-CDR > 0(多): 不動作');
+                        $quadrant = sprintf('2.現價(%s) ＞ 24-C(%s) ＆ 1-CDR(%s) ＞ 0(多):象限二多走勢-不動作', $refer_price['price'], $open_24c, $refer_1hk['cdr']);
+                        $this->message($quadrant);
+
                         $open_side = 'BUY';// 開單方向
                         $reverse_side = 'SELL';// 開單反向
 
-                        $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-策略」</span>:2.現價(%s) ＞ 24-C(%s), 1-CDR(%s) ＞ 0(多):<span class="label-warning">不動作</span>', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
+                        $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-策略」</span>:%s:<span class="label-warning">不動作</span>', $quadrant)];
 
                         // 推拉力反向開單
                         // 多反轉 推力&拉力 < 0 && 現價 介於 1C~24C
@@ -292,26 +284,17 @@ class CryptoBinanceJustinHedgingTwo extends Command
                             $answer_str = '不反向';
                         }
                         $remark['msg'][] = ['message' => sprintf('「對沖-策略-反向」:2-2.推力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
-                        unset($answer_str);
-
-                        // 逆向關單
-                        $this->message('逆向關單(空)');
-                        $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<=', $threeHoursAgo)->get();
-                        if ( $closeTargets->isNotEmpty() ) {
-                            $this->message('逆向關單(空):有資料');
-                            foreach ( $closeTargets as $mbtK=>$closeTarget ) {
-                                $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
-                            }
-                        }
                     }
                 } else {
                     if ( $refer_1hk['cdr'] > 0) {
                         // C > Btc, Btc CDR > 0 做多前三
-                        $this->message('3:現價 < 24-C, 1-CDR > 0(多): 做多前三');
+                        $quadrant = sprintf('3.現價(%s) ＜ 24-C(%s) ＆ 1-CDR(%s) ＞ 0(多):象限三多走勢-做多前三', $refer_price['price'], $open_24c, $refer_1hk['cdr']);
+                        $this->message($quadrant);
+
                         $open_side = 'BUY';// 開單方向
                         $reverse_side = 'SELL';// 開單反向
 
-                        $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-策略」</span>:3.現價(%s) ＜ 24-C(%s), 1-CDR(%s) ＞ 0(多):<span class="label-success">做多</span>', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
+                        $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-策略」</span>:%s:<span class="label-success">做多</span>', $quadrant)];
 
                         // 推拉力反向開單
                         if ( $pull_where < 0 && $refer_price['price'] >= min($open_1c, $open_24c) && $refer_price['price'] <= max($open_1c, $open_24c) ) {
@@ -324,24 +307,15 @@ class CryptoBinanceJustinHedgingTwo extends Command
                             $answer_str = '不反向';
                         }
                         $remark['msg'][] = ['message' => sprintf('「對沖-策略-反向」:3-2.推力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
-                        unset($answer_str);
-
-                        // 逆向關單
-                        $this->message('逆向關單(空)');
-                        $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<=', $threeHoursAgo)->get();
-                        if ( $closeTargets->isNotEmpty() ) {
-                            $this->message('逆向關單(空):有資料');
-                            foreach ( $closeTargets as $mbtK=>$closeTarget ) {
-                                $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
-                            }
-                        }
                     } else{
                         // C > Btc, Btc CDR < 0 不動作
-                        $this->message('4:現價 < 24-C, 1-CDR < 0(空): 不動作');
+                        $quadrant = sprintf('4.現價(%s) ＜ 24-C(%s) ＆ 1-CDR(%s) ＜ 0(空):象限四空走勢-不動作', $refer_price['price'], $open_24c, $refer_1hk['cdr']);
+                        $this->message($quadrant);
+
                         $open_side = 'SELL';// 開單方向
                         $reverse_side = 'BUY';// 開單反向
 
-                        $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-策略」</span>:4.現價(%s) ＜ 24-C(%s), 1-CDR(%s) ＜ 0(空):<span class="label-warning">不動作</span>', $refer_price['price'], $open_24c, $refer_1hk['cdr'])];
+                        $remark['msg'][] = ['message' => sprintf('<span class="label-info">「對沖-策略」</span>:%s:<span class="label-warning">不動作</span>', $quadrant)];
 
                         // 推拉力反向開單
                         if ( $pull_where > 0 && $refer_price['price'] >= min($open_1c, $open_24c) && $refer_price['price'] <= max($open_1c, $open_24c) ) {
@@ -354,23 +328,20 @@ class CryptoBinanceJustinHedgingTwo extends Command
                             $answer_str = '不反向';
                         }
                         $remark['msg'][] = ['message' => sprintf('「對沖-策略-反向」:4-2.拉力(%s), 現價(%s)介於1-C(%s)~24-C(%s): %s', $pull_where, $refer_price['price'], $open_1c, $open_24c, $answer_str)];
-                        unset($answer_str);
-
-                        // 逆向關單
-                        $this->message('逆向關單(多)');
-                        $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<=', $threeHoursAgo)->get();
-                        if ( $closeTargets->isNotEmpty() ) {
-                            $this->message('逆向關單(多):有資料');
-                            foreach ( $closeTargets as $mstK=>$closeTarget ) {
-                                $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
-                            }
-                        }
                     }
                 }
                 // 把取消統一出來
                 $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<=', $threeHoursAgo)->get();
                 if ( $closeTargets->isNotEmpty() ) {
-                    $this->message('逆向關單(多):有資料');
+                    $this->message('逆向關單');
+                    foreach ( $closeTargets as $mstK=>$closeTarget ) {
+                        $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
+                    }
+                }
+
+                $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<=', $threeHoursAgo)->get();
+                if ( $closeTargets->isNotEmpty() ) {
+                    $this->message('逆向關單');
                     foreach ( $closeTargets as $mstK=>$closeTarget ) {
                         // print_r($closeTarget);
                         // $closeTarget->symbol = 'NEARUSDT';

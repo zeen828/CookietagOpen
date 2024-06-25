@@ -68,7 +68,7 @@ class JustinCryptoTargetSeeder extends Seeder
         ];
         //
         $margintype = 'ISOLATED';
-        $leverage = 2;
+        $leverage = 10;
         $value_min = 500;
         $value = 500;
         $value_max = 500;
