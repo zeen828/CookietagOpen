@@ -229,8 +229,8 @@ class CryptoBinanceJustinStrategyThree extends Command
                 $refer_sell_profit = intval($refer_x * pow($formula['prime_sell'], $refer_x) * 10);// intval()取整數
                 $remark_main['msg'][] = ['message' => sprintf('「公式」X(%s) * ( %s^X(%s) ) * 10 = 作空獲利(%s)', $refer_x, $formula['prime_sell'], $refer_x, $refer_sell_profit)];
 
-                $refer_buy_profit = 50;
-                $refer_sell_profit = 50;
+                $refer_buy_profit = $cron_data->profit;
+                $refer_sell_profit = $cron_data->profit;
                 $remark_main['msg'][] = ['message' => sprintf('止盈改：多(%s％)，空(%s％)', $refer_buy_profit, $refer_sell_profit)];
 
                 // 統計公式結果
@@ -357,7 +357,9 @@ class CryptoBinanceJustinStrategyThree extends Command
 
                 // 線上開單數
                 $count = 0;
-                $count = CryptoTargetLog::where('side', '=', $symbol_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->count();
+                // 判斷多空各三單上限
+                $count_buy = CryptoTargetLog::where('side', '=', 'BUY')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->count();
+                $count_sell = CryptoTargetLog::where('side', '=', 'SELL')->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->count();
                 // 做執行筆數標記
                 $run_count = 0;
                 // 目標回圈
@@ -530,7 +532,7 @@ class CryptoBinanceJustinStrategyThree extends Command
 
                         // 判斷多空各三單上限
                         // $count = CryptoTargetLog::where('side', '=', $symbol_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->count();
-                        if ( $count >= 3 ) {
+                        if ( ( $symbol_side == 'BUY' && $count_buy >= 3 ) || ( $symbol_side == 'SELL' && $count_sell >= 3 ) ) {
                             $remark['remark'] = '3單上限';
                             $remark['msg'][] = ['message' => sprintf('線上做(%s)有(%s)單:超出3單<span class="label-warning">不開單</span>', $symbol_side, $count)];
                             $Target->remark = json_encode($remark);
@@ -538,6 +540,8 @@ class CryptoBinanceJustinStrategyThree extends Command
                             continue;
                         }
                         $count++;
+                        $count_buy++;
+                        $count_sell++;
 
                         // 確認交易對:未持單
                         // 改策略,有需要補單的狀態不進策略二需調整這段
@@ -618,7 +622,8 @@ class CryptoBinanceJustinStrategyThree extends Command
                         $JS->setTickSize($sort['tickSize']);
                         $JS->setValue($Target->value);
 
-                        $JS->setProfit($refer_profit)->setStop($cron_data->stop);// 參考CDR公式彈性止盈％,止損一樣看排程
+                        // $JS->setProfit($refer_profit)->setStop($cron_data->stop);// 參考CDR公式彈性止盈％,止損一樣看排程
+                        $JS->setProfit($cron_data->profit)->setStop($cron_data->stop);// line上說改：獲利止損10% 止盈50% (沒補單所以直接用設定的止盈止損設定套用)
                         $tmpQ = $JS->setFPrice($symbol_hour['price']);// 合約版客制設定
                         // print_r($tmpQ);
                         $Target->quantity = $tmpQ['quantity'];
