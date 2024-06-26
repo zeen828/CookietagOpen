@@ -357,6 +357,7 @@ class CryptoBinanceJustinStrategyThree extends Command
 
                 // 線上開單數
                 $count = 0;
+                $count = CryptoTargetLog::where('side', '=', $symbol_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->count();
                 // 做執行筆數標記
                 $run_count = 0;
                 // 目標回圈
@@ -528,7 +529,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         }
 
                         // 判斷多空各三單上限
-                        $count = CryptoTargetLog::where('side', '=', $symbol_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->count();
+                        // $count = CryptoTargetLog::where('side', '=', $symbol_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->count();
                         if ( $count >= 3 ) {
                             $remark['remark'] = '3單上限';
                             $remark['msg'][] = ['message' => sprintf('線上做(%s)有(%s)單:超出3單<span class="label-warning">不開單</span>', $symbol_side, $count)];
@@ -536,6 +537,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             $Target->save();
                             continue;
                         }
+                        $count++;
 
                         // 確認交易對:未持單
                         // 改策略,有需要補單的狀態不進策略二需調整這段
