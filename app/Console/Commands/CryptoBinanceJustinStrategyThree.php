@@ -229,6 +229,10 @@ class CryptoBinanceJustinStrategyThree extends Command
                 $refer_sell_profit = intval($refer_x * pow($formula['prime_sell'], $refer_x) * 10);// intval()取整數
                 $remark_main['msg'][] = ['message' => sprintf('「公式」X(%s) * ( %s^X(%s) ) * 10 = 作空獲利(%s)', $refer_x, $formula['prime_sell'], $refer_x, $refer_sell_profit)];
 
+                $refer_buy_profit = 50;
+                $refer_sell_profit = 50;
+                $remark_main['msg'][] = ['message' => sprintf('止盈改：多(%s％)，空(%s％)', $refer_buy_profit, $refer_sell_profit)];
+
                 // 統計公式結果
                 $remark_main['msg'][] = ['message' => sprintf('「統計結果」:A(%s), B(%s), C(%s), X(%s), 作多獲利(%s), 作空獲利(%s)', $open_a, $open_b, $open_24c, $refer_x, $refer_buy_profit, $refer_sell_profit)];
 
