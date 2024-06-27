@@ -13,6 +13,8 @@ use Carbon\Carbon;
 // 表格
 use Encore\Admin\Widgets\Box;
 use Encore\Admin\Widgets\Table;
+// 策略
+use App\Libraries\Binance\JustinUSDTStrategy;
 
 class BinanceCryptoTargetLog extends AdminController
 {
@@ -270,14 +272,49 @@ class BinanceCryptoTargetLog extends AdminController
         // $grid->column('order_id', __('field.crypto_target_log.order_id'));
         // $grid->column('order_status', __('field.crypto_target_log.order_status'));
 
-        $grid->column('order_status', __('field.crypto_target_log.order_status'))->modal('最新评论', function ($model) {
+        $grid->column('order_status', __('field.crypto_target_log.order_status'))->modal('獲利歷程', function ($model) {
+            $html = '';
+            $data = [];
+            $time_now = time();
+            if ( empty($model->order_response) ) {
+                return '無資料';
+            }
+            $JUS = new JustinUSDTStrategy();
 
-            // $comments = $model->comments()->take(10)->get()->map(function ($comment) {
-                // return $comment->only(['id', 'content', 'created_at']);
-            // });
-        
-            // return new Table(['ID', '内容', '发布时间'], $comments->toArray());
-            return  'OOXX';
+            $order = json_decode($model->order_response, true);
+            $price_open = (isset($order['avgPrice']))? $order['avgPrice'] : $model->price;// 平均開倉價
+            $time_open = $order['time'] / 1000;// 開倉時間
+            $qty = $order['origQty'];// 單位
+            $valux = $order['cumQuote'];// 價值
+
+            $limit = ceil( abs($time_now - $time_open) / 1800 );// 算時間相聚幾個30分鐘
+            $klines = $JUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit);
+            foreach ( $klines as $kk=>$kline ) {
+                // 價位成長比
+                $ooxx_b = ( ( $kline['4'] - $price_open ) / $price_open ) * 100;
+
+                // 做多盈虧
+                $profit_buy = ( ( $kline['4'] - $price_open ) * $qty );// 盈虧
+                $profit_buy_b = ( $profit_buy / ( $valux / 10 ) ) * 100;// 盈虧比
+
+                // 做空盈虧
+                $profit_sell = ( ( $price_open - $kline['4'] ) * $qty );// 盈虧
+                $profit_sell_b = ( $profit_sell / ( $valux / 10 ) ) * 100;// 盈虧比
+
+                $data[] = [
+                    'time' => date('H:i', ($kline[6] / 1000)),
+                    'price' => $price_open,
+                    'close' => $kline[4],
+                    'ox' => sprintf('%3.2f％', $ooxx_b),
+                    'profit_buy' => sprintf('%3.2fＵ', $profit_buy),
+                    'profit_buy_b' => sprintf('%3.2f％', $profit_buy_b),
+                    'profit_sell' => sprintf('%3.2fＵ', $profit_sell),
+                    'profit_sell_b' => sprintf('%3.2f％', $profit_sell_b),
+                ];
+            }
+
+            $html .= new Table(['時間', '開艙價', '收盤價', '成長比', '作多盈虧', '作多盈虧比', '作空盈虧', '作空盈虧比'], $data);
+            return  $html;
         });
 
         // $grid->column('profit_data', __('field.crypto_target_log.profit_data'));
