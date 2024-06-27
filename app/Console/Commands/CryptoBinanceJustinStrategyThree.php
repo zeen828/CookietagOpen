@@ -429,6 +429,7 @@ class CryptoBinanceJustinStrategyThree extends Command
 
                         // 2024-06-27 反向開單
                         $symbol_side = ($symbol_side == 'BUY')? 'SELL' : 'BUY';
+                        $remark['msg'][] = ['message' => sprintf('「2024-06-27改」:反向開單:%s', $symbol_side)];
 
                         // 建立紀錄
                         $data = [
