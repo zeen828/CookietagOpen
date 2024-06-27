@@ -994,6 +994,33 @@ class BinanceFApi extends BinanceApi
             'timestamp' => round(microtime(true) * 1000),
         ];
 
+        // (
+        //     [orderId] => 326460091                       // 頂單ID
+        //     [symbol] => IOUSDT                           // 交易對
+        //     [status] => FILLED                           // 狀態
+        //     [clientOrderId] => aK7U0aN67IT4OhBnei2eon    // 自定訂單ID
+        //     [price] => 0.0000000                         // 限價訂單價格，市價為0
+        //     [avgPrice] => 3.58647922                     // 平均成交價格
+        //     [origQty] => 1393.1                          // 訂單原始數量
+        //     [executedQty] => 1393.1                      // 以成交數量
+        //     [cumQuote] => 4996.32420000                  // 成交金額
+        //     [timeInForce] => GTC                         //
+        //     [type] => MARKET                             //
+        //     [reduceOnly] =>                              //
+        //     [closePosition] =>                           //
+        //     [side] => BUY                                //
+        //     [positionSide] => BOTH                       //
+        //     [stopPrice] => 0.0000000                     //
+        //     [workingType] => CONTRACT_PRICE              //
+        //     [priceProtect] =>                            //
+        //     [origType] => MARKET                         // 訂單類型
+        //     [priceMatch] => NONE                         // 價格匹配？
+        //     [selfTradePreventionMode] => NONE            // 自交易防止模式？
+        //     [goodTillDate] => 0                          // 有效期限？
+        //     [time] => 1719402303502                      // 建立時間
+        //     [updateTime] => 1719402303502                // 更新時間
+        // )
+        
         return $this->SendRestFApi($method, $uri, $params);
     }
 

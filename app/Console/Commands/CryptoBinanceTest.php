@@ -873,7 +873,10 @@ LOGO;
                             // 第一次    
                             $order = json_decode($target->order_response, true);
                             // print_r($order);
-                            $time_open = $order['time'] / 1000;
+                            // exit();
+                            $time_open = $order['time'] / 1000;// 時間
+                            $qty = $order['origQty'];// 單位
+                            $valux = $order['cumQuote'];// 價值
 
                             $price_open = (isset($order['avgPrice']))? $order['avgPrice'] : $target->price;
                             // print_r($price_open);
@@ -900,24 +903,41 @@ LOGO;
                                 $b = $a / $price_open;
                                 $c = $b * 100;
 
+
+                                if ( $target->side == 'BUY' ) {
+                                    $x = $kline['4'] - $price_open;
+                                    $y = $x * $qty;
+                                    $z = ( $y / ( $valux / 10 ) ) * 100;
+                                } else {
+                                    $x = $price_open - $kline['4'];
+                                    $y = $x * $qty;
+                                    $z = ($y / ( $valux / 10 ) ) * 100;
+                                }
+
                                 // $h = date('H', (($kline[6] / 1000) + 28800));
                                 // $h = date('H:i', (($kline[6] / 1000) + 28800));
                                 $h = date('H:i', ($kline[6] / 1000));
                                 $klin[$h] = [
-                                    'open' => $kline[1],
-                                    'high' => $kline[2],
-                                    'low' => $kline[3],
+                                    // 'open' => $kline[1],
+                                    // 'high' => $kline[2],
+                                    // 'low' => $kline[3],
                                     'close' => $kline[4],
                                     // 'price_open' => $price_open,
                                     // 'a' => $a,
                                     // 'b' => $b,
                                     // 'c' => $c,
-                                    'updo' => sprintf('%3.2f％', $c),
+                                    'c' => sprintf('成長比：%3.2f％', $c),
+                                    // 'x' => $x,
+                                    // 'y' => $y,
+                                    // 'z' => $z,
+                                    'y' => sprintf('盈虧：%3.2fＵ', $y),
+                                    'z' => sprintf('盈虧比：%3.2f％', $z),
                                 ];
-                            }    
+                            }
 
                             $stop[$target->symbol] = [
                                 'symbol' => $target->symbol,
+                                'side' => $target->side,
                                 // 'avgPrice' => $order['avgPrice'],
                                 'open_price' => $order['avgPrice'],
                                 'open_time' => $open_time,
