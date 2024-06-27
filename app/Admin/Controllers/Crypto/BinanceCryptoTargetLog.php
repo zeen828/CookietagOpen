@@ -288,6 +288,8 @@ class BinanceCryptoTargetLog extends AdminController
             $valux = $order['cumQuote'];// 價值
 
             $limit = ceil( abs($time_now - $time_open) / 1800 );// 算時間相聚幾個30分鐘
+            // $limit = ( $limit >= 48 )? 48 : $limit;
+            // $html .= '預估24H的';
             $klines = $JUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit);
             foreach ( $klines as $kk=>$kline ) {
                 // 價位成長比
@@ -303,7 +305,6 @@ class BinanceCryptoTargetLog extends AdminController
 
                 $data[] = [
                     'time' => date('H:i', ($kline[6] / 1000)),
-                    'price' => $price_open,
                     'close' => $kline[4],
                     'ox' => sprintf('%3.2f％', $ooxx_b),
                     'profit_buy' => sprintf('%3.2fＵ', $profit_buy),
@@ -313,7 +314,8 @@ class BinanceCryptoTargetLog extends AdminController
                 ];
             }
 
-            $html .= new Table(['時間', '開艙價', '收盤價', '成長比', '作多盈虧', '作多盈虧比', '作空盈虧', '作空盈虧比'], $data);
+            $html .= sprintf('<div>交易對:%s, 開盤價:%s</div>', $model->symbol, $price_open);
+            $html .= new Table(['時間', '收盤價', '成長比', '作多盈虧', '作多盈虧比', '作空盈虧', '作空盈虧比'], $data);
             return  $html;
         });
 
