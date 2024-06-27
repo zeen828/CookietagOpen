@@ -427,6 +427,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                             unset($judge_2_str);
                         }
 
+                        // 2024-06-27 反向開單
+                        $symbol_side = ($symbol_side == 'BUY')? 'SELL' : 'BUY';
+
                         // 建立紀錄
                         $data = [
                             'target_id' => $cron_data->id,
