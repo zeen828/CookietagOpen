@@ -452,49 +452,59 @@ class CryptoBinanceJustinStrategyThree extends Command
                             $pCount = Cache::get($redisProfitCountKey);
                             $pTime = Cache::get($redisProfitTimeKey);
                             $pHour = ( time() - $pTime ) / 60 / 60;// /秒/分算差距小時
-                            if ( $refer_1hk['cdr'] > 0 ) {
-                                // 1H-CDR正：多2次8小,空1次12小
-                                if ( $Target->side == 'BUY' ) {
-                                    // 多
-                                    if ( $pCount >= 2 && $pHour < 8 ) {
-                                        $remark['remark'] = '止盈期';
-                                        $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR正：多2次8小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
-                                        $Target->remark = json_encode($remark);
-                                        $Target->save();
-                                        continue;
-                                    }
-                                } else {
-                                    // 空
-                                    if ( $pCount >= 1 && $pHour < 12 ) {
-                                        $remark['remark'] = '止盈期';
-                                        $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR正：空1次12小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
-                                        $Target->remark = json_encode($remark);
-                                        $Target->save();
-                                        continue;
-                                    }
-                                }
-                            } else {
-                                // 1H-CDR負：多1次12小,空2次8小
-                                if ( $Target->side == 'BUY' ) {
-                                    // 多
-                                    if ( $pCount >= 1 && $pHour < 12 ) {
-                                        $remark['remark'] = '止盈期';
-                                        $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR負：多1次12小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
-                                        $Target->remark = json_encode($remark);
-                                        $Target->save();
-                                        continue;
-                                    }
-                                } else {
-                                    // 空
-                                    if ( $pCount >= 2 && $pHour < 8 ) {
-                                        $remark['remark'] = '止盈期';
-                                        $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR負：空2次8小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
-                                        $Target->remark = json_encode($remark);
-                                        $Target->save();
-                                        continue;
-                                    }
-                                }
+
+                            // 2024-06-27 Line: 不論CDR正與負，盈利一次，該幣種鎖12小時
+                            if ( $pCount >= 1 && $pHour < 12 ) {
+                                $remark['remark'] = '止盈期';
+                                $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                                $Target->remark = json_encode($remark);
+                                $Target->save();
+                                continue;
                             }
+
+                            // if ( $refer_1hk['cdr'] > 0 ) {
+                            //     // 1H-CDR正：多2次8小,空1次12小
+                            //     if ( $Target->side == 'BUY' ) {
+                            //         // 多
+                            //         if ( $pCount >= 2 && $pHour < 8 ) {
+                            //             $remark['remark'] = '止盈期';
+                            //             $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR正：多2次8小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                            //             $Target->remark = json_encode($remark);
+                            //             $Target->save();
+                            //             continue;
+                            //         }
+                            //     } else {
+                            //         // 空
+                            //         if ( $pCount >= 1 && $pHour < 12 ) {
+                            //             $remark['remark'] = '止盈期';
+                            //             $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR正：空1次12小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                            //             $Target->remark = json_encode($remark);
+                            //             $Target->save();
+                            //             continue;
+                            //         }
+                            //     }
+                            // } else {
+                            //     // 1H-CDR負：多1次12小,空2次8小
+                            //     if ( $Target->side == 'BUY' ) {
+                            //         // 多
+                            //         if ( $pCount >= 1 && $pHour < 12 ) {
+                            //             $remark['remark'] = '止盈期';
+                            //             $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR負：多1次12小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                            //             $Target->remark = json_encode($remark);
+                            //             $Target->save();
+                            //             continue;
+                            //         }
+                            //     } else {
+                            //         // 空
+                            //         if ( $pCount >= 2 && $pHour < 8 ) {
+                            //             $remark['remark'] = '止盈期';
+                            //             $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR負：空2次8小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                            //             $Target->remark = json_encode($remark);
+                            //             $Target->save();
+                            //             continue;
+                            //         }
+                            //     }
+                            // }
                         } else {
                             $remark['msg'][] = ['message' => '「策略二-止盈」:無止盈紀錄'];
                         }
