@@ -501,7 +501,7 @@ class BinanceFApi extends BinanceApi
 
     public function queryUsdtSymbol1MinuteKlines($symbol, $limit = 20)
     {
-        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=2
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&limit=20
 
         $method = 'GET';
         $uri = '/fapi/v1/klines';
@@ -515,12 +515,13 @@ class BinanceFApi extends BinanceApi
         if ( isset($data['code']) ) {
             return $data;
         }
+
         return $data;
     }
 
     public function queryUsdtSymbol5MinuteKlines($symbol, $limit = 20)
     {
-        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=2
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=20
 
         $method = 'GET';
         $uri = '/fapi/v1/klines';
@@ -534,12 +535,13 @@ class BinanceFApi extends BinanceApi
         if ( isset($data['code']) ) {
             return $data;
         }
+
         return $data;
     }
 
     public function queryUsdtSymbol30MinuteKlines($symbol, $limit = 20)
     {
-        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=2
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=30m&limit=20
 
         $method = 'GET';
         $uri = '/fapi/v1/klines';
@@ -553,6 +555,27 @@ class BinanceFApi extends BinanceApi
         if ( isset($data['code']) ) {
             return $data;
         }
+
+        return $data;
+    }
+
+    public function queryUsdtSymbol1HourKlines($symbol, $limit = 24)
+    {
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=24
+
+        $method = 'GET';
+        $uri = '/fapi/v1/klines';
+        $params = [
+            'symbol' => $symbol,
+            'interval' => '1h',
+            'limit' => $limit,
+        ];
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
         return $data;
     }
 
@@ -1002,6 +1025,26 @@ class BinanceFApi extends BinanceApi
             'timestamp' => round(microtime(true) * 1000),
         ];
 
+        // Array(
+        //     [symbol] => NEARUSDT                 // 交易對
+        //     [positionAmt] => 19                  // 當前持倉
+        //     [entryPrice] => 5.351                // 開倉價
+        //     [breakEvenPrice] => 5.3536755        // 盈虧平衡價格？
+        //     [markPrice] => 5.29500000            // 標記價格？
+        //     [unRealizedProfit] => -1.06400000    // 當前浮動盈虧
+        //     [liquidationPrice] => 4.88638221     // 強平價格
+        //     [leverage] => 10                     // 槓桿
+        //     [maxNotionalValue] => 1500000        // 當下槓桿允許最大倉位
+        //     [marginType] => isolated             // 保證金類型
+        //     [isolatedMargin] => 9.15635688       // 逐倉保證金數量
+        //     [isAutoAddMargin] => false           // 是否自動添加保證金
+        //     [positionSide] => BOTH               // 持倉方向
+        //     [notional] => 100.60500000           // 當前持倉總價值
+        //     [isolatedWallet] => 10.22035688      // 持倉保證金價值
+        //     [updateTime] => 1719219302788        // 更新時間
+        //     [isolated] => 1                      // 是否為逐倉
+        //     [adlQuantile] => 2                   // 自動減倉？
+        // )
         return $this->SendRestFApi($method, $uri, $params);
     }
 

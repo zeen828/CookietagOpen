@@ -675,7 +675,7 @@ LOGO;
 
             case 'QUERY_USDT_SYMBOL_RISK_ORDER':
                 // php artisan crypto-binance:test QUERY_USDT_SYMBOL_RISK_ORDER SOLUSDT
-                $this->message('執行[' . $no . ']:查詢[Ｕ本位合約]-全部-風險持倉訂單');
+                $this->message('執行[' . $no . ']:查詢[Ｕ本位合約]-交易對-風險持倉訂單');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
@@ -850,6 +850,89 @@ LOGO;
                 } else {
                     $this->message('沒資料：不用阻擋開單');
                 }
+                break;
+
+            case 'TEST_QUERY_SYMBOL_STOP':
+                // php artisan crypto-binance:test TEST_QUERY_SYMBOL_STOP
+                $this->message('執行[%s]:測試-查詢交易對-止損');
+                $stop = [];
+                $targets = CryptoTargetLog::where('id', '>=', '2040')->where('way', '=', '2')->where('contract', '=', '1')->where('stop_status', '=', 'FILLED')->get();
+                if ( $targets->isNotEmpty() ) {
+                    $count = $targets->count();
+                    echo '有資料', $count;
+                    $time_now = time();
+                    foreach ( $targets as $k=>$target ) {
+                        // print_r($target);
+
+                        if ( isset($stop[$target->symbol]) ) {
+                            // 重複
+                            $stop[$target->symbol]['avgPrices'][] = $order['avgPrice'];
+                            $stop[$target->symbol]['count']++;
+
+                        } else {
+                            // 第一次    
+                            $order = json_decode($target->order_response, true);
+                            // print_r($order);
+                            $time_open = $order['time'] / 1000;
+
+                            $price_open = (isset($order['avgPrice']))? $order['avgPrice'] : $target->price;
+                            // print_r($price_open);
+
+                            // $t = ceil( abs($time_now - $time_open) / 60 );// 1分鐘
+
+                            // $t = ceil( abs($time_now - $time_open) / 300 );// 5分鐘
+                            // $klines = $JUS->queryUsdtSymbol5MinuteKlines($target->symbol, $t);
+
+                            $t = ceil( abs($time_now - $time_open) / 1800 );// 30分鐘
+                            $klines = $JUS->queryUsdtSymbol30MinuteKlines($target->symbol, $t);
+
+                            $open_time = date('Y-m-d H:i:s', (($order['time'] / 1000) + 28800));
+
+                            // $t = ceil( abs($time_now - $time_open) / 3600 );// 1小時
+                            // $klines = $JUS->queryUsdtSymbol1HourKlines($target->symbol, $t);
+                            // print_r($klines);
+
+                            $klin = [];
+                            foreach ( $klines as $kk=>$kline ) {
+
+                                $a = $kline['4'] - $price_open;
+                                $b = $a / $price_open;
+                                $c = $b * 100;
+
+                                // $h = date('H', (($kline[6] / 1000) + 28800));
+                                $h = date('H:i', (($kline[6] / 1000) + 28800));
+                                $klin[$h] = [
+                                    'open' => $kline[1],
+                                    'high' => $kline[2],
+                                    'low' => $kline[3],
+                                    'close' => $kline[4],
+                                    // 'price_open' => $price_open,
+                                    // 'a' => $a,
+                                    // 'b' => $b,
+                                    // 'c' => $c,
+                                    'updo' => sprintf('%3.2f％', $c),
+                                ];
+                            }    
+
+                            $stop[$target->symbol] = [
+                                'symbol' => $target->symbol,
+                                // 'avgPrice' => $order['avgPrice'],
+                                'open_price' => $order['avgPrice'],
+                                'open_time' => $open_time,
+                                // 'avgPrices' => [$order['avgPrice']],
+                                // 'kine' => $klines,
+                                'klines' => $klin,
+                                'count' => 1,
+                                // 'created_at' => $target->created_at,
+                            ];
+                        }
+                    }
+                } else {
+                    echo '沒資料';
+                }
+
+                print_r($stop);
+
                 break;
 
             case 'TEST_ORM_DB_DATE':
