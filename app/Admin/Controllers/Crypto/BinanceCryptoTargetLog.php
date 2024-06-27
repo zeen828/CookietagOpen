@@ -268,7 +268,18 @@ class BinanceCryptoTargetLog extends AdminController
         // $grid->column('order_data', __('field.crypto_target_log.order_data'));
         // $grid->column('order_response', __('field.crypto_target_log.order_response'));
         // $grid->column('order_id', __('field.crypto_target_log.order_id'));
-        $grid->column('order_status', __('field.crypto_target_log.order_status'));
+        // $grid->column('order_status', __('field.crypto_target_log.order_status'));
+
+        $grid->column('order_status', __('field.crypto_target_log.order_status'))->modal('最新评论', function ($model) {
+
+            // $comments = $model->comments()->take(10)->get()->map(function ($comment) {
+                // return $comment->only(['id', 'content', 'created_at']);
+            // });
+        
+            // return new Table(['ID', '内容', '发布时间'], $comments->toArray());
+            return  'OOXX';
+        });
+
         // $grid->column('profit_data', __('field.crypto_target_log.profit_data'));
         // $grid->column('profit_response', __('field.crypto_target_log.profit_response'));
         // $grid->column('profit_id', __('field.crypto_target_log.profit_id'));
