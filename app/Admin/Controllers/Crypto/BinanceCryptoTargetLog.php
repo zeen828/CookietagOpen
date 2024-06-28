@@ -304,6 +304,10 @@ class BinanceCryptoTargetLog extends AdminController
                 // $html .= '預估24H的';
                 $klines = $JUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit);
                 foreach ( $klines as $kk=>$kline ) {
+                    if ($kk == 48) {
+                        // continue;
+                        break;
+                    }
                     // 價位成長比
                     $ooxx_b = ( ( $kline['4'] - $price_open ) / $price_open ) * 100;
     
@@ -348,9 +352,9 @@ class BinanceCryptoTargetLog extends AdminController
                 }
     
                 $html .= sprintf('<div>交易對:%s, 開盤價:%s</div>', $model->symbol, $price_open);
-                $html .= '<h3>做多</h3>';
+                $html .= '<h3><span class="label-success">做多</span>推演24H</h3>';
                 $html .= new Table(['時間', '最高', '最低', '收盤成長比', '止盈', '止盈比', '止損', '止損比'], $buy);
-                $html .= '<h3>做空</h3>';
+                $html .= '<h3><span class="label-danger">做空</span>推演24H</h3>';
                 $html .= new Table(['時間', '最高', '最低', '收盤成長比', '止盈', '止盈比', '止損', '止損比'], $sell);
 
                 Cache::put($cacheKey, $html, $cacheTime);// 更新緩存
