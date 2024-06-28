@@ -37,19 +37,20 @@ class CryptoBinanceJustinStrategyThree extends Command
     1.工作時段<br/>
     2.資料整理<br/>
     3-1.參考交易對獲取資料跟算公式資料<br/>
-    3-2.浮動獲利<br/>
+    X 3-2.浮動獲利<br/>
     4-1.開單策略<br/>
     4-2.推力&拉力反向開單方向<br/>
     5.開單判斷<br/>
     6.交易對資料開單反轉<br/>
-    7.止盈次數限制<br/>
-    8.對沖次數限制<br/>
-    9.成交量判斷<br/>
-    10.多空最多線上各三筆(不算補倉)<br/>
-    11-1.一個交易對線上維持一單<br/>
-    11-2.止損單補倉回圈不開單<br/>
-    12.開單浮動價值<br/>
-    13.開單<br/>';
+    7.一小時震盪15%逆轉<br/>
+    8.止盈次數限制<br/>
+    9.對沖次數限制<br/>
+    10.成交量判斷<br/>
+    11.多空最多線上各三筆(不算補倉)<br/>
+    12-1.一個交易對線上維持一單<br/>
+    12-2.止損單補倉回圈不開單<br/>
+    13.開單浮動價值<br/>
+    14.開單<br/>';
 
     /**
      * Execute the console command.
@@ -200,6 +201,16 @@ class CryptoBinanceJustinStrategyThree extends Command
                 // $cdr = $refer_1hk['cdr'];
                 $x_div = 200;
 
+                // 逆轉:震盪(shock)逆轉(reverse)
+                $shock_24 = ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * 0.15;
+                $shock_where = [
+                    'before_l' => $refer_hour['day_high'] - $shock_24,
+                    'before_h' => $refer_hour['day_high'],
+                    'after_l' => $refer_hour['day_low'],
+                    'after_h' => $refer_hour['day_low'] + $shock_24,
+                ];
+                $remark_main['msg'][] = ['message' => sprintf('「公式」:24H震盪(%s) = ( 24H最高(%s) - 24h最低(%s) ) * 0.15(15％)', $shock_24, $refer_hour['day_high'], $refer_hour['day_low'])];
+
                 // 測試用
                 if ( $debug ) {
                     // $refer_hour['cdr'] = -5;// 空
@@ -223,11 +234,11 @@ class CryptoBinanceJustinStrategyThree extends Command
 
                 // 浮動獲利%
                 // 做多 Y = X * (1.05^X) * 10
-                $refer_buy_profit = intval($refer_x * pow($formula['prime_buy'], $refer_x) * 10);// intval()取整數
-                $remark_main['msg'][] = ['message' => sprintf('「公式」X(%s) * ( %s^X(%s) ) * 10 = 作多獲利(%s)', $refer_x, $formula['prime_buy'], $refer_x, $refer_buy_profit)];
+                // $refer_buy_profit = intval($refer_x * pow($formula['prime_buy'], $refer_x) * 10);// intval()取整數
+                // $remark_main['msg'][] = ['message' => sprintf('「公式」X(%s) * ( %s^X(%s) ) * 10 = 作多獲利(%s)', $refer_x, $formula['prime_buy'], $refer_x, $refer_buy_profit)];
                 // 做空 Y = X * (1.1^X) * 10
-                $refer_sell_profit = intval($refer_x * pow($formula['prime_sell'], $refer_x) * 10);// intval()取整數
-                $remark_main['msg'][] = ['message' => sprintf('「公式」X(%s) * ( %s^X(%s) ) * 10 = 作空獲利(%s)', $refer_x, $formula['prime_sell'], $refer_x, $refer_sell_profit)];
+                // $refer_sell_profit = intval($refer_x * pow($formula['prime_sell'], $refer_x) * 10);// intval()取整數
+                // $remark_main['msg'][] = ['message' => sprintf('「公式」X(%s) * ( %s^X(%s) ) * 10 = 作空獲利(%s)', $refer_x, $formula['prime_sell'], $refer_x, $refer_sell_profit)];
 
                 $refer_buy_profit = $cron_data->profit;
                 $refer_sell_profit = $cron_data->profit;
@@ -427,9 +438,29 @@ class CryptoBinanceJustinStrategyThree extends Command
                             unset($judge_2_str);
                         }
 
-                        // 2024-06-27 反向開單
-                        $symbol_side = ($symbol_side == 'BUY')? 'SELL' : 'BUY';
-                        $remark['msg'][] = ['message' => sprintf('「2024-06-27改」:反向開單:%s', $symbol_side)];
+                        // 2024-06-27 全部反向開單
+                        // 2024-06-28 改成趨勢逆轉(reverse)
+                        if ( $refer_price['price'] >= $shock_where['before_l'] && $refer_price['price'] <= $shock_where['before_h'] ) {
+                            // 前15%，空改多
+                            if ( $symbol_side == 'SELL' ) {
+                                $symbol_side = 'BUY';
+                                $shock_str = '是做空逆轉做多';
+                            } else {
+                                $shock_str = '不是做空不逆轉';
+                            }
+                            $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)前15％(%s~%s), %s', $refer_price['price'], $shock_where['before_l'], $shock_where['before_h'], $shock_str)];
+                        } elseif ( $refer_price['price'] >= $shock_where['after_l'] && $refer_price['price'] <= $shock_where['after_h'] ) {
+                            // 後15%，多改空
+                            if ( $symbol_side == 'BUY' ) {
+                                $symbol_side = 'SELL';
+                                $shock_str = '是做多逆轉做空';
+                            } else {
+                                $shock_str = '不是做多不逆轉';
+                            }
+                            $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)後15％(%s~%s), %s', $refer_price['price'], $shock_where['after_l'], $shock_where['after_h'], $shock_str)];
+                        } else {
+                            $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)未達條件不逆轉, %s ~ %s, %s ~ %s', $refer_price['price'], $shock_where['before_l'], $shock_where['before_h'], $shock_where['after_l'], $shock_where['after_h'])];
+                        }
 
                         // 建立紀錄
                         $data = [
