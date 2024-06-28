@@ -8,6 +8,8 @@ use Encore\Admin\Controllers\AdminController;
 use Encore\Admin\Form;
 use Encore\Admin\Grid;
 use Encore\Admin\Show;
+// Cache
+use Illuminate\Support\Facades\Cache;
 // 時間
 use Carbon\Carbon;
 // 表格
@@ -273,49 +275,87 @@ class BinanceCryptoTargetLog extends AdminController
         // $grid->column('order_status', __('field.crypto_target_log.order_status'));
 
         $grid->column('order_status', __('field.crypto_target_log.order_status'))->modal('獲利歷程', function ($model) {
-            $html = '';
-            $data = [];
-            $time_now = time();
             if ( empty($model->order_response) ) {
                 return '無資料';
             }
-            $JUS = new JustinUSDTStrategy();
 
-            $order = json_decode($model->order_response, true);
-            $price_open = (isset($order['avgPrice']))? $order['avgPrice'] : $model->price;// 平均開倉價
-            $time_open = $order['time'] / 1000;// 開倉時間
-            $qty = $order['origQty'];// 單位
-            $valux = $order['cumQuote'];// 價值
+            $html = '';
+            $buy = [];
+            $sell = [];
+            $time_now = time();
 
-            $limit = ceil( abs($time_now - $time_open) / 1800 );// 算時間相聚幾個30分鐘
-            // $limit = ( $limit >= 48 )? 48 : $limit;
-            // $html .= '預估24H的';
-            $klines = $JUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit);
-            foreach ( $klines as $kk=>$kline ) {
-                // 價位成長比
-                $ooxx_b = ( ( $kline['4'] - $price_open ) / $price_open ) * 100;
+            $cacheKey = sprintf('%s:_KLINEs_PROFIT_STOP', $model->symbol);
+            $cacheTime = 60 * 25;
+            // Cache::pull($cacheKey);// 清除
+            if ( Cache::has($cacheKey) ) {
+                // echo '取緩存';
+                $html = Cache::get($cacheKey);
+            } else {
+                $JUS = new JustinUSDTStrategy();
 
-                // 做多盈虧
-                $profit_buy = ( ( $kline['4'] - $price_open ) * $qty );// 盈虧
-                $profit_buy_b = ( $profit_buy / ( $valux / 10 ) ) * 100;// 盈虧比
+                $order = json_decode($model->order_response, true);
+                $price_open = (isset($order['avgPrice']))? $order['avgPrice'] : $model->price;// 平均開倉價
+                $time_open = $order['time'] / 1000;// 開倉時間
+                $qty = $order['origQty'];// 單位
+                $valux = $order['cumQuote'];// 價值
+    
+                $limit = ceil( abs($time_now - $time_open) / 1800 );// 算時間相聚幾個30分鐘
+                // $limit = ( $limit >= 48 )? 48 : $limit;
+                // $html .= '預估24H的';
+                $klines = $JUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit);
+                foreach ( $klines as $kk=>$kline ) {
+                    // 價位成長比
+                    $ooxx_b = ( ( $kline['4'] - $price_open ) / $price_open ) * 100;
+    
+                    // 做多盈虧
+                    $buy_profit = ( ( $kline['2'] - $price_open ) * $qty );// 盈虧
+                    $buy_profit_b = ( $buy_profit / ( $valux / 10 ) ) * 100;// 盈虧比
+                    $buy_stop = ( ( $kline['3'] - $price_open ) * $qty );// 盈虧
+                    $buy_stop_b = ( $buy_stop / ( $valux / 10 ) ) * 100;// 盈虧比
+    
+                    // 做空盈虧
+                    $sell_profit = ( ( $price_open - $kline['3'] ) * $qty );// 盈虧
+                    $sell_profit_b = ( $sell_profit / ( $valux / 10 ) ) * 100;// 盈虧比
+                    $sell_stop = ( ( $price_open - $kline['2'] ) * $qty );// 盈虧
+                    $sell_stop_b = ( $sell_stop / ( $valux / 10 ) ) * 100;// 盈虧比
+    
+                    $buy[] = [
+                        'time' => date('H:i', ($kline[6] / 1000)),
+                        // 'open' => $kline[1],
+                        'high' => $kline[2],
+                        'low' => $kline[3],
+                        // 'close' => $kline[4],
+                        'ox' => sprintf('%3.2f％', $ooxx_b),
+                        'profit' => sprintf('%3.2fＵ', $buy_profit),
+                        'profit_b' => sprintf('%3.2f％', $buy_profit_b),
+                        'stop' => sprintf('%3.2fＵ', $buy_stop),
+                        'stop_b' => sprintf('%3.2f％', $buy_stop_b),
+                    ];
 
-                // 做空盈虧
-                $profit_sell = ( ( $price_open - $kline['4'] ) * $qty );// 盈虧
-                $profit_sell_b = ( $profit_sell / ( $valux / 10 ) ) * 100;// 盈虧比
+                    $sell[] = [
+                        'time' => date('H:i', ($kline[6] / 1000)),
+                        // 'open' => $kline[1],
+                        'high' => $kline[2],
+                        'low' => $kline[3],
+                        // 'close' => $kline[4],
+                        'ox' => sprintf('%3.2f％', $ooxx_b),
+                        'profit' => sprintf('%3.2fＵ', $sell_profit),
+                        'profit_b' => sprintf('%3.2f％', $sell_profit_b),
+                        'stop' => sprintf('%3.2fＵ', $sell_stop),
+                        'stop_b' => sprintf('%3.2f％', $sell_stop_b),
+                    ];
+    
+                }
+    
+                $html .= sprintf('<div>交易對:%s, 開盤價:%s</div>', $model->symbol, $price_open);
+                $html .= '<h3>做多</h3>';
+                $html .= new Table(['時間', '最高', '最低', '收盤成長比', '止盈', '止盈比', '止損', '止損比'], $buy);
+                $html .= '<h3>做空</h3>';
+                $html .= new Table(['時間', '最高', '最低', '收盤成長比', '止盈', '止盈比', '止損', '止損比'], $sell);
 
-                $data[] = [
-                    'time' => date('H:i', ($kline[6] / 1000)),
-                    'close' => $kline[4],
-                    'ox' => sprintf('%3.2f％', $ooxx_b),
-                    'profit_buy' => sprintf('%3.2fＵ', $profit_buy),
-                    'profit_buy_b' => sprintf('%3.2f％', $profit_buy_b),
-                    'profit_sell' => sprintf('%3.2fＵ', $profit_sell),
-                    'profit_sell_b' => sprintf('%3.2f％', $profit_sell_b),
-                ];
+                Cache::put($cacheKey, $html, $cacheTime);// 更新緩存
             }
 
-            $html .= sprintf('<div>交易對:%s, 開盤價:%s</div>', $model->symbol, $price_open);
-            $html .= new Table(['時間', '收盤價', '成長比', '作多盈虧', '作多盈虧比', '作空盈虧', '作空盈虧比'], $data);
             return  $html;
         });
 
