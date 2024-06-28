@@ -584,9 +584,6 @@ class CryptoBinanceJustinStrategyThree extends Command
                             $Target->save();
                             continue;
                         }
-                        $count++;
-                        $count_buy++;
-                        $count_sell++;
 
                         // 確認交易對:未持單
                         // 改策略,有需要補單的狀態不進策略二需調整這段
@@ -646,6 +643,11 @@ class CryptoBinanceJustinStrategyThree extends Command
                             $Target->value = $newValue;
                             $remark['msg'][] = ['message' => sprintf('「策略二-浮動價值」:24H成交額:%s,最小平均:%s,最大平均:%s,浮動價值:%s,多空加成後價值:%s,運算區間:%s', $symbol_trades['totalAmountQty'], $trade['min'], $trade['max'], $dynValue, $newValue, $trade['dynamically'])];    
                         }
+
+                        // 計數執行筆數做三單上限判斷，放這邊避掉上面狀態離開也計數
+                        $count++;
+                        $count_buy++;
+                        $count_sell++;
 
                         // 購買合約設定
                         $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
