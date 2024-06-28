@@ -66,7 +66,7 @@ class BinanceCryptoTarget extends AdminController
             // 抓餘額
             $data = $JS->getUsdtUserBalance();
 
-            $infoBox = new InfoBox('餘額', 'bitcoin', 'aqua', '/admin/crypto/binance/twologs', $data['asset'] . ':' . $data['balance']);
+            $infoBox = new InfoBox('餘額', 'bitcoin', 'aqua', '/admin/crypto/binance/one/twologs', $data['asset'] . ':' . $data['balance']);
             return $infoBox->render();
     
         });
