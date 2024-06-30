@@ -314,13 +314,15 @@ class BinanceCryptoTargetLog extends AdminController
                     // 做多盈虧
                     $buy_profit = ( ( $kline['2'] - $price_open ) * $qty );// 盈虧
                     $buy_profit_b = ( $buy_profit / ( $valux / 10 ) ) * 100;// 盈虧比
-                    $buy_stop = ( ( $kline['3'] - $price_open ) * $qty );// 盈虧
+
+                    $buy_stop = ( ( $price_open - $kline['3'] ) * $qty );// 盈虧
                     $buy_stop_b = ( $buy_stop / ( $valux / 10 ) ) * 100;// 盈虧比
     
                     // 做空盈虧
                     $sell_profit = ( ( $price_open - $kline['3'] ) * $qty );// 盈虧
                     $sell_profit_b = ( $sell_profit / ( $valux / 10 ) ) * 100;// 盈虧比
-                    $sell_stop = ( ( $price_open - $kline['2'] ) * $qty );// 盈虧
+
+                    $sell_stop = ( ( $kline['2'] - $price_open ) * $qty );// 盈虧
                     $sell_stop_b = ( $sell_stop / ( $valux / 10 ) ) * 100;// 盈虧比
     
                     $buy[] = [
