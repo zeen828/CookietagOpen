@@ -24,6 +24,10 @@ return [
         'run_hedging' => ['key' => $app . ':run:hedging:%s', 'time' => 60 * 8],// 限制執行區間(8分鐘)
         'profit_count' => ['key' => $app . ':%s:profit:count', 'time' => 60 * 720],// 止盈計數(720分鐘)，第二次後12小時後才能開單
         'profit_time' => ['key' => $app . ':%s:profit:time', 'time' => 60 * 720],// 止盈計數
+        'buy_profit_count' => ['key' => $app . ':%s:buy:profit:count', 'time' => 60 * 720],// 做多止盈計數(720分鐘)，第二次後12小時後才能開單
+        'buy_profit_time' => ['key' => $app . ':%s:buy:profit:time', 'time' => 60 * 720],// 止盈計數
+        'sell_profit_count' => ['key' => $app . ':%s:sell:profit:count', 'time' => 60 * 720],// 做空止盈計數(720分鐘)，第二次後12小時後才能開單
+        'sell_profit_time' => ['key' => $app . ':%s:sell:profit:time', 'time' => 60 * 720],// 止盈計數
         'stop_count' => ['key' => $app . ':%s:stop:count', 'time' => 60 * 720],// 止損計數(720分鐘)
         'stop_time' => ['key' => $app . ':%s:stop:time', 'time' => 60 * 720],// 止損計數
         'canceled_count' => ['key' => $app . ':%s:canceled:count', 'time' => 60 * 60],// 取消計數(60分鐘)

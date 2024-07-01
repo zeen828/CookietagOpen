@@ -479,23 +479,89 @@ class CryptoBinanceJustinStrategyThree extends Command
                         ];
                         $Target = CryptoTargetLog::create($data);
 
-                        // 限定策略二,止盈單計數第二次止盈後12小時才能再開單
-                        $redisProfitCountKey = sprintf($redis['profit_count']['key'], $sort['symbol']);
-                        $redisProfitTimeKey = sprintf($redis['profit_time']['key'], $sort['symbol']);
-                        if ( Cache::has($redisProfitCountKey) && Cache::has($redisProfitTimeKey) ) {
-                            // 有直在做比較,沒值就是沒獲益記錄
-                            $pCount = Cache::get($redisProfitCountKey);
-                            $pTime = Cache::get($redisProfitTimeKey);
+
+                        // $redisProfitCountKey = sprintf($redis['profit_count']['key'], $sort['symbol']);
+                        // $redisProfitTimeKey = sprintf($redis['profit_time']['key'], $sort['symbol']);
+                        $redisBuyProfitCountKey = sprintf($redis['buy_profit_count']['key'], $sort['symbol']);
+                        $redisBuyProfitTimeKey = sprintf($redis['buy_profit_time']['key'], $sort['symbol']);
+                        $redisSellProfitCountKey = sprintf($redis['sell_profit_count']['key'], $sort['symbol']);
+                        $redisSellProfitTimeKey = sprintf($redis['sell_profit_time']['key'], $sort['symbol']);
+
+                        // 1小時CDR為正，做多盈利兩次8小時鎖，做空盈利一次12小時鎖
+                        // 1小時CDR為負，做多盈利一次12小時鎖，做空盈利兩次8小時鎖
+                        if ( $data['side'] == 'BUY' && Cache::has($redisBuyProfitCountKey) && Cache::has($redisBuyProfitTimeKey) ) {
+                            $pCount = Cache::get($redisBuyProfitCountKey);
+                            $pTime = Cache::get($redisBuyProfitTimeKey);
                             $pHour = ( time() - $pTime ) / 60 / 60;// /秒/分算差距小時
 
-                            // 2024-06-27 Line: 不論CDR正與負，盈利一次，該幣種鎖12小時
-                            if ( $pCount >= 1 && $pHour < 12 ) {
-                                $remark['remark'] = '止盈期';
-                                $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
-                                $Target->remark = json_encode($remark);
-                                $Target->save();
-                                continue;
+                            if ( $refer_1hk['cdr'] > 0 ) {
+                                // 1小時CDR為正，做多盈利兩次8小時鎖
+                                // 多
+                                if ( $pCount >= 2 && $pHour < 8 ) {
+                                    $remark['remark'] = '止盈期';
+                                    $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR正：多2次8小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                                    $Target->remark = json_encode($remark);
+                                    $Target->save();
+                                    continue;
+                                }
+                            } else {
+                                // 1小時CDR為負，做多盈利一次12小時鎖
+                                // 多
+                                if ( $pCount >= 1 && $pHour < 12 ) {
+                                    $remark['remark'] = '止盈期';
+                                    $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR負：多1次12小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                                    $Target->remark = json_encode($remark);
+                                    $Target->save();
+                                    continue;
+                                }
                             }
+                        } else if( $data['side'] == 'SELL' && Cache::has($redisSellProfitCountKey) && Cache::has($redisSellProfitTimeKey) ) {
+                            $pCount = Cache::get($redisSellProfitCountKey);
+                            $pTime = Cache::get($redisSellProfitTimeKey);
+                            $pHour = ( time() - $pTime ) / 60 / 60;// /秒/分算差距小時
+
+                            if ( $refer_1hk['cdr'] > 0 ) {
+                                // 1小時CDR為正，做空盈利一次12小時鎖
+                                // 空
+                                if ( $pCount >= 1 && $pHour < 12 ) {
+                                    $remark['remark'] = '止盈期';
+                                    $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR正：空1次12小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                                    $Target->remark = json_encode($remark);
+                                    $Target->save();
+                                    continue;
+                                }
+                            } else {
+                                // 1小時CDR為負，做空盈利兩次8小時鎖
+                                // 空
+                                if ( $pCount >= 2 && $pHour < 8 ) {
+                                    $remark['remark'] = '止盈期';
+                                    $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR負：空2次8小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                                    $Target->remark = json_encode($remark);
+                                    $Target->save();
+                                    continue;
+                                }
+                            }
+                        } else {
+                            $remark['msg'][] = ['message' => '「策略二-止盈」:無止盈紀錄'];
+                        }
+
+                        // 限定策略二,止盈單計數第二次止盈後12小時才能再開單
+                        // $redisProfitCountKey = sprintf($redis['profit_count']['key'], $sort['symbol']);
+                        // $redisProfitTimeKey = sprintf($redis['profit_time']['key'], $sort['symbol']);
+                        // if ( Cache::has($redisProfitCountKey) && Cache::has($redisProfitTimeKey) ) {
+                            // 有直在做比較,沒值就是沒獲益記錄
+                            // $pCount = Cache::get($redisProfitCountKey);
+                            // $pTime = Cache::get($redisProfitTimeKey);
+                            // $pHour = ( time() - $pTime ) / 60 / 60;// /秒/分算差距小時
+
+                            // 2024-06-27 Line: 不論CDR正與負，盈利一次，該幣種鎖12小時
+                            // if ( $pCount >= 1 && $pHour < 12 ) {
+                            //     $remark['remark'] = '止盈期';
+                            //     $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
+                            //     $Target->remark = json_encode($remark);
+                            //     $Target->save();
+                            //     continue;
+                            // }
 
                             // if ( $refer_1hk['cdr'] > 0 ) {
                             //     // 1H-CDR正：多2次8小,空1次12小
@@ -540,9 +606,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                             //         }
                             //     }
                             // }
-                        } else {
-                            $remark['msg'][] = ['message' => '「策略二-止盈」:無止盈紀錄'];
-                        }
+                        // } else {
+                            // $remark['msg'][] = ['message' => '「策略二-止盈」:無止盈紀錄'];
+                        // }
 
                         // 限定策略二,對沖二次後一小時不在開單
                         $redisCanceledCountKey = sprintf($redis['canceled_count']['key'], $Target->symbol);

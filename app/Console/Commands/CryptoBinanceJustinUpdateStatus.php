@@ -158,6 +158,50 @@ class CryptoBinanceJustinUpdateStatus extends Command
                                 Cache::put($redisCountKey, $count, $time);
                                 Cache::put($redisTimeKey, time(), $time);
                             }
+
+                            if ( $target->side == 'BUY' ) {
+                                $buyCountKey = sprintf($redis['buy_profit_count']['key'], $target->symbol);
+                                $buyTimeKey = sprintf($redis['buy_profit_time']['key'], $target->symbol);
+                                $buyTime = $redis['buy_profit_count']['time'];
+                                // $this->message('KEY:' . $buyCountKey);
+                                // Cache::pull($buyCountKey);// 清除
+                                if ( Cache::has($buyCountKey) ) {
+                                    $this->message('BUY:緩存:有');
+
+                                    $count = Cache::get($buyCountKey);
+                                    // var_dump($count);
+                                    $count++;
+                                    Cache::put($buyCountKey, $count, $buyTime);
+                                    Cache::put($buyTimeKey, time(), $buyTime);
+                                } else {
+                                    $this->message('BUY:緩存:無');
+
+                                    $count = 1;
+                                    Cache::put($buyCountKey, $count, $buyTime);
+                                    Cache::put($buyTimeKey, time(), $buyTime);
+                                }
+                            } else if ( $target->side == 'SELL' ) {
+                                $sellCountKey = sprintf($redis['sell_profit_count']['key'], $target->symbol);
+                                $sellTimeKey = sprintf($redis['sell_profit_time']['key'], $target->symbol);
+                                $sellTime = $redis['sell_profit_count']['time'];
+                                // $this->message('KEY:' . $sellCountKey);
+                                // Cache::pull($sellCountKey);// 清除
+                                if ( Cache::has($sellCountKey) ) {
+                                    $this->message('SELL:緩存:有');
+
+                                    $count = Cache::get($sellCountKey);
+                                    // var_dump($count);
+                                    $count++;
+                                    Cache::put($sellCountKey, $count, $sellTime);
+                                    Cache::put($sellTimeKey, time(), $sellTime);
+                                } else {
+                                    $this->message('SELL:緩存:無');
+
+                                    $count = 1;
+                                    Cache::put($sellCountKey, $count, $sellTime);
+                                    Cache::put($sellTimeKey, time(), $sellTime);
+                                }
+                            }
                         }
                     }
 
