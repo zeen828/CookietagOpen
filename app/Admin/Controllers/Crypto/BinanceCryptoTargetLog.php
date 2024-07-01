@@ -287,7 +287,7 @@ class BinanceCryptoTargetLog extends AdminController
 
             $cacheKey = sprintf('KLINES:PROFIT:STOP:%d', $model->id);
             $cacheTime = 60 * 25;
-            Cache::pull($cacheKey);// 清除
+            // Cache::pull($cacheKey);// 清除
             if ( Cache::has($cacheKey) ) {
                 // echo '取緩存';
                 $html = Cache::get($cacheKey);
