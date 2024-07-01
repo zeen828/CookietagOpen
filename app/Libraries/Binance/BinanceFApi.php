@@ -499,7 +499,7 @@ class BinanceFApi extends BinanceApi
         return $hour;
     }
 
-    public function queryUsdtSymbol1MinuteKlines($symbol, $limit = 20)
+    public function queryUsdtSymbol1MinuteKlines($symbol, $limit = 20, $startTime = NULL)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&limit=20
 
@@ -511,6 +511,10 @@ class BinanceFApi extends BinanceApi
             'limit' => $limit,
         ];
 
+        if ( !empty($startTime) ) {
+            $params['startTime'] = $startTime;
+        }
+
         $data = $this->SendGetRestFApi($method, $uri, $params);
         if ( isset($data['code']) ) {
             return $data;
@@ -519,7 +523,7 @@ class BinanceFApi extends BinanceApi
         return $data;
     }
 
-    public function queryUsdtSymbol5MinuteKlines($symbol, $limit = 20)
+    public function queryUsdtSymbol5MinuteKlines($symbol, $limit = 20, $startTime = NULL)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=20
 
@@ -531,6 +535,10 @@ class BinanceFApi extends BinanceApi
             'limit' => $limit,
         ];
 
+        if ( !empty($startTime) ) {
+            $params['startTime'] = $startTime;
+        }
+
         $data = $this->SendGetRestFApi($method, $uri, $params);
         if ( isset($data['code']) ) {
             return $data;
@@ -539,7 +547,7 @@ class BinanceFApi extends BinanceApi
         return $data;
     }
 
-    public function queryUsdtSymbol30MinuteKlines($symbol, $limit = 20)
+    public function queryUsdtSymbol30MinuteKlines($symbol, $limit = 20, $startTime = NULL)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=30m&limit=20
 
@@ -551,6 +559,10 @@ class BinanceFApi extends BinanceApi
             'limit' => $limit,
         ];
 
+        if ( !empty($startTime) ) {
+            $params['startTime'] = $startTime;
+        }
+
         $data = $this->SendGetRestFApi($method, $uri, $params);
         if ( isset($data['code']) ) {
             return $data;
@@ -559,7 +571,7 @@ class BinanceFApi extends BinanceApi
         return $data;
     }
 
-    public function queryUsdtSymbol1HourKlines($symbol, $limit = 24)
+    public function queryUsdtSymbol1HourKlines($symbol, $limit = 24, $startTime = NULL)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=24
 
@@ -570,6 +582,10 @@ class BinanceFApi extends BinanceApi
             'interval' => '1h',
             'limit' => $limit,
         ];
+
+        if ( !empty($startTime) ) {
+            $params['startTime'] = $startTime;
+        }
 
         $data = $this->SendGetRestFApi($method, $uri, $params);
         if ( isset($data['code']) ) {

@@ -299,10 +299,11 @@ class BinanceCryptoTargetLog extends AdminController
                 $qty = $order['origQty'];// 單位
                 $valux = $order['cumQuote'];// 價值
     
-                $limit = ceil( abs($time_now - $time_open) / 1800 );// 算時間相聚幾個30分鐘
+                // $limit = ceil( abs($time_now - $time_open) / 1800 );// 算時間相聚幾個30分鐘
                 // $limit = ( $limit >= 48 )? 48 : $limit;
                 // $html .= '預估24H的';
-                $klines = $JUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit);
+                $limit = 48;
+                $klines = $JUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit, $time_open);
                 foreach ( $klines as $kk=>$kline ) {
                     if ($kk == 48) {
                         // continue;

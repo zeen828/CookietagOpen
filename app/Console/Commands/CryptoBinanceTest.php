@@ -887,7 +887,9 @@ LOGO;
                             // $klines = $JUS->queryUsdtSymbol5MinuteKlines($target->symbol, $t);
 
                             $t = ceil( abs($time_now - $time_open) / 1800 );// 30分鐘
-                            $klines = $JUS->queryUsdtSymbol30MinuteKlines($target->symbol, $t);
+                            $t = 48;
+                            $klines = $JUS->queryUsdtSymbol30MinuteKlines($target->symbol, $t, $time_open);
+                            // exit();
 
                             // $open_time = date('Y-m-d H:i:s', (($order['time'] / 1000) + 28800));
                             $open_time = date('Y-m-d H:i:s', ($order['time'] / 1000));
