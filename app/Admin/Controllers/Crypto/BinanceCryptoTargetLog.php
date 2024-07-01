@@ -286,7 +286,7 @@ class BinanceCryptoTargetLog extends AdminController
 
             $cacheKey = sprintf('%s:_KLINEs_PROFIT_STOP', $model->symbol);
             $cacheTime = 60 * 25;
-            // Cache::pull($cacheKey);// 清除
+            Cache::pull($cacheKey);// 清除
             if ( Cache::has($cacheKey) ) {
                 // echo '取緩存';
                 $html = Cache::get($cacheKey);
@@ -303,7 +303,7 @@ class BinanceCryptoTargetLog extends AdminController
                 // $limit = ( $limit >= 48 )? 48 : $limit;
                 // $html .= '預估24H的';
                 $limit = 48;
-                $klines = $JUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit, $time_open);
+                $klines = $JUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit, $order['time']);
                 foreach ( $klines as $kk=>$kline ) {
                     if ($kk == 48) {
                         // continue;
