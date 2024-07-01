@@ -286,7 +286,7 @@ class BinanceCryptoTargetLog extends AdminController
 
             $cacheKey = sprintf('%s:_KLINEs_PROFIT_STOP', $model->symbol);
             $cacheTime = 60 * 25;
-            // Cache::pull($cacheKey);// 清除
+            Cache::pull($cacheKey);// 清除
             if ( Cache::has($cacheKey) ) {
                 // echo '取緩存';
                 $html = Cache::get($cacheKey);
@@ -294,6 +294,7 @@ class BinanceCryptoTargetLog extends AdminController
                 $JUS = new JustinUSDTStrategy();
 
                 $order = json_decode($model->order_response, true);
+                // print_r($order);
                 $price_open = (isset($order['avgPrice']))? $order['avgPrice'] : $model->price;// 平均開倉價
                 $time_open = $order['time'] / 1000;// 開倉時間
                 $qty = $order['origQty'];// 單位
@@ -354,7 +355,8 @@ class BinanceCryptoTargetLog extends AdminController
     
                 }
     
-                $html .= sprintf('<div>交易對:%s, 開盤價:%s</div>', $model->symbol, $price_open);
+                $tt = date('m-d H:i', ( ( $order['time'] - 300000 ) / 1000));
+                $html .= sprintf('<div>交易對:%s, 做:%s, 開倉價:%s, 開倉Time:%s(%s)</div>', $model->symbol, $model->side, $price_open, $tt, $order['time']);
                 $html .= ( $model->side == 'BUY' )? '<h3><span class="label-success">做多＊</span>24H推演</h3>' : '<h3><span class="label-success">做多</span>24H推演</h3>';
                 $html .= new Table(['時間', '最高', '最低', '收盤成長比', '止盈', '止盈比', '止損', '止損比'], $buy);
                 $html .= ( $model->side == 'SELL' )? '<h3><span class="label-danger">做空＊</span>24H推演</h3>' : '<h3><span class="label-danger">做空</span>24H推演</h3>';
