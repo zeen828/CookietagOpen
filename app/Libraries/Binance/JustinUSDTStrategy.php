@@ -280,6 +280,41 @@ class JustinUSDTStrategy extends BinanceFApi
         $ModelTarget->save();
     }
 
+    /**
+     * 讀取雙交易對Ｋ線比對
+     * 
+     * string $main         主要交易對
+     * string $sub          對比交易對
+     * string $startTime    開始時間
+     */
+    public function TwoSymboUSDTKlinesComparison($main, $sub, $startTime)
+    {
+        $limit = 48;
+        $data = [
+            'date' => [],
+            'main' => [],
+            'sub' => [],
+        ];
+        // 主要交易對
+        $dataMain = $this->queryUsdtSymbol30MinuteKlines($main, $limit, $startTime);
+        if ( count($dataMain) > 0 ) {
+            foreach ( $dataMain as $km=>$klineMain) {
+                $data['date'][$km] = date('H:i:s', $klineMain[0] / 1000);
+                $data['main'][$km] = $klineMain[4];
+
+            }
+        }
+        // 次要交易對
+        $dataSub = $this->queryUsdtSymbol30MinuteKlines($sub, $limit, $startTime);
+        if ( count($dataSub) > 0 ) {
+            foreach ( $dataSub as $ks=>$klineSub) {
+                $data['sub'][$ks] = $klineSub[4];
+            }
+        }
+
+        return $data;
+    }
+
     public function loadStrategyJson($json = '[]')
     {
         $this->strategy = json_decode($json, true);

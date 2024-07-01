@@ -279,6 +279,7 @@ class BinanceCryptoTargetLog extends AdminController
                 return '無資料';
             }
 
+            $id = $model->id;
             $html = '';
             $buy = [];
             $sell = [];
@@ -286,7 +287,7 @@ class BinanceCryptoTargetLog extends AdminController
 
             $cacheKey = sprintf('KLINES:PROFIT:STOP:%d', $model->id);
             $cacheTime = 60 * 25;
-            // Cache::pull($cacheKey);// 清除
+            Cache::pull($cacheKey);// 清除
             if ( Cache::has($cacheKey) ) {
                 // echo '取緩存';
                 $html = Cache::get($cacheKey);
@@ -356,7 +357,25 @@ class BinanceCryptoTargetLog extends AdminController
     
                 }
 
+                // 標題
                 $html .= sprintf('<div>交易對:%s, 做:%s, 開倉價:%s, 查詢Time:%s(%s)</div>', $model->symbol, $model->side, $price_open, $order['time'], $time_query);
+
+                // 曲線圖
+                // 交易對比對Ｋ線
+                $Comparisons = $JUS->TwoSymboUSDTKlinesComparison('BTCUSDT', $model->symbol, $time_query);
+                // print_r($Comparisons);
+                $xData = $Comparisons['date'];
+                $bollingerMain = [
+                    'label' => 'BTCUSDT',
+                    'data' => $Comparisons['main'],
+                ];
+                $bollingerSub = [
+                    'label' => $model->symbol,
+                    'data' => $Comparisons['sub'],
+                ];
+                $html .= view('chart.klinebtcsymbol', compact('id', 'xData', 'bollingerMain', 'bollingerSub'));
+
+                // 表格
                 $html .= ( $model->side == 'BUY' )? '<h3><span class="label-success">做多＊</span>24H推演</h3>' : '<h3><span class="label-success">做多</span>24H推演</h3>';
                 $html .= new Table(['時間', '最高', '最低', '收盤成長比', '止盈', '止盈比', '止損', '止損比'], $buy);
                 $html .= ( $model->side == 'SELL' )? '<h3><span class="label-danger">做空＊</span>24H推演</h3>' : '<h3><span class="label-danger">做空</span>24H推演</h3>';
