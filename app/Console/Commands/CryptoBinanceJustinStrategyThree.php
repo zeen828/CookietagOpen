@@ -202,7 +202,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                 $x_div = 200;
 
                 // 逆轉:震盪(shock)逆轉(reverse)
-                $shock_24 = ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * 0.15;
+                // 2024-07-01 line:前後15% 改前後10%
+                $shock_x = 0.10;
+                $shock_24 = ( $refer_hour['day_high'] - $refer_hour['day_low'] ) * $shock_x;
                 $shock_where = [
                     'before_l' => $refer_hour['day_high'] - $shock_24,
                     'before_h' => $refer_hour['day_high'],
@@ -448,7 +450,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                             } else {
                                 $shock_str = '不是做空不逆轉';
                             }
-                            $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)前15％(%s~%s), %s', $refer_price['price'], $shock_where['before_l'], $shock_where['before_h'], $shock_str)];
+                            $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)前%s％(%s~%s), %s', $refer_price['price'], $shock_x * 100, $shock_where['before_l'], $shock_where['before_h'], $shock_str)];
                         } elseif ( $refer_price['price'] >= $shock_where['after_l'] && $refer_price['price'] <= $shock_where['after_h'] ) {
                             // 後15%，多改空
                             if ( $symbol_side == 'BUY' ) {
@@ -457,9 +459,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                             } else {
                                 $shock_str = '不是做多不逆轉';
                             }
-                            $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)後15％(%s~%s), %s', $refer_price['price'], $shock_where['after_l'], $shock_where['after_h'], $shock_str)];
+                            $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)後%s％(%s~%s), %s', $refer_price['price'], $shock_x * 100, $shock_where['after_l'], $shock_where['after_h'], $shock_str)];
                         } else {
-                            $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)未達條件不逆轉, %s ~ %s, %s ~ %s', $refer_price['price'], $shock_where['before_l'], $shock_where['before_h'], $shock_where['after_l'], $shock_where['after_h'])];
+                            $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)未達條件%s％不逆轉, %s ~ %s, %s ~ %s', $refer_price['price'], $shock_x * 100, $shock_where['before_l'], $shock_where['before_h'], $shock_where['after_l'], $shock_where['after_h'])];
                         }
 
                         // 建立紀錄
