@@ -645,7 +645,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         // $count = CryptoTargetLog::where('side', '=', $symbol_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->count();
                         if ( ( $symbol_side == 'BUY' && $count_buy >= 3 ) || ( $symbol_side == 'SELL' && $count_sell >= 3 ) ) {
                             $remark['remark'] = '3單上限';
-                            $remark['msg'][] = ['message' => sprintf('線上做(%s)有(%s)單:超出3單<span class="label-warning">不開單</span>', $symbol_side, $count)];
+                            $remark['msg'][] = ['message' => sprintf('做(%s):線上做多有(%s)單:線上做空有(%s)單:超出3單<span class="label-warning">不開單</span>', $symbol_side, $count_buy, $count_sell)];
                             $Target->remark = json_encode($remark);
                             $Target->save();
                             continue;
