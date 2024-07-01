@@ -296,8 +296,8 @@ class BinanceCryptoTargetLog extends AdminController
                 $order = json_decode($model->order_response, true);
                 // print_r($order);
                 $price_open = (isset($order['avgPrice']))? $order['avgPrice'] : $model->price;// 平均開倉價
+                $time_query = $order['time'] - 300000;// 查詢K線時間
                 $time_open = $order['time'] / 1000;// 開倉時間
-                $date_open = date('Y-m-d H:i:s', ( ( $order['time'] - 300000 ) / 1000));
                 $qty = $order['origQty'];// 單位
                 $valux = $order['cumQuote'];// 價值
     
@@ -305,7 +305,7 @@ class BinanceCryptoTargetLog extends AdminController
                 // $limit = ( $limit >= 48 )? 48 : $limit;
                 // $html .= '預估24H的';
                 $limit = 48;
-                $klines = $JUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit, $date_open);
+                $klines = $JUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit, $time_query);
                 foreach ( $klines as $kk=>$kline ) {
                     if ($kk == 48) {
                         // continue;
@@ -356,7 +356,7 @@ class BinanceCryptoTargetLog extends AdminController
     
                 }
 
-                $html .= sprintf('<div>交易對:%s, 做:%s, 開倉價:%s, 查詢Time:%s(%s)</div>', $model->symbol, $model->side, $price_open, $date_open, $order['time']);
+                $html .= sprintf('<div>交易對:%s, 做:%s, 開倉價:%s, 查詢Time:%s(%s)</div>', $model->symbol, $model->side, $price_open, $order['time'], $time_query);
                 $html .= ( $model->side == 'BUY' )? '<h3><span class="label-success">做多＊</span>24H推演</h3>' : '<h3><span class="label-success">做多</span>24H推演</h3>';
                 $html .= new Table(['時間', '最高', '最低', '收盤成長比', '止盈', '止盈比', '止損', '止損比'], $buy);
                 $html .= ( $model->side == 'SELL' )? '<h3><span class="label-danger">做空＊</span>24H推演</h3>' : '<h3><span class="label-danger">做空</span>24H推演</h3>';
