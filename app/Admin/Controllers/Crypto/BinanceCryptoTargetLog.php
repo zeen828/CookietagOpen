@@ -362,18 +362,22 @@ class BinanceCryptoTargetLog extends AdminController
 
                 // 曲線圖
                 // 交易對比對Ｋ線
-                $Comparisons = $JUS->TwoSymboUSDTKlinesComparison('BTCUSDT', $model->symbol, $time_query);
+                $Comparisons = $JUS->TwoSymboUSDTKlinesComparison('BTCUSDT', $model->symbol, $time_query, $price_open);
                 // print_r($Comparisons);
                 $xData = $Comparisons['date'];
                 $bollingerMain = [
                     'label' => 'BTCUSDT',
                     'data' => $Comparisons['main'],
                 ];
+                $bollingerOpen = [
+                    'label' => '開艙價',
+                    'data' => $Comparisons['open'],
+                ];
                 $bollingerSub = [
                     'label' => $model->symbol,
                     'data' => $Comparisons['sub'],
                 ];
-                $html .= view('chart.klinebtcsymbol', compact('id', 'xData', 'bollingerMain', 'bollingerSub'));
+                $html .= view('chart.klinebtcsymbol', compact('id', 'xData', 'bollingerMain', 'bollingerOpen', 'bollingerSub'));
 
                 // 表格
                 $html .= ( $model->side == 'BUY' )? '<h3><span class="label-success">做多＊</span>24H推演</h3>' : '<h3><span class="label-success">做多</span>24H推演</h3>';

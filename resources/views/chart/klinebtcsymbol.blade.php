@@ -27,7 +27,7 @@
                     label: @json($bollingerMain['label']),
                     data: @json($bollingerMain['data']),
                     fill: false,
-                    borderColor: 'rgba(255, 99, 132, 1)', // 设置线的颜色
+                    borderColor: 'rgba(255, 206, 86, 1)', // 设置线的颜色
                     tension: 0.1
                 }
             ]
@@ -42,10 +42,17 @@
             labels: @json($xData),// 设置 X 轴上对应的标签
             datasets: [
                 {
+                    label: @json($bollingerOpen['label']),
+                    data: @json($bollingerOpen['data']),
+                    fill: false,
+                    borderColor: 'rgba(255, 99, 132, 1)', // 设置线的颜色
+                    tension: 0.1
+                },
+                {
                     label: @json($bollingerSub['label']),
                     data: @json($bollingerSub['data']),
                     fill: false,
-                    borderColor: 'rgba(255, 206, 86, 1)', // 设置线的颜色
+                    borderColor: 'rgba(75, 192, 192, 1)', // 设置线的颜色
                     tension: 0.1
                 }
             ]
