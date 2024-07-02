@@ -41,6 +41,7 @@ class CryptoBinanceJustinStrategyThree extends Command
     4-1.開單策略<br/>
     4-2.推力&拉力反向開單方向<br/>
     5.開單判斷<br/>
+    ps.黑名單只做空忽略反轉逆轉<br/>
     6.交易對資料開單反轉<br/>
     7.一小時震盪15%逆轉<br/>
     8.止盈次數限制<br/>
@@ -72,6 +73,11 @@ class CryptoBinanceJustinStrategyThree extends Command
         $opt = [];// 設定
         $formula = [];// 公式用變數
         $remark_main = [];// 主線備註
+        $black = [
+            'BLURUSDT', 'LINKUSDT', 'MEMEUSDT', 'METISUSDT', 'NFPUSDT', 'OSMOUSDT', '1000SHIBUSDT',
+            // OSMOUSDT 查不倒, OSMO有現貨
+            'XAIUSDT', 'APTUSDT', 'ARBUSDT', 'ALTUSDT', 'IOUSDT', 'SUIUSDT', 'STRKUSDT',
+        ];// 黑名單
 
         $JS = new JustinUSDTStrategy();// Lib創建
 
@@ -393,81 +399,94 @@ class CryptoBinanceJustinStrategyThree extends Command
 
                         $symbol_1hk = $JS->queryUsdtSymbolMinuteKlinesHour($sort['symbol'], 1);
                         $remark['symbol_1hk'] = $symbol_1hk;
-        
-                        /**
-                         * 反轉
-                         */
-                        // 開單方向完,再次反轉
-                        // 14:45 酷奇鐵克:Justin.TMC 把做多的反轉條件改成這個
-                        // 14:46 酷奇鐵克:Justin.TMC (最大值-最小值）/最小值- CDR >5%,則做多反轉
-                        // 14:46 酷奇鐵克:Justin.TMC 該幣種(最大值-最小值）/最小值- 該幣種CDR >5%,則做多反轉
-                        // 14:46 酷奇鐵克:Justin.TMC 做空造舊
-                        // 多空反轉
-                        $symbol_side = $openSide;
-                        if ( $openSide == 'BUY' ) {
-                            // 多的反轉條件
-                            // | ((該幣24h最大 - 該幣24h最小) / 該幣24h最小) - 該幣CDR |  > 5%
-                            // 改10%又改8%
-                            // cdr負值 改 用 cdr <  (8 / 24)
-                            $reverse_buy = ( ( $sort['day_high'] - $sort['day_low'] ) / $sort['day_low'] * 100 ) - $sort['cdr'];
-                            // $reverse_buy = 1;
-                            $reverse_buy_where = 8;// 多單反轉條件
-                            $reverse_buy_1hcdr_where = $reverse_buy_where / 24;
-                            if ( $reverse_buy > $reverse_buy_where && $symbol_1hk['cdr'] < $reverse_buy_1hcdr_where ) {
-                                $symbol_side = 'SELL';
-                                $refer_profit = $refer_sell_profit;
-                                $judge_2_str = sprintf('反轉:<span class="label-success">%s</span> to <span class="label-danger">%s</span>:獲益%s％', $openSide, $symbol_side, $refer_profit);
-                            } else {
-                                $judge_2_str = sprintf('不反轉:%s to %s:獲益%s％', $openSide, $symbol_side, $refer_profit);
-                            }
-                            $remark['msg'][] = ['message' => sprintf('「策略二-反轉」:做多反轉條件:[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) * 100 ] - 該幣24hCDR(%s) = %s％:大於%s％:該幣1hCDR(%s)小於(%s):才反轉:%s', $sort['day_high'], $sort['day_low'], $sort['day_low'], $sort['cdr'], $reverse_buy, $reverse_buy_where, $symbol_1hk['cdr'], $reverse_buy_1hcdr_where, $judge_2_str)];
-                            unset($judge_2_str);
-                        } else {
-                            // 空的反轉條件
-                            // | 該幣[CDR] - BTC[cdr] | >= 1.1^X * 28 (比對值放到迴圈外算不用一直重算)
-                            // 2024-06-04 空的反轉條件28改35
-                            // 改30
-                            // cdr正值 改 用 cdr >  (30 / 24)
-                            $reverse_sell_where = intval(pow($formula['reverse'], $refer_x) * 30);
-                            $reverse_sell_1hcdr_where = 30 / 24;
-                            $reverse_sell = abs($sort['cdr'] - $refer_hour['cdr']);
-                            // $reverse_sell = 60;
-                            if ( $reverse_sell > $reverse_sell_where && $symbol_1hk['cdr'] > $reverse_sell_1hcdr_where ) {
-                                $symbol_side = 'BUY';
-                                $refer_profit = $refer_buy_profit;
-                                $judge_2_str = sprintf('反轉:<span class="label-danger">%s</span> to <span class="label-success">%s</span>:獲益%s％', $openSide, $symbol_side, $refer_profit);
-                            } else {
-                                $judge_2_str = sprintf('不反轉:%s to %s:獲益%s％', $openSide, $symbol_side, $refer_profit);
-                            }
-                            $remark['msg'][] = ['message' => sprintf('「策略二-反轉」:做空反轉條件:｜ [該幣]24hCDR(%s) - [%s]24hCDR(%s) ｜ = %s％:大於 1.1^%s * 30 = %s％:該幣1hCDR(%s)大於(%s):才反轉:%s', $sort['cdr'], $opt['strategy']['refer'], $refer_hour['cdr'], $reverse_sell, $refer_x, $reverse_sell_where, $symbol_1hk['cdr'], $reverse_sell_1hcdr_where, $judge_2_str)];
-                            unset($judge_2_str);
-                        }
 
                         /**
-                         * 逆轉
+                         * 黑名單，往死做空
                          */
-                        // 2024-06-27 全部反向開單
-                        // 2024-06-28 改成趨勢逆轉(reverse)
-                        if ( $refer_price['price'] >= $shock_where['before_l'] && $refer_price['price'] <= $shock_where['before_h'] ) {
-                            // 前15%，空改多
-                            if ( $symbol_side == 'SELL' ) {
-                                $symbol_side = 'BUY';
-                                $shock_str = '是做空逆轉做多';
-                            } else {
-                                $shock_str = '不是做空不逆轉';
-                            }
-                            $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)前%s％(%s~%s), %s', $refer_price['price'], $shock_x * 100, $shock_where['before_l'], $shock_where['before_h'], $shock_str)];
-                        } elseif ( $refer_price['price'] >= $shock_where['after_l'] && $refer_price['price'] <= $shock_where['after_h'] ) {
-                            // 後15%，多改空
-                            if ( $symbol_side == 'BUY' ) {
-                                $symbol_side = 'SELL';
-                                $shock_str = '是做多逆轉做空';
-                            } else {
-                                $shock_str = '不是做多不逆轉';
-                            }
-                            $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)後%s％(%s~%s), %s', $refer_price['price'], $shock_x * 100, $shock_where['after_l'], $shock_where['after_h'], $shock_str)];
+                        if ( in_array($sort['symbol'], $black) ) {
+                            $remark['msg'][] = ['message' => sprintf('「黑名單」:%s是黑名單, 往死做空, 略過反轉逆轉做空', $sort['symbol'])];
+
+                            $symbol_side = 'SELL';
+                            $refer_profit = $refer_sell_profit;
+
                         } else {
-                            $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)未達條件%s％不逆轉, %s ~ %s, %s ~ %s', $refer_price['price'], $shock_x * 100, $shock_where['before_l'], $shock_where['before_h'], $shock_where['after_l'], $shock_where['after_h'])];
+                            $remark['msg'][] = ['message' => sprintf('「黑名單」:%s不是黑名單, 正常流程', $sort['symbol'])];
+
+                            /**
+                             * 反轉
+                             */
+                            // 開單方向完,再次反轉
+                            // 14:45 酷奇鐵克:Justin.TMC 把做多的反轉條件改成這個
+                            // 14:46 酷奇鐵克:Justin.TMC (最大值-最小值）/最小值- CDR >5%,則做多反轉
+                            // 14:46 酷奇鐵克:Justin.TMC 該幣種(最大值-最小值）/最小值- 該幣種CDR >5%,則做多反轉
+                            // 14:46 酷奇鐵克:Justin.TMC 做空造舊
+                            // 多空反轉
+                            $symbol_side = $openSide;
+                            if ( $openSide == 'BUY' ) {
+                                // 多的反轉條件
+                                // | ((該幣24h最大 - 該幣24h最小) / 該幣24h最小) - 該幣CDR |  > 5%
+                                // 改10%又改8%
+                                // cdr負值 改 用 cdr <  (8 / 24)
+                                $reverse_buy = ( ( $sort['day_high'] - $sort['day_low'] ) / $sort['day_low'] * 100 ) - $sort['cdr'];
+                                // $reverse_buy = 1;
+                                $reverse_buy_where = 8;// 多單反轉條件
+                                $reverse_buy_1hcdr_where = $reverse_buy_where / 24;
+                                if ( $reverse_buy > $reverse_buy_where && $symbol_1hk['cdr'] < $reverse_buy_1hcdr_where ) {
+                                    $symbol_side = 'SELL';
+                                    $refer_profit = $refer_sell_profit;
+                                    $judge_2_str = sprintf('反轉:<span class="label-success">%s</span> to <span class="label-danger">%s</span>:獲益%s％', $openSide, $symbol_side, $refer_profit);
+                                } else {
+                                    $judge_2_str = sprintf('不反轉:%s to %s:獲益%s％', $openSide, $symbol_side, $refer_profit);
+                                }
+                                $remark['msg'][] = ['message' => sprintf('「策略二-反轉」:做多反轉條件:[ ( 該幣24h最大(%s) - 該幣24h最小(%s) ) / 該幣24h最小(%s) * 100 ] - 該幣24hCDR(%s) = %s％:大於%s％:該幣1hCDR(%s)小於(%s):才反轉:%s', $sort['day_high'], $sort['day_low'], $sort['day_low'], $sort['cdr'], $reverse_buy, $reverse_buy_where, $symbol_1hk['cdr'], $reverse_buy_1hcdr_where, $judge_2_str)];
+                                unset($judge_2_str);
+                            } else if ( $openSide == 'SELL' ) {
+                                // 空的反轉條件
+                                // | 該幣[CDR] - BTC[cdr] | >= 1.1^X * 28 (比對值放到迴圈外算不用一直重算)
+                                // 2024-06-04 空的反轉條件28改35
+                                // 改30
+                                // cdr正值 改 用 cdr >  (30 / 24)
+                                $reverse_sell_where = intval(pow($formula['reverse'], $refer_x) * 30);
+                                $reverse_sell_1hcdr_where = 30 / 24;
+                                $reverse_sell = abs($sort['cdr'] - $refer_hour['cdr']);
+                                // $reverse_sell = 60;
+                                if ( $reverse_sell > $reverse_sell_where && $symbol_1hk['cdr'] > $reverse_sell_1hcdr_where ) {
+                                    $symbol_side = 'BUY';
+                                    $refer_profit = $refer_buy_profit;
+                                    $judge_2_str = sprintf('反轉:<span class="label-danger">%s</span> to <span class="label-success">%s</span>:獲益%s％', $openSide, $symbol_side, $refer_profit);
+                                } else {
+                                    $judge_2_str = sprintf('不反轉:%s to %s:獲益%s％', $openSide, $symbol_side, $refer_profit);
+                                }
+                                $remark['msg'][] = ['message' => sprintf('「策略二-反轉」:做空反轉條件:｜ [該幣]24hCDR(%s) - [%s]24hCDR(%s) ｜ = %s％:大於 1.1^%s * 30 = %s％:該幣1hCDR(%s)大於(%s):才反轉:%s', $sort['cdr'], $opt['strategy']['refer'], $refer_hour['cdr'], $reverse_sell, $refer_x, $reverse_sell_where, $symbol_1hk['cdr'], $reverse_sell_1hcdr_where, $judge_2_str)];
+                                unset($judge_2_str);
+                            }
+
+                            /**
+                             * 逆轉
+                             */
+                            // 2024-06-27 全部反向開單
+                            // 2024-06-28 改成趨勢逆轉(reverse)
+                            if ( $refer_price['price'] >= $shock_where['before_l'] && $refer_price['price'] <= $shock_where['before_h'] ) {
+                                // 前15%，空改多
+                                if ( $symbol_side == 'SELL' ) {
+                                    $symbol_side = 'BUY';
+                                    $shock_str = '是做空逆轉做多';
+                                } else {
+                                    $shock_str = '不是做空不逆轉';
+                                }
+                                $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)前%s％(%s~%s), %s', $refer_price['price'], $shock_x * 100, $shock_where['before_l'], $shock_where['before_h'], $shock_str)];
+                            } elseif ( $refer_price['price'] >= $shock_where['after_l'] && $refer_price['price'] <= $shock_where['after_h'] ) {
+                                // 後15%，多改空
+                                if ( $symbol_side == 'BUY' ) {
+                                    $symbol_side = 'SELL';
+                                    $shock_str = '是做多逆轉做空';
+                                } else {
+                                    $shock_str = '不是做多不逆轉';
+                                }
+                                $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)後%s％(%s~%s), %s', $refer_price['price'], $shock_x * 100, $shock_where['after_l'], $shock_where['after_h'], $shock_str)];
+                            } else {
+                                $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)未達條件%s％不逆轉, %s ~ %s, %s ~ %s', $refer_price['price'], $shock_x * 100, $shock_where['before_l'], $shock_where['before_h'], $shock_where['after_l'], $shock_where['after_h'])];
+                            }
                         }
 
                         /**
