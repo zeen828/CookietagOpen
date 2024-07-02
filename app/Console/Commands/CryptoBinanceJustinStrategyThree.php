@@ -406,6 +406,7 @@ class CryptoBinanceJustinStrategyThree extends Command
                         if ( in_array($sort['symbol'], $black) ) {
                             $remark['msg'][] = ['message' => sprintf('「黑名單」:%s是黑名單, 往死做空, 略過反轉逆轉做空', $sort['symbol'])];
 
+                            $remark_main['remark'] = '黑名單只做空';
                             $symbol_side = 'SELL';
                             $refer_profit = $refer_sell_profit;
 
