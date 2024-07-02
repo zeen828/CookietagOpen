@@ -394,6 +394,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                         $symbol_1hk = $JS->queryUsdtSymbolMinuteKlinesHour($sort['symbol'], 1);
                         $remark['symbol_1hk'] = $symbol_1hk;
         
+                        /**
+                         * 反轉
+                         */
                         // 開單方向完,再次反轉
                         // 14:45 酷奇鐵克:Justin.TMC 把做多的反轉條件改成這個
                         // 14:46 酷奇鐵克:Justin.TMC (最大值-最小值）/最小值- CDR >5%,則做多反轉
@@ -440,6 +443,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                             unset($judge_2_str);
                         }
 
+                        /**
+                         * 逆轉
+                         */
                         // 2024-06-27 全部反向開單
                         // 2024-06-28 改成趨勢逆轉(reverse)
                         if ( $refer_price['price'] >= $shock_where['before_l'] && $refer_price['price'] <= $shock_where['before_h'] ) {
@@ -464,7 +470,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                             $remark['msg'][] = ['message' => sprintf('<span class="label-info">「逆轉」</span>:現價(%s)未達條件%s％不逆轉, %s ~ %s, %s ~ %s', $refer_price['price'], $shock_x * 100, $shock_where['before_l'], $shock_where['before_h'], $shock_where['after_l'], $shock_where['after_h'])];
                         }
 
-                        // 建立紀錄
+                        /**
+                         * 建立紀錄
+                         */
                         $data = [
                             'target_id' => $cron_data->id,
                             'symbol' => $sort['symbol'],
@@ -481,7 +489,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                         ];
                         $Target = CryptoTargetLog::create($data);
 
-
+                        /**
+                         * 止盈防止黑天鵝追單
+                         */
                         // $redisProfitCountKey = sprintf($redis['profit_count']['key'], $sort['symbol']);
                         // $redisProfitTimeKey = sprintf($redis['profit_time']['key'], $sort['symbol']);
                         $redisBuyProfitCountKey = sprintf($redis['buy_profit_count']['key'], $sort['symbol']);
@@ -498,7 +508,6 @@ class CryptoBinanceJustinStrategyThree extends Command
 
                             if ( $refer_1hk['cdr'] > 0 ) {
                                 // 1小時CDR為正，做多盈利兩次8小時鎖
-                                // 多
                                 if ( $pCount >= 2 && $pHour < 8 ) {
                                     $remark['remark'] = '止盈期';
                                     $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR正：多2次8小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
@@ -508,7 +517,6 @@ class CryptoBinanceJustinStrategyThree extends Command
                                 }
                             } else {
                                 // 1小時CDR為負，做多盈利一次12小時鎖
-                                // 多
                                 if ( $pCount >= 1 && $pHour < 12 ) {
                                     $remark['remark'] = '止盈期';
                                     $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR負：多1次12小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
@@ -524,7 +532,6 @@ class CryptoBinanceJustinStrategyThree extends Command
 
                             if ( $refer_1hk['cdr'] > 0 ) {
                                 // 1小時CDR為正，做空盈利一次12小時鎖
-                                // 空
                                 if ( $pCount >= 1 && $pHour < 12 ) {
                                     $remark['remark'] = '止盈期';
                                     $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR正：空1次12小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
@@ -534,7 +541,6 @@ class CryptoBinanceJustinStrategyThree extends Command
                                 }
                             } else {
                                 // 1小時CDR為負，做空盈利兩次8小時鎖
-                                // 空
                                 if ( $pCount >= 2 && $pHour < 8 ) {
                                     $remark['remark'] = '止盈期';
                                     $remark['msg'][] = ['message' => sprintf('「策略二-止盈」:1H-CDR負：空2次8小,%s小時前止盈%s次:<span class="label-warning">不開單</span>', $pHour, $pCount)];
@@ -612,6 +618,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                             // $remark['msg'][] = ['message' => '「策略二-止盈」:無止盈紀錄'];
                         // }
 
+                        /**
+                         * 對沖二次休息一小時
+                         */
                         // 限定策略二,對沖二次後一小時不在開單
                         $redisCanceledCountKey = sprintf($redis['canceled_count']['key'], $Target->symbol);
                         if ( Cache::has($redisCanceledCountKey) ) {
@@ -625,6 +634,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                             }
                         }
 
+                        /**
+                         * 掛單量、最小成交量
+                         */
                         // 查詢交易對掛單資料算平均
                         // $sort['symbol'] = 'BTCUSDT';
                         // $symbol_depth = $JS->queryUsdtSymbolDepth($sort['symbol']);// 查詢掛單價錢
@@ -643,7 +655,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                             continue;
                         }
 
-                        // 判斷多空各三單上限
+                        /**
+                         * 判斷多空各三單上限
+                         */
                         // $count = CryptoTargetLog::where('side', '=', $symbol_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->count();
                         if ( ( $symbol_side == 'BUY' && $count_buy >= 3 ) || ( $symbol_side == 'SELL' && $count_sell >= 3 ) ) {
                             $remark['remark'] = '3單上限';
@@ -653,7 +667,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                             continue;
                         }
 
-                        // 確認交易對:未持單
+                        /**
+                         * 確認交易對:未持單
+                         */
                         // 改策略,有需要補單的狀態不進策略二需調整這段
                         $modelLog = CryptoTargetLog::where('symbol', '=', $sort['symbol'])->whereIn('way', $strategy)->where('contract', '=', true)->where('order_status', '!=', 'READY')->orderBy('id', 'desc');
                         $logExecuted = $modelLog->exists();//->toSql();
@@ -691,6 +707,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                             $Target->remark = json_encode($remark);
                         }
 
+                        /**
+                         * 開倉價值
+                         */
                         // 最小價值最大價值跟價值依樣就直接用價值
                         if ( $cron_data->value == $cron_data->value_min && $cron_data->value == $cron_data->value_max ) {
                             $Target->value = $cron_data->value;
@@ -717,6 +736,9 @@ class CryptoBinanceJustinStrategyThree extends Command
                         $count_buy++;
                         $count_sell++;
 
+                        /**
+                         * 購買合約
+                         */
                         // 購買合約設定
                         $symbol_hour = $JS->queryUsdtSymbol24Hour($sort['symbol']);// 查詢價錢整理數量
 
