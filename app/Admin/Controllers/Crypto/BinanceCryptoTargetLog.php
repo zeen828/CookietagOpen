@@ -297,8 +297,9 @@ class BinanceCryptoTargetLog extends AdminController
                 $order = json_decode($model->order_response, true);
                 // print_r($order);
                 $price_open = (isset($order['avgPrice']))? $order['avgPrice'] : $model->price;// 平均開倉價
-                $time_query = $order['time'] - 300000;// 查詢K線時間
+                $time_query = $order['time'] - 2040000;// 查詢K線時間
                 $time_open = $order['time'] / 1000;// 開倉時間
+                $date_open = date('m-d H:i', ($order['time'] / 1000));
                 $qty = $order['origQty'];// 單位
                 $valux = $order['cumQuote'];// 價值
     
@@ -358,7 +359,7 @@ class BinanceCryptoTargetLog extends AdminController
                 }
 
                 // 標題
-                $html .= sprintf('<div>交易對:%s, 做:%s, 開倉價:%s, 查詢Time:%s(%s)</div>', $model->symbol, $model->side, $price_open, $order['time'], $time_query);
+                $html .= sprintf('<div>交易對:%s, 做:%s, 開倉價:%s, 查詢Time:%s(%s)</div>', $model->symbol, $model->side, $price_open, $date_open, $order['time']);
 
                 // 曲線圖
                 // 交易對比對Ｋ線
@@ -368,14 +369,17 @@ class BinanceCryptoTargetLog extends AdminController
                 $bollingerMain = [
                     'label' => 'BTCUSDT',
                     'data' => $Comparisons['main'],
+                    'color' => 'rgba(255, 206, 86, 1)',
                 ];
                 $bollingerOpen = [
                     'label' => '開艙價',
                     'data' => $Comparisons['open'],
+                    'color' => ( $model->side == 'BUY' )? 'rgba(75, 192, 192, 1)' : 'rgba(255, 99, 132, 1)',
                 ];
                 $bollingerSub = [
                     'label' => $model->symbol,
                     'data' => $Comparisons['sub'],
+                    'color' => 'rgba(54, 162, 235, 1)',
                 ];
                 $html .= view('chart.klinebtcsymbol', compact('id', 'xData', 'bollingerMain', 'bollingerOpen', 'bollingerSub'));
 

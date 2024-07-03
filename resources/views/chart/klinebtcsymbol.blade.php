@@ -27,7 +27,8 @@
                     label: @json($bollingerMain['label']),
                     data: @json($bollingerMain['data']),
                     fill: false,
-                    borderColor: 'rgba(255, 206, 86, 1)', // 设置线的颜色
+                    // borderColor: 'rgba(255, 206, 86, 1)', // 设置线的颜色(黃)
+                    borderColor: '{{ $bollingerMain['color'] }}',
                     tension: 0.1
                 }
             ]
@@ -45,14 +46,16 @@
                     label: @json($bollingerOpen['label']),
                     data: @json($bollingerOpen['data']),
                     fill: false,
-                    borderColor: 'rgba(255, 99, 132, 1)', // 设置线的颜色
+                    // borderColor: 'rgba(255, 99, 132, 1)', // 设置线的颜色
+                    borderColor: '{{ $bollingerOpen['color'] }}',
                     tension: 0.1
                 },
                 {
                     label: @json($bollingerSub['label']),
                     data: @json($bollingerSub['data']),
                     fill: false,
-                    borderColor: 'rgba(75, 192, 192, 1)', // 设置线的颜色
+                    // borderColor: 'rgba(54, 162, 235, 1)', // 设置线的颜色(藍)
+                    borderColor: '{{ $bollingerSub['color'] }}',
                     tension: 0.1
                 }
             ]
