@@ -296,7 +296,13 @@ class BinanceCryptoTargetLog extends AdminController
 
                 $order = json_decode($model->order_response, true);
                 // print_r($order);
+                $profit = json_decode($model->profit_response, true);
+                // print_r($profit);
+                $stop = json_decode($model->stop_response, true);
+                // print_r($stop);
                 $price_open = (isset($order['avgPrice']))? $order['avgPrice'] : $model->price;// 平均開倉價
+                $price_profit = (isset($profit['price']))? $profit['price'] : $model->price;// 平均開倉價
+                $price_stop = (isset($stop['price']))? $stop['price'] : $model->price;// 平均開倉價
                 $time_query = $order['time'] - 2040000;// 查詢K線時間
                 $time_open = $order['time'] / 1000;// 開倉時間
                 $date_open = date('m-d H:i', ($order['time'] / 1000));
@@ -363,25 +369,35 @@ class BinanceCryptoTargetLog extends AdminController
 
                 // 曲線圖
                 // 交易對比對Ｋ線
-                $Comparisons = $JUS->TwoSymboUSDTKlinesComparison('BTCUSDT', $model->symbol, $time_query, $price_open);
+                $Comparisons = $JUS->TwoSymboUSDTKlinesComparison('BTCUSDT', $model->symbol, $time_query, $price_open, $price_profit, $price_stop);
                 // print_r($Comparisons);
                 $xData = $Comparisons['date'];
                 $bollingerMain = [
                     'label' => 'BTCUSDT',
                     'data' => $Comparisons['main'],
-                    'color' => 'rgba(255, 206, 86, 1)',
-                ];
-                $bollingerOpen = [
-                    'label' => '開艙價',
-                    'data' => $Comparisons['open'],
-                    'color' => ( $model->side == 'BUY' )? 'rgba(75, 192, 192, 1)' : 'rgba(255, 99, 132, 1)',
+                    'color' => 'rgba(255, 206, 86, 1)',// 黃
                 ];
                 $bollingerSub = [
                     'label' => $model->symbol,
                     'data' => $Comparisons['sub'],
-                    'color' => 'rgba(54, 162, 235, 1)',
+                    'color' => 'rgba(255, 206, 86, 1)',// 黃
                 ];
-                $html .= view('chart.klinebtcsymbol', compact('id', 'xData', 'bollingerMain', 'bollingerOpen', 'bollingerSub'));
+                $bollingerOpen = [
+                    'label' => '開倉價',
+                    'data' => $Comparisons['open'],
+                    'color' => 'rgba(54, 162, 235, 1)',// 藍
+                ];
+                $bollingerProfit = [
+                    'label' => '止盈',
+                    'data' => $Comparisons['profit'],
+                    'color' => 'rgba(75, 192, 192, 1)',// 綠
+                ];
+                $bollingerStop = [
+                    'label' => '止損',
+                    'data' => $Comparisons['stop'],
+                    'color' => 'rgba(255, 99, 132, 1)',// 紅
+                ];
+                $html .= view('chart.klinebtcsymbol', compact('id', 'xData', 'bollingerMain', 'bollingerSub', 'bollingerOpen', 'bollingerProfit', 'bollingerStop'));
 
                 // 表格
                 $html .= ( $model->side == 'BUY' )? '<h3><span class="label-success">做多＊</span>24H推演</h3>' : '<h3><span class="label-success">做多</span>24H推演</h3>';

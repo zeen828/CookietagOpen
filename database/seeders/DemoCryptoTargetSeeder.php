@@ -73,7 +73,7 @@ class DemoCryptoTargetSeeder extends Seeder
         $value = 300;
         $value_max = 300;
         $strategy = json_encode($opt);
-        $profit = 15;
+        $profit = 13;
         $stop = 35;
 
         // $now_date = date('Y-m-d h:i:s');

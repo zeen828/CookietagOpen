@@ -43,6 +43,14 @@
             labels: @json($xData),// 设置 X 轴上对应的标签
             datasets: [
                 {
+                    label: @json($bollingerSub['label']),
+                    data: @json($bollingerSub['data']),
+                    fill: false,
+                    // borderColor: 'rgba(54, 162, 235, 1)', // 设置线的颜色(藍)
+                    borderColor: '{{ $bollingerSub['color'] }}',
+                    tension: 0.1
+                },
+                {
                     label: @json($bollingerOpen['label']),
                     data: @json($bollingerOpen['data']),
                     fill: false,
@@ -51,11 +59,19 @@
                     tension: 0.1
                 },
                 {
-                    label: @json($bollingerSub['label']),
-                    data: @json($bollingerSub['data']),
+                    label: @json($bollingerProfit['label']),
+                    data: @json($bollingerProfit['data']),
                     fill: false,
-                    // borderColor: 'rgba(54, 162, 235, 1)', // 设置线的颜色(藍)
-                    borderColor: '{{ $bollingerSub['color'] }}',
+                    // borderColor: 'rgba(255, 99, 132, 1)', // 设置线的颜色
+                    borderColor: '{{ $bollingerProfit['color'] }}',
+                    tension: 0.1
+                },
+                {
+                    label: @json($bollingerStop['label']),
+                    data: @json($bollingerStop['data']),
+                    fill: false,
+                    // borderColor: 'rgba(255, 99, 132, 1)', // 设置线的颜色
+                    borderColor: '{{ $bollingerStop['color'] }}',
                     tension: 0.1
                 }
             ]

@@ -287,7 +287,7 @@ class JustinUSDTStrategy extends BinanceFApi
      * string $sub          對比交易對
      * string $startTime    開始時間
      */
-    public function TwoSymboUSDTKlinesComparison($main, $sub, $startTime, $openPrice = 0)
+    public function TwoSymboUSDTKlinesComparison($main, $sub, $startTime, $openPrice = 0, $profitPrice = 0, $stopPrice = 0)
     {
         $limit = 48;
         $data = [
@@ -308,8 +308,10 @@ class JustinUSDTStrategy extends BinanceFApi
         $dataSub = $this->queryUsdtSymbol30MinuteKlines($sub, $limit, $startTime);
         if ( count($dataSub) > 0 ) {
             foreach ( $dataSub as $ks=>$klineSub) {
-                $data['open'][$ks] = $openPrice;
                 $data['sub'][$ks] = $klineSub[4];
+                $data['open'][$ks] = $openPrice;
+                $data['profit'][$ks] = $profitPrice;
+                $data['stop'][$ks] = $stopPrice;
             }
         }
 
