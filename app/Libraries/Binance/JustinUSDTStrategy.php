@@ -318,6 +318,12 @@ class JustinUSDTStrategy extends BinanceFApi
         return $data;
     }
 
+    public function ooxx($symbol)
+    {
+        
+
+    }
+
     public function loadStrategyJson($json = '[]')
     {
         $this->strategy = json_decode($json, true);

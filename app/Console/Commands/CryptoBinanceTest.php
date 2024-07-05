@@ -241,7 +241,7 @@ LOGO;
                 break;
 
             case 'QUERY_SPOT_SYMBOL_INFO':
-                // php artisan crypto-binance:test QUERY_SPOT_SYMBOL_INFO SOLUSDT
+                // php artisan crypto-binance:test QUERY_SPOT_SYMBOL_INFO BTCUSDT
                 $this->message('執行[' . $no . ']:1-2:查詢[現貨]-交易對-資訊');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -273,7 +273,7 @@ LOGO;
                 // php artisan crypto-binance:test CREATE_SPOT_ORDER
                 $this->message('執行[' . $no . ']:3-1:創建[現貨]-頂單');
 
-                // $symbol = 'SOLUSDT';
+                // $symbol = 'BTCUSDT';
                 $symbol = 'ZKUSDT';
 
                 $symbolPrice = $JSS->querySpotSymbolPrice($symbol);// 查詢價錢整理數量
@@ -388,13 +388,24 @@ LOGO;
                 break;
 
             case 'QUERY_USDT_SYMBOL_INFO':
-                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_INFO SOLUSDT
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_INFO BTCUSDT
                 $this->message('執行[' . $no . ']:1-2:查詢[Ｕ本位合約]-交易對-資訊');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
                 $data = $JUS->queryUsdtSymbolsInfo($symbol);
+                print_r($data);
+                break;
+
+            case 'QUERY_USDT_SYMBOL_PRICE':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_PRICE BTCUSDT
+                $this->message('執行[' . $no . ']:查詢[Ｕ本位合約]-交易對-價錢');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $data = $JUS->queryUsdtSymbolPrice($symbol);
                 print_r($data);
                 break;
 
@@ -406,7 +417,7 @@ LOGO;
                 break;
 
             case 'QUERY_USDT_SYMBOL_HOUR':
-                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_HOUR SOLUSDT
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_HOUR BTCUSDT
                 $this->message('執行[' . $no . ']:1-4:查詢[Ｕ本位合約]-交易對-24小時資料');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -424,7 +435,7 @@ LOGO;
                 break;
 
             case 'QUERY_USDT_ORDER':
-                // php artisan crypto-binance:test QUERY_USDT_ORDER SOLUSDT 51128077613
+                // php artisan crypto-binance:test QUERY_USDT_ORDER BTCUSDT 51128077613
                 $this->message('執行[' . $no . ']:3-2:查詢[Ｕ本位合約]-訂單');
                 if ( empty($symbol) || empty($orderId) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -443,7 +454,7 @@ LOGO;
                 break;
 
             case 'QUERY_USDT_SYMBOL_OPEN_ORDER':
-                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_OPEN_ORDER SOLUSDT
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_OPEN_ORDER BTCUSDT
                 $this->message('執行[' . $no . ']:4-2:查詢[Ｕ本位合約]-交易對-委託訂單');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -452,10 +463,6 @@ LOGO;
                 $datas = $JUS->queryUsdtOpenOrder($symbol);
                 print_r($datas);
                 break;
-
-/**
- * 走勢
- */
 
             case 'QUERY_USDT_SYMBOL_HOUR_KLINE':
                 // php artisan crypto-binance:test QUERY_USDT_SYMBOL_HOUR_KLINE BTCUSDT 0 1
@@ -507,20 +514,9 @@ LOGO;
                 }
                 print_r($fData);
                 break;
-    
-            case 'QUERY_USDT_SYMBOL_PRICE':
-                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_PRICE SOLUSDT
-                $this->message('執行[' . $no . ']:查詢[Ｕ本位合約]-交易對-價錢');
-                if ( empty($symbol) ){
-                    $this->message('未設定選項: symbol', 'warn');
-                    break;
-                }
-                $data = $JUS->queryUsdtSymbolPrice($symbol);
-                print_r($data);
-                break;
 
             case 'QUERY_USDT_SYMBOL_DEPTH':
-                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_DEPTH SOLUSDT
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_DEPTH BTCUSDT
                 $this->message('執行[' . $no . ']:查詢[Ｕ本位合約]-交易對-掛單量');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -531,7 +527,7 @@ LOGO;
                 break;
 
             case 'QUERY_USDT_SYMBOL_TRADES':
-                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_TRADES SOLUSDT
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_TRADES BTCUSDT
                 $this->message('執行[' . $no . ']:查詢[Ｕ本位合約]-交易對-交易量');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -541,6 +537,32 @@ LOGO;
                 print_r($data);
                 break;
 
+            case 'QUERY_USDT_SYMBOL_DF_BUY_SELL_RATIO':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_DF_BUY_SELL_RATIO BTCUSDT
+                $this->message('執行[' . $no . ']:查詢[Ｕ本位合約]-交易對-大戶-多空比');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $data = $JUS->queryUsdtSymbolDFBuySellRatio($symbol);
+                print_r($data);
+                break;
+
+            case 'QUERY_USDT_SYMBOL_DF_BUY_SELL_OWN':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_DF_BUY_SELL_OWN BTCUSDT
+                $this->message('執行[' . $no . ']:查詢[Ｕ本位合約]-交易對-大戶-多空持倉比');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $data = $JUS->queryUsdtSymbolDFBuySellOwn($symbol);
+                print_r($data);
+                break;
+
+/**
+ * 走勢
+ */
+
             case 'MERGE_USDT_ALL_INFO_HOUER':
                 // php artisan crypto-binance:test MERGE_USDT_ALL_INFO_HOUER
                 $this->message('執行[' . $no . ']:組合[Ｕ本位合約]-全部交易對-資訊＆24H資料');
@@ -549,7 +571,7 @@ LOGO;
                 break;
 
             case 'SET_USDT_SYMBOL_MARGINTYPE':
-                // php artisan crypto-binance:test SET_USDT_SYMBOL_MARGINTYPE SOLUSDT 1 ISOLATED
+                // php artisan crypto-binance:test SET_USDT_SYMBOL_MARGINTYPE BTCUSDT 1 ISOLATED
                 $this->message('執行[' . $no . ']:設定[Ｕ本位合約]-交易對-保證金類型');
                 if ( empty($symbol) || empty($value1) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -564,7 +586,7 @@ LOGO;
                 break;
 
             case 'SET_USDT_SYMBOL_LEVERAGE':
-                // php artisan crypto-binance:test SET_USDT_SYMBOL_LEVERAGE SOLUSDT 1 10
+                // php artisan crypto-binance:test SET_USDT_SYMBOL_LEVERAGE BTCUSDT 1 10
                 $this->message('執行[' . $no . ']:設定[Ｕ本位合約]-交易對-槓桿倍數');
                 if ( empty($symbol) || empty($value1) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -579,7 +601,7 @@ LOGO;
                 break;
 
             case 'TEST_USDT_CREATE_ORDER':
-                // php artisan crypto-binance:test TEST_USDT_CREATE_ORDER SOLUSDT
+                // php artisan crypto-binance:test TEST_USDT_CREATE_ORDER BTCUSDT
                 // php artisan crypto-binance:test TEST_USDT_CREATE_ORDER MYROUSDT
                 $this->message('執行[' . $no . ']:建立[Ｕ本位合約]-訂單');
                 if ( empty($symbol) ){
@@ -674,7 +696,7 @@ LOGO;
                 break;
 
             case 'QUERY_USDT_SYMBOL_RISK_ORDER':
-                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_RISK_ORDER SOLUSDT
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_RISK_ORDER BTCUSDT
                 $this->message('執行[' . $no . ']:查詢[Ｕ本位合約]-交易對-風險持倉訂單');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -685,7 +707,7 @@ LOGO;
                 break;
 //
             case 'QUERY_USDT_USER_TRADES':
-                // php artisan crypto-binance:test QUERY_USDT_USER_TRADES SOLUSDT
+                // php artisan crypto-binance:test QUERY_USDT_USER_TRADES BTCUSDT
                 $this->message('執行[' . $no . ']:查詢[Ｕ本位合約]-交易對-交易訂單');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -696,7 +718,7 @@ LOGO;
                 break;
 
             case 'QUERY_PROFIT_COUNT':
-                // php artisan crypto-binance:test QUERY_PROFIT_COUNT SOLUSDT
+                // php artisan crypto-binance:test QUERY_PROFIT_COUNT BTCUSDT
                 $this->message(sprintf('執行[%s]:查詢交易對[%s]-止盈統計數', $no, $symbol));
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -711,7 +733,7 @@ LOGO;
                 break;
 
             case 'SET_PROFIT_COUNT':
-                // php artisan crypto-binance:test SET_PROFIT_COUNT SOLUSDT oderid 2
+                // php artisan crypto-binance:test SET_PROFIT_COUNT BTCUSDT oderid 2
                 $this->message(sprintf('執行[%s]:設定交易對[%s]-止盈統計數:%s', $no, $symbol, $value1));
                 if ( empty($symbol) || empty($value1) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -728,7 +750,7 @@ LOGO;
                 break;
 
             case 'QUERY_STOP_COUNT':
-                // php artisan crypto-binance:test QUERY_STOP_COUNT SOLUSDT
+                // php artisan crypto-binance:test QUERY_STOP_COUNT BTCUSDT
                 $this->message('執行[' . $no . ']:查詢交易對-止盈統計數');
                 if ( empty($symbol) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -743,7 +765,7 @@ LOGO;
                 break;
 
             case 'SET_STOP_COUNT':
-                // php artisan crypto-binance:test SET_STOP_COUNT SOLUSDT oderid 2
+                // php artisan crypto-binance:test SET_STOP_COUNT BTCUSDT oderid 2
                 $this->message(sprintf('執行[%s]:設定交易對[%s]-止損統計數:%s', $no, $symbol, $value1));
                 if ( empty($symbol) || empty($value1) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -760,7 +782,7 @@ LOGO;
                 break;
 
             case 'TEST_MODEL_CLOSE':
-                // php artisan crypto-binance:test TEST_MODEL_CLOSE SOLUSDT 1439
+                // php artisan crypto-binance:test TEST_MODEL_CLOSE BTCUSDT 1439
                 $this->message('測試 Model 取消');
                 if ( empty($symbol) || empty($orderId) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -779,7 +801,7 @@ LOGO;
                 break;
 
             case 'TEST_PROFIT_ROUTE':
-                // php artisan crypto-binance:test TEST_PROFIT_ROUTE SOLUSDT 1 BUY 5.1
+                // php artisan crypto-binance:test TEST_PROFIT_ROUTE BTCUSDT 1 BUY 5.1
                 $this->message(sprintf('執行[%s]:測試交易對[%s]-止盈統計數判斷:做%s,小時CDR%s', $no, $symbol, $value1, $value2));
                 if ( empty($symbol) || empty($value1) || empty($value2) ){
                     $this->message('未設定選項: symbol', 'warn');

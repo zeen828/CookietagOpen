@@ -427,6 +427,9 @@ class BinanceFApi extends BinanceApi
         return $fData;
     }
 
+    /**
+     * 查詢U本位交易對1分鐘K線-分鐘式
+     */
     public function queryUsdtSymbolMinuteKlinesMinute($symbol, $minute=1)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&limit=10
@@ -451,6 +454,9 @@ class BinanceFApi extends BinanceApi
         return $minute;
     }
 
+    /**
+     * 查詢U本位交易對1分鐘K線-小時格式
+     */
     public function queryUsdtSymbolMinuteKlinesHour($symbol, $hour=1)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&limit=10
@@ -475,6 +481,9 @@ class BinanceFApi extends BinanceApi
         return $hour;
     }
 
+    /**
+     * 查詢U本位交易對1小時K線-小時格式
+     */
     public function queryUsdtSymbolHourKlinesHour($symbol, $hour=1)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=1
@@ -499,6 +508,9 @@ class BinanceFApi extends BinanceApi
         return $hour;
     }
 
+    /**
+     * 查詢U本位交易對1分鐘K線
+     */
     public function queryUsdtSymbol1MinuteKlines($symbol, $limit = 20, $startTime = NULL)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&limit=20
@@ -523,6 +535,9 @@ class BinanceFApi extends BinanceApi
         return $data;
     }
 
+    /**
+     * 查詢U本位交易對5分鐘K線
+     */
     public function queryUsdtSymbol5MinuteKlines($symbol, $limit = 20, $startTime = NULL)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=20
@@ -547,6 +562,9 @@ class BinanceFApi extends BinanceApi
         return $data;
     }
 
+    /**
+     * 查詢U本位交易對30分鐘K線
+     */
     public function queryUsdtSymbol30MinuteKlines($symbol, $limit = 20, $startTime = NULL)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=30m&limit=20
@@ -571,6 +589,9 @@ class BinanceFApi extends BinanceApi
         return $data;
     }
 
+    /**
+     * 查詢U本位交易對1小時K線
+     */
     public function queryUsdtSymbol1HourKlines($symbol, $limit = 24, $startTime = NULL)
     {
         // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=24
@@ -586,6 +607,72 @@ class BinanceFApi extends BinanceApi
         if ( !empty($startTime) ) {
             $params['startTime'] = $startTime;
         }
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        return $data;
+    }
+
+    public function queryUsdtSymbolDFBuySellRatio($symbol, $limit = 24)
+    {
+        // 大户账户数多空比
+        // https://fapi.binance.com/futures/data/topLongShortAccountRatio?symbol=BTCUSDT&period=1h&limit=24
+
+        $method = 'GET';
+        $uri = '/futures/data/topLongShortAccountRatio';
+        $params = [
+            'symbol' => $symbol,
+            'period' => '1h',
+            'limit' => $limit,
+        ];
+
+        if ( !empty($startTime) ) {
+            $params['startTime'] = $startTime;
+        }
+
+        // { 
+        //         "symbol":"BTCUSDT",
+        //         "longShortRatio":"1.8105",// 大户多空账户数比值
+        //         "longAccount": "0.6442", // 大户多仓账户数比例
+        //         "shortAccount":"0.3558", // 大户空仓账户数比例
+        //         "timestamp":"1583139600000"
+        // }
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        return $data;
+    }
+
+    public function queryUsdtSymbolDFBuySellOwn($symbol, $limit = 24)
+    {
+        // 大户账户数多空持倉比
+        // https://fapi.binance.com/futures/data/topLongShortPositionRatio?symbol=BTCUSDT&period=1h&limit=24
+
+        $method = 'GET';
+        $uri = '/futures/data/topLongShortPositionRatio';
+        $params = [
+            'symbol' => $symbol,
+            'period' => '1h',
+            'limit' => $limit,
+        ];
+
+        if ( !empty($startTime) ) {
+            $params['startTime'] = $startTime;
+        }
+
+        // { 
+        //         "symbol":"BTCUSDT",
+        //         "longShortRatio":"1.4342",// 大户多空持仓量比值
+        //         "longAccount": "0.5344", // 大户多仓持仓量比例
+        //         "shortAccount":"0.4656", // 大户空仓持仓量比例
+        //         "timestamp":"1583139600000"
+        // }, 
 
         $data = $this->SendGetRestFApi($method, $uri, $params);
         if ( isset($data['code']) ) {
