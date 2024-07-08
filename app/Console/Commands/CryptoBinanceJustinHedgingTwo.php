@@ -30,7 +30,7 @@ class CryptoBinanceJustinHedgingTwo extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安:Justin-對沖消單-Two(2024-05-29)';
+    protected $description = '加密貨幣-幣安:Justin-對沖消單-Two(2024-07-08)';
 
     protected $strategy = '
     <b>對沖策略:</b><br/>
@@ -335,18 +335,7 @@ class CryptoBinanceJustinHedgingTwo extends Command
                 if ( $closeTargets->isNotEmpty() ) {
                     $this->message('逆向關單');
                     foreach ( $closeTargets as $mstK=>$closeTarget ) {
-                        // print_r($closeTarget);
-                        // $closeTarget->symbol = 'NEARUSDT';
-                        $risk = $JS->queryUsdtRiskOrder($closeTarget->symbol);
-                        print_r($risk);
-                        // unRealizedProfit    為實現蠅虧
-                        // isolatedWallet      持倉保證金
-                        if ( isset($risk['unRealizedProfit']) && isset($risk['isolatedWallet']) && $risk['unRealizedProfit'] < 0 ) {
-                            $remark['msg'][] = ['message' => sprintf('「查詢」:獲利', )];
-                            $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
-                        } else {
-
-                        }
+                        $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
                     }
                 }
 
@@ -391,3 +380,23 @@ class CryptoBinanceJustinHedgingTwo extends Command
         }
     }
 }
+
+                // // 把取消統一出來
+                // $closeTargets = CryptoTargetLog::where('side', '=', $reverse_side)->where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<=', $threeHoursAgo)->get();
+                // if ( $closeTargets->isNotEmpty() ) {
+                //     $this->message('逆向關單');
+                //     foreach ( $closeTargets as $mstK=>$closeTarget ) {
+                //         // print_r($closeTarget);
+                //         // $closeTarget->symbol = 'NEARUSDT';
+                //         $risk = $JS->queryUsdtRiskOrder($closeTarget->symbol);
+                //         print_r($risk);
+                //         // unRealizedProfit    為實現蠅虧
+                //         // isolatedWallet      持倉保證金
+                //         if ( isset($risk['unRealizedProfit']) && isset($risk['isolatedWallet']) && $risk['unRealizedProfit'] < 0 ) {
+                //             $remark['msg'][] = ['message' => sprintf('「查詢」:獲利', )];
+                //             $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
+                //         } else {
+
+                //         }
+                //     }
+                // }
