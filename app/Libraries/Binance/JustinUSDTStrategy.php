@@ -20,6 +20,57 @@ class JustinUSDTStrategy extends BinanceFApi
         $this->Debug = env('BINANCE_DEBUG', true);
     }
 
+    /**
+     * 查詢 策略 任務
+     * 
+     * @return Model    任務Models
+     */
+    public function QueryStrategyTasks($strategy = 2)
+    {
+        $now = Carbon::now()->tz('Asia/Taipei');
+        $time = $now->format('H:i:s');
+
+        $Tasks = CryptoTarget::where('ty', '=', $strategy)->where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
+
+        return $Tasks;
+    }
+
+    // 查詢 對沖(反向消單) 任務
+    /**
+     * 查詢 對沖(反向消單) 任務
+     * 
+     * @return Model    任務Models
+     */
+    public function QueryHedgingTasks()
+    {
+        $now = Carbon::now()->tz('Asia/Taipei');
+        $time = $now->format('H:i:s');
+
+        $Tasks = CryptoTarget::where('ty', '=', '10')->where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
+
+        return $Tasks;
+    }
+
+    public function loadStrategyJson($json = '[]')
+    {
+        $this->strategy = json_decode($json, true);
+        // print_r($this->strategy);
+        if ( isset($this->strategy['refer']) ) {
+            $this->refer = $this->strategy['refer'];
+        }
+        // print_r($this->refer);
+    }
+
+    public function loadStrategyData($data = [])
+    {
+        $this->strategy = $data;
+        // print_r($this->strategy);
+        if ( isset($data['refer']) ) {
+            $this->refer = $this->strategy['refer'];
+        }
+        // print_r($this->refer);
+    }
+
     // 浮動價值換算
     public function mapExponential($value, $minInput, $maxInput, $minOutput, $maxOutput)
     {
@@ -116,29 +167,14 @@ class JustinUSDTStrategy extends BinanceFApi
         return $Y;
     }
 
-    // 查詢 策略 任務
-    public function QueryStrategyTasks($strategy = 2)
-    {
-        $now = Carbon::now()->tz('Asia/Taipei');
-        $time = $now->format('H:i:s');
-
-        $Tasks = CryptoTarget::where('ty', '=', $strategy)->where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
-
-        return $Tasks;
-    }
-
-    // 查詢 對沖(反向消單) 任務
-    public function QueryHedgingTasks()
-    {
-        $now = Carbon::now()->tz('Asia/Taipei');
-        $time = $now->format('H:i:s');
-
-        $Tasks = CryptoTarget::where('ty', '=', '10')->where('start_time', '<=', $time)->where('end_time', '>', $time)->where('status' , '=', true)->get();
-
-        return $Tasks;
-    }
-
-    // 購買合約
+    /**
+     * 建立U本位合約Model
+     * 
+     * @param Model     $ModelTarget:   目標Model
+     * @param int       $tickSize:      規則尺寸
+     * 
+     * @return Model    目標Model
+     */
     public function CreateUsdtOrderUpdateModel($ModelTarget, $tickSize)
     {
         $debug = env('BINANCE_DEBUG', true);// 除錯
@@ -202,6 +238,12 @@ class JustinUSDTStrategy extends BinanceFApi
         return $ModelTarget->save();
     }
 
+    /**
+     * 取消model訂單,並取消止盈止損
+     * 
+     * @param Model     $ModelTarget:   目標Model
+     * @param array     $MsgArray:      訊息陣列,合併用
+     */
     public function CloseUsdtOrderUpdateModel($ModelTarget, $MsgArray=array())
     {
         // print_r($ModelTarget);
@@ -281,34 +323,55 @@ class JustinUSDTStrategy extends BinanceFApi
     }
 
     /**
-     * 讀取雙交易對Ｋ線比對
+     * 處理推演24H曲線表用
      * 
-     * string $main         主要交易對
-     * string $sub          對比交易對
-     * string $startTime    開始時間
+     * @param string $main         主要交易對
+     * @param string $sub          對比交易對
+     * @param string $startTime    開始時間
+     * @param string $openPrice    開倉價
+     * @param string $profitPrice  止盈價
+     * @param string $stopPrice    止損價
+     * 
+     * @return array 曲線圖陣列
      */
     public function TwoSymboUSDTKlinesComparison($main, $sub, $startTime, $openPrice = 0, $profitPrice = 0, $stopPrice = 0)
     {
         $limit = 48;
         $data = [
-            'date' => [],
-            'main' => [],
-            'sub' => [],
+            'date' => [],// 時間,X軸
+            'main_open' => [],// 主交易對資料,開盤
+            'main_high' => [],// 主交易對資料,最高
+            'main_low' => [],// 主交易對資料,最低
+            'main_close' => [],// 主交易對資料,收盤
+            'sub_open' => [],// 次交易對資料,開盤
+            'sub_high' => [],// 次交易對資料,最高
+            'sub_low' => [],// 次交易對資料,最低
+            'sub_close' => [],// 次交易對資料,收盤
+            'open' => [],// 開倉
+            'profit' => [],// 止盈
+            'stop' => [],// 止損
         ];
         // 主要交易對
         $dataMain = $this->queryUsdtSymbol30MinuteKlines($main, $limit, $startTime);
         if ( count($dataMain) > 0 ) {
             foreach ( $dataMain as $km=>$klineMain) {
                 $data['date'][$km] = date('H:i:s', $klineMain[0] / 1000);
-                $data['main'][$km] = $klineMain[4];
 
+                $data['main_open'][$km] = $klineMain[1];
+                $data['main_high'][$km] = $klineMain[2];
+                $data['main_low'][$km] = $klineMain[3];
+                $data['main_close'][$km] = $klineMain[4];
             }
         }
         // 次要交易對
         $dataSub = $this->queryUsdtSymbol30MinuteKlines($sub, $limit, $startTime);
         if ( count($dataSub) > 0 ) {
             foreach ( $dataSub as $ks=>$klineSub) {
-                $data['sub'][$ks] = $klineSub[4];
+                $data['sub_open'][$ks] = $klineSub[1];
+                $data['sub_high'][$ks] = $klineSub[2];
+                $data['sub_low'][$ks] = $klineSub[3];
+                $data['sub_close'][$ks] = $klineSub[4];
+
                 $data['open'][$ks] = $openPrice;
                 $data['profit'][$ks] = $profitPrice;
                 $data['stop'][$ks] = $stopPrice;
@@ -316,31 +379,5 @@ class JustinUSDTStrategy extends BinanceFApi
         }
 
         return $data;
-    }
-
-    public function ooxx($symbol)
-    {
-        
-
-    }
-
-    public function loadStrategyJson($json = '[]')
-    {
-        $this->strategy = json_decode($json, true);
-        // print_r($this->strategy);
-        if ( isset($this->strategy['refer']) ) {
-            $this->refer = $this->strategy['refer'];
-        }
-        // print_r($this->refer);
-    }
-
-    public function loadStrategyData($data = [])
-    {
-        $this->strategy = $data;
-        // print_r($this->strategy);
-        if ( isset($data['refer']) ) {
-            $this->refer = $this->strategy['refer'];
-        }
-        // print_r($this->refer);
     }
 }

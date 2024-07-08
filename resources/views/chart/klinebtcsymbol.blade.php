@@ -51,6 +51,22 @@
                     tension: 0.1
                 },
                 {
+                    label: @json($bollingerSubH['label']),
+                    data: @json($bollingerSubH['data']),
+                    fill: false,
+                    // borderColor: 'rgba(255, 99, 132, 1)', // 设置线的颜色
+                    borderColor: '{{ $bollingerSubH['color'] }}',
+                    tension: 0.1
+                },
+                {
+                    label: @json($bollingerSubL['label']),
+                    data: @json($bollingerSubL['data']),
+                    fill: false,
+                    // borderColor: 'rgba(255, 99, 132, 1)', // 设置线的颜色
+                    borderColor: '{{ $bollingerSubL['color'] }}',
+                    tension: 0.1
+                },
+                {
                     label: @json($bollingerOpen['label']),
                     data: @json($bollingerOpen['data']),
                     fill: false,

@@ -374,14 +374,26 @@ class BinanceCryptoTargetLog extends AdminController
                 $xData = $Comparisons['date'];
                 $bollingerMain = [
                     'label' => 'BTCUSDT',
-                    'data' => $Comparisons['main'],
+                    'data' => $Comparisons['main_close'],
                     'color' => 'rgba(255, 206, 86, 1)',// 黃
                 ];
+
                 $bollingerSub = [
                     'label' => $model->symbol,
-                    'data' => $Comparisons['sub'],
+                    'data' => $Comparisons['sub_close'],
                     'color' => 'rgba(255, 206, 86, 1)',// 黃
                 ];
+                $bollingerSubH = [
+                    'label' => $model->symbol . '高',
+                    'data' => $Comparisons['sub_high'],
+                    'color' => 'rgba(50, 255, 50, 1)',// 綠, 50 255 50	
+                ];
+                $bollingerSubL = [
+                    'label' => $model->symbol . '低',
+                    'data' => $Comparisons['sub_low'],
+                    'color' => 'rgba(255, 50, 50, 1)',// 紅, 255 50 50
+                ];
+
                 $bollingerOpen = [
                     'label' => '開倉價',
                     'data' => $Comparisons['open'],
@@ -390,14 +402,14 @@ class BinanceCryptoTargetLog extends AdminController
                 $bollingerProfit = [
                     'label' => '止盈',
                     'data' => $Comparisons['profit'],
-                    'color' => 'rgba(75, 192, 192, 1)',// 綠
+                    'color' => 'rgba(60, 179, 113, 1)',// 綠, 60 179 113
                 ];
                 $bollingerStop = [
                     'label' => '止損',
                     'data' => $Comparisons['stop'],
-                    'color' => 'rgba(255, 99, 132, 1)',// 紅
+                    'color' => 'rgba(255, 20, 147, 1)',// 紅, 255 20 147
                 ];
-                $html .= view('chart.klinebtcsymbol', compact('id', 'xData', 'bollingerMain', 'bollingerSub', 'bollingerOpen', 'bollingerProfit', 'bollingerStop'));
+                $html .= view('chart.klinebtcsymbol', compact('id', 'xData', 'bollingerMain', 'bollingerSub', 'bollingerSubH', 'bollingerSubL', 'bollingerOpen', 'bollingerProfit', 'bollingerStop'));
 
                 // 表格
                 $html .= ( $model->side == 'BUY' )? '<h3><span class="label-success">做多＊</span>24H推演</h3>' : '<h3><span class="label-success">做多</span>24H推演</h3>';
