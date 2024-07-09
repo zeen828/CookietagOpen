@@ -43,6 +43,7 @@ class BinanceFApi extends BinanceApi
         $this->RedisKey = $this->Conf['redisKey'];
     }
 
+    // 設定價錢
     public function setFPrice($price)
     {
         // 小數點位數 格式化
@@ -1178,6 +1179,9 @@ class BinanceFApi extends BinanceApi
         return $this->SendRestFApi($method, $uri, $params);
     }
 
+    /**
+     * 查詢全部「合約持倉風險」
+     */
     public function queryUsdtRiskOrderAll()
     {
         // https://fapi.binance.com/fapi/v2/positionRisk
@@ -1190,6 +1194,9 @@ class BinanceFApi extends BinanceApi
         return $this->SendRestFApi($method, $uri, $params);
     }
 
+    /**
+     * 查詢交易對「合約持倉風險」
+     */
     public function queryUsdtRiskOrder($symbol)
     {
         // https://fapi.binance.com/fapi/v2/positionRisk
@@ -1199,6 +1206,27 @@ class BinanceFApi extends BinanceApi
             'symbol' => $symbol,
             'timestamp' => round(microtime(true) * 1000),
         ];
+
+        // (
+        //     [symbol] => 1000SATSUSDT             // 交易對
+        //     [positionAmt] => -65146              // 倉位數量, 負的是空正的是多
+        //     [entryPrice] => 1.534E-4             // 開倉價格
+        //     [breakEvenPrice] => 1.533233E-4      // 損益兩平價格
+        //     [markPrice] => 0.00015280            // 標記價格, 當下價格
+        //     [unRealizedProfit] => 0.03908760     // 未實現盈虧
+        //     [liquidationPrice] => 0.00030234     // 強平價格
+        //     [leverage] => 1                      // 槓桿倍數
+        //     [maxNotionalValue] => 8000000.0      // 總價值
+        //     [marginType] => isolated             // 保證金類型,isolated:逐倉:
+        //     [isolatedMargin] => 10.03725920      // 保證金
+        //     [isAutoAddMargin] => false           // 是否自動增加保證金
+        //     [positionSide] => BOTH               // 倉位方向
+        //     [notional] => -9.95430880            // 名義價值, 負的是空正的是多
+        //     [isolatedWallet] => 9.99817160       // 保證金餘額
+        //     [updateTime] => 1720499180167        // 更新時間
+        //     [isolated] => 1                      // 是否使用獨立保證金
+        //     [adlQuantile] => 3                   // 自動減倉等級
+        // )
 
         return $this->SendRestFApi($method, $uri, $params);
     }

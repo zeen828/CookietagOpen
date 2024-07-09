@@ -41,6 +41,7 @@ class BinanceApi extends BinanceConfig
         $this->RedisKey = $this->Conf['redisKey'];
     }
 
+    // 設定價錢
     public function setAPrice($price)
     {
         // 小數點位數 格式化
