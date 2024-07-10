@@ -456,6 +456,11 @@ class BinanceCryptoTargetLog extends AdminController
                 $html .= new Table(array_keys($remark['1hk']), [$remark['1hk']]);
             }
 
+            if (!empty($remark['24hk'])) {
+                $html .= '<b class="text-primary">24小時K</b>';
+                $html .= new Table(array_keys($remark['24hk']), [$remark['24hk']]);
+            }
+
             if (!empty($remark['price'])) {
                 $html .= '<b class="text-primary">最新價錢</b>';
                 $html .= new Table(array_keys($remark['price']), [$remark['price']]);
