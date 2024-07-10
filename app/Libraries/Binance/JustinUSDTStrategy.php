@@ -168,7 +168,7 @@ class JustinUSDTStrategy extends BinanceFApi
     }
 
     /**
-     * 建立U本位合約Model
+     * 建立U本位合約訂單包含止盈止損,更新Model
      * 
      * @param Model     $ModelTarget:   目標Model
      * @param int       $tickSize:      規則尺寸
@@ -239,10 +239,12 @@ class JustinUSDTStrategy extends BinanceFApi
     }
 
     /**
-     * 取消model訂單,並取消止盈止損
+     * 取消U本位合約訂單包含止盈止損,更新Model
      * 
      * @param Model     $ModelTarget:   目標Model
      * @param array     $MsgArray:      訊息陣列,合併用
+     * 
+     * @return Model    目標Model
      */
     public function CloseUsdtOrderUpdateModel($ModelTarget, $MsgArray=array())
     {
@@ -319,7 +321,47 @@ class JustinUSDTStrategy extends BinanceFApi
         }
 
         $ModelTarget->remark = json_encode($remark);
-        $ModelTarget->save();
+
+        return $ModelTarget->save();
+    }
+
+    // 更新Ｕ本位合約止盈止損,更新Model
+    public function UpdateUsdtProfitStopUpdateModel($ModelTarget, $MsgArray=array())
+    {
+        $remark = json_decode($target->remark, true);
+        // 舊紀錄
+        $remark['old_order'][] = [
+            'order_id' => $ModelTarget->order_id,
+            'profit_id' => $ModelTarget->profit_id,
+            'stop_id' => $ModelTarget->stop_id,
+        ];
+
+        $risk = $this->queryUsdtRiskOrder($ModelTarget->symbol);
+        if ( is_array($risk) ) {
+            // 陣列推前,原本有[0]
+            $risk = reset($risk);
+            print_r($risk);
+            // 止盈比例
+            $profit_r = ( $risk['unRealizedProfit'] / $risk['isolatedWallet'] ) * 100;
+            var_dump($profit_r);
+            // one_val
+            if ( $risk['unRealizedProfit'] > 0 && $profit_r >= 10 ) {
+                // 正值,10%以上獲利
+                
+
+
+
+            } else if ( $risk['unRealizedProfit'] < 0 ) {
+                // 負值,思考滾倉怎麼做
+            }
+        } else {
+        }
+    }
+
+    // 取消Ｕ本位合約止盈止損,更新Model
+    public function CloseUsdtProfitStopUpdateModel($ModelTarget, $MsgArray=array())
+    {
+
     }
 
     /**

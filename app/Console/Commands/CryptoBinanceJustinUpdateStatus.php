@@ -32,6 +32,17 @@ class CryptoBinanceJustinUpdateStatus extends Command
      */
     protected $description = '加密貨幣-幣安:Justin-更新訂單狀態';
 
+    protected $strategy = '
+    <b>更新訂單狀態:</b><br/>
+    1.每分鐘<br/>
+    2.查詢所有新開訂單<br/>
+    3-1.更新訂單狀態<br/>
+    3-2.更新止盈訂單狀態<br/>
+    3-3.更新止損訂單狀態<br/>
+    4-1.統計止盈，做redis記錄<br/>
+    4-2.統計止損，做redis記錄<br/>
+    5.訂單、止盈、止損都是NEW，做止盈止損調整<br/>';
+
     /**
      * Execute the console command.
      */
@@ -45,7 +56,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
         $conf = config('binance');
         $redis = $conf['redisKey'];
 
-        // 開立合約訂單記錄NEW需要更新
+        // (2):開立合約訂單記錄NEW需要更新
         // $targetLogs = CryptoTargetLog::whereIn('way', [2, 4])->where('contract', '=', true)->where(function ($query) {
         $targetLogs = CryptoTargetLog::where('contract', '=', true)->where('order_status', '!=', 'CANCELED')->where(function ($query) {
             $query->where('order_status', '=', 'NEW')->orWhere('profit_status', '=', 'NEW')->orWhere('stop_status', '=', 'NEW');
@@ -60,6 +71,12 @@ class CryptoBinanceJustinUpdateStatus extends Command
 
             foreach ( $targetLogs as $key=>$target ) {
                 // print_r($target);
+
+                // 查詢交易對合約風險持倉
+                $this->message('查詢交易對合約風險持倉');
+                $JS->UpdateUsdtProfitStopUpdateModel($target);
+                exit();
+
                 $data = [
                     'Order' => null,
                     'Profit' => null,
@@ -70,6 +87,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
 
                 $this->message(sprintf('U本位合約記錄[ID:%s]-交易對:%s', $target->id, $target->symbol));
 
+                // (3-1):
                 $this->message('1.查詢訂單');
                 if ( !empty($target->order_id) ) {
                     $data['Order'] = $JS->queryUsdtOrder($target->symbol, $target->order_id);
@@ -88,6 +106,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                     $target->remark = json_encode($remark);
                 }
 
+                // (3-2):
                 $this->message('2.查詢止盈');
                 if ( !empty($target->profit_id) ) {
                     $data['Profit'] = $JS->queryUsdtOrder($target->symbol, $target->profit_id);
@@ -106,6 +125,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                     $target->remark = json_encode($remark);
                 }
 
+                // (3-3):
                 $this->message('3.查詢止損');
                 if ( !empty($target->stop_id) ) {
                     $data['Stop'] = $JS->queryUsdtOrder($target->symbol, $target->stop_id);
@@ -124,6 +144,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                     $target->remark = json_encode($remark);
                 }
 
+                // (4-1):
                 // print_r($data);
                 if ( ( isset($data['Profit']['status']) && $data['Profit']['status'] != 'NEW' ) || ( isset($data['Stop']['status']) && $data['Stop']['status'] != 'NEW' ) ) {
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:殘缺');
@@ -205,6 +226,7 @@ class CryptoBinanceJustinUpdateStatus extends Command
                         }
                     }
 
+                    // (4-2):
                     if ( isset($data['Stop']['status']) && in_array($data['Stop']['status'], ['FILLED', 'PARTIALLY_FILLED']) ) {
                         $this->message('止損單:撤單:止損');
 
@@ -239,6 +261,10 @@ class CryptoBinanceJustinUpdateStatus extends Command
                     }
                 } else {
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:都在');
+
+                    // (5):
+                    $risk = $JS->queryUsdtRiskOrder($target->symbol);
+                    print_r($risk);
                 }
                 $target->save();
                 unset($data);
