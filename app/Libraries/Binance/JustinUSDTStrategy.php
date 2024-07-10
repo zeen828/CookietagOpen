@@ -190,7 +190,10 @@ class JustinUSDTStrategy extends BinanceFApi
         $ModelTarget->order_data = $order_data;
         $order_res = $this->sendUsdtOrder();
         if ( isset($order_res['code']) ) {
-            $remark['msg'][] = ['message' => sprintf('主合約API錯誤:%s', $order_res['msg'])];
+            $remark['msg'][] = ['message' => sprintf('主合約API錯誤:%s(%s)', $order_res['msg'], $order_res['code'])];
+            // if ( $order_res['code'] == '' ) {
+            //     $remark['remark'] = '金額不足';
+            // }
         }
         if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
             $ModelTarget->contract = true;
