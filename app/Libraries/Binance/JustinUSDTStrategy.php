@@ -191,9 +191,9 @@ class JustinUSDTStrategy extends BinanceFApi
         $order_res = $this->sendUsdtOrder();
         if ( isset($order_res['code']) ) {
             $remark['msg'][] = ['message' => sprintf('主合約API錯誤:%s(%s)', $order_res['msg'], $order_res['code'])];
-            // if ( $order_res['code'] == '' ) {
-            //     $remark['remark'] = '金額不足';
-            // }
+            if ( $order_res['code'] == -2019 || $order_res['code'] == '-2019' ) {
+                $remark['remark'] = '金額不足';
+            }
         }
         if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
             $ModelTarget->contract = true;
@@ -381,7 +381,7 @@ class JustinUSDTStrategy extends BinanceFApi
                     $symbolInfo = $this->queryUsdtSymbolsInfo($ModelTarget->symbol);// 查詢Symbols規則資訊
 
                     // 用除法除整除數做不重複設定止盈止損
-                    $r = floor($profit_r / 10);
+                    $r = floor($profit_r / 14);
                     switch ( $r ) {
                         case 1:
                             if ( $ModelTarget->one_term == 1 ) {

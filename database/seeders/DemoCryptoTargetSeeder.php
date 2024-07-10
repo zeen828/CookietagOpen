@@ -27,7 +27,7 @@ class DemoCryptoTargetSeeder extends Seeder
                 'three_refer' => 0.5,// (24h最大值 + 24h最小值) * [0.5] * (1 - (B / 100)) = C
                 'three_add_where' => 60000,// (24h最大值 + 24h最小值) * 0.5 * (1 + (B / 100)) = C : 低於[60000] : 1 + (B / 100)
                 'three_sub_where' => 60000,// (24h最大值 + 24h最小值) * 0.5 * (1 - (B / 100)) = C : 高於[60000] : 1 - (B / 100)
-                'items' => 1,// 取得名次筆數
+                'items' => 3,// 取得名次筆數
                 'x_min' => 1,// X的最小
                 'x_max' => 5,// X的最大
                 'prime_buy' => 1.05,// 作多浮動獲利：X*(1.05^X)*10
@@ -69,12 +69,12 @@ class DemoCryptoTargetSeeder extends Seeder
         //
         $margintype = 'ISOLATED';
         $leverage = 10;
-        $value_min = 300;
-        $value = 300;
-        $value_max = 300;
+        $value_min = 20;
+        $value = 20;
+        $value_max = 20;
         $strategy = json_encode($opt);
-        $profit = 13;
-        $stop = 35;
+        $profit = 10;
+        $stop = 50;
 
         // $now_date = date('Y-m-d h:i:s');
         CryptoTarget::truncate();
