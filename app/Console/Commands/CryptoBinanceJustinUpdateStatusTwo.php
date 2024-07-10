@@ -72,11 +72,6 @@ class CryptoBinanceJustinUpdateStatusTwo extends Command
             foreach ( $targetLogs as $key=>$target ) {
                 // print_r($target);
 
-                // 查詢交易對合約風險持倉
-                $this->message('查詢交易對合約風險持倉');
-                $JS->UpdateUsdtProfitStopUpdateModel($target);
-                exit();
-
                 $data = [
                     'Order' => null,
                     'Profit' => null,
@@ -263,8 +258,8 @@ class CryptoBinanceJustinUpdateStatusTwo extends Command
                     $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:都在');
 
                     // (5):
-                    $risk = $JS->queryUsdtRiskOrder($target->symbol);
-                    print_r($risk);
+                    $this->message('檢查盈利比是否刷新止盈止損,只刷到40％以上止盈53％止損獲利5％');
+                    $JS->UpdateUsdtProfitStopUpdateModel($target);
                 }
                 $target->save();
                 unset($data);

@@ -472,6 +472,7 @@ class BinanceCryptoTargetLog extends AdminController
             }
 
             if (!empty($remark['where'])) {
+                $html .= '<b class="text-primary">止盈止損</b>';
                 $html .= new Table(array_keys($remark['where']), [$remark['where']]);
             }
 
@@ -483,6 +484,12 @@ class BinanceCryptoTargetLog extends AdminController
                 $html .= new Table(array_keys($remark['justin']), [$remark['justin']]);
             }
 
+            if (!empty($remark['old_order'])) {
+                $html .= '<b class="text-primary">舊訂單紀錄</b>';
+                $html .= new Table(array_keys($remark['old_order']['0']), $remark['old_order']);
+            }
+
+            // 策略紀錄
             if (!empty($remark['msg'])) {
                 $html .= new Table(['運作紀錄資訊'], $remark['msg']);
             }

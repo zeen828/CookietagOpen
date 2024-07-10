@@ -329,32 +329,188 @@ class JustinUSDTStrategy extends BinanceFApi
     public function UpdateUsdtProfitStopUpdateModel($ModelTarget, $MsgArray=array())
     {
         $remark = json_decode($ModelTarget->remark, true);
-        // 舊紀錄
-        $remark['old_order'][] = [
-            'order_id' => $ModelTarget->order_id,
+        // print_r('備註');
+        // print_r($remark);
+        // 舊合約紀錄
+        $oldOrder = [
+            'price' => $ModelTarget->price,
+            'profit_r' => 0,
             'profit_id' => $ModelTarget->profit_id,
+            'profit_status' => '',
             'stop_id' => $ModelTarget->stop_id,
+            'stop_status' => '',
         ];
 
+        // $usdtOrder = $this->queryUsdtOrder($ModelTarget->symbol, '3032947187');
+        // print_r('訂單');
+        // print_r($usdtOrder);
+
+        // 查詢合約持倉風險
         $risk = $this->queryUsdtRiskOrder($ModelTarget->symbol);
         if ( is_array($risk) ) {
-            // 陣列推前,原本有[0]
+            // 有資料,陣列推前,原本有[0]
             $risk = reset($risk);
-            print_r($risk);
+            // print_r('持倉風險');
+            // print_r($risk);
+
             // 止盈比例
+            // $profit_a = ( $risk['isolatedMargin'] / $risk['unRealizedProfit'] ) * 100;
+            // var_dump($profit_a);
+            // $profit_b = ( $risk['isolatedWallet'] / $risk['unRealizedProfit'] ) * 100;
+            // var_dump($profit_b);
+            // $profit_c = ( $risk['unRealizedProfit'] / $risk['isolatedMargin'] ) * 100;
+            // var_dump($profit_c);
             $profit_r = ( $risk['unRealizedProfit'] / $risk['isolatedWallet'] ) * 100;
+            $oldOrder['profit_r'] = $profit_r;
+            print_r('盈虧比例');
             var_dump($profit_r);
-            // one_val
-            if ( $risk['unRealizedProfit'] > 0 && $profit_r >= 10 ) {
-                // 正值,10%以上獲利
-                
 
+            // 測試資料
+            $risk['unRealizedProfit'] = 100;
+            $profit_r = 75.5;
 
+            if ( $risk['unRealizedProfit'] > 0 ) {
+                // 正值[獲利]
+                print_r('正值[獲利]');
+                if ( $profit_r >= 10 ) {
+                    // 10%以上獲利
 
+                    $symbolInfo = $this->queryUsdtSymbolsInfo($ModelTarget->symbol);// 查詢Symbols規則資訊
+
+                    // 用除法除整除數做不重複設定止盈止損
+                    $r = floor($profit_r / 10);
+                    switch ( $r ) {
+                        case 1:
+                            if ( $ModelTarget->one_term == 1 ) {
+                                print_r('已執行過第一次');
+                                return;
+                            }
+                            $remark['remark'] = '10%更新';
+                            $ModelTarget->one_term = 1;
+                            break;
+                        case 2:
+                            if ( $ModelTarget->two_term == 1 ) {
+                                print_r('已執行過第二次');
+                                return;
+                            }
+                            $remark['remark'] = '20%更新';
+                            $ModelTarget->one_term = 1;
+                            $ModelTarget->two_term = 1;
+                            break;
+                        case 3:
+                            if ( $ModelTarget->three_term == 1 ) {
+                                print_r('已執行過第三次');
+                                return;
+                            }
+                            $remark['remark'] = '30%更新';
+                            $ModelTarget->one_term = 1;
+                            $ModelTarget->two_term = 1;
+                            $ModelTarget->three_term = 1;
+                            break;
+                        case 4:
+                        default:
+                            if ( $ModelTarget->four_term == 1 ) {
+                                print_r('已執行過第四次');
+                                return;
+                            }
+                            $remark['remark'] = '40%以上更新';
+                            $ModelTarget->one_term = 1;
+                            $ModelTarget->two_term = 1;
+                            $ModelTarget->three_term = 1;
+                            $ModelTarget->four_term = 1;
+                            break;
+                    }
+            
+
+                    $this->setSymbol($ModelTarget->symbol);
+                    $this->setSide($ModelTarget->side);
+                    $this->setValue($ModelTarget->value);
+
+                    $this->setMarginType($risk['marginType']);
+                    // $m = $this->sendMarginType();
+                    // print_r($m);
+                    $this->setLeverage($ModelTarget->leverage);
+                    // $l = $this->sendLeverage();
+                    // print_r($l);
+
+                    // 誤差設定
+                    $this->setQuantityMax($symbolInfo['maxMoveOrderLimit']);
+                    $this->setQuantityPrecision($symbolInfo['quantityPrecision']);
+                    $this->setPricePrecision($symbolInfo['pricePrecision']);
+
+                    // 止盈止損
+                    $this->setProfit($remark['where']['profit'])->setStop($remark['where']['stop']);
+
+                    // 當下現價,算止盈止損立基點
+                    $tmpQ = $this->setFPrice($risk['markPrice']);
+
+                    // 統計止盈止損點位
+                    // $t = $JS->tidStopProfitUsdtData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+                    $t = $this->tidStopProfitUsdtData($risk['markPrice'], abs($risk['positionAmt']), $risk['isolatedWallet']);
+                    // print_r('止盈止損');
+                    // print_r($t);
+
+                    // 止盈
+                    $profit_data = $this->tidyProfitMarketOrderApiData($ModelTarget->order_id, $symbolInfo['tickSize']);
+                    $profit_res = $this->sendUsdtProfit();// 止盈合約訂單
+                    $profit_str = '';
+                    if ( isset($profit_res['orderId']) ) {
+                        $profit_str .= sprintf('1-1:現價重新建立止盈委託(%s), ', $profit_res['orderId']);
+                        $ModelTarget->profit_data = $profit_data;
+                        $ModelTarget->profit_response = $profit_res;
+                        $ModelTarget->profit_id = $profit_res['orderId'];
+                        $ModelTarget->profit_status = $profit_res['status'];
+                        // 刪除舊止盈
+                        $del_profit_res = $this->deleteUsdtOrder($ModelTarget->symbol, $oldOrder['profit_id']);
+                        if ( isset($del_profit_res['status']) ) {
+                            $profit_str .= sprintf('1-2:刪除舊止盈委託(%s), ', $oldOrder['profit_id']);
+                            $oldOrder['profit_status'] = $del_profit_res['status'];
+                        }
+                        unset($del_profit_res);
+                    } else if ( isset($profit_res['code']) ) {
+                        $profit_str .= sprintf('1-Error:%s(%s), ', $profit_res['msg'], $profit_res['code']);
+                    }
+                    unset($profit_res);
+                    unset($profit_data);
+
+                    // 止損
+                    $stop_data = $this->tidyStorMarketOrderApiData($ModelTarget->order_id, $symbolInfo['tickSize']);
+                    $stop_res = $this->sendUsdtStop();// 止損合約訂單
+                    $stop_str = '';
+                    if ( isset($stop_res['orderId']) ) {
+                        $stop_str .= sprintf('2-1:現價重新建立止損委託(%s), ', $stop_res['orderId']);
+                        $ModelTarget->stop_data = $stop_data;
+                        $ModelTarget->stop_response = $stop_res;
+                        $ModelTarget->stop_id = $stop_res['orderId'];
+                        $ModelTarget->stop_status = $stop_res['status'];
+                        // 刪除舊止損
+                        $del_stop_res = $this->deleteUsdtOrder($ModelTarget->symbol, $oldOrder['stop_id']);
+                        if ( isset($del_stop_res['status']) ) {
+                            $stop_str .= sprintf('2-2:刪除舊止損委託(%s), ', $oldOrder['stop_id']);
+                            $oldOrder['stop_status'] = $del_stop_res['status'];
+                        }
+                        unset($del_stop_res);
+                    } else if ( isset($profit_res['code']) ) {
+                        $stop_str .= sprintf('2-Error:%s(%s), ', $stop_res['msg'], $stop_res['code']);
+                    }
+                    unset($stop_res);
+                    unset($stop_data);
+
+                    $remark['msg'][] = ['message' => sprintf('<span class="label-info">「刷新止盈止損」</span>%s|%s', $profit_str, $stop_str)];
+                }
+
+                // 紀錄舊止盈止損
+                $remark['old_order'][] = $oldOrder;
             } else if ( $risk['unRealizedProfit'] < 0 ) {
-                // 負值,思考滾倉怎麼做
+                // 負值[虧損],要思考滾倉怎麼做
+                print_r('負值[虧損]');
             }
+
+            $ModelTarget->remark = json_encode($remark);
+            $ModelTarget->save();
         } else {
+            // 沒資料
+            
         }
     }
 
