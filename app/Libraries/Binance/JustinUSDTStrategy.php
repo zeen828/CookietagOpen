@@ -366,8 +366,8 @@ class JustinUSDTStrategy extends BinanceFApi
             var_dump($profit_r);
 
             // 測試資料
-            $risk['unRealizedProfit'] = 100;
-            $profit_r = 75.5;
+            // $risk['unRealizedProfit'] = 100;
+            // $profit_r = 75.5;
 
             if ( $risk['unRealizedProfit'] > 0 ) {
                 // 正值[獲利]
