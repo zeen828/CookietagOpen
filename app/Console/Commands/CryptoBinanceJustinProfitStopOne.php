@@ -15,27 +15,27 @@ use Carbon\Carbon;
 // 自訂幣安api
 use App\Libraries\Binance\JustinUSDTStrategy;
 
-class CryptoBinanceJustinProfitStop extends Command
+class CryptoBinanceJustinProfitStopOne extends Command
 {
     /**
      * The name and signature of the console command.
-     * php artisan crypto-binance:justin-profit-stop
+     * php artisan crypto-binance:justin-profit-stop-one
      *
      * @var string
      */
-    protected $signature = 'crypto-binance:justin-profit-stop';
+    protected $signature = 'crypto-binance:justin-profit-stop-one';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安:Justin-補止盈止損單';
+    protected $description = '加密貨幣-幣安:Justin-補止盈止損單-One';
 
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): void
     {
         Log::info($this->description);
         $this->message($this->description . ':開始', 'alert');

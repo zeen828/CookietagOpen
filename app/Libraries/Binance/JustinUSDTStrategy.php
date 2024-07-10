@@ -328,7 +328,7 @@ class JustinUSDTStrategy extends BinanceFApi
     // 更新Ｕ本位合約止盈止損,更新Model
     public function UpdateUsdtProfitStopUpdateModel($ModelTarget, $MsgArray=array())
     {
-        $remark = json_decode($target->remark, true);
+        $remark = json_decode($ModelTarget->remark, true);
         // 舊紀錄
         $remark['old_order'][] = [
             'order_id' => $ModelTarget->order_id,

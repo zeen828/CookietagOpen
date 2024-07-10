@@ -447,8 +447,9 @@ php artisan make:command CryptoBinanceJustinStrategyThree
 php artisan make:command CryptoBinanceJustinStrategyFour
 php artisan make:command CryptoBinanceJustinMarginCallOne
 php artisan make:command CryptoBinanceJustinMarginCallTwo
-php artisan make:command CryptoBinanceJustinUpdateStatus
-php artisan make:command CryptoBinanceJustinProfitStop
+php artisan make:command CryptoBinanceJustinUpdateStatusOne
+php artisan make:command CryptoBinanceJustinUpdateStatusTwo
+php artisan make:command CryptoBinanceJustinProfitStopOne
 php artisan make:command CryptoBinanceJustinHedgingOne
 php artisan make:command CryptoBinanceJustinHedgingTwo
 

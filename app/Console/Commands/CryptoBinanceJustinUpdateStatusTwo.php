@@ -15,22 +15,22 @@ use Carbon\Carbon;
 // 自訂幣安api
 use App\Libraries\Binance\JustinUSDTStrategy;
 
-class CryptoBinanceJustinUpdateStatus extends Command
+class CryptoBinanceJustinUpdateStatusTwo extends Command
 {
     /**
      * The name and signature of the console command.
-     * php artisan crypto-binance:justin-update-status
+     * php artisan crypto-binance:justin-update-status-two
      *
      * @var string
      */
-    protected $signature = 'crypto-binance:justin-update-status';
+    protected $signature = 'crypto-binance:justin-update-status-two';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安:Justin-更新訂單狀態';
+    protected $description = '加密貨幣-幣安:Justin-更新訂單狀態-Two';
 
     protected $strategy = '
     <b>更新訂單狀態:</b><br/>
