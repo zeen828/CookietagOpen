@@ -448,13 +448,14 @@ class JustinUSDTStrategy extends BinanceFApi
             if ( $risk['unRealizedProfit'] > 0 ) {
                 // 正值[獲利]
                 print_r('正值[獲利]');
-                if ( $risk['profitRatio'] >= 5 ) {
+                $x = 14;
+                if ( $risk['profitRatio'] >= $x ) {
                     // 10%以上獲利
 
                     $symbolInfo = $this->queryUsdtSymbolsInfo($ModelTarget->symbol);// 查詢Symbols規則資訊
 
                     // 用除法除整除數做不重複設定止盈止損
-                    $r = floor($risk['profitRatio'] / 14);
+                    $r = floor($risk['profitRatio'] / $x);
                     switch ( $r ) {
                         case 1:
                             if ( $ModelTarget->one_term == 1 ) {
