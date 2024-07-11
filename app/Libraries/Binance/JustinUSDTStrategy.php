@@ -265,13 +265,98 @@ class JustinUSDTStrategy extends BinanceFApi
             return false;
         }
 
+        // 查風險倉位價值
+        $risk = $this->queryUsdtRiskOrder($ModelTarget->symbol);
+        $remark['risk'] = $risk;
+
         // 標記取消單
         $ModelTarget->order_status = 'CANCELED';
         $remark['msg'][] = ['message' => '取消倉位'];
 
+        if ( isset($risk['isolatedMargin']) && $risk['isolatedMargin'] > 0 ) {
+            $remark['msg'][] = ['message' => '倉位尚有保證金'];
+            // 還有價值做對沖艙位
+            $order = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->order_id);
+            // $order = $this->queryUsdtOrder('OMUSDT', 1414639369);
+            // print_r($order);
+            if ( isset($order['orderId']) ) {
+                // 清除倉位訂單
+                // https://fapi.binance.com/fapi/v1/order
+                $method = 'POST';
+                $uri = '/fapi/v1/order';
+                $params = [
+                    'symbol' => $order['symbol'],
+                    'side' => ( $order['side'] == 'BUY' )? 'SELL' : 'BUY',
+                    'type' => 'MARKET',
+                    'quantity' => $order['executedQty'],
+                    'timestamp' => round(microtime(true) * 1000),
+                ];
+                $closeOrder = $this->SendRestFApi($method, $uri, $params);
+                // $closeOrder = $this->queryUsdtOrder('TRUUSDT', 1408939921);
+                $remark['closeOrder'] = $closeOrder;
+            }
+        } else {
+            $remark['msg'][] = ['message' => '倉位已無保證金'];
+        }
+
+        // 取消止盈
+        $delProfit = $this->deleteUsdtOrder($ModelTarget->symbol, $ModelTarget->profit_id);
+        $remark['delProfit'] = $delProfit;
+        $profit = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->profit_id);
+        if ( isset($profit['orderId']) && isset($profit['status']) ) {
+            $remark['msg'][] = ['message' => '取消止盈'];
+            $ModelTarget->profit_status = $profit['status'];
+        } else {
+            print_r($profit);
+        }
+
+        // 取消止損
+        $delStop = $this->deleteUsdtOrder($ModelTarget->symbol, $ModelTarget->stop_id);
+        $remark['delStop'] = $delStop;
+        $stop = $this->queryUsdtOrder($ModelTarget->symbol, $ModelTarget->stop_id);
+        if ( isset($stop['orderId']) && isset($stop['status']) ) {
+            $remark['msg'][] = ['message' => '取消止損'];
+            $ModelTarget->stop_status = $stop['status'];
+        } else {
+            print_r($stop);
+        }
+
+        $ModelTarget->remark = json_encode($remark);
+
+        return $ModelTarget->save();
+    }
+
+    public function CloseUsdtOrderRiskUpdateModel($ModelTarget, $MsgArray=array())
+    {
+        // print_r($ModelTarget);
+        // 註解
+        $remark = json_decode($ModelTarget->remark, true);
+        $remark['remark'] = '取消倉位';
+        $remark['msg'] = array_merge($remark['msg'], $MsgArray);
+        $ModelTarget->remark = json_encode($remark);
+
+        $debug = env('BINANCE_DEBUG', true);// 除錯
+        if ( $debug && false ) {
+            $ModelTarget->save();
+            echo "除錯模式:不購買合約!\n";
+            return false;
+        }
+
         // 查風險倉位價值
         $risk = $this->queryUsdtRiskOrder($ModelTarget->symbol);
         $remark['risk'] = $risk;
+
+        print_r($risk);
+        if ( isset($risk['symbol']) ) {
+            echo "不!\n";
+            return false;
+        }
+        exit();
+
+        // 標記取消單
+        $ModelTarget->order_status = 'CANCELED';
+        $remark['msg'][] = ['message' => '取消倉位'];
+
         if ( isset($risk['isolatedMargin']) && $risk['isolatedMargin'] > 0 ) {
             $remark['msg'][] = ['message' => '倉位尚有保證金'];
             // 還有價值做對沖艙位
@@ -363,7 +448,7 @@ class JustinUSDTStrategy extends BinanceFApi
             if ( $risk['unRealizedProfit'] > 0 ) {
                 // 正值[獲利]
                 print_r('正值[獲利]');
-                if ( $risk['profitRatio'] >= 10 ) {
+                if ( $risk['profitRatio'] >= 5 ) {
                     // 10%以上獲利
 
                     $symbolInfo = $this->queryUsdtSymbolsInfo($ModelTarget->symbol);// 查詢Symbols規則資訊
