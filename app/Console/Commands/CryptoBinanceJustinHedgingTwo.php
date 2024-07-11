@@ -336,7 +336,8 @@ class CryptoBinanceJustinHedgingTwo extends Command
                 if ( $closeTargets->isNotEmpty() ) {
                     $this->message('逆向關單');
                     foreach ( $closeTargets as $mstK=>$closeTarget ) {
-                        $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
+                        // $JS->CloseUsdtOrderUpdateModel($closeTarget, $remark['msg']);
+                        $JS->CloseUsdtOrderRiskUpdateModel($closeTarget, $remark['msg']);
                     }
                 }
 
