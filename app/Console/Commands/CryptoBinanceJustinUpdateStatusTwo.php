@@ -72,6 +72,10 @@ class CryptoBinanceJustinUpdateStatusTwo extends Command
             foreach ( $targetLogs as $key=>$target ) {
                 // print_r($target);
 
+                // 測試5用
+                // $JS->UpdateUsdtProfitStopUpdateModel($target);
+                // exit();
+
                 $data = [
                     'Order' => null,
                     'Profit' => null,

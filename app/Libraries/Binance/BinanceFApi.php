@@ -1228,7 +1228,17 @@ class BinanceFApi extends BinanceApi
         //     [adlQuantile] => 3                   // 自動減倉等級
         // )
 
-        return $this->SendRestFApi($method, $uri, $params);
+        // return $this->SendRestFApi($method, $uri, $params);
+        $datas = $this->SendRestFApi($method, $uri, $params);
+        // 如有錯誤回傳錯誤訊息
+        if ( isset($datas['code']) ) {
+            return $datas;
+        }
+        // 不知道為啥他是給陣列[0]所以要後製處理
+        $data = reset($datas);
+        // 盈虧比率
+        $data['profitRatio'] = ( empty($data['unRealizedProfit']) || empty($data['isolatedWallet']) )? 0 : ( $data['unRealizedProfit'] / $data['isolatedWallet'] ) * 100;
+        return $data;
     }
 
     /**

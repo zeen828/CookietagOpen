@@ -43,7 +43,8 @@ class CryptoBinanceJustinHedgingTwo extends Command
     3.參考交易對BTC獲取資料跟算公式資料<br/>
     4-1.開單判斷<br/>
     4-2.推力&拉力反向開單方向<br/>
-    5.與開趨勢反向的關閉<br/>';
+    5-1.獲利中不對沖<br/>
+    5-2.虧損與開趨勢反向的對沖關閉<br/>';
 
     /**
      * Execute the console command.

@@ -270,10 +270,7 @@ class JustinUSDTStrategy extends BinanceFApi
         $remark['msg'][] = ['message' => '取消倉位'];
 
         // 查風險倉位價值
-        $risks = $this->queryUsdtRiskOrder($ModelTarget->symbol);
-        // $risks = $this->queryUsdtRiskOrder('OMUSDT');
-        $risk = reset($risks);// 第一個陣列
-        // print_r($risk);
+        $risk = $this->queryUsdtRiskOrder($ModelTarget->symbol);
         $remark['risk'] = $risk;
         if ( isset($risk['isolatedMargin']) && $risk['isolatedMargin'] > 0 ) {
             $remark['msg'][] = ['message' => '倉位尚有保證金'];
@@ -350,38 +347,29 @@ class JustinUSDTStrategy extends BinanceFApi
 
         // 查詢合約持倉風險
         $risk = $this->queryUsdtRiskOrder($ModelTarget->symbol);
-        if ( is_array($risk) ) {
-            // 有資料,陣列推前,原本有[0]
-            $risk = reset($risk);
-            // print_r('持倉風險');
-            // print_r($risk);
-
-            // 止盈比例
-            // $profit_a = ( $risk['isolatedMargin'] / $risk['unRealizedProfit'] ) * 100;
-            // var_dump($profit_a);
-            // $profit_b = ( $risk['isolatedWallet'] / $risk['unRealizedProfit'] ) * 100;
-            // var_dump($profit_b);
-            // $profit_c = ( $risk['unRealizedProfit'] / $risk['isolatedMargin'] ) * 100;
-            // var_dump($profit_c);
-            $profit_r = ( $risk['unRealizedProfit'] / $risk['isolatedWallet'] ) * 100;
-            $oldOrder['profit_r'] = $profit_r;
+        // print_r('持倉風險');
+        // print_r($risk);
+        if ( isset($risk['unRealizedProfit']) && isset($risk['isolatedWallet']) ) {
+            // 止盈比例, 轉移到lib
+            $oldOrder['profit_r'] = $risk['profitRatio'];
             print_r('盈虧比例');
-            var_dump($profit_r);
+            var_dump($risk['profitRatio']);
+            // exit();
 
             // 測試資料
             // $risk['unRealizedProfit'] = 100;
-            // $profit_r = 75.5;
+            // $risk['profitRatio'] = 75.5;
 
             if ( $risk['unRealizedProfit'] > 0 ) {
                 // 正值[獲利]
                 print_r('正值[獲利]');
-                if ( $profit_r >= 10 ) {
+                if ( $risk['profitRatio'] >= 10 ) {
                     // 10%以上獲利
 
                     $symbolInfo = $this->queryUsdtSymbolsInfo($ModelTarget->symbol);// 查詢Symbols規則資訊
 
                     // 用除法除整除數做不重複設定止盈止損
-                    $r = floor($profit_r / 14);
+                    $r = floor($risk['profitRatio'] / 14);
                     switch ( $r ) {
                         case 1:
                             if ( $ModelTarget->one_term == 1 ) {
@@ -423,7 +411,6 @@ class JustinUSDTStrategy extends BinanceFApi
                             $ModelTarget->four_term = 1;
                             break;
                     }
-            
 
                     $this->setSymbol($ModelTarget->symbol);
                     $this->setSide($ModelTarget->side);
@@ -513,7 +500,6 @@ class JustinUSDTStrategy extends BinanceFApi
             $ModelTarget->save();
         } else {
             // 沒資料
-            
         }
     }
 
