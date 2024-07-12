@@ -424,6 +424,8 @@ class JustinUSDTStrategy extends BinanceFApi
             'profit_status' => $ModelTarget->profit_status,
             'stop_id' => $ModelTarget->stop_id,
             'stop_status' => $ModelTarget->stop_status,
+            'at' => date('Y-m-d H:i:s'),
+            't' => time(),
         ];
 
         // $usdtOrder = $this->queryUsdtOrder($ModelTarget->symbol, '3032947187');
