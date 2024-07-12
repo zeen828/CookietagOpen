@@ -452,6 +452,9 @@ class JustinUSDTStrategy extends BinanceFApi
                 if ( $risk['profitRatio'] >= $x ) {
                     // 10%以上獲利
 
+                    // 紀錄舊止盈止損
+                    $remark['old_order'][] = $oldOrder;
+
                     $symbolInfo = $this->queryUsdtSymbolsInfo($ModelTarget->symbol);// 查詢Symbols規則資訊
 
                     // 用除法除整除數做不重複設定止盈止損
@@ -574,9 +577,6 @@ class JustinUSDTStrategy extends BinanceFApi
 
                     $remark['msg'][] = ['message' => sprintf('<span class="label-info">「刷新止盈止損」</span>%s|%s', $profit_str, $stop_str)];
                 }
-
-                // 紀錄舊止盈止損
-                $remark['old_order'][] = $oldOrder;
             } else if ( $risk['unRealizedProfit'] < 0 ) {
                 // 負值[虧損],要思考滾倉怎麼做
                 print_r('負值[虧損]');
