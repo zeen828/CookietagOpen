@@ -260,8 +260,11 @@ class CryptoBinanceJustinStrategyThree extends Command
 
                 $remark_main['msg'][] = ['message' => '「策略二」:抓全部交易對資訊 & 24Hour'];
                 // 幣種資訊 & 24hour資訊
-                $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
+                // $symbols = $JS->mergeUsdtSymbols24HourInfo();// 預讀Symbols清單產生緩存
+                // Line:改針對BTC做單
+                $symbols = $JS->mergeQueryUsdtSymbol24HourInfo($opt['strategy']['refer']);// 預讀Symbols清單產生緩存
                 // print_r($symbols);
+                // exit();
                 $sort_symbols = null;
 
                 // 策略二開單判定

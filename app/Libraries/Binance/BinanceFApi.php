@@ -321,6 +321,17 @@ class BinanceFApi extends BinanceApi
         return $usdt_symol_hour;
     }
 
+    public function mergeQueryUsdtSymbol24HourInfo($symbol)
+    {
+        $usdt_symol_hour = [];
+        $symbol_info = $this->queryUsdtSymbolsInfo($symbol);// 取合約交易對資訊清單
+        // echo count($usdt_symols) , "：筆資訊\n";
+        $symbol_24hour = $this->queryUsdtSymbol24Hour($symbol);// 取現貨24小時走勢全部資料
+
+        $usdt_symol_hour[] = array_merge($symbol_info, $symbol_24hour);// 合併陣列
+        return $usdt_symol_hour;
+    }
+
     /**
      * 查詢個人合約資產
      */

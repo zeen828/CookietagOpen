@@ -570,6 +570,21 @@ LOGO;
                 print_r($datas);
                 break;
 
+            case 'MERGE_USDT_SYMBOL_INFO_HOUER':
+                // php artisan crypto-binance:test MERGE_USDT_SYMBOL_INFO_HOUER BTCUSDT
+                $this->message('執行[' . $no . ']:組合[Ｕ本位合約]-交易對-資訊＆24H資料');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $datas = $JUS->mergeQueryUsdtSymbol24HourInfo($symbol);
+                print_r($datas);
+                // $info = $JUS->queryUsdtSymbolsInfo($symbol);
+                // $hour = $JUS->queryUsdtSymbol24Hour($symbol);
+                // print_r($info);
+                // print_r($hour);
+                break;
+
             case 'SET_USDT_SYMBOL_MARGINTYPE':
                 // php artisan crypto-binance:test SET_USDT_SYMBOL_MARGINTYPE BTCUSDT 1 ISOLATED
                 $this->message('執行[' . $no . ']:設定[Ｕ本位合約]-交易對-保證金類型');
