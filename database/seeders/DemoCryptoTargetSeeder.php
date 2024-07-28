@@ -69,9 +69,9 @@ class DemoCryptoTargetSeeder extends Seeder
         //
         $margintype = 'ISOLATED';
         $leverage = 10;
-        $value_min = 10;
-        $value = 10;
-        $value_max = 10;
+        $value_min = 150;
+        $value = 150;
+        $value_max = 150;
         $strategy = json_encode($opt);
         $profit = 50;
         $stop = 50;
