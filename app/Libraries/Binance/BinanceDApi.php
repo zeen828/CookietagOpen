@@ -5,6 +5,8 @@ namespace App\Libraries\Binance;
 use App\Libraries\Binance\BinanceApi;
 // Cache
 use Illuminate\Support\Facades\Cache;
+// Str;
+use Illuminate\Support\Str;
 // http
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
@@ -22,6 +24,10 @@ class BinanceDApi extends BinanceApi
     protected $DApiKey;
     protected $DApiSecretKey;
     protected $DApiClient;
+    //
+    protected $DOrderData = [];
+    protected $DProfitData = [];
+    protected $DStopData = [];
 
     public function __construct()
     {
@@ -31,7 +37,6 @@ class BinanceDApi extends BinanceApi
         $this->DApiKey = env('BINANCE_ORDER_API_KEY', '');
         $this->DApiSecretKey = env('BINANCE_ORDER_SECRET_KEY', '');
         $this->DApiClient = new Client(['base_uri' => $this->DApiBaseUrl]);
-        // $this->RedisKey['coin_symbols_info'] = ['key' => 'binance_coin_symbols_info', 'time'=> 60 * 60,];
         $this->RedisKey = $this->Conf['redisKey'];
     }
 

@@ -69,13 +69,6 @@ LOGO;
         $conf = config('binance');
         $redis = [];// 緩存用
         $redis = $conf['redisKey'];
-        // $redis['usdt_symbol'] = ['key' => 'binance_usdt_symbols', 'time'=> 60 * 60,];// 交易對
-        // $redis['usdt_24hour_all'] = ['key' => 'binance_usdt_24hour_all', 'time'=> 60 * 3,];
-        // $redis['usdt_symbol_24hour'] = ['key' => 'binance_usdt_symbols_24hour', 'time'=> 60 * 6,];// 交易對 & 查CDR
-        // $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
-        // $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
-        // $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
-        // $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
 
         // 接收變數
         // $no = 'USDT_CACHE_CLEAR';
@@ -126,13 +119,13 @@ LOGO;
                         Cache::pull(sprintf($redis['run_hedging']['key'], $value2));// 清除
                         break;
                     case '5':
-                        Cache::pull($redis['usdt_symbols_info']['key']);// 清除
+                        Cache::pull($redis['usdt_info_all']['key']);// 清除
                         break;
                     case '5':
-                        Cache::pull($redis['usdt_all_24hour']['key']);// 清除
+                        Cache::pull($redis['usdt_hour_all']['key']);// 清除
                         break;
                     case '5':
-                        Cache::pull($redis['usdt_symbol_24hour']['key']);// 清除
+                        Cache::pull($redis['usdt_hour_all']['key']);// 清除
                         break;
                 }
                 break;
@@ -577,8 +570,8 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $datas = $JUS->mergeQueryUsdtSymbol24HourInfo($symbol);
-                print_r($datas);
+                $data = $JUS->mergeQueryUsdtSymbol24HourInfo($symbol);
+                print_r($data);
                 // $info = $JUS->queryUsdtSymbolsInfo($symbol);
                 // $hour = $JUS->queryUsdtSymbol24Hour($symbol);
                 // print_r($info);

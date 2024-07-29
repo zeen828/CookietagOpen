@@ -27,6 +27,7 @@ class BinanceApi extends BinanceConfig
     //
     protected $OrderData = [];
     protected $ProfitData = [];
+    protected $StopData = [];
 
     public function __construct()
     {
@@ -36,8 +37,6 @@ class BinanceApi extends BinanceConfig
         $this->ApiKey = env('BINANCE_ORDER_API_KEY', '');
         $this->ApiSecretKey = env('BINANCE_ORDER_SECRET_KEY', '');
         $this->ApiClient = new Client(['base_uri' => $this->ApiBaseUrl]);
-        // $this->RedisKey['spot_symbols_info'] = ['key' => 'binance_spot_symbols_info', 'time'=> 60 * 60,];
-        // $this->RedisKey['spot_all_24hour'] = ['key' => 'binance_spot_all_24hour', 'time'=> 60 * 3,];
         $this->RedisKey = $this->Conf['redisKey'];
     }
 
@@ -70,8 +69,8 @@ class BinanceApi extends BinanceConfig
     {
         // https://api.binance.com/api/v3/exchangeInfo
 
-        $cacheKey = $this->RedisKey['spot_symbols_info']['key'];
-        $cacheTime = $this->RedisKey['spot_symbols_info']['time'];
+        $cacheKey = $this->RedisKey['spot_info_all']['key'];
+        $cacheTime = $this->RedisKey['spot_info_all']['time'];
         Cache::pull($cacheKey);// 清除
         if ( Cache::has($cacheKey) ) {
             // echo '取緩存';
@@ -176,8 +175,8 @@ class BinanceApi extends BinanceConfig
     {
         // https://api.binance.com/api/v3/ticker/24hr
 
-        $cacheKey = $this->RedisKey['spot_all_24hour']['key'];
-        $cacheTime = $this->RedisKey['spot_all_24hour']['time'];
+        $cacheKey = $this->RedisKey['spot_hour_all']['key'];
+        $cacheTime = $this->RedisKey['spot_hour_all']['time'];
         // Cache::pull($cacheKey);// 清除
         if ( Cache::has($cacheKey) ) {
             // echo '取緩存';
