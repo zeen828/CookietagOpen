@@ -420,6 +420,24 @@ LOGO;
                 print_r($data);
                 break;
 
+            case 'MERGE_USDT_ALL_SYMBOL_INFO_HOUER':
+                // php artisan crypto-binance:test MERGE_USDT_ALL_SYMBOL_INFO_HOUER
+                $this->message('執行[' . $no . ']:組合[Ｕ本位合約]-全部交易對-資訊＆24H資料');
+                $datas = $JUS->mergeUsdtSymbols24HourInfo();
+                print_r($datas);
+                break;
+
+            case 'MERGE_USDT_SYMBOL_INFO_HOUER':
+                // php artisan crypto-binance:test MERGE_USDT_SYMBOL_INFO_HOUER BTCUSDT
+                $this->message('執行[' . $no . ']:組合[Ｕ本位合約]-交易對-資訊＆24H資料');
+                if ( empty($symbol) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    break;
+                }
+                $data = $JUS->mergeQueryUsdtSymbol24HourInfo($symbol);
+                print_r($data);
+                break;
+
             case 'QUERY_USDT_ALL_ORDER':
                 // php artisan crypto-binance:test QUERY_USDT_ALL_ORDER
                 $this->message('執行[' . $no . ']:3-1:查詢[Ｕ本位合約]-全部-訂單');
@@ -555,28 +573,6 @@ LOGO;
 /**
  * 走勢
  */
-
-            case 'MERGE_USDT_ALL_INFO_HOUER':
-                // php artisan crypto-binance:test MERGE_USDT_ALL_INFO_HOUER
-                $this->message('執行[' . $no . ']:組合[Ｕ本位合約]-全部交易對-資訊＆24H資料');
-                $datas = $JUS->mergeUsdtSymbols24HourInfo();
-                print_r($datas);
-                break;
-
-            case 'MERGE_USDT_SYMBOL_INFO_HOUER':
-                // php artisan crypto-binance:test MERGE_USDT_SYMBOL_INFO_HOUER BTCUSDT
-                $this->message('執行[' . $no . ']:組合[Ｕ本位合約]-交易對-資訊＆24H資料');
-                if ( empty($symbol) ){
-                    $this->message('未設定選項: symbol', 'warn');
-                    break;
-                }
-                $data = $JUS->mergeQueryUsdtSymbol24HourInfo($symbol);
-                print_r($data);
-                // $info = $JUS->queryUsdtSymbolsInfo($symbol);
-                // $hour = $JUS->queryUsdtSymbol24Hour($symbol);
-                // print_r($info);
-                // print_r($hour);
-                break;
 
             case 'SET_USDT_SYMBOL_MARGINTYPE':
                 // php artisan crypto-binance:test SET_USDT_SYMBOL_MARGINTYPE BTCUSDT 1 ISOLATED
