@@ -121,11 +121,11 @@ LOGO;
                     case '5':
                         Cache::pull($redis['usdt_info_all']['key']);// 清除
                         break;
-                    case '5':
+                    case '6':
                         Cache::pull($redis['usdt_hour_all']['key']);// 清除
                         break;
-                    case '5':
-                        Cache::pull($redis['usdt_hour_all']['key']);// 清除
+                    case '7':
+                        Cache::pull($redis['usdt_info_hour_all']['key']);// 清除
                         break;
                 }
                 break;
@@ -438,15 +438,15 @@ LOGO;
                 print_r($data);
                 break;
 
-            case 'QUERY_USDT_ALL_ORDER':
-                // php artisan crypto-binance:test QUERY_USDT_ALL_ORDER
+            case 'QUERY_USDT_ALL_SYMBOL_ORDER':
+                // php artisan crypto-binance:test QUERY_USDT_ALL_SYMBOL_ORDER
                 $this->message('執行[' . $no . ']:3-1:查詢[Ｕ本位合約]-全部-訂單');
                 $datas = $JUS->queryUsdtOrderAll();
                 print_r($datas);
                 break;
 
-            case 'QUERY_USDT_ORDER':
-                // php artisan crypto-binance:test QUERY_USDT_ORDER BTCUSDT 51128077613
+            case 'QUERY_USDT_SYMBOL_ORDER':
+                // php artisan crypto-binance:test QUERY_USDT_SYMBOL_ORDER BTCUSDT 51128077613
                 $this->message('執行[' . $no . ']:3-2:查詢[Ｕ本位合約]-訂單');
                 if ( empty($symbol) || empty($orderId) ){
                     $this->message('未設定選項: symbol', 'warn');
@@ -457,8 +457,8 @@ LOGO;
                 print_r($data);
                 break;
 
-            case 'QUERY_USDT_ALL_OPEN_ORDER':
-                // php artisan crypto-binance:test QUERY_USDT_ALL_OPEN_ORDER
+            case 'QUERY_USDT_ALL_SYMBOL_OPEN_ORDER':
+                // php artisan crypto-binance:test QUERY_USDT_ALL_SYMBOL_OPEN_ORDER
                 $this->message('執行[' . $no . ']:4-1:查詢[Ｕ本位合約]-全部-委託訂單');
                 $datas = $JUS->queryUsdtOpenOrderAll();
                 print_r($datas);
@@ -471,8 +471,8 @@ LOGO;
                     $this->message('未設定選項: symbol', 'warn');
                     break;
                 }
-                $datas = $JUS->queryUsdtOpenOrder($symbol);
-                print_r($datas);
+                $data = $JUS->queryUsdtOpenOrder($symbol);
+                print_r($data);
                 break;
 
             case 'QUERY_USDT_SYMBOL_HOUR_KLINE':
@@ -570,10 +570,6 @@ LOGO;
                 print_r($data);
                 break;
 
-/**
- * 走勢
- */
-
             case 'SET_USDT_SYMBOL_MARGINTYPE':
                 // php artisan crypto-binance:test SET_USDT_SYMBOL_MARGINTYPE BTCUSDT 1 ISOLATED
                 $this->message('執行[' . $no . ']:設定[Ｕ本位合約]-交易對-保證金類型');
@@ -585,8 +581,8 @@ LOGO;
                 }
                 $JUS->setSymbol($symbol);
                 $JUS->setMarginType($value1);
-                $datas = $JUS->sendMarginType();
-                print_r($datas);
+                $data = $JUS->sendMarginType();
+                print_r($data);
                 break;
 
             case 'SET_USDT_SYMBOL_LEVERAGE':
@@ -600,9 +596,13 @@ LOGO;
                 }
                 $JUS->setSymbol($symbol);
                 $JUS->setLeverage($value1);
-                $datas = $JUS->sendLeverage();
-                print_r($datas);
+                $data = $JUS->sendLeverage();
+                print_r($data);
                 break;
+
+/**
+ * 走勢
+ */
 
             case 'TEST_USDT_CREATE_ORDER':
                 // php artisan crypto-binance:test TEST_USDT_CREATE_ORDER BTCUSDT
