@@ -455,7 +455,7 @@ class JustinUSDTStrategy extends BinanceFApi
 
                 $x = 10;
                 if ( $risk['profitRatio'] >= $x ) {
-                    echo sprintf('訂單獲利盈虧(%s)大於一單位(%s)', $risk['profitRatio'], $x), "\n";
+                    echo sprintf('訂單獲利盈虧(%s) - 大於一單位(%s)', $risk['profitRatio'], $x), "\n";
                     // 10%以上獲利
 
                     $symbolInfo = $this->queryUsdtSymbolsInfo($ModelTarget->symbol);// 查詢Symbols規則資訊
@@ -591,6 +591,8 @@ class JustinUSDTStrategy extends BinanceFApi
                     $remark['old_order'][] = $oldOrder;
 
                     $remark['msg'][] = ['message' => sprintf('<span class="label-info">「刷新止盈止損」</span>%s|%s', $profit_str, $stop_str)];
+                } else {
+                    echo sprintf('訂單獲利盈虧(%s) - 未達一單位(%s)', $risk['profitRatio'], $x), "\n";
                 }
             } else if ( $risk['unRealizedProfit'] < 0 ) {
                 // 負值[虧損],要思考滾倉怎麼做
