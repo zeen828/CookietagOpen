@@ -437,10 +437,12 @@ class JustinUSDTStrategy extends BinanceFApi
         // print_r('持倉風險');
         // print_r($risk);
         if ( isset($risk['unRealizedProfit']) && isset($risk['isolatedWallet']) ) {
+            echo sprintf('查詢[%s]運行中訂單-有資料', $ModelTarget->symbol), "\n";
+
             // 止盈比例, 轉移到lib
             $oldOrder['profit_r'] = $risk['profitRatio'];
-            print_r('盈虧比例');
-            var_dump($risk['profitRatio']);
+
+            echo sprintf('[%s]盈虧比例%s', $ModelTarget->symbol, $risk['profitRatio']), "\n";
             // exit();
 
             // 測試資料
@@ -449,29 +451,36 @@ class JustinUSDTStrategy extends BinanceFApi
 
             if ( $risk['unRealizedProfit'] > 0 ) {
                 // 正值[獲利]
-                print_r('正值[獲利]');
+                echo sprintf('[%s]訂單獲利(%s),正值-獲利', $ModelTarget->symbol, $risk['unRealizedProfit']), "\n";
+
                 $x = 10;
                 if ( $risk['profitRatio'] >= $x ) {
+                    echo sprintf('訂單獲利盈虧(%s)大於一單位(%s)', $risk['profitRatio'], $x), "\n";
                     // 10%以上獲利
 
                     $symbolInfo = $this->queryUsdtSymbolsInfo($ModelTarget->symbol);// 查詢Symbols規則資訊
 
                     // 用除法除整除數做不重複設定止盈止損
                     $r = floor($risk['profitRatio'] / $x);
+                    echo sprintf('盈虧單位數(%s)', $r), "\n";
+
                     switch ( $r ) {
                         case 0:
+                            echo '0';
                             break;
                         case 1:
+                            echo '1';
                             if ( $ModelTarget->one_term == 1 ) {
-                                print_r('已執行過第一次');
+                                print_r('已執行過第一次-跳過');
                                 return;
                             }
                             $remark['remark'] = '10%更新';
                             $ModelTarget->one_term = 1;
                             break;
                         case 2:
+                            echo '2';
                             if ( $ModelTarget->two_term == 1 ) {
-                                print_r('已執行過第二次');
+                                print_r('已執行過第二次-跳過');
                                 return;
                             }
                             $remark['remark'] = '20%更新';
@@ -479,8 +488,9 @@ class JustinUSDTStrategy extends BinanceFApi
                             $ModelTarget->two_term = 1;
                             break;
                         case 3:
+                            echo '3';
                             if ( $ModelTarget->three_term == 1 ) {
-                                print_r('已執行過第三次');
+                                print_r('已執行過第三次-跳過');
                                 return;
                             }
                             $remark['remark'] = '30%更新';
@@ -490,8 +500,9 @@ class JustinUSDTStrategy extends BinanceFApi
                             break;
                         case 4:
                         default:
+                            echo '4或更多';
                             if ( $ModelTarget->four_term == 1 ) {
-                                print_r('已執行過第四次');
+                                print_r('已執行過第四次-跳過');
                                 return;
                             }
                             $remark['remark'] = '40%以上更新';
@@ -583,13 +594,14 @@ class JustinUSDTStrategy extends BinanceFApi
                 }
             } else if ( $risk['unRealizedProfit'] < 0 ) {
                 // 負值[虧損],要思考滾倉怎麼做
-                print_r('負值[虧損]');
+                echo sprintf('[%s]訂單獲利(%s),負值-虧損', $ModelTarget->symbol, $risk['unRealizedProfit']), "\n";
             }
 
             $ModelTarget->remark = json_encode($remark);
             $ModelTarget->save();
         } else {
             // 沒資料
+            echo sprintf('查詢[%s]運行中訂單-錯誤', $ModelTarget->symbol), "\n";
         }
     }
 

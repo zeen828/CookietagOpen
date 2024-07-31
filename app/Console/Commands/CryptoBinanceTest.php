@@ -18,8 +18,8 @@ use Carbon\Carbon;
 use App\Libraries\USDT\BinanceJustinRoute;
 use App\Libraries\USDT\BinanceApiOrder;
 // 策略
-use App\Libraries\Binance\JustinUSDTStrategy;
-use App\Libraries\Binance\JustinSPOTStrategy;
+use App\Libraries\Binance\JustinUSDTStrategy;// 合約
+use App\Libraries\Binance\JustinSPOTStrategy;// 現貨
 
 class CryptoBinanceTest extends Command
 {
@@ -785,9 +785,14 @@ LOGO;
                 Cache::put($redisTimeKey, time(), 60 * $time);
                 break;
 
+/**
+ * 做測試
+ */
+
             case 'TEST_MODEL_CLOSE':
                 // php artisan crypto-binance:test TEST_MODEL_CLOSE BTCUSDT 1439
-                $this->message('測試 Model 取消');
+                $this->message('[測試_%s]:Model 取消 訂單');
+                $this->message(sprintf('[測試_%s] Model 取消 訂單', $no, $symbol, $orderId));
                 if ( empty($symbol) || empty($orderId) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
@@ -804,369 +809,18 @@ LOGO;
 
                 break;
 
-            case 'TEST_PROFIT_ROUTE':
-                // php artisan crypto-binance:test TEST_PROFIT_ROUTE BTCUSDT 1 BUY 5.1
-                $this->message(sprintf('執行[%s]:測試交易對[%s]-止盈統計數判斷:做%s,小時CDR%s', $no, $symbol, $value1, $value2));
-                if ( empty($symbol) || empty($value1) || empty($value2) ){
+            case 'TEST_':
+                // php artisan crypto-binance:test SET_STOP_COUNT BTCUSDT oderid 2
+                $this->message(sprintf('[測試_%s]:設定交易對[%s]-止損統計數:%s', $no, $symbol, $value1));
+                if ( empty($symbol) || empty($value1) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
                     $this->message('未設定選項: value1', 'warn');
-                    $this->message('未設定選項: value2', 'warn');
                     break;
                 }
-                $redis['profit_count'] = ['key' => $app . '_%s_PROFIT_COUNT', 'time' => 720,];// 止盈計數，第二次後12小時後才能開單
-                $redis['profit_time'] = ['key' => $app . '_%s_PROFIT_TIME', 'time' => 720,];// 止盈計數
-                $redis['stop_count'] = ['key' => $app . '_%s_STOP_COUNT', 'time' => 720,];// 止損計數
-                $redis['stop_time'] = ['key' => $app . '_%s_STOP_TIME', 'time' => 720,];// 止損計數
-                $redisCountKey = sprintf($redis['profit_count']['key'], $symbol);
-                $redisTimeKey = sprintf($redis['profit_time']['key'], $symbol);
-
-                $side = $value1;// 做單方向
-                $cdr = $value2;// 1小時CDR
-
-                // 限定策略二,止盈單計數第二次止盈後12小時才能再開單
-                if ( Cache::has($redisCountKey) && Cache::has($redisTimeKey) ) {
-                    $this->message('有資料：要判斷開單');
-                    // 有直在做比較,沒值就是沒獲益記錄
-                    $pCount = Cache::get($redisCountKey);
-                    $pTime = Cache::get($redisTimeKey);
-                    $pHour = ( time() - $pTime ) / 60 / 60;// /秒/分算差距小時
-                    var_dump(['pCount' => $pCount, 'pTime' => $pTime, 'pHour' => $pHour]);
-                    if ( $cdr > 0 ) {
-                        $this->message('cdr 正');
-                        // 1H-CDR正：多2次8小,空1次12小
-                        if ( $side == 'BUY' ) {
-                            $this->message('做多');
-                            // 多
-                            if ( $pCount >= 2 && $pHour < 8 ) {
-                                $this->message('條件：$pCount >= 2 && $pHour < 8：O');
-                            } else {
-                                $this->message('條件：$pCount >= 2 && $pHour < 8：X');
-                            }
-                        } else {
-                            $this->message('做空');
-                            // 空
-                            if ( $pCount >= 1 && $pHour < 12 ) {
-                                $this->message('條件：$pCount >= 1 && $pHour < 12：O');
-                            } else {
-                                $this->message('條件：$pCount >= 1 && $pHour < 12：X');
-                            }
-                        }
-                    } else {
-                        $this->message('cdr 負');
-                        // 1H-CDR負：多1次12小,空2次8小
-                        if ( $side == 'BUY' ) {
-                            $this->message('做多');
-                            // 多
-                            if ( $pCount >= 1 && $pHour < 12 ) {
-                                $this->message('條件：$pCount >= 1 && $pHour < 12：O');
-                            } else {
-                                $this->message('條件：$pCount >= 1 && $pHour < 12：X');
-                            }
-                        } else {
-                            $this->message('做空');
-                            // 空
-                            if ( $pCount >= 2 && $pHour < 8 ) {
-                                $this->message('條件：$pCount >= 2 && $pHour < 8：O');
-                            } else {
-                                $this->message('條件：$pCount >= 2 && $pHour < 8：X');
-                            }
-                        }
-                    }
-                } else {
-                    $this->message('沒資料：不用阻擋開單');
-                }
-                break;
-
-            case 'TEST_QUERY_SYMBOL_STOP':
-                // php artisan crypto-binance:test TEST_QUERY_SYMBOL_STOP
-                $this->message('執行[%s]:測試-查詢交易對-止損');
-                $stop = [];
-                $targets = CryptoTargetLog::where('id', '>=', '2040')->where('way', '=', '2')->where('contract', '=', '1')->where('stop_status', '=', 'FILLED')->get();
-                if ( $targets->isNotEmpty() ) {
-                    $count = $targets->count();
-                    echo '有資料', $count;
-                    $time_now = time();
-                    foreach ( $targets as $k=>$target ) {
-                        // print_r($target);
-
-                        if ( isset($stop[$target->symbol]) ) {
-                            // 重複
-                            $stop[$target->symbol]['avgPrices'][] = $order['avgPrice'];
-                            $stop[$target->symbol]['count']++;
-
-                        } else {
-                            // 第一次    
-                            $order = json_decode($target->order_response, true);
-                            // print_r($order);
-                            // exit();
-                            $time_open = $order['time'] / 1000;// 時間
-                            $qty = $order['origQty'];// 單位
-                            $valux = $order['cumQuote'];// 價值
-
-                            $price_open = (isset($order['avgPrice']))? $order['avgPrice'] : $target->price;
-                            // print_r($price_open);
-
-                            // $t = ceil( abs($time_now - $time_open) / 60 );// 1分鐘
-
-                            // $t = ceil( abs($time_now - $time_open) / 300 );// 5分鐘
-                            // $klines = $JUS->queryUsdtSymbol5MinuteKlines($target->symbol, $t);
-
-                            $t = ceil( abs($time_now - $time_open) / 1800 );// 30分鐘
-                            $t = 48;
-                            $klines = $JUS->queryUsdtSymbol30MinuteKlines($target->symbol, $t, $time_open);
-                            // exit();
-
-                            // $open_time = date('Y-m-d H:i:s', (($order['time'] / 1000) + 28800));
-                            $open_time = date('Y-m-d H:i:s', ($order['time'] / 1000));
-
-                            // $t = ceil( abs($time_now - $time_open) / 3600 );// 1小時
-                            // $klines = $JUS->queryUsdtSymbol1HourKlines($target->symbol, $t);
-                            // print_r($klines);
-
-                            $klin = [];
-                            foreach ( $klines as $kk=>$kline ) {
-
-                                $a = $kline['4'] - $price_open;
-                                $b = $a / $price_open;
-                                $c = $b * 100;
-
-
-                                if ( $target->side == 'BUY' ) {
-                                    $x = $kline['4'] - $price_open;
-                                    $y = $x * $qty;
-                                    $z = ( $y / ( $valux / 10 ) ) * 100;
-                                } else {
-                                    $x = $price_open - $kline['4'];
-                                    $y = $x * $qty;
-                                    $z = ($y / ( $valux / 10 ) ) * 100;
-                                }
-
-                                // $h = date('H', (($kline[6] / 1000) + 28800));
-                                // $h = date('H:i', (($kline[6] / 1000) + 28800));
-                                $h = date('H:i', ($kline[6] / 1000));
-                                $klin[$h] = [
-                                    // 'open' => $kline[1],
-                                    // 'high' => $kline[2],
-                                    // 'low' => $kline[3],
-                                    'close' => $kline[4],
-                                    // 'price_open' => $price_open,
-                                    // 'a' => $a,
-                                    // 'b' => $b,
-                                    // 'c' => $c,
-                                    'c' => sprintf('成長比：%3.2f％', $c),
-                                    // 'x' => $x,
-                                    // 'y' => $y,
-                                    // 'z' => $z,
-                                    'y' => sprintf('盈虧：%3.2fＵ', $y),
-                                    'z' => sprintf('盈虧比：%3.2f％', $z),
-                                ];
-                            }
-
-                            $stop[$target->symbol] = [
-                                'symbol' => $target->symbol,
-                                'side' => $target->side,
-                                // 'avgPrice' => $order['avgPrice'],
-                                'open_price' => $order['avgPrice'],
-                                'open_time' => $open_time,
-                                // 'avgPrices' => [$order['avgPrice']],
-                                // 'kine' => $klines,
-                                'klines' => $klin,
-                                'count' => 1,
-                                // 'created_at' => $target->created_at,
-                            ];
-                        }
-                    }
-                } else {
-                    echo '沒資料';
-                }
-
-                print_r($stop);
-
-                break;
-
-            case 'TEST_ORM_DB_DATE':
-                // php artisan crypto-binance:test TEST_ORM_DB_DATE
-                $this->message(sprintf('執行[%s]:測試交易對[%s]-止盈統計數判斷:做%s,小時CDR%s', $no, $symbol, $value1, $value2));
-
-                $conf = config('binance');
-                $strategy = $conf['strategy']['2'];// 策略編號,看設定檔
-                $now = Carbon::now()->tz('Asia/Taipei');
-                $threeHoursAgo = $now->copy()->subHours(3);
-
-                $this->message(sprintf('當前時前 : %s', $now));
-                $this->message(sprintf('三小時前 : %s', $threeHoursAgo));
-
-                // $closeTargets = CryptoTargetLog::where('way', '=', $strategy['no'])->where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<=', $threeHoursAgo)->get();
-                // if ( $closeTargets->isNotEmpty() ) {
-                //     foreach ( $closeTargets as $mbtK=>$closeTarget ) {
-                //         print_r($closeTarget);
-                //     }
-                // }
-
-                $currentDateTime = DB::select("SELECT @@global.time_zone as globalTimezone, @@session.time_zone as sessionTimezone, NOW() as now, DATE_SUB(NOW(), INTERVAL 3 HOUR) as 3h");
-                print_r($currentDateTime);
-
-                // 1小時CDR為正，做多盈利兩次8小時鎖，做空盈利一次12小時鎖
-                // 1小時CDR為負，做多盈利一次12小時鎖，做空盈利兩次8小時鎖
 
                 break;
     
-            case 'TEST1':
-                // php artisan crypto-binance:test TEST1
-                $this->message('執行[' . $no . ']:算止盈止損');
-                $symbol = 'POWRUSDT';
-                $side = 'BUY';
-                $leverage = 10;// 槓桿
-                $value1 = 649;// 目標價值
-                $price = 0.3234;// 預估價
-                $profit = 10;// 10%(浮動)
-                $stop = 70;// 70%
-                $quantity = 20068;// 數量
-                $order_price = 0.3233384;// 訂單價格
-
-                $JUS->setSymbol($symbol);
-                $JUS->setSide($side);
-                $JUS->setLeverage($leverage);
-
-                $JUS->setQuantityMax(10000);
-                $JUS->setQuantityPrecision(0);
-                $JUS->setPricePrecision(7);
-
-                $JUS->setValue($value1);
-
-                $JUS->setProfit($profit)->setStop($stop);
-                $tmpQ = $JUS->setFPrice($price);// 合約版客制設定
-                print_r($tmpQ);
-                $order_data = $JUS->tidyMarketUsdtOrderApiData();// 市價整理
-                print_r($order_data);
-
-                // $order_res = [
-                //     'symbol' => 'POWRUSDT',
-                //     'orderId' => 986558300,
-                // ];
-                // $usdtOrder = $JUS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
-                // print_r($usdtOrder);
-                // (
-                //     [orderId] => 986558300
-                //     [symbol] => POWRUSDT
-                //     [status] => FILLED
-                //     [clientOrderId] => HBWja3t1XJ2oPUiGxUgqYB
-                //     [price] => 0.0000000
-                //     [avgPrice] => 0.3231000
-                //     [origQty] => 15589
-                //     [executedQty] => 15589
-                //     [cumQuote] => 5036.8059000
-                //     [timeInForce] => GTC
-                //     [type] => MARKET
-                //     [reduceOnly] => 
-                //     [closePosition] => 
-                //     [side] => BUY
-                //     [positionSide] => BOTH
-                //     [stopPrice] => 0.0000000
-                //     [workingType] => CONTRACT_PRICE
-                //     [priceProtect] => 
-                //     [origType] => MARKET
-                //     [priceMatch] => NONE
-                //     [selfTradePreventionMode] => NONE
-                //     [goodTillDate] => 0
-                //     [time] => 1715568303299
-                //     [updateTime] => 1715568303299
-                // )
-
-                $usdtOrder = [
-                    'avgPrice' => 0.3233385,
-                    'executedQty' => 20068,
-                    'cumQuote' => 6488.7562000,
-                ];
-                // $JUS->setSymbol($usdtOrder['symbol'])->setSide($usdtOrder['side']);
-                // $JUS->setPrice($usdtOrder['avgPrice'])->setQuantity($usdtOrder['executedQty']);
-                $t = $JUS->tidStopProfitUsdtData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
-                print_r($t);
-
-                // $profit_data = $JUS->tidyProfitMarketOrderApiData();// 有改版
-                print_r($profit_data);
-
-                // $stop_data = $JUS->tidyStorMarketOrderApiData();// 有改版
-                print_r($stop_data);
-                break;
-
-            case '5':
-                $this->message('執行[' . $no . ']:購買合約');
-
-                $symbols = $JUS->mergeUsdtSymbols24HourInfo();
-                // (
-                //     [symbol] => SOLUSDT
-                //     [baseAsset] => SOL
-                //     [pricePrecision] => 4
-                //     [quantityPrecision] => 0
-                //     [maxMoveOrderLimit] => 10000
-                //     [minQty] => 0
-                //     [cdr] => 0.078
-                //     [quoteVolume] => 2147629348.4180
-                //     [price] => 145.3570
-                //     [day_high] => 147.4440
-                //     [day_low] => 137.7800
-                // )
-                foreach ($symbols as $key=>$symbol) {
-                    if ( $symbol['symbol'] == 'SOLUSDT') {
-
-                        print_r($symbol);exit();
-
-                        $side = 'BUY';
-                        $JUS->setSymbol($symbol['symbol'])->setSide($side);
-
-                        $value1 = 10;// 10 = 10U價值
-                        $profit = 15;// 止盈15%
-                        $stop = 30;// 止損30%
-                        $JUS->setValue($value1)->setProfit($profit)->setStop($stop);
-
-                        $marginType = 'ISOLATED';// ISOLATED:逐倉
-                        // $marginType = 'CROSSED';// CROSSED:全倉
-                        $leverage = 10;
-                        $JUS->setMarginType($marginType)->sendLeverage($leverage);
-                        $m = $JUS->sendMarginType();
-                        $JUS->sendLeverage($leverage);
-
-                        $JUS->setQuantityMax($symbol['maxMoveOrderLimit']);
-                        $JUS->setQuantityPrecision($symbol['quantityPrecision']);
-                        $JUS->setPricePrecision($symbol['pricePrecision']);
-
-                        $tmpQ = $JUS->setFPrice($symbol['price']);// 合約版客制設定
-                        $order_data = $JUS->tidyMarketUsdtOrderApiData();// 市價整理
-                        print_r($order_data);
-
-                        $order_res = $JUS->sendUsdtOrder();// 合約訂單
-                        // $order_res = [
-                        //     'symbol' => $symbol['symbol'],
-                        //     'orderId' => '51118226017'
-                        // ];
-                        // print_r($order_res);
-                        if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
-                            // $usdtOrder = $JUS->queryUsdtOrder($symbol['symbol'], '51118226017');
-                            $usdtOrder = $JUS->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
-                            print_r($usdtOrder);
-    
-                            $t = $JUS->tidStopProfitUsdtData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
-                            print_r($t);
-    
-                            // $profit_data = $JUS->tidyProfitMarketOrderApiData($symbol['tickSize']);// 有改版
-                            print_r($profit_data);
-                            $profit_res = $JUS->sendUsdtProfit();// 止盈合約訂單
-                            print_r($profit_res);
-    
-                            // $stop_data = $JUS->tidyStorMarketOrderApiData($symbol['tickSize']);// 有改版
-                            print_r($stop_data);
-                            $stop_res = $JUS->sendUsdtStop();// 止損合約訂單
-                            print_r($stop_res);
-                        }
-
-                        break;
-                    } else {
-                        continue;
-                    }
-                }
-                break;
             default:
                 $this->message('執行[default]:');
         }
