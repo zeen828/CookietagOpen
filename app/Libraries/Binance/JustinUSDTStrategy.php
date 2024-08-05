@@ -6,6 +6,8 @@ use App\Libraries\Binance\BinanceFApi;
 // Model
 use App\Models\Crypto\CryptoTarget;
 use App\Models\Crypto\CryptoTargetLog;
+// Log
+use Illuminate\Support\Facades\Log;
 // 時間
 use Carbon\Carbon;
 
@@ -413,6 +415,18 @@ class JustinUSDTStrategy extends BinanceFApi
     // 更新Ｕ本位合約止盈止損,更新Model
     public function UpdateUsdtProfitStopUpdateModel($ModelTarget, $MsgArray=array())
     {
+        Log::info(sprintf('[Model-%s]進入更新止盈止損函式', $ModelTarget->id));
+
+        // $message = sprintf('[Model-%s]進入更新止盈止損函式', $ModelTarget->id);
+        // Log::emergency($message);// 緊急情況
+        // Log::alert($message);// 警報
+        // Log::critical($message);// 關鍵
+        // Log::error($message);// 錯誤
+        // Log::warning($message);// 警告
+        // Log::notice($message);// 通知
+        // Log::info($message);// 訊息
+        // Log::debug($message);// 除錯
+
         $remark = json_decode($ModelTarget->remark, true);
         // print_r('備註');
         // print_r($remark);
@@ -437,24 +451,28 @@ class JustinUSDTStrategy extends BinanceFApi
         // print_r('持倉風險');
         // print_r($risk);
         if ( isset($risk['unRealizedProfit']) && isset($risk['isolatedWallet']) ) {
+            Log::notice(sprintf('查詢[%s]運行中訂單-有資料', $ModelTarget->symbol));
             echo sprintf('查詢[%s]運行中訂單-有資料', $ModelTarget->symbol), "\n";
-
-            // 止盈比例, 轉移到lib
-            $oldOrder['profit_r'] = $risk['profitRatio'];
-
-            echo sprintf('[%s]盈虧比例%s', $ModelTarget->symbol, $risk['profitRatio']), "\n";
-            // exit();
 
             // 測試資料
             // $risk['unRealizedProfit'] = 100;
             // $risk['profitRatio'] = 75.5;
 
+            // 止盈比例, 轉移到lib
+            $oldOrder['profit_r'] = $risk['profitRatio'];
+
+            Log::notice(sprintf('[%s]盈虧比例%s', $ModelTarget->symbol, $risk['profitRatio']));
+            echo sprintf('[%s]盈虧比例%s', $ModelTarget->symbol, $risk['profitRatio']), "\n";
+            // exit();
+
             if ( $risk['unRealizedProfit'] > 0 ) {
                 // 正值[獲利]
+                Log::notice(sprintf('[%s]訂單獲利(%s),正值-獲利', $ModelTarget->symbol, $risk['unRealizedProfit']));
                 echo sprintf('[%s]訂單獲利(%s),正值-獲利', $ModelTarget->symbol, $risk['unRealizedProfit']), "\n";
 
                 $x = 10;
                 if ( $risk['profitRatio'] >= $x ) {
+                    Log::notice(sprintf('訂單獲利盈虧(%s) - 大於一單位(%s)', $risk['profitRatio'], $x));
                     echo sprintf('訂單獲利盈虧(%s) - 大於一單位(%s)', $risk['profitRatio'], $x), "\n";
                     // 10%以上獲利
 
@@ -462,6 +480,7 @@ class JustinUSDTStrategy extends BinanceFApi
 
                     // 用除法除整除數做不重複設定止盈止損
                     $r = floor($risk['profitRatio'] / $x);
+                    Log::notice(sprintf('盈虧單位數(%s)', $r));
                     echo sprintf('盈虧單位數(%s)', $r), "\n";
 
                     switch ( $r ) {
@@ -592,10 +611,12 @@ class JustinUSDTStrategy extends BinanceFApi
 
                     $remark['msg'][] = ['message' => sprintf('<span class="label-info">「刷新止盈止損」</span>%s|%s', $profit_str, $stop_str)];
                 } else {
+                    Log::notice(sprintf('訂單獲利盈虧(%s) - 未達一單位(%s)', $risk['profitRatio'], $x));
                     echo sprintf('訂單獲利盈虧(%s) - 未達一單位(%s)', $risk['profitRatio'], $x), "\n";
                 }
             } else if ( $risk['unRealizedProfit'] < 0 ) {
                 // 負值[虧損],要思考滾倉怎麼做
+                Log::notice(sprintf('[%s]訂單獲利(%s),負值-虧損', $ModelTarget->symbol, $risk['unRealizedProfit']));
                 echo sprintf('[%s]訂單獲利(%s),負值-虧損', $ModelTarget->symbol, $risk['unRealizedProfit']), "\n";
             }
 
@@ -603,6 +624,7 @@ class JustinUSDTStrategy extends BinanceFApi
             $ModelTarget->save();
         } else {
             // 沒資料
+            Log::notice(sprintf('查詢[%s]運行中訂單-錯誤', $ModelTarget->symbol));
             echo sprintf('查詢[%s]運行中訂單-錯誤', $ModelTarget->symbol), "\n";
         }
     }

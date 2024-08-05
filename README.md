@@ -201,6 +201,8 @@ php artisan make:migration create_grid_trading_parameters_table
 # 加密貨幣（老闆策略）
 php artisan make:migration create_crypto_target_table
 php artisan make:migration create_crypto_target_two_table
+# 加密貨幣 - 類插針監控
+php artisan make:migration create_crypto_supervision_one_table
 # 運行migration
 php artisan migrate
 # 回滾migration
@@ -285,12 +287,14 @@ php artisan make:model "Telegram/TelegramDrama"
 php artisan make:model "Telegram/TelegramDramaMessage"
 # GCP
 php artisan make:model "GoogleCloud/GcsFiles"
-# 紙飛機
+# 加密貨幣
 php artisan make:model "Crypto/CryptoTarget"
 php artisan make:model "Crypto/CryptoTargetLog"
 php artisan make:model "Crypto/CryptoTargetQuery"
 php artisan make:model "Crypto/CryptoTargetTwo"
 php artisan make:model "Crypto/CryptoTargetTwoLog"
+# 加密貨幣
+php artisan make:model "Crypto/CryptoSupervisionOne"
 ```
 
 #### Model：範例
@@ -402,6 +406,7 @@ php artisan make:seeder SpellSeeder
 php artisan make:seeder TelegramBotSetSeeder
 php artisan make:seeder TelegramBotSeeder
 # 加密貨幣
+php artisan make:seeder CryptoSupervisionOneSeeder
 php artisan make:seeder DemoCryptoTargetSeeder
 php artisan make:seeder DemoCryptoTargetHourSeeder
 php artisan make:seeder JustinCryptoTargetSeeder
@@ -455,6 +460,8 @@ php artisan make:command CryptoBinanceJustinHedgingTwo
 
 php artisan make:command CryptoBinanceWillStrategyOne
 php artisan make:command CryptoBinanceTest
+
+php artisan make:command CryptoBinanceSupervisionOne
 
 php artisan make:command TestCron
 ```
@@ -525,6 +532,8 @@ php artisan admin:make Crypto\\BinanceCryptoTargetLogThree --model=App\\Models\\
 
 php artisan admin:make Crypto\\BinanceCryptoTargetTwo --model=App\\Models\\Crypto\\CryptoTargetTwo
 php artisan admin:make Crypto\\BinanceCryptoTargetTwoLog --model=App\\Models\\Crypto\\CryptoTargetTwoLog
+
+php artisan admin:make Crypto\\BinanceCryptoSupervisionOne --model=App\\Models\\Crypto\\CryptoSupervisionOne
 ```
 
 ```php

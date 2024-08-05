@@ -809,15 +809,30 @@ LOGO;
 
                 break;
 
-            case 'TEST_':
-                // php artisan crypto-binance:test SET_STOP_COUNT BTCUSDT oderid 2
-                $this->message(sprintf('[測試_%s]:設定交易對[%s]-止損統計數:%s', $no, $symbol, $value1));
-                if ( empty($symbol) || empty($value1) ){
+            case 'TEST_MODEL_UPDATE_PROFIT_STOP':
+                // php artisan crypto-binance:test TEST_MODEL_UPDATE_PROFIT_STOP BTCUSDT 3841 2
+                $this->message(sprintf('[測試_%s]:Model 更新(%s) 止盈止損', $no, $symbol));
+                if ( empty($symbol) || empty($orderId) ){
                     $this->message('未設定選項: symbol', 'warn');
                     $this->message('未設定選項: orderId', 'warn');
-                    $this->message('未設定選項: value1', 'warn');
+                    // $this->message('未設定選項: value1', 'warn');
                     break;
                 }
+
+                $ModelTarget = CryptoTargetLog::find($orderId);
+                // print_r($ModelTarget);
+
+                // $orderData = json_decode($ModelTarget->order_response, true);
+                // print_r($orderData);
+
+                // $profitData = json_decode($ModelTarget->profit_response, true);
+                // print_r($profitData);
+
+                // $stopData = json_decode($ModelTarget->stop_response, true);
+                // print_r($stopData);
+
+                $JUS->UpdateUsdtProfitStopUpdateModel($ModelTarget, []);
+
 
                 break;
     
