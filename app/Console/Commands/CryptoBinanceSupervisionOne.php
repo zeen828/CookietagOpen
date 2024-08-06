@@ -87,7 +87,7 @@ class CryptoBinanceSupervisionOne extends Command
                 $this->message($message);
 
                 // 通知條件
-                if ( $buy > $price1 || $sell > $price1 || true ) {
+                if ( $buy > $price1 || $sell > $price1 ) {
                     $this->message('插針了', 'warn');
 
                     // https://api.telegram.org/bot6733008320:AAFn9rDLMxMQHr7Iu5XDcGkcAN3hAf3YQkA/getUpdates
