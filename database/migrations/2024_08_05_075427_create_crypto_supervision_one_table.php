@@ -17,6 +17,7 @@ return new class extends Migration
             Schema::create('crypto_supervision_one', function (Blueprint $table) {
                 $table->id();
                 $table->string('symbol', 20)->comment('交易對(貨幣代號)');
+                $table->enum('side', ['PAUSE', 'ALL', 'BUY', 'SELL'])->default('PAUSE')->comment('做單方向(PAUSE:暫停,ALL:多空,BUY:做多,SELL:做空');
                 $table->smallInteger('undulation')->default(20)->comment('通知波動0~9999');
                 $table->tinyInteger('k_refer')->default(10)->comment('K棒參考數0~127');
                 $table->tinyInteger('k_target')->default(3)->comment('K棒目標0~127');

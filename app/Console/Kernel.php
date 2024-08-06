@@ -24,6 +24,9 @@ class Kernel extends ConsoleKernel
 
         // $schedule->command('crypto:eth-1h-cron')->hourlyAt(3);// ETH十字星
 
+        // 插針通知
+        $schedule->command('crypto-binance:supervision-one')->everyMinute();
+
         $strategyNo = env('APP_RUN_STRATEGY_NO', 0);
         Log::info('運行策略編號：' . $strategyNo);
         switch ($strategyNo) {
