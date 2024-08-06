@@ -43,6 +43,15 @@ class CryptoBinanceSupervisionOne extends Command
 
         // 變數整理
         $debug = env('BINANCE_DEBUG', true);// 除錯
+        if ( $debug ) {
+            // 測試
+            echo 'O';
+
+        } else {
+            // 正式
+            echo 'X';
+
+        }
 
         $JUS = new JustinUSDTStrategy();// Lib創建
 
@@ -78,14 +87,20 @@ class CryptoBinanceSupervisionOne extends Command
                 $this->message($message);
 
                 // 通知條件
-                if ( $buy > $price1 || $sell > $price1 ) {
+                if ( $buy > $price1 || $sell > $price1 || true ) {
                     $this->message('插針了', 'warn');
 
-                    // $Token = '6794762154:AAFkwUt30ZoTzT3NB6l2UhJ1lv8S41a2l-Q';// SOLUSDT
-                    // $Token = '6770419176:AAGx2-hB6ZO11XVKYa2A__iJGjIU0xMFacY';// ETHUSDT
+                    // https://api.telegram.org/bot6733008320:AAFn9rDLMxMQHr7Iu5XDcGkcAN3hAf3YQkA/getUpdates
                     $Token = '6733008320:AAFn9rDLMxMQHr7Iu5XDcGkcAN3hAf3YQkA';// BTCUSDT
+
+                    // https://api.telegram.org/bot6770419176:AAGx2-hB6ZO11XVKYa2A__iJGjIU0xMFacY/getUpdates
+                    // $Token = '6770419176:AAGx2-hB6ZO11XVKYa2A__iJGjIU0xMFacY';// ETHUSDT
+
+                    // https://api.telegram.org/bot6794762154:AAFkwUt30ZoTzT3NB6l2UhJ1lv8S41a2l-Q/getUpdates
+                    // $Token = '6794762154:AAFkwUt30ZoTzT3NB6l2UhJ1lv8S41a2l-Q';// SOLUSDT
+
                     $ChatId = '-4006142272';// 以太練-測試-Group
-                    // $ChatId = '-4027599430';// 開發-測試-Group(壞了)
+                    // $ChatId = '-4027599430';// 開發-測試-Group
 
                     $telegram = TelegramMessage::create();
                     $telegram->telegram->setToken($Token);// 切換Token
