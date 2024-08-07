@@ -45,12 +45,13 @@ class CryptoBinanceSupervisionOne extends Command
         $debug = env('BINANCE_DEBUG', true);// 除錯
         if ( $debug ) {
             // 測試
-            echo 'O';
-
+            $Token = '6341581604:AAHNXaqExkOVpQAkqzmpBE-9T2d-N19c9qQ';// 黑iphone - Kerry Wang @KerryWangBot:
+            // $ChatId = '-4254709209';// 黑iphone - 測試群
+            $ChatId = '-1002248657408';// 黑iphone - 測試頻
         } else {
             // 正式
-            echo 'X';
-
+            $Token = '6341581604:AAHNXaqExkOVpQAkqzmpBE-9T2d-N19c9qQ';// 黑iphone - Kerry Wang @KerryWangBot:
+            $ChatId = '-1002245012592';// 黑iphone - 插針頻
         }
 
         $JUS = new JustinUSDTStrategy();// Lib創建
@@ -90,8 +91,53 @@ class CryptoBinanceSupervisionOne extends Command
                 if ( $buy > $price1 || $sell > $price1 ) {
                     $this->message('插針了', 'warn');
 
+                    // https://api.telegram.org/bot6341581604:AAHNXaqExkOVpQAkqzmpBE-9T2d-N19c9qQ/getUpdates
+                    // $Token = '6341581604:AAHNXaqExkOVpQAkqzmpBE-9T2d-N19c9qQ';// 黑iphone - Kerry Wang @KerryWangBot:
+
+                    // https://api.telegram.org/bot/getUpdates
+                    // $Token = '6399156503:AAEV1kYQam0mbGYDs4h3fvAGe29touZypyA';// 黑iphone - Kin Lo @Kin_LoBot:
+
+                    // https://api.telegram.org/bot/getUpdates
+                    // $Token = '6294234443:AAGyljT7DFbROFZVYeXt1Emoj-yQN8Wj9oA';// 黑iphone - Noriko Wu @NorikoWuBot:
+
+                    // https://api.telegram.org/bot/getUpdates
+                    // $Token = '6365256009:AAGOQsWqWpxiqlNoGgJOJ6K9_8xjsuoZA3U';// 黑iphone - Zi Kan @Zi_KanBot:
+
+                    // https://api.telegram.org/bot/getUpdates
+                    // $Token = '6314679478:AAE6c_C7wKkTofI8pm3pT3SIxxZVFZccgOo';// 黑iphone - YoC @liYoCBot:
+
+                    // https://api.telegram.org/bot/getUpdates
+                    // $Token = '6646743419:AAE0jI_ap_bLwZ8NI9I4xU8mHMNJYmxHVaY';// 黑iphone - Haolun @LiHaolun0828Bot:
+
+                    // https://api.telegram.org/bot/getUpdates
+                    // $Token = '6534627521:AAF7HvmGnplYM3sIZuWi9RvwFjsWZsrTTyQ';// 黑iphone - Lin Wei Tong @LinWeiTongBot:
+
+                    // https://api.telegram.org/bot/getUpdates
+                    // $Token = '6633289167:AAFJzUDA2qXxLysBm9Dx_ep5nZIbcYPtfHg';// 黑iphone - Adam @LiAdamBot:
+
+                    // https://api.telegram.org/bot/getUpdates
+                    // $Token = '6179771104:AAHJPIx7veTRjNqtSmoHIDcpdMwq6q7pOvM';// 黑iphone - Haolun @HaolunBot:
+
+                    // https://api.telegram.org/bot/getUpdates
+                    // $Token = '6583717041:AAHf5b_5yqVBbMHqyd2ovTAaBh9yu4xLc0g';// 黑iphone - Parcat @ParcatBot:
+
+                    // https://api.telegram.org/bot6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU/getUpdates
+                    // https://api.telegram.org/bot6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU/setWebhook?url=https://ts-openai.ddiudiu.com/api/telegram/webhook
+                    // https://api.telegram.org/bot6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU/getWebhookInfo
+                    // $Token = '6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU';// 黑iphone - ZORRO SERVICE BOT @zorro_service_bot:
+
+                    // $ChatId = '-4254709209';// 黑iphone - 測試群
+                    // $ChatId = '-1002248657408';// 黑iphone - 測試頻
+                    // $ChatId = '-1002245012592';// 黑iphone - 插針頻
+
+                    // https://api.telegram.org/bot6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU/getUpdates
+                    // $Token = '6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU';// 黑iphone - ZORRO SERVICE BOT @zorro_service_bot
+
+                    // https://api.telegram.org/bot6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU/setWebhook?url=https://ts-openai.ddiudiu.com/api/telegram/webhook
+                    // https://api.telegram.org/bot6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU/getWebhookInfo
+
                     // https://api.telegram.org/bot6733008320:AAFn9rDLMxMQHr7Iu5XDcGkcAN3hAf3YQkA/getUpdates
-                    $Token = '6733008320:AAFn9rDLMxMQHr7Iu5XDcGkcAN3hAf3YQkA';// BTCUSDT
+                    // $Token = '6733008320:AAFn9rDLMxMQHr7Iu5XDcGkcAN3hAf3YQkA';// BTCUSDT
 
                     // https://api.telegram.org/bot6770419176:AAGx2-hB6ZO11XVKYa2A__iJGjIU0xMFacY/getUpdates
                     // $Token = '6770419176:AAGx2-hB6ZO11XVKYa2A__iJGjIU0xMFacY';// ETHUSDT
@@ -99,8 +145,9 @@ class CryptoBinanceSupervisionOne extends Command
                     // https://api.telegram.org/bot6794762154:AAFkwUt30ZoTzT3NB6l2UhJ1lv8S41a2l-Q/getUpdates
                     // $Token = '6794762154:AAFkwUt30ZoTzT3NB6l2UhJ1lv8S41a2l-Q';// SOLUSDT
 
-                    $ChatId = '-4006142272';// 以太練-測試-Group
+                    // $ChatId = '-4006142272';// 以太練-測試-Group
                     // $ChatId = '-4027599430';// 開發-測試-Group
+                    
 
                     $telegram = TelegramMessage::create();
                     $telegram->telegram->setToken($Token);// 切換Token
