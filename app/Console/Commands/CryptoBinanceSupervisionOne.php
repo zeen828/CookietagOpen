@@ -45,12 +45,11 @@ class CryptoBinanceSupervisionOne extends Command
         $debug = env('BINANCE_DEBUG', true);// 除錯
         if ( $debug ) {
             // 測試
-            $Token = '6341581604:AAHNXaqExkOVpQAkqzmpBE-9T2d-N19c9qQ';// 黑iphone - Kerry Wang @KerryWangBot:
-            // $ChatId = '-4254709209';// 黑iphone - 測試群
+            $Token = '6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU';// 黑iphone - ZORRO SERVICE BOT @zorro_service_bot:
             $ChatId = '-1002248657408';// 黑iphone - 測試頻
         } else {
             // 正式
-            $Token = '6341581604:AAHNXaqExkOVpQAkqzmpBE-9T2d-N19c9qQ';// 黑iphone - Kerry Wang @KerryWangBot:
+            $Token = '6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU';// 黑iphone - ZORRO SERVICE BOT @zorro_service_bot:
             $ChatId = '-1002245012592';// 黑iphone - 插針頻
         }
 
