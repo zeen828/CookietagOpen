@@ -23,9 +23,12 @@ class CryptoSupervisionOne extends Model
      */
     protected $fillable = [
         'symbol',
-        'undulation',
+        'goal',
+        'point',
+        'scale',
         'k_refer',
         'k_target',
+        'side',
         'status',
     ];
 
@@ -33,9 +36,12 @@ class CryptoSupervisionOne extends Model
      * 給定預設值
      */
     protected $attributes = [
-        'undulation' => 20,
-        'k_refer' => 10,
+        'goal' => 'SCALE',
+        'point' => 0,
+        'scale' => 3,
+        'k_refer' => '1m',
         'k_target' => 3,
+        'side' => 'PAUSE',
         'status' => false,
     ];
 

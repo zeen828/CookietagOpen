@@ -28,9 +28,12 @@ class BinanceCryptoSupervisionOne extends AdminController
 
         $grid->column('id', __('Id'));
         $grid->column('symbol', __('Symbol'));
-        $grid->column('undulation', __('Undulation'));
+        $grid->column('goal', __('Goal'));
+        $grid->column('point', __('Point'));
+        $grid->column('scale', __('Scale'));
         $grid->column('k_refer', __('K refer'));
         $grid->column('k_target', __('K target'));
+        $grid->column('side', __('Side'));
         $grid->column('status', __('field.status'))->bool();
         // $grid->column('created_at', __('Created at'));
         // $grid->column('updated_at', __('Updated at'));
@@ -50,9 +53,12 @@ class BinanceCryptoSupervisionOne extends AdminController
 
         $show->field('id', __('Id'));
         $show->field('symbol', __('Symbol'));
-        $show->field('undulation', __('Undulation'));
+        $show->field('goal', __('Goal'));
+        $show->field('point', __('Point'));
+        $show->field('scale', __('Scale'));
         $show->field('k_refer', __('K refer'));
         $show->field('k_target', __('K target'));
+        $show->field('side', __('Side'));
         $show->field('status', __('Status'));
         $show->field('created_at', __('Created at'));
         $show->field('updated_at', __('Updated at'));
@@ -70,9 +76,16 @@ class BinanceCryptoSupervisionOne extends AdminController
         $form = new Form(new CryptoSupervisionOne());
 
         $form->text('symbol', __('Symbol'));
-        $form->number('undulation', __('Undulation'))->default(20);
-        $form->number('k_refer', __('K refer'))->default(10);
-        $form->number('k_target', __('K target'))->default(3);
+        $form->radio('goal', __('Goal'))->options(['POINT' => '點數', 'SCALE'=> '比例'])->default('SCALE')
+        ->when('POINT', function (Form $form) { 
+            $form->text('point', __('Point'))->default(0)->help('最高最低價差大於point及通知');
+        })
+        ->when('SCALE', function (Form $form) { 
+            $form->number('scale', __('Scale'))->default(3)->help('最高最低大於收盤價指定%數及通知,10代表收盤價的10%');
+        });
+        $form->radio('k_refer', __('K refer'))->options(['1m'=>'一分鐘K','5m'=>'五分鐘K','30m'=>'三十分鐘K','1h'=>'一小時K','1d'=>'一日K'])->default('1m')->help('參考K線資料');
+        $form->number('k_target', __('K target'))->default(5)->help('參考K線資料筆數');
+        $form->radio('side', __('Side'))->options(['PAUSE' => '暫停', 'ALL'=> '多空', 'BUY'=> '做多', 'SELL'=> '做空'])->default('PAUSE');
         $form->switch('status', __('Status'));
 
         return $form;

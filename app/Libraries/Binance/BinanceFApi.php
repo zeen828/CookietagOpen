@@ -637,6 +637,33 @@ class BinanceFApi extends BinanceApi
         return $data;
     }
 
+    /**
+     * 查詢U本位交易對1日K線
+     */
+    public function queryUsdtSymbol1DayKlines($symbol, $limit = 24, $startTime = NULL)
+    {
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1d&limit=24
+
+        $method = 'GET';
+        $uri = '/fapi/v1/klines';
+        $params = [
+            'symbol' => $symbol,
+            'interval' => '1d',
+            'limit' => $limit,
+        ];
+
+        if ( !empty($startTime) ) {
+            $params['startTime'] = $startTime;
+        }
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        return $data;
+    }
+
     public function queryUsdtSymbolDFBuySellRatio($symbol, $limit = 24)
     {
         // 大户账户数多空比
