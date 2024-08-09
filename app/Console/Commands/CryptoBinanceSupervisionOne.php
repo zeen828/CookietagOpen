@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 // 時間
 use Carbon\Carbon;
 // 自訂幣安api
-use App\Libraries\Binance\JustinUSDTStrategy;
+use App\Libraries\Binance\SupervisionUSDTStrategy;
 
 class CryptoBinanceSupervisionOne extends Command
 {
@@ -53,40 +53,44 @@ class CryptoBinanceSupervisionOne extends Command
             $ChatId = '-1002245012592';// 黑iphone - 插針頻
         }
 
-        $JUS = new JustinUSDTStrategy();// Lib創建
+        $SUS = new SupervisionUSDTStrategy();// Lib創建
 
         // 查要監控幣種
-        $Supervisions = CryptoSupervisionOne::where('status' , '=', true)->get();
+        // $Supervisions = CryptoSupervisionOne::where('status' , '=', true)->get();
+        $Supervisions = $SUS->QueryModelSupervision();
         if ( $Supervisions->isNotEmpty() ) {
             $this->message('監控任務：有', 'question');
             foreach ( $Supervisions as $Skey=>$Supervision ) {
                 $this->message(sprintf('[%s]間空插針是否大於%s％', $Supervision->symbol, $Supervision->scale));
                 // print_r($Supervision);
 
+
+
                 // 幣種K線查詢
-                switch ( $Supervision->k_refer ) {
-                    case '1d':
-                        $this->message('使用一日K資料');
-                        $klines = $JUS->queryUsdtSymbol1DayKlines($Supervision->symbol, $Supervision->k_target);
-                        break;
-                    case '1h':
-                        $this->message('使用一小時K資料');
-                        $klines = $JUS->queryUsdtSymbol1HourKlines($Supervision->symbol, $Supervision->k_target);
-                        break;
-                    case '10m':
-                        $this->message('使用三十分鐘K資料');
-                        $klines = $JUS->queryUsdtSymbol30MinuteKlines($Supervision->symbol, $Supervision->k_target);
-                        break;
-                    case '5m':
-                        $this->message('使用五分鐘K資料');
-                        $klines = $JUS->queryUsdtSymbol5MinuteKlines($Supervision->symbol, $Supervision->k_target);
-                        break;
-                    case '1m':
-                    default:
-                        $this->message('使用一分鐘K資料');
-                        $klines = $JUS->queryUsdtSymbol1MinuteKlines($Supervision->symbol, $Supervision->k_target);
-                        break;
-                }
+                // switch ( $Supervision->k_refer ) {
+                //     case '1d':
+                //         $this->message('使用一日K資料');
+                //         $klines = $SUS->queryUsdtSymbol1DayKlines($Supervision->symbol, $Supervision->k_target);
+                //         break;
+                //     case '1h':
+                //         $this->message('使用一小時K資料');
+                //         $klines = $SUS->queryUsdtSymbol1HourKlines($Supervision->symbol, $Supervision->k_target);
+                //         break;
+                //     case '10m':
+                //         $this->message('使用三十分鐘K資料');
+                //         $klines = $SUS->queryUsdtSymbol30MinuteKlines($Supervision->symbol, $Supervision->k_target);
+                //         break;
+                //     case '5m':
+                //         $this->message('使用五分鐘K資料');
+                //         $klines = $SUS->queryUsdtSymbol5MinuteKlines($Supervision->symbol, $Supervision->k_target);
+                //         break;
+                //     case '1m':
+                //     default:
+                //         $this->message('使用一分鐘K資料');
+                //         $klines = $SUS->queryUsdtSymbol1MinuteKlines($Supervision->symbol, $Supervision->k_target);
+                //         break;
+                // }
+                $klines = $SUS->GetSwitchReferKlines($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
 
                 // 取得第一筆資料(最高/最低)
                 $firstK = reset($klines);
