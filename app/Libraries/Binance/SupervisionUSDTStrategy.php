@@ -30,9 +30,10 @@ class SupervisionUSDTStrategy extends BinanceFApi
     public function GetSwitchReferKlineData($refer, $symbol, $target)
     {
         $data = [
-            'price' => 0,
-            'buy_' => 0,
-            'sell_' => 0,
+            'status' => false,
+            'price' => 0,// 收盤價當作現價
+            'buy_shock' => 0,// 多震盪
+            'sell_shock' => 0,// 空震盪
         ];
 
         // 幣種K線查詢
@@ -62,25 +63,17 @@ class SupervisionUSDTStrategy extends BinanceFApi
 
         // 整理資料
         if ( count($klines) > 0) {
+            // 取得第一筆資料(最高/最低)
+            $firstK = reset($klines);
+            // 取得最後一筆資料(最低/最高｜收盤)
+            $lastK = end($klines);
 
-                // 取得第一筆資料(最高/最低)
-                $firstK = reset($klines);
-                // print_r($firstK);
-                $s_high = $firstK[2];// 最高價
-                $s_low = $firstK[3];// 最低價
-
-                // 取得最後一筆資料(最低/最高｜收盤)
-                $lastK = end($klines);
-                // print_r($lastK);
-                $e_high = $lastK[2];// 最高價
-                $e_low = $lastK[3];// 最低價
-                $price = $lastK[4];// 收盤價(現價)
-
-                $buy = $e_high - $s_low;// 插針多
-                $sell = $s_high - $e_low;// 插針空
-
+            $data['status'] = true;
+            $data['price'] = $lastK[4];// 收盤價(現價)
+            $data['buy_shock'] = $lastK[2] - $firstK[3];// 結束最高 - 開始最低
+            $data['sell_shock'] = $firstK[2] - $lastK[3];// 開始最高 - 結束最低
         }
 
-        return $klines;
+        return $data;
     }
 }
