@@ -5,6 +5,9 @@ namespace App\Libraries\Binance;
 use App\Libraries\Binance\BinanceFApi;
 // Model
 use App\Models\Crypto\CryptoSupervisionOne;
+use App\Models\Crypto\CryptoSupervisionTargetOneLog;
+// Redis
+use Illuminate\Support\Facades\Cache;
 // Log
 use Illuminate\Support\Facades\Log;
 // 時間
@@ -12,10 +15,14 @@ use Carbon\Carbon;
 
 class SupervisionUSDTStrategy extends BinanceFApi
 {
+    protected $redis = [];// 參考幣
+
     public function __construct()
     {
         parent::__construct();
         $this->Debug = env('BINANCE_DEBUG', true);
+        $conf = config('binance');
+        $this->redis = $conf['redisKey'];
     }
 
     // 查詢Model監控條件
@@ -75,5 +82,129 @@ class SupervisionUSDTStrategy extends BinanceFApi
         }
 
         return $data;
+    }
+
+    public function CreateModelUsdtOrder($supervision, $side, $MsgArray=array())
+    {
+        $debug = env('BINANCE_DEBUG', true);// 除錯
+
+        $count = 0;
+        $rKey = sprintf($this->redis['usdt_shock_symbol_side']['key'], $symbol, $side);
+        $rTime = $this->redis['usdt_shock_symbol_side']['time'];
+        // Cache::pull($rKey);// 清除
+        if ( Cache::has($rKey) ) {
+            $count = Cache::get($rKey);
+        }
+        // $count++;
+        Cache::put($rKey, $count, $rTime);// 更新緩存9分鐘
+
+        echo sprintf("Lib:[%s]監控次數除%s!\n", $supervision->symbol, $count);
+
+        // Model建立
+        $data = [
+            'target_id' => $supervision->id,
+            'symbol' => $supervision->symbol,
+            'side' => $side,
+            'way' => 1,// 策略編號
+            'round' => $count,
+            'leverage' => 10,
+            'value' => 100,
+            'price' => 0,
+            'remark' => json_encode($MsgArray),
+        ];
+        $ModelTarget = CryptoSupervisionTargetOneLog::create($data);
+
+        // 第二次才買單
+        if ( $count == 2 ) {
+            // 測試阻擋
+            if ( $debug ) {
+                echo "除錯模式:不購買合約!\n";
+                return false;
+            }
+
+            $symbols = $this->mergeQueryUsdtSymbol24HourInfo($supervision->symbol);
+            $symbol = reset($symbols);
+            // print_r($symbol);
+
+            // 主要設定
+            $this->setSymbol($supervision->symbol);
+            $this->setSide($side);
+            $this->setMarginType('ISOLATED');// ISOLATED:逐倉,CROSSED:全倉
+            $m = $this->sendMarginType();
+            // print_r($m);
+            $this->setLeverage(10);
+            $l = $this->sendLeverage();
+            // print_r($l);
+    
+            // 誤差設定
+            $this->setQuantityMax($symbol['maxMoveOrderLimit']);
+            $this->setQuantityPrecision($symbol['quantityPrecision']);
+            $this->setPricePrecision($symbol['pricePrecision']);
+            $this->setTickSize($symbol['tickSize']);
+            $this->setValue(100);
+
+            // 止盈止損%
+            $this->setProfit(50)->setStop(50);// line上說改：獲利止損10% 止盈50% (沒補單所以直接用設定的止盈止損設定套用)
+            $tmpQ = $this->setFPrice($symbol['price']);// 合約版客制設定
+
+            // 訂單
+            $order_data = $this->tidyMarketUsdtOrderApiData();
+            // print_r($order_data);
+            $ModelTarget->order_data = $order_data;
+            $order_res = $this->sendUsdtOrder();
+            print_r($order_res);
+
+            if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
+                $ModelTarget->contract = true;
+                $ModelTarget->order_response = $order_res;
+                $ModelTarget->order_id = $order_res['orderId'];
+                $ModelTarget->order_status = $order_res['status'];
+    
+                // 有成功
+                $usdtOrder = $this->queryUsdtOrder($order_res['symbol'], $order_res['orderId']);
+                if ( isset($usdtOrder['orderId']) && !empty($usdtOrder['orderId']) && isset($usdtOrder['status']) && $usdtOrder['status'] == 'FILLED' ) {
+                    $ModelTarget->price = $usdtOrder['avgPrice'];
+                    $ModelTarget->quantity = $usdtOrder['executedQty'];
+                    $ModelTarget->order_response = $usdtOrder;
+                    $ModelTarget->order_status = $usdtOrder['status'];
+    
+                    $t = $this->tidStopProfitUsdtData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
+                    print_r($t);
+
+                    // 止盈
+                    $profit_data = $this->tidyProfitMarketOrderApiData($order_res['orderId'], $symbol['tickSize']);
+                    print_r($profit_data);
+                    $ModelTarget->profit_data = $profit_data;
+                    $profit_res = $this->sendUsdtProfit();// 止盈合約訂單
+                    print_r($profit_res);
+                    if ( isset($profit_res['code']) ) {
+                        $remark['msg'][] = ['message' => sprintf('止盈API錯誤:%s', $profit_res['msg'])];
+                    }
+                    if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
+                        $ModelTarget->profit_response = $profit_res;
+                        $ModelTarget->profit_id = $profit_res['orderId'];
+                        $ModelTarget->profit_status = $profit_res['status'];
+                    }
+
+                    // 止損
+                    $stop_data = $this->tidyStorMarketOrderApiData($order_res['orderId'], $symbol['tickSize']);
+                    print_r($stop_data);
+                    $ModelTarget->stop_data = $stop_data;
+                    $stop_res = $this->sendUsdtStop();// 止損合約訂單
+                    print_r($stop_res);
+                    if ( isset($stop_res['code']) ) {
+                        $remark['msg'][] = ['message' => sprintf('止損API錯誤:%s', $stop_res['msg'])];
+                    }
+                    if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
+                        $ModelTarget->stop_response = $stop_res;
+                        $ModelTarget->stop_id = $stop_res['orderId'];
+                        $ModelTarget->stop_status = $stop_res['status'];
+                    }
+                }
+            }
+            $ModelTarget->remark = json_encode($remark);
+        }
+
+        return $ModelTarget->save();
     }
 }

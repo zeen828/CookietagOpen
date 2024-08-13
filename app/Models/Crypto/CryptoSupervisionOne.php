@@ -29,6 +29,7 @@ class CryptoSupervisionOne extends Model
         'k_refer',
         'k_target',
         'side',
+        'strategy',
         'status',
     ];
 
@@ -59,6 +60,7 @@ class CryptoSupervisionOne extends Model
      * @var array
      */
     protected $casts = [
+        'strategy' => 'json',
     ];
 
     /**

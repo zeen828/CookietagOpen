@@ -48,7 +48,8 @@ Route::group([
     $router->resource('crypto/binance/two/cron', Crypto\BinanceCryptoTargetTwo::class);
     $router->resource('crypto/binance/two/log', Crypto\BinanceCryptoTargetTwoLog::class);
     // 加密貨幣
-    $router->resource('crypto/binance/one/supervision', Crypto\BinanceCryptoSupervisionOne::class);
+    $router->resource('crypto/binance/one/supervision/cron', Crypto\BinanceCryptoSupervisionOne::class);
+    $router->resource('crypto/binance/one/supervision/onelog', Crypto\BinanceCryptoSupervisionTargetOneLog::class);
 
     // 圖表
     $router->get('chart/crypto/kline', Charts\ChartCryptoController::class . '@klineMenu');

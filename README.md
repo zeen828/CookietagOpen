@@ -295,6 +295,7 @@ php artisan make:model "Crypto/CryptoTargetTwo"
 php artisan make:model "Crypto/CryptoTargetTwoLog"
 # 加密貨幣
 php artisan make:model "Crypto/CryptoSupervisionOne"
+php artisan make:model "Crypto/CryptoSupervisionTargetOneLog"
 ```
 
 #### Model：範例
@@ -534,6 +535,7 @@ php artisan admin:make Crypto\\BinanceCryptoTargetTwo --model=App\\Models\\Crypt
 php artisan admin:make Crypto\\BinanceCryptoTargetTwoLog --model=App\\Models\\Crypto\\CryptoTargetTwoLog
 
 php artisan admin:make Crypto\\BinanceCryptoSupervisionOne --model=App\\Models\\Crypto\\CryptoSupervisionOne
+php artisan admin:make Crypto\\BinanceCryptoSupervisionOne --model=App\\Models\\Crypto\\CryptoSupervisionTargetOneLog
 ```
 
 ```php

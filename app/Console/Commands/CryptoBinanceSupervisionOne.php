@@ -8,7 +8,7 @@ use NotificationChannels\Telegram\TelegramMessage;
 // Model
 use App\Models\Crypto\CryptoSupervisionOne;
 // Redis
-use Illuminate\Support\Facades\Cache;
+// use Illuminate\Support\Facades\Cache;
 // Log
 use Illuminate\Support\Facades\Log;
 // 時間
@@ -61,6 +61,8 @@ class CryptoBinanceSupervisionOne extends Command
         if ( $Supervisions->isNotEmpty() ) {
             $this->message('監控任務：有', 'question');
 
+            $this->message('監控任務：有', 'line');
+
             $telegram = TelegramMessage::create();
             $telegram->telegram->setToken($Token);// 切換Token
             $telegram->to($ChatId);
@@ -87,6 +89,10 @@ class CryptoBinanceSupervisionOne extends Command
                     // $telegram->send();
                 }
 
+                // 測試
+                // $data = $SUS->CreateModelUsdtOrder($Supervision->symbol, 'BUY');
+                // exit();
+
                 if ( $Supervision->goal == 'POINT' ) {
                     // 指定點數
                     $this->message('比對規則:點數');
@@ -95,14 +101,22 @@ class CryptoBinanceSupervisionOne extends Command
                         $message = sprintf("『插針通知』(%s)%s\n收盤價%s，\n設定插針值%s，\n多頭五分📈震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $kline['buy_shock']);
                         $this->message($message, 'warn');
 
+                        // 發TG訊息
                         $telegram->content($message);
                         $telegram->send();
+
+                        // 建立model跟合約訂單
+                        // $data = $SUS->CreateModelUsdtOrder($Supervision->symbol, 'SELL');
                     } elseif ( $kline['sell_shock'] > $Supervision->point ) {
                         $message = sprintf("『插針通知』(%s)%s\n收盤價%s，\n設定插針值%s，\n空投五分📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $kline['sell_shock']);
                         $this->message($message, 'warn');
 
+                        // 發TG訊息
                         $telegram->content($message);
                         $telegram->send();
+
+                        // 建立model跟合約訂單
+                        // $data = $SUS->CreateModelUsdtOrder($Supervision->symbol, 'BUY');
                     } else {
                         $this->message('『插針通知』未達到通知震盪幅度', 'warn');
                     }
@@ -114,15 +128,23 @@ class CryptoBinanceSupervisionOne extends Command
                     if ( $kline['buy_shock'] > $price1 ) {
                         $message = sprintf("『插針通知』(%s)%s\n收盤價%s，\n估%s％插針值%s，\n多頭五分📈震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale, $price1, $kline['buy_shock']);
                         $this->message($message, 'warn');
-    
+
+                        // 發TG訊息
                         $telegram->content($message);
                         $telegram->send();
+
+                        // 建立model跟合約訂單
+                        // $data = $SUS->CreateModelUsdtOrder($Supervision->symbol, 'SELL');
                     } elseif ( $kline['sell_shock'] > $price1 ) {
                         $message = sprintf("『插針通知』(%s)%s\n收盤價%s，\n估%s％插針值%s，\n空投五分📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale, $price1, $kline['sell_shock']);
                         $this->message($message, 'warn');    
 
+                        // 發TG訊息
                         $telegram->content($message);
                         $telegram->send();
+
+                        // 建立model跟合約訂單
+                        // $data = $SUS->CreateModelUsdtOrder($Supervision->symbol, 'BUY');
                     } else {
                         $this->message('『插針通知』未達到通知震盪幅度', 'warn');
                     }
