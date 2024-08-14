@@ -106,17 +106,18 @@ class CryptoBinanceSupervisionOne extends Command
                     // $data = $SUS->CreateModelUsdtOrder($Supervision, 'BUY', $MsgArray);
                 }
                 $price1 = ( $kline['price'] / 100 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
-                $DebugMsg = sprintf("『除錯訊息』\n(%s)%s，收盤價%s，設定插針值%s，估%s％插針值%s，\n多頭五分📈震盪%s,\n空投五分📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->scale, $price1, $kline['buy_shock'], $kline['sell_shock']);
+                $DebugMsg = sprintf("『除錯訊息』\n(%s)%s，收盤價%s走勢%s，設定插針值%s，估%s％插針值%s，\n多頭五分鍾📈震盪%s，\n空投五分鍾📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side'], $Supervision->point, $Supervision->scale, $price1, $kline['buy_shock'], $kline['sell_shock']);
                 $this->message($DebugMsg, 'line');
                 $MsgArray[] = ['message' => $DebugMsg];
 
                 if ( $Supervision->goal == 'POINT' ) {
                     // 指定點數
-                    $this->message('比對規則:點數');
-                    $MsgArray[] = ['message' => '比對規則:點數'];
+                    $GoalMsg = sprintf("『比對規則』指定點數數值，(%s)%s\n收盤價%s走勢%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side']);
+                    $this->message($GoalMsg);
+                    $MsgArray[] = ['message' => $GoalMsg];
 
-                    if ( $kline['buy_shock'] > $Supervision->point ) {
-                        $message = sprintf("『插針通知』(%s)%s\n收盤價%s，\n設定插針值%s，\n多頭五分📈震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $kline['buy_shock']);
+                    if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $Supervision->point ) {
+                        $message = sprintf("『插針通知』設定插針數值%s，\n多頭五分鍾📈震盪%s，\n可考慮做SELL單", $Supervision->point, $kline['buy_shock']);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -126,8 +127,8 @@ class CryptoBinanceSupervisionOne extends Command
 
                         // 建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrder($Supervision, 'SELL', $MsgArray);
-                    } elseif ( $kline['sell_shock'] > $Supervision->point ) {
-                        $message = sprintf("『插針通知』(%s)%s\n收盤價%s，\n設定插針值%s，\n空投五分📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $kline['sell_shock']);
+                    } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point ) {
+                        $message = sprintf("『插針通知』設定插針數值%s，\n空投五分鍾📉震盪%s，\n可考慮做BUY單", $Supervision->point, $kline['sell_shock']);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -142,13 +143,14 @@ class CryptoBinanceSupervisionOne extends Command
                     }
                 } else if ( $Supervision->goal == 'SCALE' ) {
                     // 收盤價換算
-                    $this->message('比對規則:收盤比例');
-                    $MsgArray[] = ['message' => '比對規則:收盤比例'];
+                    $GoalMsg = sprintf("『比對規則』收盤價比例換算數值，(%s)%s\n收盤價%s走勢%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side']);
+                    $this->message($GoalMsg);
+                    $MsgArray[] = ['message' => $GoalMsg];
 
                     $price1 = ( $kline['price'] / 100 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
 
-                    if ( $kline['buy_shock'] > $price1 ) {
-                        $message = sprintf("『插針通知』(%s)%s\n收盤價%s，\n估%s％插針值%s，\n多頭五分📈震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale, $price1, $kline['buy_shock']);
+                    if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $price1 ) {
+                        $message = sprintf("『插針通知』估%s％插針值%s，\n多頭五分📈震盪%s，\n可考慮做SELL單", $Supervision->scale, $price1, $kline['buy_shock']);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -158,8 +160,8 @@ class CryptoBinanceSupervisionOne extends Command
 
                         // 建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrder($Supervision, 'SELL', $MsgArray);
-                    } elseif ( $kline['sell_shock'] > $price1 ) {
-                        $message = sprintf("『插針通知』(%s)%s\n收盤價%s，\n估%s％插針值%s，\n空投五分📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale, $price1, $kline['sell_shock']);
+                    } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $price1 ) {
+                        $message = sprintf("『插針通知』估%s％插針值%s，\n空投五分📉震盪%s，\n可考慮做BUY單", $Supervision->scale, $price1, $kline['sell_shock']);
                         $this->message($message, 'warn'); 
                         $MsgArray[] = ['message' => $message];   
 

@@ -38,6 +38,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
     {
         $data = [
             'status' => false,
+            'side' => 'SELL',// 走勢
             'price' => 0,// 收盤價當作現價
             'buy_shock' => 0,// 多震盪
             'sell_shock' => 0,// 空震盪
@@ -76,6 +77,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             $lastK = end($klines);
 
             $data['status'] = true;
+            $data['side'] = ( $firstK[1] > $lastK[1] )? 'SELL' : 'BUY';// 走勢 開始開盤價 結束開盤價 比高低
             $data['price'] = $lastK[4];// 收盤價(現價)
             $data['buy_shock'] = $lastK[2] - $firstK[3];// 結束最高 - 開始最低
             $data['sell_shock'] = $firstK[2] - $lastK[3];// 開始最高 - 結束最低
@@ -89,6 +91,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
         $debug = env('BINANCE_DEBUG', true);// 除錯
 
         $count = 0;
+        $countWhere = 2;
         $rKey = sprintf($this->redis['usdt_shock_symbol_side']['key'], $supervision->symbol, $side);
         $rTime = $this->redis['usdt_shock_symbol_side']['time'];
         // Cache::pull($rKey);// 清除
@@ -102,7 +105,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
         $remark['msg'] = $MsgArray;
 
         // 除錯訊息
-        $DebugMsg = sprintf("Lib:[%s]監控次數，15分鐘內插針次數%s!\n", $supervision->symbol, $count);
+        $DebugMsg = sprintf("Lib:[%s]監控次數,15分鐘內插針次數%s!\n", $supervision->symbol, $count);
         $remark['msg'][] = ['message' => $DebugMsg];
         echo $DebugMsg;
 
@@ -121,10 +124,13 @@ class SupervisionUSDTStrategy extends BinanceFApi
         $ModelTarget = CryptoSupervisionTargetOneLog::create($data);
 
         // 第二次才買單
-        if ( $count == 2 ) {
+        if ( $count == $countWhere ) {
+            $remark['msg'][] = ['message' => sprintf("Lib:插針次數%s,第%s次做單!\n", $count, $countWhere)];
             // 測試阻擋
             if ( $debug ) {
                 echo "除錯模式:不購買合約!\n";
+                $ModelTarget->remark = json_encode($remark);
+                $ModelTarget->save();
                 return false;
             }
 
@@ -184,7 +190,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
                     $profit_res = $this->sendUsdtProfit();// 止盈合約訂單
                     print_r($profit_res);
                     if ( isset($profit_res['code']) ) {
-                        $remark['msg'][] = ['message' => sprintf('止盈API錯誤:%s', $profit_res['msg'])];
+                        $remark['msg'][] = ['message' => sprintf('Lib:止盈API錯誤:%s', $profit_res['msg'])];
                     }
                     if ( isset($profit_res['orderId']) && !empty($profit_res['orderId']) ) {
                         $ModelTarget->profit_response = $profit_res;
@@ -199,7 +205,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
                     $stop_res = $this->sendUsdtStop();// 止損合約訂單
                     print_r($stop_res);
                     if ( isset($stop_res['code']) ) {
-                        $remark['msg'][] = ['message' => sprintf('止損API錯誤:%s', $stop_res['msg'])];
+                        $remark['msg'][] = ['message' => sprintf('Lib:止損API錯誤:%s', $stop_res['msg'])];
                     }
                     if ( isset($stop_res['orderId']) && !empty($stop_res['orderId']) ) {
                         $ModelTarget->stop_response = $stop_res;
@@ -208,6 +214,8 @@ class SupervisionUSDTStrategy extends BinanceFApi
                     }
                 }
             }
+        } else {
+            $remark['msg'][] = ['message' => sprintf("Lib:插針次數%s,不是第%s次不做單!\n", $count, $countWhere)];
         }
         $ModelTarget->remark = json_encode($remark);
 
