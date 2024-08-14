@@ -33,6 +33,19 @@ class CryptoBinanceSupervisionOne extends Command
      */
     protected $description = '加密貨幣-幣安:監控插針-One';
 
+    protected $strategy = '
+    1.取設定要運行幣種<br/>
+    2.查幣安K棒資料(Lib整理資料)<br/>
+    3.計算收盤比例(收盤價/1000*設定值)<br/>
+    4-1.插針點數比對<br/>
+    4-1-1.BUY走勢且BUY震盪大於插針點數,TG插針通知,有機會做SELL合約<br/>
+    4-1-2.SELL走勢且SELL震盪大於插針點數,TG插針通知,有機會做BUY合約<br/>
+    4-2.收盤比例比對<br/>
+    4-2-1.BUY走勢且BUY震盪大於收盤比例,TG插針通知,有機會做SELL合約<br/>
+    4-2-2.SELL走勢且SELL震盪大於收盤比例,TG插針通知,有機會做BUY合約<br/>
+    5.Lib:建立有機會做(主體建議方向)合約紀錄<br/>
+    6.Lib:15分鐘內插針監控次數第2次才開10X合約單,止盈50％止損50％<br/>';
+
     /**
      * Execute the console command.
      */
@@ -75,7 +88,8 @@ class CryptoBinanceSupervisionOne extends Command
 
                 // 訊息
                 $MsgArray = [
-                    ['message' => $this->description]
+                    ['message' => $this->description],
+                    ['message' => $this->strategy],
                 ];
 
                 $kline = $SUS->GetSwitchReferKlineData($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
@@ -100,12 +114,19 @@ class CryptoBinanceSupervisionOne extends Command
                     $Supervision->goal = 'SCALE';
                     $Supervision->scale = 24;
                     // 模擬插針數值
-                    // $Supervision->goal = 'POINT';
-                    // $Supervision->point = 1;
+                    $Supervision->goal = 'POINT';
+                    $Supervision->point = 1;
                     // Lib購買合約測試
                     // $data = $SUS->CreateModelUsdtOrder($Supervision, 'BUY', $MsgArray);
                 }
-                $price1 = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
+
+                // 幣種用比例換算插針價值(防呆計算)
+                if ( !empty($kline['price']) && !empty($Supervision->scale)) {
+                    $price1 = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
+                } else {
+                    $price1 = 99999;
+                }
+
                 $DebugMsg = sprintf("『除錯訊息』\n(%s)%s，收盤價%s走勢%s，設定插針值%s，估%s％插針值%s，\n多頭%s分鍾📈震盪%s，\n空投%s分鍾📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side'], $Supervision->point, $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['buy_shock'], $Supervision->k_target, $kline['sell_shock']);
                 $this->message($DebugMsg, 'line');
                 $MsgArray[] = ['message' => $DebugMsg];
@@ -147,7 +168,7 @@ class CryptoBinanceSupervisionOne extends Command
                     $this->message($GoalMsg);
                     $MsgArray[] = ['message' => $GoalMsg];
 
-                    $price1 = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
+                    // $price1 = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $price1 ) {
                         $message = sprintf("『插針通知』估%s％插針值%s，\n多頭五分📈震盪%s，\n可考慮做SELL單", $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['buy_shock']);

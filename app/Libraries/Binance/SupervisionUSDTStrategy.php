@@ -105,7 +105,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
         $remark['msg'] = $MsgArray;
 
         // 除錯訊息
-        $DebugMsg = sprintf("Lib:[%s]監控次數,15分鐘內插針次數%s!\n", $supervision->symbol, $count);
+        $DebugMsg = sprintf("Lib:[%s]監控次數,%s分鐘內插針次數%s!\n", $supervision->symbol, $rTime / 60, $count);
         $remark['msg'][] = ['message' => $DebugMsg];
         echo $DebugMsg;
 
