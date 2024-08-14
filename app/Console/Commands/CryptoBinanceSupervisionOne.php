@@ -114,6 +114,7 @@ class CryptoBinanceSupervisionOne extends Command
                     // 模擬插針數值
                     // $Supervision->goal = 'POINT';
                     // $Supervision->point = 1;
+                    // $Supervision->goal = 'FUCK';
                     // Lib購買合約測試
                     // $data = $SUS->CreateModelUsdtOrder($Supervision, 'BUY', $MsgArray);
                 }
@@ -197,7 +198,7 @@ class CryptoBinanceSupervisionOne extends Command
                     }
                 } else {
                     // 其他,理論上不會到這
-                    $this->message('比對規則:其他(待開發)', 'question');
+                    $this->message('『比對規則』其他(待開發)', 'error');
                 }
             }
         } else {
