@@ -7,6 +7,9 @@ use Encore\Admin\Controllers\AdminController;
 use Encore\Admin\Form;
 use Encore\Admin\Grid;
 use Encore\Admin\Show;
+// 表格
+use Encore\Admin\Widgets\Box;
+use Encore\Admin\Widgets\Table;
 
 class BinanceCryptoSupervisionTargetOneLog extends AdminController
 {
@@ -37,19 +40,41 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         $grid->column('quantity', __('Quantity'));
         $grid->column('price', __('Price'));
         $grid->column('contract', __('Contract'));
-        $grid->column('order_data', __('Order data'));
-        $grid->column('order_response', __('Order response'));
-        $grid->column('order_id', __('Order id'));
+        // $grid->column('order_data', __('Order data'));
+        // $grid->column('order_response', __('Order response'));
+        // $grid->column('order_id', __('Order id'));
         $grid->column('order_status', __('Order status'));
-        $grid->column('profit_data', __('Profit data'));
-        $grid->column('profit_response', __('Profit response'));
-        $grid->column('profit_id', __('Profit id'));
+        // $grid->column('profit_data', __('Profit data'));
+        // $grid->column('profit_response', __('Profit response'));
+        // $grid->column('profit_id', __('Profit id'));
         $grid->column('profit_status', __('Profit status'));
-        $grid->column('stop_data', __('Stop data'));
-        $grid->column('stop_response', __('Stop response'));
-        $grid->column('stop_id', __('Stop id'));
+        // $grid->column('stop_data', __('Stop data'));
+        // $grid->column('stop_response', __('Stop response'));
+        // $grid->column('stop_id', __('Stop id'));
         $grid->column('stop_status', __('Stop status'));
-        $grid->column('remark', __('Remark'));
+        // $grid->column('remark', __('Remark'));
+        $grid->column('remark', __('field.crypto_target_log.remark'))->display(function ($remark) {
+            $remark  = json_decode($remark, true);
+            $title = isset($remark['remark'])? $remark['remark'] : '詳細';
+            return $title;
+        })->expand(function ($model) {
+            if( empty($model->remark) ) {
+                return '無';
+            }
+            $html = '';
+            $remark  = json_decode($model->remark, true);
+            // 訊息紀錄
+            if (!empty($remark['msg'])) {
+                $html .= new Table(['運作紀錄資訊'], $remark['msg']);
+            }
+
+            $box = new Box('交易對策略數值', $html);
+            $box->style('info');
+            $box->solid();
+            // $box->scrollable();
+
+            return $box;
+        });
         $grid->column('created_at', __('Created at'));
         $grid->column('updated_at', __('Updated at'));
 

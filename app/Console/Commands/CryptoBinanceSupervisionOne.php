@@ -73,6 +73,11 @@ class CryptoBinanceSupervisionOne extends Command
                 $this->message(sprintf('[%s]監控插針是否大於%s％', $Supervision->symbol, $Supervision->scale));
                 // print_r($Supervision);
 
+                // 訊息
+                $MsgArray = [
+                    ['message' => $this->description]
+                ];
+
                 $kline = $SUS->GetSwitchReferKlineData($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
                 // print_r($kline);
                 if ( empty($kline['status']) ) {
@@ -89,66 +94,81 @@ class CryptoBinanceSupervisionOne extends Command
                     // $telegram->send();
                 }
 
+                // 測試區域
+                if ( $debug ) {
+                    // 模擬插針％
+                    $Supervision->goal = 'SCALE';
+                    $Supervision->scale = 1;
+                    // 模擬插針數值
+                    $Supervision->goal = 'POINT';
+                    $Supervision->point = 1;
+                    // Lib購買合約測試
+                    // $data = $SUS->CreateModelUsdtOrder($Supervision, 'BUY', $MsgArray);
+                }
                 $price1 = ( $kline['price'] / 100 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
-
-                // 測試
-                // $data = $SUS->CreateModelUsdtOrder($Supervision->symbol, 'BUY');
-                // exit();
-                $DebugMsg = sprintf("『除錯訊息』(%s)%s\n收盤價%s，\n設定插針值%s，\n估%s％插針值%s，\n多頭五分📈震盪%s,\n空投五分📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->scale, $price1, $kline['buy_shock'], $kline['sell_shock']);
+                $DebugMsg = sprintf("『除錯訊息』\n(%s)%s，收盤價%s，設定插針值%s，估%s％插針值%s，\n多頭五分📈震盪%s,\n空投五分📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->scale, $price1, $kline['buy_shock'], $kline['sell_shock']);
                 $this->message($DebugMsg, 'line');
+                $MsgArray[] = ['message' => $DebugMsg];
 
                 if ( $Supervision->goal == 'POINT' ) {
                     // 指定點數
                     $this->message('比對規則:點數');
+                    $MsgArray[] = ['message' => '比對規則:點數'];
 
                     if ( $kline['buy_shock'] > $Supervision->point ) {
                         $message = sprintf("『插針通知』(%s)%s\n收盤價%s，\n設定插針值%s，\n多頭五分📈震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $kline['buy_shock']);
                         $this->message($message, 'warn');
+                        $MsgArray[] = ['message' => $message];
 
                         // 發TG訊息
                         $telegram->content($message);
                         $telegram->send();
 
                         // 建立model跟合約訂單
-                        // $data = $SUS->CreateModelUsdtOrder($Supervision->symbol, 'SELL');
+                        $data = $SUS->CreateModelUsdtOrder($Supervision, 'SELL', $MsgArray);
                     } elseif ( $kline['sell_shock'] > $Supervision->point ) {
                         $message = sprintf("『插針通知』(%s)%s\n收盤價%s，\n設定插針值%s，\n空投五分📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $kline['sell_shock']);
                         $this->message($message, 'warn');
+                        $MsgArray[] = ['message' => $message];
 
                         // 發TG訊息
                         $telegram->content($message);
                         $telegram->send();
 
                         // 建立model跟合約訂單
-                        // $data = $SUS->CreateModelUsdtOrder($Supervision->symbol, 'BUY');
+                        $data = $SUS->CreateModelUsdtOrder($Supervision, 'BUY', $MsgArray);
                     } else {
                         $this->message('『插針通知』未達到通知震盪幅度', 'warn');
                     }
                 } else if ( $Supervision->goal == 'SCALE' ) {
                     // 收盤價換算
                     $this->message('比對規則:收盤比例');
+                    $MsgArray[] = ['message' => '比對規則:收盤比例'];
+
                     $price1 = ( $kline['price'] / 100 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
 
                     if ( $kline['buy_shock'] > $price1 ) {
                         $message = sprintf("『插針通知』(%s)%s\n收盤價%s，\n估%s％插針值%s，\n多頭五分📈震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale, $price1, $kline['buy_shock']);
                         $this->message($message, 'warn');
+                        $MsgArray[] = ['message' => $message];
 
                         // 發TG訊息
                         $telegram->content($message);
                         $telegram->send();
 
                         // 建立model跟合約訂單
-                        // $data = $SUS->CreateModelUsdtOrder($Supervision->symbol, 'SELL');
+                        $data = $SUS->CreateModelUsdtOrder($Supervision, 'SELL', $MsgArray);
                     } elseif ( $kline['sell_shock'] > $price1 ) {
                         $message = sprintf("『插針通知』(%s)%s\n收盤價%s，\n估%s％插針值%s，\n空投五分📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale, $price1, $kline['sell_shock']);
-                        $this->message($message, 'warn');    
+                        $this->message($message, 'warn'); 
+                        $MsgArray[] = ['message' => $message];   
 
                         // 發TG訊息
                         $telegram->content($message);
                         $telegram->send();
 
                         // 建立model跟合約訂單
-                        // $data = $SUS->CreateModelUsdtOrder($Supervision->symbol, 'BUY');
+                        $data = $SUS->CreateModelUsdtOrder($Supervision, 'BUY', $MsgArray);
                     } else {
                         $this->message('『插針通知』未達到通知震盪幅度', 'warn');
                     }

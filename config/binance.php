@@ -46,7 +46,7 @@ return [
         'usdt_info_hour_symbol' => ['key' => 'binance:usdt:infohour:%s', 'time'=> 60 * 3],// U本位合約(3分鐘)，交易對，資訊＆24HOUR-CDR
 
         // 插針
-        'usdt_shock_symbol_side' => ['key' => 'binance:usdt:shock:%s:%s', 'time'=> 60 * 30],// 插針震盪 交易對 多空
+        'usdt_shock_symbol_side' => ['key' => 'binance:usdt:shock:%s:%s', 'time'=> 60 * 15],// 插針震盪 交易對 多空
     ],
     'demo' => [
         'title' => '標題',  // 標題

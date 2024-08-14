@@ -89,16 +89,22 @@ class SupervisionUSDTStrategy extends BinanceFApi
         $debug = env('BINANCE_DEBUG', true);// 除錯
 
         $count = 0;
-        $rKey = sprintf($this->redis['usdt_shock_symbol_side']['key'], $symbol, $side);
+        $rKey = sprintf($this->redis['usdt_shock_symbol_side']['key'], $supervision->symbol, $side);
         $rTime = $this->redis['usdt_shock_symbol_side']['time'];
         // Cache::pull($rKey);// 清除
         if ( Cache::has($rKey) ) {
             $count = Cache::get($rKey);
         }
-        // $count++;
+        $count++;
         Cache::put($rKey, $count, $rTime);// 更新緩存9分鐘
 
-        echo sprintf("Lib:[%s]監控次數除%s!\n", $supervision->symbol, $count);
+        // 訊息處理
+        $remark['msg'] = $MsgArray;
+
+        // 除錯訊息
+        $DebugMsg = sprintf("Lib:[%s]監控次數，15分鐘內插針次數%s!\n", $supervision->symbol, $count);
+        $remark['msg'][] = ['message' => $DebugMsg];
+        echo $DebugMsg;
 
         // Model建立
         $data = [
@@ -110,7 +116,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             'leverage' => 10,
             'value' => 10,
             'price' => 0,
-            'remark' => json_encode($MsgArray),
+            'remark' => json_encode($remark),
         ];
         $ModelTarget = CryptoSupervisionTargetOneLog::create($data);
 
@@ -202,8 +208,8 @@ class SupervisionUSDTStrategy extends BinanceFApi
                     }
                 }
             }
-            $ModelTarget->remark = json_encode($remark);
         }
+        $ModelTarget->remark = json_encode($remark);
 
         return $ModelTarget->save();
     }
