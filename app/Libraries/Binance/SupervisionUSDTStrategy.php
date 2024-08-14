@@ -108,7 +108,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             'way' => 1,// 策略編號
             'round' => $count,
             'leverage' => 10,
-            'value' => 100,
+            'value' => 10,
             'price' => 0,
             'remark' => json_encode($MsgArray),
         ];
@@ -132,7 +132,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             $this->setMarginType('ISOLATED');// ISOLATED:逐倉,CROSSED:全倉
             $m = $this->sendMarginType();
             // print_r($m);
-            $this->setLeverage(10);
+            $this->setLeverage($data['leverage']);
             $l = $this->sendLeverage();
             // print_r($l);
     
@@ -141,7 +141,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             $this->setQuantityPrecision($symbol['quantityPrecision']);
             $this->setPricePrecision($symbol['pricePrecision']);
             $this->setTickSize($symbol['tickSize']);
-            $this->setValue(100);
+            $this->setValue($data['value']);
 
             // 止盈止損%
             $this->setProfit(50)->setStop(50);// line上說改：獲利止損10% 止盈50% (沒補單所以直接用設定的止盈止損設定套用)
