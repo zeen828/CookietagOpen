@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Log;
 // 時間
 use Carbon\Carbon;
 // 自訂幣安api
-use App\Libraries\Binance\JustinUSDTStrategy;
+// use App\Libraries\Binance\JustinUSDTStrategy;
+use App\Libraries\Binance\SupervisionUSDTStrategy;
 
 class CryptoBinanceSupervisionUpdateStatusOne extends Command
 {
@@ -52,11 +53,15 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
         if ( $targetLogs->isNotEmpty() ) {
             $this->message('查詢有無需更新資料:有', 'question');
 
+            // lib
+            // $JS = new JustinUSDTStrategy();// Lib創建
+            $SUS = new SupervisionUSDTStrategy();// Lib創建
+
             foreach ( $targetLogs as $key=>$target ) {
                 // print_r($target);
 
                 // 測試5用
-                // $JS->UpdateUsdtProfitStopUpdateModel($target);
+                // $SUS->UpdateUsdtProfitStopUpdateModel($target);
                 // exit();
 
                 $data = [
@@ -72,7 +77,7 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
                 // (3-1):
                 $this->message('1.查詢訂單');
                 if ( !empty($target->order_id) ) {
-                    $data['Order'] = $JS->queryUsdtOrder($target->symbol, $target->order_id);
+                    $data['Order'] = $SUS->queryUsdtOrder($target->symbol, $target->order_id);
                     // print_r($data['Order']);
                     if ( isset($data['Order']['code']) ) {
                         $target->order_status = 'REJECTED';
@@ -91,7 +96,7 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
                 // (3-2):
                 $this->message('2.查詢止盈');
                 if ( !empty($target->profit_id) ) {
-                    $data['Profit'] = $JS->queryUsdtOrder($target->symbol, $target->profit_id);
+                    $data['Profit'] = $SUS->queryUsdtOrder($target->symbol, $target->profit_id);
                     // print_r($data['Profit']);
                     if ( isset($data['Profit']['code']) ) {
                         $target->profit_status = 'REJECTED';
@@ -110,7 +115,7 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
                 // (3-3):
                 $this->message('3.查詢止損');
                 if ( !empty($target->stop_id) ) {
-                    $data['Stop'] = $JS->queryUsdtOrder($target->symbol, $target->stop_id);
+                    $data['Stop'] = $SUS->queryUsdtOrder($target->symbol, $target->stop_id);
                     // print_r($data['Stop']);
                     if ( isset($data['Stop']['code']) ) {
                         $target->stop_status = 'REJECTED';
@@ -134,7 +139,7 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
                     if ( isset($data['Profit']['status']) && in_array($data['Profit']['status'], ['FILLED', 'PARTIALLY_FILLED']) ) {
                         $this->message('止盈單:撤單:止盈');
 
-                        $data['DelStop'] = $JS->deleteUsdtOrder($target->symbol, $target->stop_id);
+                        $data['DelStop'] = $SUS->deleteUsdtOrder($target->symbol, $target->stop_id);
                         // $target->stop_response = $data['DelStop'];
                         $target->stop_status = 'OVER';
 
@@ -212,7 +217,7 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
                     if ( isset($data['Stop']['status']) && in_array($data['Stop']['status'], ['FILLED', 'PARTIALLY_FILLED']) ) {
                         $this->message('止損單:撤單:止損');
 
-                        $data['DelProfit'] = $JS->deleteUsdtOrder($target->symbol, $target->profit_id);
+                        $data['DelProfit'] = $SUS->deleteUsdtOrder($target->symbol, $target->profit_id);
                         // $target->profit_response = $data['DelProfit'];
                         $target->profit_status = 'OVER';
 
@@ -246,7 +251,7 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
 
                     // (5):
                     $this->message('檢查盈利比是否刷新止盈止損,只刷到40％以上止盈53％止損獲利5％');
-                    $JS->UpdateUsdtProfitStopUpdateModel($target);
+                    $SUS->UpdateUsdtProfitStopUpdateModel($target);
                 }
                 $target->save();
                 unset($data);
