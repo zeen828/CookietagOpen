@@ -29,7 +29,7 @@ class CryptoSupervisionOneSeeder extends Seeder
             [
                 'id' => 1,
                 'symbol' => 'BTCUSDT',
-                'goal' => 'SCALE',
+                'goal' => 'POINT',
                 'point' => 1400,
                 'scale' => $scale,
                 'k_refer' => $k_r,
@@ -55,7 +55,7 @@ class CryptoSupervisionOneSeeder extends Seeder
             [
                 'id' => 3,
                 'symbol' => 'SOLUSDT',
-                'goal' => 'SCALE',
+                'goal' => 'POINT',
                 'point' => 10,
                 'scale' => $scale,
                 'k_refer' => $k_r,

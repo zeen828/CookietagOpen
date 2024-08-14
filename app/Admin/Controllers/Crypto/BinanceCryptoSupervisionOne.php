@@ -30,10 +30,12 @@ class BinanceCryptoSupervisionOne extends AdminController
         $grid->column('symbol', __('Symbol'));
         $grid->column('goal', __('Goal'));
         $grid->column('point', __('Point'));
-        $grid->column('scale', __('Scale'));
-        $grid->column('k_refer', __('K refer'));
-        $grid->column('k_target', __('K target'));
-        $grid->column('side', __('Side'));
+        $grid->column('scale', __('Scale'))->display(function ($scale) {
+            return sprintf("%2.1f％", $scale / 10);
+        });
+        // $grid->column('k_refer', __('K refer'));
+        // $grid->column('k_target', __('K target'));
+        // $grid->column('side', __('Side'));
         $grid->column('status', __('field.status'))->bool();
         // $grid->column('created_at', __('Created at'));
         // $grid->column('updated_at', __('Updated at'));

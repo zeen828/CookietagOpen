@@ -7,6 +7,10 @@ use Encore\Admin\Controllers\AdminController;
 use Encore\Admin\Form;
 use Encore\Admin\Grid;
 use Encore\Admin\Show;
+// Cache
+use Illuminate\Support\Facades\Cache;
+// 時間
+use Carbon\Carbon;
 // 表格
 use Encore\Admin\Widgets\Box;
 use Encore\Admin\Widgets\Table;
@@ -30,30 +34,29 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         $grid = new Grid(new CryptoSupervisionTargetOneLog());
         $grid->model()->orderBy('id', 'desc');
 
-        $grid->column('id', __('Id'));
-        $grid->column('target_id', __('Target id'));
-        $grid->column('symbol', __('Symbol'));
-        $grid->column('side', __('Side'));
-        $grid->column('way', __('Way'));
+        $grid->column('id', __('field.id'));
+        $grid->column('target_id', __('field.crypto_target_log.target_id'));
+        $grid->column('symbol', __('field.crypto_target_log.symbol'));
+        $grid->column('side', __('field.crypto_target_log.side'));
+        // $grid->column('way', __('Way'));
         $grid->column('round', __('Round'));
-        $grid->column('leverage', __('Leverage'));
-        $grid->column('value', __('Value'));
-        $grid->column('quantity', __('Quantity'));
-        $grid->column('price', __('Price'));
-        $grid->column('contract', __('Contract'));
+        // $grid->column('leverage', __('Leverage'));
+        $grid->column('value', __('field.crypto_target_log.value'));
+        // $grid->column('quantity', __('Quantity'));
+        // $grid->column('price', __('Price'));
+        $grid->column('contract', __('field.crypto_target_log.contract'))->bool();
         // $grid->column('order_data', __('Order data'));
         // $grid->column('order_response', __('Order response'));
         // $grid->column('order_id', __('Order id'));
-        $grid->column('order_status', __('Order status'));
+        $grid->column('order_status', __('field.crypto_target_log.order_status'));
         // $grid->column('profit_data', __('Profit data'));
         // $grid->column('profit_response', __('Profit response'));
         // $grid->column('profit_id', __('Profit id'));
-        $grid->column('profit_status', __('Profit status'));
+        $grid->column('profit_status', __('field.crypto_target_log.profit_status'));
         // $grid->column('stop_data', __('Stop data'));
         // $grid->column('stop_response', __('Stop response'));
         // $grid->column('stop_id', __('Stop id'));
-        $grid->column('stop_status', __('Stop status'));
-        // $grid->column('remark', __('Remark'));
+        $grid->column('stop_status', __('field.crypto_target_log.stop_status'));
         $grid->column('remark', __('field.crypto_target_log.remark'))->display(function ($remark) {
             $remark  = json_decode($remark, true);
             $title = isset($remark['remark'])? $remark['remark'] : '詳細';
@@ -76,8 +79,15 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
 
             return $box;
         });
-        $grid->column('created_at', __('Created at'));
-        $grid->column('updated_at', __('Updated at'));
+        $grid->column('created_at', __('field.created_at'))->display(function () {
+            $taipeiTime = Carbon::parse($this->created_at, 'Asia/Taipei')->tz('Asia/Taipei');
+            $dubaiTime = Carbon::parse($this->created_at, 'Asia/Taipei')->tz('Asia/Dubai');
+            // $output = sprintf('資料：%s<br/>台灣：%s<br/>杜拜：%s', $this->created_at, $taipeiTime->format('m-d H:i:s'), $dubaiTime->format('m-d H:i:s'));
+            $output = sprintf('台灣：%s<br/>杜拜：%s', $taipeiTime->format('m-d H:i:s'), $dubaiTime->format('m-d H:i:s'));
+            return $output;
+        });
+
+        // $grid->column('updated_at', __('Updated at'));
 
         return $grid;
     }
