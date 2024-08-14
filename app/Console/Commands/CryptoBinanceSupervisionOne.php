@@ -89,9 +89,13 @@ class CryptoBinanceSupervisionOne extends Command
                     // $telegram->send();
                 }
 
+                $price1 = ( $kline['price'] / 100 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
+
                 // 測試
                 // $data = $SUS->CreateModelUsdtOrder($Supervision->symbol, 'BUY');
                 // exit();
+                $DebugMsg = sprintf("『除錯訊息』(%s)%s\n收盤價%s，\n設定插針值%s，\n估%s％插針值%s，\n多頭五分📈震盪%s,\n空投五分📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->scale, $price1, $kline['buy_shock'], $kline['sell_shock']);
+                $this->message($DebugMsg, 'line');
 
                 if ( $Supervision->goal == 'POINT' ) {
                     // 指定點數

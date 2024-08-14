@@ -53,6 +53,11 @@ class LaravelAdmin03PermissionsSeeder extends Seeder
             ['id' => '362', 'name' => '加密貨幣-幣安-(二)任務設定-寫', 'slug' => 'crypto.binance.two.cron.s', 'http_method' => '', 'http_path' => "/crypto/binance/two/cron\r\n/crypto/binance/two/cron/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '363', 'name' => '加密貨幣-幣安-(二)檢測紀錄-讀', 'slug' => 'crypto.binance.two.log.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/two/log", 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '364', 'name' => '加密貨幣-幣安-(二)檢測紀錄-寫', 'slug' => 'crypto.binance.two.log.s', 'http_method' => '', 'http_path' => "/crypto/binance/two/log\r\n/crypto/binance/two/log/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            // 加密貨幣-插針用
+            ['id' => '365', 'name' => '加密貨幣-幣安-插針監控-讀', 'slug' => 'crypto.binance.one.supervision.cron.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/one/supervision/cron", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '366', 'name' => '加密貨幣-幣安-插針監控-寫', 'slug' => 'crypto.binance.one.supervision.cron.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/supervision/cron\r\n/crypto/binance/one/supervision/cron/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '367', 'name' => '加密貨幣-幣安-插針監控一紀錄-讀', 'slug' => 'crypto.binance.one.supervision.onelog.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/one/supervision/onelog", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '368', 'name' => '加密貨幣-幣安-插針監控一紀錄-寫', 'slug' => 'crypto.binance.one.supervision.onelog.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/supervision/onelog\r\n/crypto/binance/one/supervision/onelog/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             // GCS檔案
             ['id' => '701', 'name' => 'GoogleCloud-GCS-檔案', 'slug' => 'google.cloud.gcs.files', 'http_method' => '', 'http_path' => "/google/gcs/files\r\n/google/gcs/files/*", 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
