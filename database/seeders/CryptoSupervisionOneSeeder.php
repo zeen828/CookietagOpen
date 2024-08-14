@@ -18,7 +18,7 @@ class CryptoSupervisionOneSeeder extends Seeder
     {
         $now_date = date('Y-m-d h:i:s');
 
-        $scale = 24;// 2.4%,公式用/1000去算
+        $scale = 30;// 3%,公式用/1000去算
         $k_r = '1m';
         $k_t = 5;
 
