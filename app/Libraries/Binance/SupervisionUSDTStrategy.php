@@ -123,6 +123,26 @@ class SupervisionUSDTStrategy extends BinanceFApi
         ];
         $ModelTarget = CryptoSupervisionTargetOneLog::create($data);
 
+        $modelLog = CryptoSupervisionTargetOneLog::where('symbol', '=', $supervision->symbol)->where('contract', '=', true)->where('order_status', '!=', 'READY')->orderBy('id', 'desc');
+        $logExecuted = $modelLog->exists();//->toSql();
+        // $logExecuted = true;
+        if ( $logExecuted ) {
+            $this->message('[' . $supervision->symbol . ']查訂單資料:有');
+
+            $targetStatus = $modelLog->first();
+            // print_r($targetStatus);
+            if ( $targetStatus->profit_status == 'NEW' || $targetStatus->stop_status == 'NEW') {
+                // 線上有單
+                $remark['remark'] = '已持單';
+                $remark['msg'][] = ['message' => '「」:紀錄上該交易對查到有合約:<span class="label-warning">不開單</span>'];
+                $ModelTarget->remark = json_encode($remark);
+                $ModelTarget->save();
+                continue;    
+            }
+
+            return false;
+        };
+
         // 第二次才買單
         if ( $count == $countWhere ) {
             $remark['msg'][] = ['message' => sprintf("Lib:插針次數%s,第%s次做單!\n", $count, $countWhere)];
