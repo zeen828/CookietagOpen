@@ -137,10 +137,9 @@ class SupervisionUSDTStrategy extends BinanceFApi
                 $remark['msg'][] = ['message' => '「」:紀錄上該交易對查到有合約:<span class="label-warning">不開單</span>'];
                 $ModelTarget->remark = json_encode($remark);
                 $ModelTarget->save();
-                continue;    
+                // continue;
+                return false;
             }
-
-            return false;
         };
 
         // 第二次才買單
