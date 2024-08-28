@@ -144,7 +144,7 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         // $grid->column('order_status', __('field.crypto_target_log.order_status'));
 
         $grid->column('order_status', __('field.crypto_target_log.order_status'))->modal('獲利24H推演', function ($model) {
-            if ( empty($model->order_response) ) {
+            if ( $model->contract != 1 || empty($model->order_response) ) {
                 return '無資料';
             }
 
