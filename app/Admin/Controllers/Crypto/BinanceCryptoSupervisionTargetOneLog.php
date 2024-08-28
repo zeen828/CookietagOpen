@@ -24,6 +24,90 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
      */
     protected $title = 'CryptoSupervisionTargetOneLog';
 
+    protected $parameter_arr = [
+        'side' => [
+            'PAUSE' => '暫停',
+            'BUY' => '做多',
+            'SELL' => '做空',
+        ],
+        'side_color' => [
+            'PAUSE' => 'warning',
+            'BUY' => 'success',
+            'SELL' => 'danger',
+        ],
+        'contract' => [
+            0 => '無',
+            1 => '有開單',
+        ],
+        'profit' => [
+            'READY' => 'READY',
+            'NEW' => 'NEW',
+            'PARTIALLY_FILLED' => '部分止盈',
+            // 'FILLED' => 'FILLED',
+            'CANCELED' => 'CANCELED',
+            // 'REJECTED' => 'REJECTED',
+            // 'EXPIRED' => 'EXPIRED',
+            // 'EXPIRED_IN_MATCH' => 'EXPIRED_IN_MATCH',
+            'OVER' => '虧損',
+        ],
+        'profit_status' => [
+            'READY' => 'READY',
+            'NEW' => 'NEW',
+            'PARTIALLY_FILLED' => 'PARTIALLY_FILLED',
+            'FILLED' => 'FILLED',
+            'CANCELED' => 'CANCELED',
+            'REJECTED' => 'REJECTED',
+            'EXPIRED' => 'EXPIRED',
+            'EXPIRED_IN_MATCH' => 'EXPIRED_IN_MATCH',
+            'OVER' => 'OVER',
+        ],
+        'profit_color' => [
+            // 設置顏色，預設`success`,可選`danger`、`warning`、`info`、`primary`、`default`、`success`
+            'READY' => 'default',
+            'NEW' => 'warning',
+            'PARTIALLY_FILLED' => 'default',
+            'FILLED' => 'success',
+            'CANCELED' => 'warning',
+            'REJECTED' => 'default',
+            'EXPIRED' => 'default',
+            'EXPIRED_IN_MATCH' => 'default',
+            'OVER' => 'danger',
+        ],
+        'stop' => [
+            'READY' => 'READY',
+            // 'NEW' => 'NEW',
+            // 'PARTIALLY_FILLED' => 'PARTIALLY_FILLED',
+            // 'FILLED' => 'FILLED',
+            // 'CANCELED' => 'CANCELED',
+            // 'REJECTED' => 'REJECTED',
+            // 'EXPIRED' => 'EXPIRED',
+            // 'EXPIRED_IN_MATCH' => 'EXPIRED_IN_MATCH',
+            'OVER' => '獲利',
+        ],
+        'stop_status' => [
+            'READY' => 'READY',
+            'NEW' => 'NEW',
+            'PARTIALLY_FILLED' => 'PARTIALLY_FILLED',
+            'FILLED' => 'FILLED',
+            'CANCELED' => 'CANCELED',
+            'REJECTED' => 'REJECTED',
+            'EXPIRED' => 'EXPIRED',
+            'EXPIRED_IN_MATCH' => 'EXPIRED_IN_MATCH',
+            'OVER' => 'OVER',
+        ],
+        'stop_color' => [
+            'READY' => 'default',
+            'NEW' => 'warning',
+            'PARTIALLY_FILLED' => 'default',
+            'FILLED' => 'danger',
+            'CANCELED' => 'warning',
+            'REJECTED' => 'default',
+            'EXPIRED' => 'default',
+            'EXPIRED_IN_MATCH' => 'default',
+            'OVER' => 'success',
+        ],
+    ];
+
     /**
      * Make a grid builder.
      *
@@ -34,10 +118,17 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         $grid = new Grid(new CryptoSupervisionTargetOneLog());
         $grid->model()->orderBy('id', 'desc');
 
+        $grid->selector(function (Grid\Tools\Selector $selector) {
+            $selector->select('side', '方向', $this->parameter_arr['side']);
+            $selector->select('contract', '合約', $this->parameter_arr['contract']);
+            $selector->select('profit_status', '狀態', $this->parameter_arr['profit']);
+            $selector->select('stop_status', '狀態', $this->parameter_arr['stop']);
+        });
+
         $grid->column('id', __('field.id'));
         $grid->column('target_id', __('field.crypto_target_log.target_id'));
         $grid->column('symbol', __('field.crypto_target_log.symbol'));
-        $grid->column('side', __('field.crypto_target_log.side'));
+        $grid->column('side', __('field.crypto_target_log.side'))->using($this->parameter_arr['side'])->label($this->parameter_arr['side_color']);
         // $grid->column('way', __('Way'));
         $grid->column('round', __('Round'));
         // $grid->column('leverage', __('Leverage'));
@@ -52,11 +143,11 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         // $grid->column('profit_data', __('Profit data'));
         // $grid->column('profit_response', __('Profit response'));
         // $grid->column('profit_id', __('Profit id'));
-        $grid->column('profit_status', __('field.crypto_target_log.profit_status'));
+        $grid->column('profit_status', __('field.crypto_target_log.profit_status'))->label($this->parameter_arr['profit_color']);
         // $grid->column('stop_data', __('Stop data'));
         // $grid->column('stop_response', __('Stop response'));
         // $grid->column('stop_id', __('Stop id'));
-        $grid->column('stop_status', __('field.crypto_target_log.stop_status'));
+        $grid->column('stop_status', __('field.crypto_target_log.stop_status'))->label($this->parameter_arr['stop_color']);
         $grid->column('remark', __('field.crypto_target_log.remark'))->display(function ($remark) {
             $remark  = json_decode($remark, true);
             $title = isset($remark['remark'])? $remark['remark'] : '詳細';
