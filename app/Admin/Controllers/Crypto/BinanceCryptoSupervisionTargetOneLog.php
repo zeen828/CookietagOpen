@@ -127,7 +127,40 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
 
         $grid->column('id', __('field.id'));
         $grid->column('target_id', __('field.crypto_target_log.target_id'));
-        $grid->column('symbol', __('field.crypto_target_log.symbol'));
+        $grid->column('symbol', __('field.crypto_target_log.symbol'))->expand(function ($model) {
+            $html = '';
+            if (!empty($model->order_data)) {
+                $data = json_decode($model->order_data, true);
+                $html .= new Table(array_keys($data), [$data]);
+            }
+            if (!empty($model->order_response)) {
+                $data = json_decode($model->order_response, true);
+                $html .= new Table(array_keys($data), [$data]);
+            }
+            if (!empty($model->profit_data)) {
+                $data = json_decode($model->profit_data, true);
+                $html .= new Table(array_keys($data), [$data]);
+            }
+            if (!empty($model->profit_response)) {
+                $data = json_decode($model->profit_response, true);
+                $html .= new Table(array_keys($data), [$data]);
+            }
+            if (!empty($model->stop_data)) {
+                $data = json_decode($model->stop_data, true);
+                $html .= new Table(array_keys($data), [$data]);
+            }
+            if (!empty($model->stop_response)) {
+                $data = json_decode($model->stop_response, true);
+                $html .= new Table(array_keys($data), [$data]);
+            }
+
+            $box = new Box('幣安API紀錄', $html);
+            $box->style('info');
+            $box->solid();
+            // $box->scrollable();
+
+            return $box;
+        });
         $grid->column('side', __('field.crypto_target_log.side'))->using($this->parameter_arr['side'])->label($this->parameter_arr['side_color']);
         // $grid->column('way', __('Way'));
         $grid->column('round', __('Round'));
