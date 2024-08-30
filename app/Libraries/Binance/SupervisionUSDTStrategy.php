@@ -175,7 +175,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             $this->setValue($data['value']);
 
             // 止盈止損%
-            $this->setProfit(15)->setStop(90);// line上說改：獲利止損10% 止盈50% (沒補單所以直接用設定的止盈止損設定套用)
+            $this->setProfit(15)->setStop(25);// line上說改：獲利止損10% 止盈50% (沒補單所以直接用設定的止盈止損設定套用)
             $tmpQ = $this->setFPrice($symbol['price']);// 合約版客制設定
 
             // 訂單
