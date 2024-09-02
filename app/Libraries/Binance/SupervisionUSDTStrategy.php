@@ -90,6 +90,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
     {
         $debug = env('BINANCE_DEBUG', true);// 除錯
 
+        # 時間內次數
         $count = 0;
         $countWhere = 2;
         $rKey = sprintf($this->redis['usdt_shock_symbol_side']['key'], $supervision->symbol, $side);
@@ -144,7 +145,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
 
         // 第二次才買單
         if ( $count == $countWhere ) {
-            $remark['msg'][] = ['message' => sprintf("Lib:插針次數%s,第%s次做單!\n", $count, $countWhere)];
+            $remark['msg'][] = ['message' => sprintf("Lib:148:插針次數%s,第%s次做單!\n", $count, $countWhere)];
             // 測試阻擋
             if ( $debug ) {
                 echo "除錯模式:不購買合約!\n";
@@ -180,10 +181,11 @@ class SupervisionUSDTStrategy extends BinanceFApi
 
             // 訂單
             $order_data = $this->tidyMarketUsdtOrderApiData();
-            // print_r($order_data);
+            print_r($order_data);
             $ModelTarget->order_data = $order_data;
             $order_res = $this->sendUsdtOrder();
             print_r($order_res);
+            $ModelTarget->order_response = $order_res;
 
             if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
                 $ModelTarget->contract = true;
@@ -208,6 +210,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
                     $ModelTarget->profit_data = $profit_data;
                     $profit_res = $this->sendUsdtProfit();// 止盈合約訂單
                     print_r($profit_res);
+                    $ModelTarget->profit_response = $profit_res;
                     if ( isset($profit_res['code']) ) {
                         $remark['msg'][] = ['message' => sprintf('Lib:止盈API錯誤:%s', $profit_res['msg'])];
                     }
@@ -223,6 +226,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
                     $ModelTarget->stop_data = $stop_data;
                     $stop_res = $this->sendUsdtStop();// 止損合約訂單
                     print_r($stop_res);
+                    $ModelTarget->stop_response = $stop_res;
                     if ( isset($stop_res['code']) ) {
                         $remark['msg'][] = ['message' => sprintf('Lib:止損API錯誤:%s', $stop_res['msg'])];
                     }
@@ -237,7 +241,8 @@ class SupervisionUSDTStrategy extends BinanceFApi
             $remark['msg'][] = ['message' => sprintf("Lib:插針次數%s,不是第%s次不做單!\n", $count, $countWhere)];
         }
         $ModelTarget->remark = json_encode($remark);
+        $ret = $ModelTarget->save();
 
-        return $ModelTarget->save();
+        return $ret;
     }
 }

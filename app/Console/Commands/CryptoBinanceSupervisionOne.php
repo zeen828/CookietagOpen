@@ -200,6 +200,7 @@ class CryptoBinanceSupervisionOne extends Command
                     // 其他,理論上不會到這
                     $this->message('『比對規則』其他(待開發)', 'error');
                 }
+                unset($Supervision);
             }
         } else {
             $this->message('監控任務：無', 'error');
