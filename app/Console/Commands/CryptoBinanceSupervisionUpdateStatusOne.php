@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 // 時間
 use Carbon\Carbon;
 // 自訂幣安api
-// use App\Libraries\Binance\JustinUSDTStrategy;
+use App\Libraries\Binance\JustinUSDTStrategy;
 use App\Libraries\Binance\SupervisionUSDTStrategy;
 
 class CryptoBinanceSupervisionUpdateStatusOne extends Command
