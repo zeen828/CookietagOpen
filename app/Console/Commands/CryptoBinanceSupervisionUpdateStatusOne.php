@@ -54,7 +54,7 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
             $this->message('查詢有無需更新資料:有', 'question');
 
             // lib
-            // $JS = new JustinUSDTStrategy();// Lib創建
+            $JS = new JustinUSDTStrategy();// Lib創建
             $SUS = new SupervisionUSDTStrategy();// Lib創建
 
             foreach ( $targetLogs as $key=>$target ) {
@@ -251,7 +251,7 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
 
                     // (5):
                     $this->message('檢查盈利比是否刷新止盈止損,只刷到40％以上止盈53％止損獲利5％');
-                    $SUS->UpdateUsdtProfitStopUpdateModel($target);
+                    $JS->UpdateUsdtProfitStopUpdateModel($target);
                 }
                 $target->save();
                 unset($data);
