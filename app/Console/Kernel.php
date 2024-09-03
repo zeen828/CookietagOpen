@@ -25,7 +25,8 @@ class Kernel extends ConsoleKernel
         // $schedule->command('crypto:eth-1h-cron')->hourlyAt(3);// ETH十字星
 
         // 插針通知/下單
-        $schedule->command('crypto-binance:supervision-one')->everyMinute();
+        // $schedule->command('crypto-binance:supervision-one')->everyMinute();// 第二次插針做回彈訂單
+        $schedule->command('crypto-binance:supervision-two')->everyMinute();// 第一次插針做順勢訂單
         // 插針更新
         $schedule->command('crypto-binance:supervision-update-status-one')->everyMinute();
 
