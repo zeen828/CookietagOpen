@@ -549,7 +549,8 @@ class JustinUSDTStrategy extends BinanceFApi
                     $this->setPricePrecision($symbolInfo['pricePrecision']);
 
                     // 止盈止損
-                    $this->setProfit($remark['where']['profit'])->setStop($remark['where']['stop']);
+                    // $this->setProfit($remark['where']['profit'])->setStop($remark['where']['stop']);
+                    $this->setProfit(15)->setStop(25);
 
                     // 當下現價,算止盈止損立基點
                     $tmpQ = $this->setFPrice($risk['markPrice']);
