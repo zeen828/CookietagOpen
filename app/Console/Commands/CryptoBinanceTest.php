@@ -7,6 +7,8 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use App\Models\Crypto\CryptoTarget;
 use App\Models\Crypto\CryptoTargetLog;
+use App\Models\Crypto\CryptoSupervisionOne;
+use App\Models\Crypto\CryptoSupervisionTargetOneLog;
 // Redis
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Cache;
@@ -20,6 +22,7 @@ use App\Libraries\USDT\BinanceApiOrder;
 // 策略
 use App\Libraries\Binance\JustinUSDTStrategy;// 合約
 use App\Libraries\Binance\JustinSPOTStrategy;// 現貨
+use App\Libraries\Binance\SupervisionUSDTStrategy;// 現貨
 
 class CryptoBinanceTest extends Command
 {
@@ -86,6 +89,7 @@ LOGO;
         // print_r($JSS);
         $JUS = new JustinUSDTStrategy();
         // print_r($JUS);
+        $SUS = new SupervisionUSDTStrategy();
 
         switch ($no) {
             case 'GET_REDIS_KEYS':
@@ -785,6 +789,24 @@ LOGO;
                 Cache::put($redisTimeKey, time(), 60 * $time);
                 break;
 
+/**
+ * 插針策略
+ */
+            case 'SUS_TEST_MODEL_CREATE':
+                // php artisan crypto-binance:test SUS_TEST_MODEL_CREATE BTCUSDT 7
+                $this->message('[測試_%s]:插針Lib Model 建立 訂單');
+                if ( empty($symbol) || empty($orderId) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: Model Id', 'warn');
+                    break;
+                }
+                $Model = CryptoSupervisionOne::find($orderId);
+                print_r($Model);
+
+                $SUS->CreateModelUsdtOrder($Model, 'SELL', []);
+
+                // CreateModelUsdtOrder
+                break;
 /**
  * 做測試
  */

@@ -106,7 +106,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
         $remark['msg'] = $MsgArray;
 
         // 除錯訊息
-        $DebugMsg = sprintf("Lib:[%s]監控次數,%s分鐘內插針次數%s!\n", $supervision->symbol, $rTime / 60, $count);
+        $DebugMsg = sprintf("Lib:[%s]監控次數,%s分鐘內插針次數%s!目標開單針數在第%s次\n", $supervision->symbol, $rTime / 60, $count, $countWhere);
         $remark['msg'][] = ['message' => $DebugMsg];
         echo $DebugMsg;
 
@@ -128,14 +128,14 @@ class SupervisionUSDTStrategy extends BinanceFApi
         $logExecuted = $modelLog->exists();//->toSql();
         // $logExecuted = true;
         if ( $logExecuted ) {
-            $this->message('[' . $supervision->symbol . ']查訂單資料:有');
+            $remark['msg'][] = ['message' => 'Lib:紀錄上該交易對查到有記錄'];
 
             $targetStatus = $modelLog->first();
             // print_r($targetStatus);
             if ( $targetStatus->profit_status == 'NEW' || $targetStatus->stop_status == 'NEW') {
                 // 線上有單
                 $remark['remark'] = '已持單';
-                $remark['msg'][] = ['message' => '「」:紀錄上該交易對查到有合約:<span class="label-warning">不開單</span>'];
+                $remark['msg'][] = ['message' => 'Lib:紀錄上該交易對查到有合約:<span class="label-warning">不開單</span>'];
                 $ModelTarget->remark = json_encode($remark);
                 $ModelTarget->save();
                 // continue;
@@ -145,7 +145,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
 
         // 第二次才買單
         if ( $count == $countWhere ) {
-            $remark['msg'][] = ['message' => sprintf("Lib:148:插針次數%s,第%s次做單!\n", $count, $countWhere)];
+            $remark['msg'][] = ['message' => sprintf("Lib:插針次數%s,第%s次做單!\n", $count, $countWhere)];
             // 測試阻擋
             if ( $debug ) {
                 echo "除錯模式:不購買合約!\n";
@@ -238,6 +238,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
                 }
             }
         } else {
+            $remark['remark'] = '不開單';
             $remark['msg'][] = ['message' => sprintf("Lib:插針次數%s,不是第%s次不做單!\n", $count, $countWhere)];
         }
         $ModelTarget->remark = json_encode($remark);
