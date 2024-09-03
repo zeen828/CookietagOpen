@@ -44,7 +44,7 @@ class CryptoBinanceSupervisionOne extends Command
     4-2-1.BUY走勢且BUY震盪大於收盤比例,TG插針通知,有機會做SELL合約<br/>
     4-2-2.SELL走勢且SELL震盪大於收盤比例,TG插針通知,有機會做BUY合約<br/>
     5.Lib:建立有機會做(主體建議方向)合約紀錄<br/>
-    6.Lib:15分鐘內插針監控次數第2次才開10X合約單,止盈50％止損50％<br/>';
+    6.Lib:15分鐘內插針監控次數第2次才開10X合約單,止盈15％止損25％<br/>';
 
     /**
      * Execute the console command.
@@ -65,6 +65,7 @@ class CryptoBinanceSupervisionOne extends Command
             $Token = '6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU';// 黑iphone - ZORRO SERVICE BOT @zorro_service_bot:
             $ChatId = '-1002245012592';// 黑iphone - 插針頻
         }
+        $CountWhere = 2;// 目標插針數
 
         $SUS = new SupervisionUSDTStrategy();// Lib創建
 
@@ -116,7 +117,7 @@ class CryptoBinanceSupervisionOne extends Command
                     // $Supervision->point = 1;
                     // $Supervision->goal = 'FUCK';
                     // Lib購買合約測試
-                    // $data = $SUS->CreateModelUsdtOrder($Supervision, 'BUY', $MsgArray);
+                    // $data = $SUS->CreateModelUsdtOrderOne($Supervision, 'BUY', $CountWhere, $MsgArray);
                 }
 
                 // 幣種用比例換算插針價值(防呆計算)
@@ -146,7 +147,7 @@ class CryptoBinanceSupervisionOne extends Command
                         $telegram->send();
 
                         // 建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrder($Supervision, 'SELL', $MsgArray);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, 'SELL', $CountWhere, $MsgArray);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point ) {
                         $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做BUY單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock']);
                         $this->message($message, 'warn');
@@ -157,7 +158,7 @@ class CryptoBinanceSupervisionOne extends Command
                         $telegram->send();
 
                         // 建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrder($Supervision, 'BUY', $MsgArray);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, 'BUY', $CountWhere, $MsgArray);
                     } else {
                         $message = sprintf("『插針通知』未達到%s通知震盪幅度", $Supervision->point);
                         $this->message($message, 'warn');
@@ -180,7 +181,7 @@ class CryptoBinanceSupervisionOne extends Command
                         $telegram->send();
 
                         // 建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrder($Supervision, 'SELL', $MsgArray);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, 'SELL', $CountWhere, $MsgArray);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $price1 ) {
                         $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做BUY單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['sell_shock']);
                         $this->message($message, 'warn');
@@ -191,7 +192,7 @@ class CryptoBinanceSupervisionOne extends Command
                         $telegram->send();
 
                         // 建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrder($Supervision, 'BUY', $MsgArray);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, 'BUY', $CountWhere, $MsgArray);
                     } else {
                         $message = sprintf("『插針通知』未達到%s收盤價比例換算數值通知震盪幅度", $price1);
                         $this->message($message, 'warn');

@@ -86,13 +86,13 @@ class SupervisionUSDTStrategy extends BinanceFApi
         return $data;
     }
 
-    public function CreateModelUsdtOrder($supervision, $side, $MsgArray=array())
+    public function CreateModelUsdtOrderOne($supervision, $side, $countWhere=2, $msgArray=array())
     {
         $debug = env('BINANCE_DEBUG', true);// 除錯
 
         # 時間內次數
         $count = 0;
-        $countWhere = 2;
+        // $countWhere = 2;
         $rKey = sprintf($this->redis['usdt_shock_symbol_side']['key'], $supervision->symbol, $side);
         $rTime = $this->redis['usdt_shock_symbol_side']['time'];
         // Cache::pull($rKey);// 清除
@@ -103,7 +103,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
         Cache::put($rKey, $count, $rTime);// 更新緩存9分鐘
 
         // 訊息處理
-        $remark['msg'] = $MsgArray;
+        $remark['msg'] = $msgArray;
 
         // 除錯訊息
         $DebugMsg = sprintf("Lib:[%s]監控次數,%s分鐘內插針次數%s!目標開單針數在第%s次\n", $supervision->symbol, $rTime / 60, $count, $countWhere);

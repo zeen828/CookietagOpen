@@ -803,9 +803,8 @@ LOGO;
                 $Model = CryptoSupervisionOne::find($orderId);
                 print_r($Model);
 
-                $SUS->CreateModelUsdtOrder($Model, 'SELL', []);
+                $SUS->CreateModelUsdtOrderOne($Model, 'SELL', 2, []);
 
-                // CreateModelUsdtOrder
                 break;
 /**
  * 做測試
