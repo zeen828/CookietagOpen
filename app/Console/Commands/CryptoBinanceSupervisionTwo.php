@@ -120,7 +120,7 @@ class CryptoBinanceSupervisionTwo extends Command
                     $MsgArray[] = ['message' => $GoalMsg];
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $Supervision->point ) {
-                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做SELL單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock']);
+                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做順勢BUY單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock']);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -131,7 +131,7 @@ class CryptoBinanceSupervisionTwo extends Command
                         // 建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, 'BUY', $CountWhere, $MsgArray);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point ) {
-                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做BUY單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock']);
+                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做順勢SELL單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock']);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -154,7 +154,7 @@ class CryptoBinanceSupervisionTwo extends Command
                     // $price1 = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $price1 ) {
-                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做SELL單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['buy_shock']);
+                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做順勢BUY單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['buy_shock']);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -165,7 +165,7 @@ class CryptoBinanceSupervisionTwo extends Command
                         // 建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, 'BUY', $CountWhere, $MsgArray);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $price1 ) {
-                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做BUY單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['sell_shock']);
+                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做順勢SELL單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['sell_shock']);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
