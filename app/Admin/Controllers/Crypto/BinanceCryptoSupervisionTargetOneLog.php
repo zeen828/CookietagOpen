@@ -14,6 +14,9 @@ use Carbon\Carbon;
 // 表格
 use Encore\Admin\Widgets\Box;
 use Encore\Admin\Widgets\Table;
+// 策略
+// use App\Libraries\Binance\JustinUSDTStrategy;
+use App\Libraries\Binance\SupervisionUSDTStrategy;
 
 class BinanceCryptoSupervisionTargetOneLog extends AdminController
 {
@@ -172,7 +175,156 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         // $grid->column('order_data', __('Order data'));
         // $grid->column('order_response', __('Order response'));
         // $grid->column('order_id', __('Order id'));
-        $grid->column('order_status', __('field.crypto_target_log.order_status'));
+        // $grid->column('order_status', __('field.crypto_target_log.order_status'));
+        $grid->column('order_status', __('field.crypto_target_log.order_status'))->modal('獲利24H推演', function ($model) {
+            if ( empty($model->order_response) ) {
+                return '無資料';
+            }
+
+            $id = $model->id;
+            $html = '';
+            $buy = [];
+            $sell = [];
+            $time_now = time();
+
+            $cacheKey = sprintf('KLINES:PROFIT:STOP:%d', $model->id);
+            $cacheTime = 60 * 25;
+            // Cache::pull($cacheKey);// 清除
+            if ( Cache::has($cacheKey) ) {
+                // echo '取緩存';
+                $html = Cache::get($cacheKey);
+            } else {
+                // $JUS = new JustinUSDTStrategy();
+                $SUS = new SupervisionUSDTStrategy();
+
+                $order = json_decode($model->order_response, true);
+                // print_r($order);
+                $profit = json_decode($model->profit_response, true);
+                // print_r($profit);
+                $stop = json_decode($model->stop_response, true);
+                // print_r($stop);
+                $price_open = (isset($order['avgPrice']))? $order['avgPrice'] : $model->price;// 平均開倉價
+                $price_profit = (isset($profit['price']))? $profit['price'] : $model->price;// 平均開倉價
+                $price_stop = (isset($stop['price']))? $stop['price'] : $model->price;// 平均開倉價
+                $time_query = $order['time'] - 2040000;// 查詢K線時間
+                $time_open = $order['time'] / 1000;// 開倉時間
+                $date_open = date('m-d H:i', ($order['time'] / 1000));
+                $qty = $order['origQty'];// 單位
+                $valux = $order['cumQuote'];// 價值
+    
+                // $limit = ceil( abs($time_now - $time_open) / 1800 );// 算時間相聚幾個30分鐘
+                // $limit = ( $limit >= 48 )? 48 : $limit;
+                // $html .= '預估24H的';
+                $limit = 48;
+                $klines = $SUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit, $time_query);
+                foreach ( $klines as $kk=>$kline ) {
+                    if ($kk == 48) {
+                        // continue;
+                        break;
+                    }
+                    // 價位成長比
+                    $ooxx_b = ( ( $kline['4'] - $price_open ) / $price_open ) * 100;
+    
+                    // 做多盈虧
+                    $buy_profit = ( ( $kline['2'] - $price_open ) * $qty );// 盈虧
+                    $buy_profit_b = ( $buy_profit / ( $valux / 10 ) ) * 100;// 盈虧比
+
+                    $buy_stop = ( ( $kline['3'] - $price_open ) * $qty );// 盈虧
+                    $buy_stop_b = ( $buy_stop / ( $valux / 10 ) ) * 100;// 盈虧比
+    
+                    // 做空盈虧
+                    $sell_profit = ( ( $price_open - $kline['3'] ) * $qty );// 盈虧
+                    $sell_profit_b = ( $sell_profit / ( $valux / 10 ) ) * 100;// 盈虧比
+
+                    $sell_stop = ( ( $price_open - $kline['2'] ) * $qty );// 盈虧
+                    $sell_stop_b = ( $sell_stop / ( $valux / 10 ) ) * 100;// 盈虧比
+    
+                    $buy[] = [
+                        'time' => date('m-d H:i', ($kline[6] / 1000)),
+                        // 'open' => $kline[1],
+                        'high' => $kline[2],
+                        'low' => $kline[3],
+                        // 'close' => $kline[4],
+                        'ox' => sprintf('%3.2f％', $ooxx_b),
+                        'profit' => sprintf('%3.2fＵ', $buy_profit),
+                        'profit_b' => sprintf('%3.2f％', $buy_profit_b),
+                        'stop' => sprintf('%3.2fＵ', $buy_stop),
+                        'stop_b' => sprintf('%3.2f％', $buy_stop_b),
+                    ];
+
+                    $sell[] = [
+                        'time' => date('m-d H:i', ($kline[6] / 1000)),
+                        // 'open' => $kline[1],
+                        'high' => $kline[2],
+                        'low' => $kline[3],
+                        // 'close' => $kline[4],
+                        'ox' => sprintf('%3.2f％', $ooxx_b),
+                        'profit' => sprintf('%3.2fＵ', $sell_profit),
+                        'profit_b' => sprintf('%3.2f％', $sell_profit_b),
+                        'stop' => sprintf('%3.2fＵ', $sell_stop),
+                        'stop_b' => sprintf('%3.2f％', $sell_stop_b),
+                    ];
+    
+                }
+
+                // 標題
+                $html .= sprintf('<div>交易對:%s, 做:%s, 開倉價:%s, 查詢Time:%s(%s)</div>', $model->symbol, $model->side, $price_open, $date_open, $order['time']);
+
+                // 曲線圖
+                // 交易對比對Ｋ線
+                $Comparisons = $SUS->TwoSymboUSDTKlinesComparison('BTCUSDT', $model->symbol, $time_query, $price_open, $price_profit, $price_stop);
+                // print_r($Comparisons);
+                $xData = $Comparisons['date'];
+                $bollingerMain = [
+                    'label' => 'BTCUSDT',
+                    'data' => $Comparisons['main_close'],
+                    'color' => 'rgba(255, 206, 86, 1)',// 黃
+                ];
+
+                $bollingerSub = [
+                    'label' => $model->symbol,
+                    'data' => $Comparisons['sub_close'],
+                    'color' => 'rgba(255, 206, 86, 1)',// 黃
+                ];
+                $bollingerSubH = [
+                    'label' => $model->symbol . '高',
+                    'data' => $Comparisons['sub_high'],
+                    'color' => 'rgba(50, 255, 50, 1)',// 綠, 50 255 50	
+                ];
+                $bollingerSubL = [
+                    'label' => $model->symbol . '低',
+                    'data' => $Comparisons['sub_low'],
+                    'color' => 'rgba(255, 50, 50, 1)',// 紅, 255 50 50
+                ];
+
+                $bollingerOpen = [
+                    'label' => '開倉價',
+                    'data' => $Comparisons['open'],
+                    'color' => 'rgba(54, 162, 235, 1)',// 藍
+                ];
+                $bollingerProfit = [
+                    'label' => '止盈',
+                    'data' => $Comparisons['profit'],
+                    'color' => 'rgba(60, 179, 113, 1)',// 綠, 60 179 113
+                ];
+                $bollingerStop = [
+                    'label' => '止損',
+                    'data' => $Comparisons['stop'],
+                    'color' => 'rgba(255, 20, 147, 1)',// 紅, 255 20 147
+                ];
+                $html .= view('chart.klinebtcsymbol', compact('id', 'xData', 'bollingerMain', 'bollingerSub', 'bollingerSubH', 'bollingerSubL', 'bollingerOpen', 'bollingerProfit', 'bollingerStop'));
+
+                // 表格
+                $html .= ( $model->side == 'BUY' )? '<h3><span class="label-success">做多＊</span>24H推演</h3>' : '<h3><span class="label-success">做多</span>24H推演</h3>';
+                $html .= new Table(['時間', '最高', '最低', '收盤成長比', '止盈', '止盈比', '止損', '止損比'], $buy);
+                $html .= ( $model->side == 'SELL' )? '<h3><span class="label-danger">做空＊</span>24H推演</h3>' : '<h3><span class="label-danger">做空</span>24H推演</h3>';
+                $html .= new Table(['時間', '最高', '最低', '收盤成長比', '止盈', '止盈比', '止損', '止損比'], $sell);
+
+                Cache::put($cacheKey, $html, $cacheTime);// 更新緩存
+            }
+
+            return  $html;
+        });
         // $grid->column('profit_data', __('Profit data'));
         // $grid->column('profit_response', __('Profit response'));
         // $grid->column('profit_id', __('Profit id'));

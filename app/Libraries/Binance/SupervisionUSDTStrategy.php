@@ -245,4 +245,63 @@ class SupervisionUSDTStrategy extends BinanceFApi
 
         return $ret;
     }
+
+    /**
+     * 處理推演24H曲線表用
+     * 
+     * @param string $main         主要交易對
+     * @param string $sub          對比交易對
+     * @param string $startTime    開始時間
+     * @param string $openPrice    開倉價
+     * @param string $profitPrice  止盈價
+     * @param string $stopPrice    止損價
+     * 
+     * @return array 曲線圖陣列
+     */
+    public function TwoSymboUSDTKlinesComparison($main, $sub, $startTime, $openPrice = 0, $profitPrice = 0, $stopPrice = 0)
+    {
+        $limit = 48;
+        $data = [
+            'date' => [],// 時間,X軸
+            'main_open' => [],// 主交易對資料,開盤
+            'main_high' => [],// 主交易對資料,最高
+            'main_low' => [],// 主交易對資料,最低
+            'main_close' => [],// 主交易對資料,收盤
+            'sub_open' => [],// 次交易對資料,開盤
+            'sub_high' => [],// 次交易對資料,最高
+            'sub_low' => [],// 次交易對資料,最低
+            'sub_close' => [],// 次交易對資料,收盤
+            'open' => [],// 開倉
+            'profit' => [],// 止盈
+            'stop' => [],// 止損
+        ];
+        // 主要交易對
+        $dataMain = $this->queryUsdtSymbol30MinuteKlines($main, $limit, $startTime);
+        if ( count($dataMain) > 0 ) {
+            foreach ( $dataMain as $km=>$klineMain) {
+                $data['date'][$km] = date('H:i:s', $klineMain[0] / 1000);
+
+                $data['main_open'][$km] = $klineMain[1];
+                $data['main_high'][$km] = $klineMain[2];
+                $data['main_low'][$km] = $klineMain[3];
+                $data['main_close'][$km] = $klineMain[4];
+            }
+        }
+        // 次要交易對
+        $dataSub = $this->queryUsdtSymbol30MinuteKlines($sub, $limit, $startTime);
+        if ( count($dataSub) > 0 ) {
+            foreach ( $dataSub as $ks=>$klineSub) {
+                $data['sub_open'][$ks] = $klineSub[1];
+                $data['sub_high'][$ks] = $klineSub[2];
+                $data['sub_low'][$ks] = $klineSub[3];
+                $data['sub_close'][$ks] = $klineSub[4];
+
+                $data['open'][$ks] = $openPrice;
+                $data['profit'][$ks] = $profitPrice;
+                $data['stop'][$ks] = $stopPrice;
+            }
+        }
+
+        return $data;
+    }
 }
