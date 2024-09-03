@@ -35,37 +35,37 @@ class Kernel extends ConsoleKernel
         switch ($strategyNo) {
             case 1:
                 // 每五分鐘執行加密貨幣(策略一)
-                $schedule->command('crypto-binance:justin-strategy-one')->everyFiveMinutes();
+                # $schedule->command('crypto-binance:justin-strategy-one')->everyFiveMinutes();
                 break;
             case 2:
                 // 每五分鐘執行加密貨幣(策略二)
-                $schedule->command('crypto-binance:justin-strategy-two')->everyFiveMinutes();
+                # $schedule->command('crypto-binance:justin-strategy-two')->everyFiveMinutes();
                 break;
             case 3:
                 // 每五分鐘執行加密貨幣(策略-對沖)
-                $schedule->command('crypto-binance:justin-hedging-one')->everyFiveMinutes();
+                # $schedule->command('crypto-binance:justin-hedging-one')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略-補倉)
                 // $schedule->command('crypto-binance:justin-margin-call-one')->everyFiveMinutes();
-                $schedule->command('crypto-binance:justin-margin-call-two')->everyFiveMinutes();
+                # $schedule->command('crypto-binance:justin-margin-call-two')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略三)
-                $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
+                # $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
                 break;
             case 4:
                 // 每五分鐘執行加密貨幣(策略-對沖)
                 // $schedule->command('crypto-binance:justin-hedging-one')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略-補倉)
-                $schedule->command('crypto-binance:justin-one-margin-call')->everyFiveMinutes();
+                # $schedule->command('crypto-binance:justin-one-margin-call')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略三)
-                $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
+                # $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
                 break;
             case 5:
                 // 每五分鐘執行加密貨幣(策略-對沖)
                 // $schedule->command('crypto-binance:justin-hedging-one')->everyFiveMinutes();
-                $schedule->command('crypto-binance:justin-hedging-one')->everyThirtyMinutes();// 半小時
+                # $schedule->command('crypto-binance:justin-hedging-one')->everyThirtyMinutes();// 半小時
                 // 每五分鐘執行加密貨幣(策略-補倉)
                 // $schedule->command('crypto-binance:justin-margin-call-one')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略三)
-                $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
+                # $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
                 break;
             case 6:
                 // 每五分鐘執行加密貨幣(策略-對沖)
@@ -73,7 +73,7 @@ class Kernel extends ConsoleKernel
                 // 每五分鐘執行加密貨幣(策略-補倉)
                 // $schedule->command('crypto-binance:justin-margin-call-one')->everyFiveMinutes();
                 // 每五分鐘執行加密貨幣(策略三)
-                $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
+                # $schedule->command('crypto-binance:justin-strategy-three')->everyFiveMinutes();
                 break;
 
             default:
@@ -90,11 +90,11 @@ class Kernel extends ConsoleKernel
         // 每分鐘執行加密貨幣更新開單訂單狀態
         // $schedule->command('crypto-binance:justin-check')->everyMinute();// 舊版
         // $schedule->command('crypto-binance:justin-update-status-one')->everyMinute();// 新版
-        $schedule->command('crypto-binance:justin-update-status-two')->everyMinute();// 新版
+        # $schedule->command('crypto-binance:justin-update-status-two')->everyMinute();// 新版
         // 每分鐘執行加密貨幣更新對沖漏單
-        $schedule->command('crypto-binance:justin-update-canceled-one')->everyMinute();
+        # $schedule->command('crypto-binance:justin-update-canceled-one')->everyMinute();
         // 每分鐘執行加密貨幣開單後如果沒開到止盈止損補開
-        $schedule->command('crypto-binance:justin-profit-stop-one')->everyMinute();
+        # $schedule->command('crypto-binance:justin-profit-stop-one')->everyMinute();
     }
 
     /**
