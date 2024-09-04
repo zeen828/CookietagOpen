@@ -33,7 +33,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
         return $Models;
     }
 
-    // 獲得選折目標K線資料
+    // 獲得選折目標K線資料,判斷插針用整理
     public function GetSwitchReferKlineData($refer, $symbol, $target)
     {
         $data = [
@@ -100,10 +100,13 @@ class SupervisionUSDTStrategy extends BinanceFApi
             $count = Cache::get($rKey);
         }
         $count++;
-        Cache::put($rKey, $count, $rTime);// 更新緩存9分鐘
+        Cache::put($rKey, $count, $rTime);// 更新緩存15分鐘
 
         // 訊息處理
-        $remark['msg'] = $msgArray;
+        $remark = [
+            'remark' => '建Model',
+            'msg' => $msgArray,
+        ];
 
         // 除錯訊息
         $DebugMsg = sprintf("Lib:[%s]監控次數,%s分鐘內插針次數%s!目標開單針數在第%s次\n", $supervision->symbol, $rTime / 60, $count, $countWhere);
@@ -143,7 +146,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             }
         };
 
-        // 第二次才買單
+        // 達到提件次數才買合約
         if ( $count == $countWhere ) {
             $remark['msg'][] = ['message' => sprintf("Lib:插針次數%s,第%s次做單!\n", $count, $countWhere)];
             // 測試阻擋
@@ -176,15 +179,15 @@ class SupervisionUSDTStrategy extends BinanceFApi
             $this->setValue($data['value']);
 
             // 止盈止損%
-            $this->setProfit(15)->setStop(25);// line上說改：獲利止損10% 止盈50% (沒補單所以直接用設定的止盈止損設定套用)
+            $this->setProfit(15)->setStop(25);// line上說改：獲利止損15% 止盈25% (沒補單所以直接用設定的止盈止損設定套用)
             $tmpQ = $this->setFPrice($symbol['price']);// 合約版客制設定
 
             // 訂單
             $order_data = $this->tidyMarketUsdtOrderApiData();
-            print_r($order_data);
+            // print_r($order_data);
             $ModelTarget->order_data = $order_data;
             $order_res = $this->sendUsdtOrder();
-            print_r($order_res);
+            // print_r($order_res);
             $ModelTarget->order_response = $order_res;
 
             if ( isset($order_res['orderId']) && !empty($order_res['orderId']) ) {
@@ -202,14 +205,14 @@ class SupervisionUSDTStrategy extends BinanceFApi
                     $ModelTarget->order_status = $usdtOrder['status'];
     
                     $t = $this->tidStopProfitUsdtData($usdtOrder['avgPrice'], $usdtOrder['executedQty'], $usdtOrder['cumQuote']);
-                    print_r($t);
+                    // print_r($t);
 
                     // 止盈
                     $profit_data = $this->tidyProfitMarketOrderApiData($order_res['orderId'], $symbol['tickSize']);
-                    print_r($profit_data);
+                    // print_r($profit_data);
                     $ModelTarget->profit_data = $profit_data;
                     $profit_res = $this->sendUsdtProfit();// 止盈合約訂單
-                    print_r($profit_res);
+                    // print_r($profit_res);
                     $ModelTarget->profit_response = $profit_res;
                     if ( isset($profit_res['code']) ) {
                         $remark['msg'][] = ['message' => sprintf('Lib:止盈API錯誤:%s', $profit_res['msg'])];
@@ -222,10 +225,10 @@ class SupervisionUSDTStrategy extends BinanceFApi
 
                     // 止損
                     $stop_data = $this->tidyStorMarketOrderApiData($order_res['orderId'], $symbol['tickSize']);
-                    print_r($stop_data);
+                    // print_r($stop_data);
                     $ModelTarget->stop_data = $stop_data;
                     $stop_res = $this->sendUsdtStop();// 止損合約訂單
-                    print_r($stop_res);
+                    // print_r($stop_res);
                     $ModelTarget->stop_response = $stop_res;
                     if ( isset($stop_res['code']) ) {
                         $remark['msg'][] = ['message' => sprintf('Lib:止損API錯誤:%s', $stop_res['msg'])];
