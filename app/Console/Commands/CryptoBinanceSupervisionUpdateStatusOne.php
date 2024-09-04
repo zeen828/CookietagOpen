@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Log;
 // 時間
 use Carbon\Carbon;
 // 自訂幣安api
-use App\Libraries\Binance\JustinUSDTStrategy;
 use App\Libraries\Binance\SupervisionUSDTStrategy;
 
 class CryptoBinanceSupervisionUpdateStatusOne extends Command
@@ -45,6 +44,7 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
         $conf = config('binance');
         $redis = $conf['redisKey'];
 
+        // 抓取要檢查紀錄
         $targetLogs = CryptoSupervisionTargetOneLog::where('contract', '=', true)->where('order_status', '!=', 'CANCELED')->where(function ($query) {
             $query->where('order_status', '=', 'NEW')->orWhere('profit_status', '=', 'NEW')->orWhere('stop_status', '=', 'NEW');
             $query->orWhere('profit_status', '=', 'PARTIALLY_FILLED')->orWhere('stop_status', '=', 'PARTIALLY_FILLED');
@@ -54,15 +54,10 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
             $this->message('查詢有無需更新資料:有', 'question');
 
             // lib
-            $JS = new JustinUSDTStrategy();// Lib創建
             $SUS = new SupervisionUSDTStrategy();// Lib創建
 
             foreach ( $targetLogs as $key=>$target ) {
                 // print_r($target);
-
-                // 測試5用
-                // $SUS->UpdateUsdtProfitStopUpdateModel($target);
-                // exit();
 
                 $data = [
                     'Order' => null,
@@ -131,128 +126,6 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
                     $target->remark = json_encode($remark);
                 }
 
-                // (4-1):
-                // print_r($data);
-                if ( ( isset($data['Profit']['status']) && $data['Profit']['status'] != 'NEW' ) || ( isset($data['Stop']['status']) && $data['Stop']['status'] != 'NEW' ) ) {
-                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:殘缺');
-
-                    if ( isset($data['Profit']['status']) && in_array($data['Profit']['status'], ['FILLED', 'PARTIALLY_FILLED']) ) {
-                        $this->message('止盈單:撤單:止盈');
-
-                        $data['DelStop'] = $SUS->deleteUsdtOrder($target->symbol, $target->stop_id);
-                        // $target->stop_response = $data['DelStop'];
-                        $target->stop_status = 'OVER';
-
-                        if ( $target->way == 2 ) {
-                            $this->message('限定策略二，止盈單計數第二次止盈後12小時才能再開單');
-
-                            $redisCountKey = sprintf($redis['profit_count']['key'], $target->symbol);
-                            $redisTimeKey = sprintf($redis['profit_time']['key'], $target->symbol);
-                            $time = $redis['profit_count']['time'];
-                            // $this->message('KEY:' . $redisCountKey);
-                            // Cache::pull($redisCountKey);// 清除
-                            if ( Cache::has($redisCountKey) ) {
-                                $this->message('緩存:有');
-
-                                $count = Cache::get($redisCountKey);
-                                // var_dump($count);
-                                $count++;
-                                Cache::put($redisCountKey, $count, $time);
-                                Cache::put($redisTimeKey, time(), $time);
-                            } else {
-                                $this->message('緩存:無');
-
-                                $count = 1;
-                                Cache::put($redisCountKey, $count, $time);
-                                Cache::put($redisTimeKey, time(), $time);
-                            }
-
-                            if ( $target->side == 'BUY' ) {
-                                $buyCountKey = sprintf($redis['buy_profit_count']['key'], $target->symbol);
-                                $buyTimeKey = sprintf($redis['buy_profit_time']['key'], $target->symbol);
-                                $buyTime = $redis['buy_profit_count']['time'];
-                                // $this->message('KEY:' . $buyCountKey);
-                                // Cache::pull($buyCountKey);// 清除
-                                if ( Cache::has($buyCountKey) ) {
-                                    $this->message('BUY:緩存:有');
-
-                                    $count = Cache::get($buyCountKey);
-                                    // var_dump($count);
-                                    $count++;
-                                    Cache::put($buyCountKey, $count, $buyTime);
-                                    Cache::put($buyTimeKey, time(), $buyTime);
-                                } else {
-                                    $this->message('BUY:緩存:無');
-
-                                    $count = 1;
-                                    Cache::put($buyCountKey, $count, $buyTime);
-                                    Cache::put($buyTimeKey, time(), $buyTime);
-                                }
-                            } else if ( $target->side == 'SELL' ) {
-                                $sellCountKey = sprintf($redis['sell_profit_count']['key'], $target->symbol);
-                                $sellTimeKey = sprintf($redis['sell_profit_time']['key'], $target->symbol);
-                                $sellTime = $redis['sell_profit_count']['time'];
-                                // $this->message('KEY:' . $sellCountKey);
-                                // Cache::pull($sellCountKey);// 清除
-                                if ( Cache::has($sellCountKey) ) {
-                                    $this->message('SELL:緩存:有');
-
-                                    $count = Cache::get($sellCountKey);
-                                    // var_dump($count);
-                                    $count++;
-                                    Cache::put($sellCountKey, $count, $sellTime);
-                                    Cache::put($sellTimeKey, time(), $sellTime);
-                                } else {
-                                    $this->message('SELL:緩存:無');
-
-                                    $count = 1;
-                                    Cache::put($sellCountKey, $count, $sellTime);
-                                    Cache::put($sellTimeKey, time(), $sellTime);
-                                }
-                            }
-                        }
-                    }
-
-                    // (4-2):
-                    if ( isset($data['Stop']['status']) && in_array($data['Stop']['status'], ['FILLED', 'PARTIALLY_FILLED']) ) {
-                        $this->message('止損單:撤單:止損');
-
-                        $data['DelProfit'] = $SUS->deleteUsdtOrder($target->symbol, $target->profit_id);
-                        // $target->profit_response = $data['DelProfit'];
-                        $target->profit_status = 'OVER';
-
-                        if ( $target->way == 2 ) {
-                            $this->message('限定策略二，止盈單計數第二次止盈後12小時才能再開單');
-
-                            $redisCountKey = sprintf($redis['stop_count']['key'], $target->symbol);
-                            $redisTimeKey = sprintf($redis['stop_time']['key'], $target->symbol);
-                            $time = $redis['profit_count']['time'];
-                            // $this->message('KEY:' . $redisCountKey);
-                            // Cache::pull($redisCountKey);// 清除
-                            if ( Cache::has($redisCountKey) ) {
-                                $this->message('緩存:有');
-
-                                $count = Cache::get($redisCountKey);
-                                // var_dump($count);
-                                $count++;
-                                Cache::put($redisCountKey, $count, $time);
-                                Cache::put($redisTimeKey, time(), $time);
-                            } else {
-                                $this->message('緩存:無');
-
-                                $count = 1;
-                                Cache::put($redisCountKey, $count, $time);
-                                Cache::put($redisTimeKey, time(), $time);
-                            }
-                        }
-                    }
-                } else {
-                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:都在');
-
-                    // (5):
-                    $this->message('檢查盈利比是否刷新止盈止損,只刷到40％以上止盈53％止損獲利5％');
-                    $JS->UpdateUsdtProfitStopUpdateModel($target);
-                }
                 $target->save();
                 unset($data);
                 // exit();
