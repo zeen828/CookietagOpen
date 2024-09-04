@@ -126,6 +126,33 @@ class CryptoBinanceSupervisionUpdateStatusOne extends Command
                     $target->remark = json_encode($remark);
                 }
 
+                // (4-1):
+                if ( ( isset($data['Profit']['status']) && $data['Profit']['status'] != 'NEW' ) || ( isset($data['Stop']['status']) && $data['Stop']['status'] != 'NEW' ) ) {
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:殘缺');
+
+                    // (4-1-1):
+                    if ( isset($data['Profit']['status']) && in_array($data['Profit']['status'], ['FILLED', 'PARTIALLY_FILLED']) ) {
+                        $this->message('止盈單:撤單:止盈');
+
+                        $data['DelStop'] = $SUS->deleteUsdtOrder($target->symbol, $target->stop_id);
+                        // $target->stop_response = $data['DelStop'];
+                        $target->stop_status = 'OVER';
+                    }
+
+                    // (4-1-2):
+                    if ( isset($data['Stop']['status']) && in_array($data['Stop']['status'], ['FILLED', 'PARTIALLY_FILLED']) ) {
+                        $this->message('止損單:撤單:止損');
+
+                        $data['DelProfit'] = $SUS->deleteUsdtOrder($target->symbol, $target->profit_id);
+                        // $target->profit_response = $data['DelProfit'];
+                        $target->profit_status = 'OVER';
+                    }
+                } else {
+                    $this->info('[UTC:' . date('Y-m-d H:i:s') . ']止損止盈:都在');
+
+                    // (4-1-3):
+                }
+
                 $target->save();
                 unset($data);
                 // exit();
