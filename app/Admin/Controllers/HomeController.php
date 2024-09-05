@@ -44,7 +44,7 @@ class HomeController extends Controller
 
                 $row->column(3, function (Column $column) {
                     $hour24 = Carbon::now()->subHours(24);
-                    $count = CryptoTargetLog::where('contract', '=', true)->where('created_at', '>=', $hour24)->count();
+                    $count = CryptoSupervisionTargetOneLog::where('contract', '=', true)->where('created_at', '>=', $hour24)->count();
 
                     $infoBox = new InfoBox('24H內開單', 'bitcoin', 'aqua', '/admin/crypto/binance/one/supervision/onelog', $count);
                     $column->append($infoBox->render());
@@ -52,7 +52,7 @@ class HomeController extends Controller
 
                 $row->column(2, function (Column $column) {
                     $hour24 = Carbon::now()->subHours(24);
-                    $count = CryptoTargetLog::where('contract', '=', true)->where('order_status', '=', 'CANCELED')->where('created_at', '>=', $hour24)->count();
+                    $count = CryptoSupervisionTargetOneLog::where('contract', '=', true)->where('order_status', '=', 'CANCELED')->where('created_at', '>=', $hour24)->count();
 
                     $infoBox = new InfoBox('24H內銷單', 'bitcoin', 'yellow', '/admin/crypto/binance/one/supervision/onelog', $count);
                     $column->append($infoBox->render());
@@ -60,7 +60,7 @@ class HomeController extends Controller
 
                 $row->column(3, function (Column $column) {
                     $hour24 = Carbon::now()->subHours(24);
-                    $count = CryptoTargetLog::where('contract', '=', true)->where('stop_status', '=', 'OVER')->where('created_at', '>=', $hour24)->count();
+                    $count = CryptoSupervisionTargetOneLog::where('contract', '=', true)->where('stop_status', '=', 'OVER')->where('created_at', '>=', $hour24)->count();
 
                     $infoBox = new InfoBox('24H內獲利', 'chevron-up', 'green', '/admin/crypto/binance/one/supervision/onelog', $count);
                     $column->append($infoBox->render());
@@ -68,7 +68,7 @@ class HomeController extends Controller
 
                 $row->column(2, function (Column $column) {
                     $hour24 = Carbon::now()->subHours(24);
-                    $count = CryptoTargetLog::where('contract', '=', true)->where('profit_status', '=', 'OVER')->where('created_at', '>=', $hour24)->count();
+                    $count = CryptoSupervisionTargetOneLog::where('contract', '=', true)->where('profit_status', '=', 'OVER')->where('created_at', '>=', $hour24)->count();
 
                     $infoBox = new InfoBox('24H內虧損', 'chevron-down', 'red', '/admin/crypto/binance/one/supervision/onelog', $count);
                     $column->append($infoBox->render());
@@ -80,35 +80,35 @@ class HomeController extends Controller
                 $row->column(2, function (Column $column) {
                     $hour24 = Carbon::now()->subHours(24);
                     // $today = Carbon::today();
-                    $count = CryptoTargetLog::where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<', $hour24)->count();
+                    $count = CryptoSupervisionTargetOneLog::where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<', $hour24)->count();
 
                     $infoBox = new InfoBox('「24H前」在線單', 'bold', 'yellow', '/admin/crypto/binance/one/supervision/onelog', $count);
                     $column->append($infoBox->render());
                 });
 
                 $row->column(3, function (Column $column) {
-                    $count = CryptoTargetLog::where('contract', '=', true)->count();
+                    $count = CryptoSupervisionTargetOneLog::where('contract', '=', true)->count();
 
                     $infoBox = new InfoBox('累計開單', 'bitcoin', 'aqua', '/admin/crypto/binance/one/supervision/onelog', $count);
                     $column->append($infoBox->render());
                 });
 
                 $row->column(2, function (Column $column) {
-                    $count = CryptoTargetLog::where('contract', '=', true)->where('order_status', '=', 'CANCELED')->count();
+                    $count = CryptoSupervisionTargetOneLog::where('contract', '=', true)->where('order_status', '=', 'CANCELED')->count();
 
                     $infoBox = new InfoBox('累計銷單', 'chevron-up', 'yellow', '/admin/crypto/binance/one/supervision/onelog', $count);
                     $column->append($infoBox->render());
                 });
 
                 $row->column(3, function (Column $column) {
-                    $count = CryptoTargetLog::where('contract', '=', true)->where('stop_status', '=', 'OVER')->count();
+                    $count = CryptoSupervisionTargetOneLog::where('contract', '=', true)->where('stop_status', '=', 'OVER')->count();
 
                     $infoBox = new InfoBox('累計獲利', 'chevron-up', 'green', '/admin/crypto/binance/one/supervision/onelog', $count);
                     $column->append($infoBox->render());
                 });
 
                 $row->column(2, function (Column $column) {
-                    $count = CryptoTargetLog::where('contract', '=', true)->where('profit_status', '=', 'OVER')->count();
+                    $count = CryptoSupervisionTargetOneLog::where('contract', '=', true)->where('profit_status', '=', 'OVER')->count();
                     
 
                     $infoBox = new InfoBox('累計虧損', 'chevron-down', 'red', '/admin/crypto/binance/one/supervision/onelog', $count);
