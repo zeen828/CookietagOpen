@@ -10,6 +10,7 @@ use Encore\Admin\Layout\Row;
 use Encore\Admin\Widgets\InfoBox;
 // Model
 use App\Models\Crypto\CryptoTargetLog;
+use App\Models\Crypto\CryptoSupervisionTargetOneLog;
 // Redis
 use Illuminate\Support\Facades\Cache;
 // 時間
@@ -17,6 +18,120 @@ use Carbon\Carbon;
 
 class HomeController extends Controller
 {
+    public function index3(Content $content)
+    {
+        return $content
+            ->title(__('menu.dashboard.title'))
+            ->description('Description...')
+            // ->row(Dashboard::title())
+            ->row('策略二')
+            ->row(function (Row $row) {
+
+                $row->column(2, function (Column $column) {
+                    $hour24 = Carbon::now()->subHours(24);
+                    $count = CryptoSupervisionTargetOneLog::where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '>=', $hour24)->count();
+
+                    $infoBox = new InfoBox('「24H內」在線單', 'bold', 'yellow', '/admin/crypto/binance/one/supervision/onelog', $count);
+                    $column->append($infoBox->render());
+                    // default（默認）: 默認主題，可能是一個簡潔的白色或淺色調主題。
+                    // dark（暗黑）: 深色主題，通常背景是黑色或深色調，適合在低光環境下使用或者對於喜歡深色介面的用戶。
+                    // blue（藍色）: 藍色主題，整體風格以藍色為主調。
+                    // green（綠色）: 綠色主題，整體風格以綠色為主調。
+                    // red（紅色）: 紅色主題，整體風格以紅色為主調。
+                    // yellow（黃色）: 黃色主題，整體風格以黃色為主調。
+                    // purple（紫色）: 紫色主題，整體風格以紫色為主調。
+                });
+
+                $row->column(3, function (Column $column) {
+                    $hour24 = Carbon::now()->subHours(24);
+                    $count = CryptoTargetLog::where('contract', '=', true)->where('created_at', '>=', $hour24)->count();
+
+                    $infoBox = new InfoBox('24H內開單', 'bitcoin', 'aqua', '/admin/crypto/binance/one/supervision/onelog', $count);
+                    $column->append($infoBox->render());
+                });
+
+                $row->column(2, function (Column $column) {
+                    $hour24 = Carbon::now()->subHours(24);
+                    $count = CryptoTargetLog::where('contract', '=', true)->where('order_status', '=', 'CANCELED')->where('created_at', '>=', $hour24)->count();
+
+                    $infoBox = new InfoBox('24H內銷單', 'bitcoin', 'yellow', '/admin/crypto/binance/one/supervision/onelog', $count);
+                    $column->append($infoBox->render());
+                });
+
+                $row->column(3, function (Column $column) {
+                    $hour24 = Carbon::now()->subHours(24);
+                    $count = CryptoTargetLog::where('contract', '=', true)->where('stop_status', '=', 'OVER')->where('created_at', '>=', $hour24)->count();
+
+                    $infoBox = new InfoBox('24H內獲利', 'chevron-up', 'green', '/admin/crypto/binance/one/supervision/onelog', $count);
+                    $column->append($infoBox->render());
+                });
+
+                $row->column(2, function (Column $column) {
+                    $hour24 = Carbon::now()->subHours(24);
+                    $count = CryptoTargetLog::where('contract', '=', true)->where('profit_status', '=', 'OVER')->where('created_at', '>=', $hour24)->count();
+
+                    $infoBox = new InfoBox('24H內虧損', 'chevron-down', 'red', '/admin/crypto/binance/one/supervision/onelog', $count);
+                    $column->append($infoBox->render());
+                });
+            })
+            ->row('策略二-累計')
+            ->row(function (Row $row) {
+
+                $row->column(2, function (Column $column) {
+                    $hour24 = Carbon::now()->subHours(24);
+                    // $today = Carbon::today();
+                    $count = CryptoTargetLog::where('contract', '=', true)->where('profit_status', '=', 'NEW')->where('stop_status', '=', 'NEW')->where('created_at', '<', $hour24)->count();
+
+                    $infoBox = new InfoBox('「24H前」在線單', 'bold', 'yellow', '/admin/crypto/binance/one/supervision/onelog', $count);
+                    $column->append($infoBox->render());
+                });
+
+                $row->column(3, function (Column $column) {
+                    $count = CryptoTargetLog::where('contract', '=', true)->count();
+
+                    $infoBox = new InfoBox('累計開單', 'bitcoin', 'aqua', '/admin/crypto/binance/one/supervision/onelog', $count);
+                    $column->append($infoBox->render());
+                });
+
+                $row->column(2, function (Column $column) {
+                    $count = CryptoTargetLog::where('contract', '=', true)->where('order_status', '=', 'CANCELED')->count();
+
+                    $infoBox = new InfoBox('累計銷單', 'chevron-up', 'yellow', '/admin/crypto/binance/one/supervision/onelog', $count);
+                    $column->append($infoBox->render());
+                });
+
+                $row->column(3, function (Column $column) {
+                    $count = CryptoTargetLog::where('contract', '=', true)->where('stop_status', '=', 'OVER')->count();
+
+                    $infoBox = new InfoBox('累計獲利', 'chevron-up', 'green', '/admin/crypto/binance/one/supervision/onelog', $count);
+                    $column->append($infoBox->render());
+                });
+
+                $row->column(2, function (Column $column) {
+                    $count = CryptoTargetLog::where('contract', '=', true)->where('profit_status', '=', 'OVER')->count();
+                    
+
+                    $infoBox = new InfoBox('累計虧損', 'chevron-down', 'red', '/admin/crypto/binance/one/supervision/onelog', $count);
+                    $column->append($infoBox->render());
+                });
+            });
+
+            // ->row(function (Row $row) {
+
+            //     $row->column(4, function (Column $column) {
+            //         $column->append(Dashboard::environment());
+            //     });
+
+            //     $row->column(4, function (Column $column) {
+            //         $column->append(Dashboard::extensions());
+            //     });
+
+            //     $row->column(4, function (Column $column) {
+            //         $column->append(Dashboard::dependencies());
+            //     });
+            // });
+    }
+
     // 圓餅圖統計版本
     public function index2(Content $content)
     {

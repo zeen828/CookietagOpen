@@ -11,7 +11,7 @@ Route::group([
     'as'            => config('admin.route.prefix') . '.',
 ], function (Router $router) {
 
-    $router->get('/', 'HomeController@index')->name('home');
+    $router->get('/', 'HomeController@index3')->name('home');
     // $router->get('/', Pages\WidgetsController::class . '@description')->name('description');
 
     // 用戶
