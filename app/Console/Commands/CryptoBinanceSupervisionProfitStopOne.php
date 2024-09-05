@@ -64,12 +64,12 @@ class CryptoBinanceSupervisionProfitStopOne extends Command
                 $SUS->setSymbol($target->symbol);
                 $SUS->setSide($target->side);
                 $SUS->setValue($target->value);
-                $SUS->setMarginType('ISOLATED')
+                $SUS->setMarginType('ISOLATED');
                 $m = $SUS->sendMarginType();
-                // print_r($m);
+                print_r($m);
                 $SUS->setLeverage(10);
                 $l = $SUS->sendLeverage();
-                // print_r($l);
+                print_r($l);
                 
                 // 誤差設定
                 $SUS->setQuantityMax($symbolInfo['maxMoveOrderLimit']);
