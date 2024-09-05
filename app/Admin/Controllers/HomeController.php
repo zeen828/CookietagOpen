@@ -24,7 +24,7 @@ class HomeController extends Controller
             ->title(__('menu.dashboard.title'))
             ->description('Description...')
             // ->row(Dashboard::title())
-            ->row('策略二')
+            ->row('插針1順勢開單')
             ->row(function (Row $row) {
 
                 $row->column(2, function (Column $column) {
@@ -74,7 +74,7 @@ class HomeController extends Controller
                     $column->append($infoBox->render());
                 });
             })
-            ->row('策略二-累計')
+            ->row('插針1順勢開單-累計')
             ->row(function (Row $row) {
 
                 $row->column(2, function (Column $column) {
