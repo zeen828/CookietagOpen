@@ -42,7 +42,7 @@ class CryptoBinanceSupervisionProfitStopOne extends Command
         // 查無止盈止損ID,補止盈止損
         // $targetLogs = CryptoTargetLog::whereIn('way', [2, 4])->where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {
         $TargetLogs = CryptoSupervisionTargetOneLog::where('contract', '=', true)->whereNotNull('order_id')->where(function ($query) {
-            $query->whereNull('profit_id')->orWhereNull('stop_id');
+            $query->whereNull('profit_id')->orWhere('profit_id', '=', '')->orWhereNull('stop_id')->orWhere('stop_id', '=', '');
         })->get();//->get();->toSql();
 
         if ( !$TargetLogs->isNotEmpty() ) {
