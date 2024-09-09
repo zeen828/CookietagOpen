@@ -38,11 +38,11 @@ class CryptoBinanceSupervisionTwo extends Command
     2.查幣安K棒資料(Lib整理資料)<br/>
     3.計算收盤比例(收盤價/1000*設定值)<br/>
     4-1.插針點數比對<br/>
-    4-1-1.BUY走勢且BUY震盪大於插針點數,TG插針通知,有機會做SELL合約<br/>
-    4-1-2.SELL走勢且SELL震盪大於插針點數,TG插針通知,有機會做BUY合約<br/>
+    4-1-1.BUY走勢且BUY震盪大於插針點數,TG插針通知,有機會做(順勢)BUY合約<br/>
+    4-1-2.SELL走勢且SELL震盪大於插針點數,TG插針通知,有機會做(順勢)SELL合約<br/>
     4-2.收盤比例比對<br/>
-    4-2-1.BUY走勢且BUY震盪大於收盤比例,TG插針通知,有機會做SELL合約<br/>
-    4-2-2.SELL走勢且SELL震盪大於收盤比例,TG插針通知,有機會做BUY合約<br/>
+    4-2-1.BUY走勢且BUY震盪大於收盤比例,TG插針通知,有機會做(順勢)BUY合約<br/>
+    4-2-2.SELL走勢且SELL震盪大於收盤比例,TG插針通知,有機會做(順勢)SELL合約<br/>
     5.Lib:建立有機會做(主體建議方向)合約紀錄<br/>
     6.Lib:15分鐘內插針監控次數第1次開10X合約單做順勢,止盈15％止損25％<br/>';
 
@@ -120,7 +120,7 @@ class CryptoBinanceSupervisionTwo extends Command
                     $MsgArray[] = ['message' => $GoalMsg];
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $Supervision->point ) {
-                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做順勢BUY單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock']);
+                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做(順勢)BUY單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock']);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -131,7 +131,7 @@ class CryptoBinanceSupervisionTwo extends Command
                         // 建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, 'BUY', $CountWhere, $MsgArray);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point ) {
-                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做順勢SELL單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock']);
+                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做(順勢)SELL單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock']);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -154,7 +154,7 @@ class CryptoBinanceSupervisionTwo extends Command
                     // $price1 = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $price1 ) {
-                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做順勢BUY單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['buy_shock']);
+                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做(順勢)BUY單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['buy_shock']);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -165,7 +165,7 @@ class CryptoBinanceSupervisionTwo extends Command
                         // 建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, 'BUY', $CountWhere, $MsgArray);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $price1 ) {
-                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做順勢SELL單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['sell_shock']);
+                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做(順勢)SELL單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['sell_shock']);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 

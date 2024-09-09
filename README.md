@@ -465,6 +465,7 @@ php artisan make:command CryptoBinanceTest
 
 php artisan make:command CryptoBinanceSupervisionOne
 php artisan make:command CryptoBinanceSupervisionTwo
+php artisan make:command CryptoBinanceSupervisionThree
 php artisan make:command CryptoBinanceSupervisionUpdateStatusOne
 php artisan make:command CryptoBinanceSupervisionProfitStopOne
 

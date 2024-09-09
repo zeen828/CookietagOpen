@@ -123,6 +123,8 @@ class SupervisionUSDTStrategy extends BinanceFApi
             'leverage' => 10,
             'value' => 10,
             'price' => 0,
+            'profit' => $supervision->profit,
+            'stop' => $supervision->stop,
             'remark' => json_encode($remark),
         ];
         $ModelTarget = CryptoSupervisionTargetOneLog::create($data);
@@ -179,7 +181,8 @@ class SupervisionUSDTStrategy extends BinanceFApi
             $this->setValue($data['value']);
 
             // 止盈止損%
-            $this->setProfit(15)->setStop(25);// line上說改：獲利止損15% 止盈25% (沒補單所以直接用設定的止盈止損設定套用)
+            // $this->setProfit(15)->setStop(25);// line上說改：獲利止損15% 止盈25% (沒補單所以直接用設定的止盈止損設定套用)
+            $this->setProfit($data['profit'])->setStop($data['stop']);// 改成後過畀種設定DB資料延續
             $tmpQ = $this->setFPrice($symbol['price']);// 合約版客制設定
 
             // 訂單
