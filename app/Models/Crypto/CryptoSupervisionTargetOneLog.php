@@ -33,6 +33,8 @@ class CryptoSupervisionTargetOneLog extends Model
         'value',
         'quantity',
         'price',
+        'profit',
+        'stop',
         'contract',
         'order_data',
         'order_response',

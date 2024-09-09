@@ -36,6 +36,12 @@ class BinanceCryptoSupervisionOne extends AdminController
         // $grid->column('k_refer', __('K refer'));
         // $grid->column('k_target', __('K target'));
         // $grid->column('side', __('Side'));
+        $grid->column('profit', __('field.crypto_target.profit'))->display(function ($profit) {
+            return $profit . '％';
+        });
+        $grid->column('stop', __('field.crypto_target.stop'))->display(function ($stop) {
+            return $stop . '％';
+        });
         $grid->column('status', __('field.status'))->bool();
         // $grid->column('created_at', __('Created at'));
         // $grid->column('updated_at', __('Updated at'));
@@ -61,6 +67,8 @@ class BinanceCryptoSupervisionOne extends AdminController
         $show->field('k_refer', __('K refer'));
         $show->field('k_target', __('K target'));
         $show->field('side', __('Side'));
+        $show->field('profit', __('field.crypto_target.profit'));
+        $show->field('stop', __('field.crypto_target.stop'));
         $show->field('status', __('Status'));
         $show->field('created_at', __('Created at'));
         $show->field('updated_at', __('Updated at'));
@@ -88,6 +96,8 @@ class BinanceCryptoSupervisionOne extends AdminController
         $form->radio('k_refer', __('K refer'))->options(['1m'=>'一分鐘K','5m'=>'五分鐘K','30m'=>'三十分鐘K','1h'=>'一小時K','1d'=>'一日K'])->default('1m')->help('參考K線資料');
         $form->number('k_target', __('K target'))->default(5)->help('參考K線資料筆數');
         $form->radio('side', __('Side'))->options(['PAUSE' => '暫停', 'ALL'=> '多空', 'BUY'=> '做多', 'SELL'=> '做空'])->default('PAUSE');
+        $form->text('profit', __('field.crypto_target.profit'))->default(20)->rules('max:4')->help('20代表20%，[補倉]止盈');
+        $form->text('stop', __('field.crypto_target.stop'))->default(70)->rules('max:4')->help('70代表70%，[策略一]、[策略二]、[補倉]止損');
         $form->switch('status', __('Status'));
 
         return $form;

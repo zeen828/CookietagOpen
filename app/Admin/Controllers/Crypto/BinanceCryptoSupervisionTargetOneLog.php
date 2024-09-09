@@ -171,6 +171,12 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         $grid->column('value', __('field.crypto_target_log.value'));
         // $grid->column('quantity', __('Quantity'));
         // $grid->column('price', __('Price'));
+        $grid->column('profit', __('field.crypto_target.profit'))->display(function ($profit) {
+            return $profit . '％';
+        });
+        $grid->column('stop', __('field.crypto_target.stop'))->display(function ($stop) {
+            return $stop . '％';
+        });
         $grid->column('contract', __('field.crypto_target_log.contract'))->bool();
         // $grid->column('order_data', __('Order data'));
         // $grid->column('order_response', __('Order response'));
@@ -388,6 +394,8 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         $show->field('value', __('Value'));
         $show->field('quantity', __('Quantity'));
         $show->field('price', __('Price'));
+        $show->field('profit', __('field.crypto_target.profit'));
+        $show->field('stop', __('field.crypto_target.stop'));
         $show->field('contract', __('Contract'));
         $show->field('order_data', __('Order data'));
         $show->field('order_response', __('Order response'));
@@ -426,6 +434,8 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         $form->number('value', __('Value'))->default(10);
         $form->number('quantity', __('Quantity'));
         $form->text('price', __('Price'));
+        $form->text('profit', __('field.crypto_target.profit'))->default(20)->rules('max:4')->help('20代表20%，[補倉]止盈');
+        $form->text('stop', __('field.crypto_target.stop'))->default(70)->rules('max:4')->help('70代表70%，[策略一]、[策略二]、[補倉]止損');
         $form->switch('contract', __('Contract'));
         $form->textarea('order_data', __('Order data'));
         $form->textarea('order_response', __('Order response'));

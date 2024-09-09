@@ -203,6 +203,7 @@ php artisan make:migration create_crypto_target_table
 php artisan make:migration create_crypto_target_two_table
 # 加密貨幣 - 類插針監控
 php artisan make:migration create_crypto_supervision_one_table
+php artisan make:migration update_crypto_supervision_one_table
 # 運行migration
 php artisan migrate
 # 回滾migration

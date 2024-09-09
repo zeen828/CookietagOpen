@@ -18,12 +18,14 @@ class CryptoSupervisionOneSeeder extends Seeder
     {
         $now_date = date('Y-m-d h:i:s');
 
-        $goal = '';
+        $goal = 'SCALE';
         $point = 0;
         $scale = 20;// 3%,公式用/1000去算
         $k_r = '1m';
         $k_t = 5;
         $side = 'ALL';
+        $profit = 25;
+        $stop = 15;
         $status = true;
 
         $symbolArr = [
@@ -36,19 +38,25 @@ class CryptoSupervisionOneSeeder extends Seeder
         ];
         $insArr = [];
         foreach ( $symbolArr as $key=>$symbol ) {
-            if ( $symbol == 'BTCUSDT' ) {
-                $goal = 'POINT';
-                $point = 1400;
-            } else if ( $symbol == 'ETHUSDT' ) {
-                $goal = 'POINT';
-                $point = 90;
-            } else if ( $symbol == 'SOLUSDT' ) {
-                $goal = 'POINT';
-                $point = 10;
-            } else {
-                $goal = 'SCALE';
-                $point = 0;
-            }
+            // if ( $symbol == 'REEFUSDT' ) {
+            //     $status = false;
+            // } else {
+            //     $status = true;
+            // }
+
+            // if ( $symbol == 'BTCUSDT' ) {
+            //     $goal = 'POINT';
+            //     $point = 1400;
+            // } else if ( $symbol == 'ETHUSDT' ) {
+            //     $goal = 'POINT';
+            //     $point = 90;
+            // } else if ( $symbol == 'SOLUSDT' ) {
+            //     $goal = 'POINT';
+            //     $point = 10;
+            // } else {
+            //     $goal = 'SCALE';
+            //     $point = 0;
+            // }
             $insArr[] = [
                 'id' => $key + 1,
                 'symbol' => $symbol,
@@ -58,6 +66,8 @@ class CryptoSupervisionOneSeeder extends Seeder
                 'k_refer' => $k_r,
                 'k_target' => $k_t,
                 'side' => $side,
+                'profit' => $profit,
+                'stop' => $stop,
                 'status' => $status,
                 'created_at' => $now_date,
                 'updated_at' => $now_date,

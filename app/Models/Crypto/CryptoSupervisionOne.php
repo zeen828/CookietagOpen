@@ -29,6 +29,8 @@ class CryptoSupervisionOne extends Model
         'k_refer',
         'k_target',
         'side',
+        'profit',
+        'stop',
         'strategy',
         'status',
     ];
