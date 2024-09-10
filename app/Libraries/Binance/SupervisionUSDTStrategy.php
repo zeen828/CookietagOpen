@@ -117,6 +117,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
         $data = [
             'target_id' => $supervision->id,
             'symbol' => $supervision->symbol,
+            'trend' => $supervision->trend,
             'side' => $side,
             'way' => 1,// 策略編號
             'round' => $count,

@@ -18,6 +18,7 @@ class CryptoSupervisionOneSeeder extends Seeder
     {
         $now_date = date('Y-m-d h:i:s');
 
+        $trend = false;
         $goal = 'SCALE';
         $point = 0;
         $scale = 20;// 3%,公式用/1000去算
@@ -60,6 +61,7 @@ class CryptoSupervisionOneSeeder extends Seeder
             $insArr[] = [
                 'id' => $key + 1,
                 'symbol' => $symbol,
+                'trend' => $trend,
                 'goal' => $goal,
                 'point' => $point,
                 'scale' => $scale,
