@@ -28,14 +28,15 @@ class BinanceCryptoSupervisionOne extends AdminController
 
         $grid->column('id', __('Id'));
         $grid->column('symbol', __('Symbol'));
-        $grid->column('goal', __('Goal'));
+        $grid->column('trend', __('Trend'))->using([true => '順勢', false => '逆勢']);
+        $grid->column('goal', __('Goal'))->using(['POINT' => '點數', 'SCALE' => '比例']);
         $grid->column('point', __('Point'));
         $grid->column('scale', __('Scale'))->display(function ($scale) {
             return sprintf("%2.1f％", $scale / 10);
         });
         // $grid->column('k_refer', __('K refer'));
         // $grid->column('k_target', __('K target'));
-        // $grid->column('side', __('Side'));
+        $grid->column('side', __('Side'));
         $grid->column('profit', __('field.crypto_target.profit'))->display(function ($profit) {
             return $profit . '％';
         });
@@ -61,6 +62,7 @@ class BinanceCryptoSupervisionOne extends AdminController
 
         $show->field('id', __('Id'));
         $show->field('symbol', __('Symbol'));
+        $show->field('trend', __('Trend'));
         $show->field('goal', __('Goal'));
         $show->field('point', __('Point'));
         $show->field('scale', __('Scale'));
@@ -86,7 +88,8 @@ class BinanceCryptoSupervisionOne extends AdminController
         $form = new Form(new CryptoSupervisionOne());
 
         $form->text('symbol', __('Symbol'));
-        $form->radio('goal', __('Goal'))->options(['POINT' => '點數', 'SCALE'=> '比例'])->default('SCALE')
+        $form->radio('trend', __('Trend'))->options([true => '順勢開單', false => '逆勢開單']);
+        $form->radio('goal', __('Goal'))->options(['POINT' => '點數', 'SCALE' => '比例'])->default('SCALE')
         ->when('POINT', function (Form $form) { 
             $form->text('point', __('Point'))->default(0)->help('最高最低價差大於point及通知');
         })

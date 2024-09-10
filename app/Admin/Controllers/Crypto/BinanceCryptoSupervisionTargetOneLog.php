@@ -164,6 +164,7 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
 
             return $box;
         });
+        $grid->column('trend', __('Trend'))->using([true => '順勢', false => '逆勢']);
         $grid->column('side', __('field.crypto_target_log.side'))->using($this->parameter_arr['side'])->label($this->parameter_arr['side_color']);
         // $grid->column('way', __('Way'));
         $grid->column('round', __('Round'));
@@ -387,6 +388,7 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         $show->field('id', __('Id'));
         $show->field('target_id', __('Target id'));
         $show->field('symbol', __('Symbol'));
+        $show->field('trend', __('Trend'));
         $show->field('side', __('Side'));
         $show->field('way', __('Way'));
         $show->field('round', __('Round'));
@@ -427,6 +429,7 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
 
         $form->number('target_id', __('Target id'));
         $form->text('symbol', __('Symbol'));
+        $form->radio('trend', __('Trend'))->options([true => '順勢開單', false => '逆勢開單']);
         $form->text('side', __('Side'))->default('PAUSE');
         $form->switch('way', __('Way'))->default(1);
         $form->switch('round', __('Round'))->default(1);

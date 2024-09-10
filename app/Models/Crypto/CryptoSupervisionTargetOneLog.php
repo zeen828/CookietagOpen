@@ -26,6 +26,7 @@ class CryptoSupervisionTargetOneLog extends Model
     protected $fillable = [
         'target_id',
         'symbol',
+        'trend',
         'side',
         'way',
         'round',
@@ -55,11 +56,14 @@ class CryptoSupervisionTargetOneLog extends Model
      * 給定預設值
      */
     protected $attributes = [
+        'trend' => true,
         'side' => 'SELL',
         'way' => 1,
         'round' => 1,
         'leverage' => 10,
         'value' => 100,
+        'profit' => 15,
+        'stop' => 25,
         'contract' => false,
         'order_status' => 'READY',
         'profit_status' => 'READY',
