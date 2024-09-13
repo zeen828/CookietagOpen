@@ -469,6 +469,8 @@ php artisan make:command CryptoBinanceSupervisionThree
 php artisan make:command CryptoBinanceSupervisionUpdateStatusOne
 php artisan make:command CryptoBinanceSupervisionProfitStopOne
 
+php artisan make:command CryptoBinanceScrollOne
+
 php artisan make:command TestCron
 ```
 
