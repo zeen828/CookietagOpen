@@ -88,6 +88,10 @@ class LaravelAdmin04MenuSeeder extends Seeder
                 ['id' => '358', 'parent_id' => '350', 'order' => '358', 'title' => '監控插針', 'icon' => 'fa-bullhorn', 'uri' => 'crypto/binance/one/supervision/cron', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '359', 'parent_id' => '350', 'order' => '359', 'title' => '監控紀錄一', 'icon' => 'fa-list', 'uri' => 'crypto/binance/one/supervision/onelog', 'created_at' => $now_date, 'updated_at' => $now_date],
 
+            ['id' => '400', 'parent_id' => '0', 'order' => '400', 'title' => '加密貨幣-滾倉', 'icon' => 'fa-bitcoin', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '401', 'parent_id' => '400', 'order' => '401', 'title' => '滾倉設定', 'icon' => 'fa-bullhorn', 'uri' => 'crypto/binance/one/scroll/target', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '402', 'parent_id' => '400', 'order' => '402', 'title' => '滾倉紀錄一', 'icon' => 'fa-list', 'uri' => 'crypto/binance/one/scroll/logs', 'created_at' => $now_date, 'updated_at' => $now_date],
+
             // GCS檔案
             ['id' => '650', 'parent_id' => '0', 'order' => '650', 'title' => '圖表', 'icon' => 'fa-line-chart', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '651', 'parent_id' => '650', 'order' => '651', 'title' => 'K線', 'icon' => 'fa-line-chart', 'uri' => 'chart/crypto/kline', 'created_at' => $now_date, 'updated_at' => $now_date],

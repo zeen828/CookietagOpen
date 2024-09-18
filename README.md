@@ -204,6 +204,8 @@ php artisan make:migration create_crypto_target_two_table
 # 加密貨幣 - 類插針監控
 php artisan make:migration create_crypto_supervision_one_table
 php artisan make:migration update_crypto_supervision_one_table
+# 加密貨幣 - 滾倉
+php artisan make:migration create_crypto_scroll_one_table
 # 運行migration
 php artisan migrate
 # 回滾migration
@@ -297,6 +299,9 @@ php artisan make:model "Crypto/CryptoTargetTwoLog"
 # 加密貨幣
 php artisan make:model "Crypto/CryptoSupervisionOne"
 php artisan make:model "Crypto/CryptoSupervisionTargetOneLog"
+# 加密貨幣
+php artisan make:model "Crypto/CryptoScrollTargetOne"
+php artisan make:model "Crypto/CryptoScrollOneLog"
 ```
 
 #### Model：範例
@@ -496,6 +501,8 @@ php artisan make:mail TestGoogleMail
 
 ## Laravel Admin
 
+[Admin Docs](https://www.laravel-admin.org/docs/zh/1.x/model-grid-init)
+
 [Admin Deom](https://demo.laravel-admin.org/)
 
 [Demo Code](https://github.com/z-song/demo.laravel-admin.org)
@@ -543,6 +550,9 @@ php artisan admin:make Crypto\\BinanceCryptoTargetTwoLog --model=App\\Models\\Cr
 
 php artisan admin:make Crypto\\BinanceCryptoSupervisionOne --model=App\\Models\\Crypto\\CryptoSupervisionOne
 php artisan admin:make Crypto\\BinanceCryptoSupervisionOne --model=App\\Models\\Crypto\\CryptoSupervisionTargetOneLog
+
+php artisan admin:make Crypto\\BinanceCryptoScrollTargetOne --model=App\\Models\\Crypto\\CryptoScrollTargetOne
+php artisan admin:make Crypto\\BinanceCryptoScrollOneLog --model=App\\Models\\Crypto\\CryptoScrollOneLog
 ```
 
 ```php
