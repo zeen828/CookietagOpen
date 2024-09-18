@@ -19,6 +19,18 @@ class BinanceCryptoScrollTargetOne extends AdminController
      */
     protected $title = 'CryptoScrollTargetOne';
 
+    protected $parameter_arr = [
+        'side' => [
+            'PAUSE' => '暫停',
+            'BUY' => '做多',
+            'SELL' => '做空',
+        ],
+        'margintype' => [
+            'ISOLATED' => '逐倉',
+            'CROSSED' => '全倉',
+        ],
+    ];
+
     /**
      * Make a grid builder.
      *
@@ -29,22 +41,22 @@ class BinanceCryptoScrollTargetOne extends AdminController
         $grid = new Grid(new CryptoScrollTargetOne());
 
         $grid->column('id', __('Id'));
-        $grid->column('symbol', __('Symbol'));
-        $grid->column('scroll', __('Scroll'));
-        $grid->column('round', __('Round'));
-        $grid->column('side', __('Side'));
+        $grid->column('symbol', '幣種');
+        $grid->column('scroll', '次數');
+        // $grid->column('round', '回合');
+        $grid->column('side', __('Side'))->using($this->parameter_arr['side']);
         $grid->column('price_start', __('Price start'));
         $grid->column('price_end', __('Price end'));
-        $grid->column('price_revise', __('Price revise'));
-        $grid->column('margintype', __('field.crypto_target.margintype'));
+        // $grid->column('price_revise', __('Price revise'));
+        // $grid->column('margintype', __('field.crypto_target.margintype'))->using($this->parameter_arr['margintype']);
         // $grid->column('leverage', __('field.crypto_target.leverage'));
         // $grid->column('leverage_scroll', __('Leverage scroll'));
         $grid->column('profit', __('field.crypto_target.profit'));
         $grid->column('stop', __('field.crypto_target.stop'));
-        $grid->column('strategy', __('field.crypto_target.strategy'));
-        $grid->column('status', __('field.status'));
-        $grid->column('created_at', __('field.created_at'));
-        $grid->column('updated_at', __('field.updated_at'));
+        // $grid->column('strategy', __('field.crypto_target.strategy'));
+        $grid->column('status', __('field.status'))->bool();
+        // $grid->column('created_at', __('field.created_at'));
+        // $grid->column('updated_at', __('field.updated_at'));
 
         return $grid;
     }
@@ -60,9 +72,9 @@ class BinanceCryptoScrollTargetOne extends AdminController
         $show = new Show(CryptoScrollTargetOne::findOrFail($id));
 
         $show->field('id', __('Id'));
-        $show->field('symbol', __('Symbol'));
-        $show->field('scroll', __('Scroll'));
-        $show->field('round', __('Round'));
+        $show->field('symbol', '幣種');
+        $show->field('scroll', '次數');
+        $show->field('round', '回合');
         $show->field('side', __('Side'));
         $show->field('price_start', __('Price start'));
         $show->field('price_end', __('Price end'));
@@ -99,14 +111,14 @@ class BinanceCryptoScrollTargetOne extends AdminController
 
         $form = new Form(new CryptoScrollTargetOne());
 
-        $form->select('symbol', __('Symbol'))->options($symbol_options);
-        $form->text('scroll', __('Scroll'))->default(1);
-        $form->text('round', __('Round'))->default(1);
-        $form->radio('side', __('Side'))->default('PAUSE')->options(['PAUSE' => '暫停', 'BUY' => '做多', 'SELL' => '做空',]);
+        $form->select('symbol', '幣種')->options($symbol_options);
+        $form->text('scroll', '次數')->default(1);
+        $form->text('round', '回合')->default(1);
+        $form->radio('side', __('Side'))->default('PAUSE')->options($this->parameter_arr['side']);
         $form->text('price_start', __('Price start'));
         $form->text('price_end', __('Price end'));
         $form->text('price_revise', __('Price revise'));
-        $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options(['ISOLATED' => '逐倉', 'CROSSED' => '全倉',]);
+        $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options($this->parameter_arr['margintype']);
         // $form->text('leverage', __('field.crypto_target.leverage'))->default(10);
         // $form->text('leverage_scroll', __('Leverage scroll'))->default(1);
         $form->text('profit', __('field.crypto_target.profit'))->default(15);
