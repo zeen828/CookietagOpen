@@ -26,6 +26,7 @@ return new class extends Migration
                 $table->enum('margintype', ['ISOLATED', 'CROSSED'])->default('ISOLATED')->comment('保證金模式(ISOLATED:逐倉,CROSSED:全倉');
                 $table->tinyInteger('leverage')->default(10)->comment('槓桿0~127');
                 $table->tinyInteger('leverage_scroll')->default(1)->comment('滾倉衰退槓桿');
+                $table->integer('value')->default(10)->comment('開倉成本');
                 $table->smallInteger('profit')->default(15)->comment('止盈比0~9999');
                 $table->smallInteger('stop')->default(25)->comment('止損比0~100');
                 $table->json('strategy')->nullable()->comment('策略JSON');
@@ -48,7 +49,7 @@ return new class extends Migration
                 $table->tinyInteger('round')->default(1)->comment('開倉回合');
                 $table->enum('margintype', ['ISOLATED', 'CROSSED'])->default('ISOLATED')->comment('保證金模式(ISOLATED:逐倉,CROSSED:全倉');
                 $table->tinyInteger('leverage')->default(10)->comment('槓桿0~127');
-                $table->integer('value')->default(10)->comment('目標價錢');
+                $table->integer('value')->default(10)->comment('開倉成本');
                 $table->integer('quantity')->default(0)->comment('購買數量');
                 $table->string('price', 30)->default(0)->comment('當下價錢');
                 $table->smallInteger('profit')->default(15)->comment('止盈比0~9999');
@@ -66,6 +67,7 @@ return new class extends Migration
                 $table->text('stop_response')->nullable()->comment('Stop回應');
                 $table->string('stop_id', 20)->nullable()->comment('Stop Order ID');
                 $table->enum('stop_status', ['READY', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'CANCELED', 'REJECTED', 'EXPIRED', 'EXPIRED_IN_MATCH', 'OVER'])->default('READY')->comment('Stop Order狀態(READY:準備,OVER:結束,其他的參考幣安訂單狀態)');
+                $table->text('settlement')->nullable()->comment('結算');
                 $table->json('remark')->nullable()->comment('備註JSON');
                 $table->timestamps();
                 // 索引

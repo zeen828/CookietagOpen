@@ -49,6 +49,7 @@ class CryptoScrollOneLog extends Model
         'stop_response',
         'stop_id',
         'stop_status',
+        'settlement',
         'remark',
     ];
 
@@ -61,13 +62,14 @@ class CryptoScrollOneLog extends Model
         'scroll' => 1,
         'round' => 1,
         'leverage' => 10,
-        'value' => 100,
+        'value' => 10,
         'profit' => 15,
         'stop' => 25,
         'contract' => false,
         'order_status' => 'READY',
         'profit_status' => 'READY',
         'stop_status' => 'READY',
+        'settlement' => '0',
     ];
 
     /**

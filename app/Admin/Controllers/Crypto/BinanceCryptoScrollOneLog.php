@@ -52,6 +52,7 @@ class BinanceCryptoScrollOneLog extends AdminController
         $grid->column('stop_response', __('Stop response'));
         $grid->column('stop_id', __('Stop id'));
         $grid->column('stop_status', __('Stop status'));
+        $grid->column('settlement', __('Settlement'));
         $grid->column('remark', __('Remark'));
         $grid->column('created_at', __('Created at'));
         $grid->column('updated_at', __('Updated at'));
@@ -95,6 +96,7 @@ class BinanceCryptoScrollOneLog extends AdminController
         $show->field('stop_response', __('Stop response'));
         $show->field('stop_id', __('Stop id'));
         $show->field('stop_status', __('Stop status'));
+        $show->field('settlement', __('Settlement'));
         $show->field('remark', __('Remark'));
         $show->field('created_at', __('Created at'));
         $show->field('updated_at', __('Updated at'));
@@ -136,6 +138,7 @@ class BinanceCryptoScrollOneLog extends AdminController
         $form->textarea('stop_response', __('Stop response'));
         $form->text('stop_id', __('Stop id'));
         $form->text('stop_status', __('Stop status'))->default('READY');
+        $form->text('settlement', __('Settlement'));
         $form->text('remark', __('Remark'));
 
         return $form;

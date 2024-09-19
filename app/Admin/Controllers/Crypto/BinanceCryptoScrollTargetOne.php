@@ -51,6 +51,7 @@ class BinanceCryptoScrollTargetOne extends AdminController
         // $grid->column('margintype', __('field.crypto_target.margintype'))->using($this->parameter_arr['margintype']);
         // $grid->column('leverage', __('field.crypto_target.leverage'));
         // $grid->column('leverage_scroll', __('Leverage scroll'));
+        $grid->column('value', __('field.crypto_target.value'));
         $grid->column('profit', __('field.crypto_target.profit'));
         $grid->column('stop', __('field.crypto_target.stop'));
         // $grid->column('strategy', __('field.crypto_target.strategy'));
@@ -82,6 +83,7 @@ class BinanceCryptoScrollTargetOne extends AdminController
         $show->field('margintype', __('field.crypto_target.margintype'));
         // $show->field('leverage', __('field.crypto_target.leverage'));
         // $show->field('leverage_scroll', __('Leverage scroll'));
+        $show->field('value', __('field.crypto_target.value'));
         $show->field('profit', __('field.crypto_target.profit'));
         $show->field('stop', __('field.crypto_target.stop'));
         $show->field('strategy', __('field.crypto_target.strategy'));
@@ -111,26 +113,27 @@ class BinanceCryptoScrollTargetOne extends AdminController
 
         $form = new Form(new CryptoScrollTargetOne());
 
-        $form->select('symbol', '幣種')->options($symbol_options);
-        $form->text('scroll', '次數')->default(1);
-        $form->text('round', '回合')->default(1);
-        $form->radio('side', __('Side'))->default('PAUSE')->options($this->parameter_arr['side']);
-        $form->text('price_start', __('Price start'));
-        $form->text('price_end', __('Price end'));
-        $form->text('price_revise', __('Price revise'));
-        $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options($this->parameter_arr['margintype']);
-        // $form->text('leverage', __('field.crypto_target.leverage'))->default(10);
-        // $form->text('leverage_scroll', __('Leverage scroll'))->default(1);
-        $form->text('profit', __('field.crypto_target.profit'))->default(15);
-        $form->text('stop', __('field.crypto_target.stop'))->default(25);
+        $form->select('symbol', '幣種')->options($symbol_options)->help('交易對代號');
+        $form->text('scroll', '次數')->default(1)->help('目標滾倉次數');
+        // $form->text('round', '回合')->default(1)->help('紀錄任務目前執行回合');
+        $form->radio('side', __('Side'))->default('PAUSE')->options($this->parameter_arr['side'])->help('開單方向');
+        $form->text('price_start', __('Price start'))->help('開始價錢');
+        $form->text('price_end', __('Price end'))->help('結束價錢');
+        $form->text('price_revise', __('Price revise'))->help('價錢誤差');
+        $form->radio('margintype', __('field.crypto_target.margintype'))->default('ISOLATED')->options($this->parameter_arr['margintype'])->help('保證金模式');
+        // $form->text('leverage', __('field.crypto_target.leverage'))->default(10)->help('槓桿倍數策略10X');
+        // $form->text('leverage_scroll', __('Leverage scroll'))->default(1)->help('槓桿每滾倉一次扣除倍數');
+        $form->text('value', __('field.crypto_target.value'))->default(15)->help('開第一倉成本');
+        $form->text('profit', __('field.crypto_target.profit'))->default(15)->help('15代表本金的15%');
+        $form->text('stop', __('field.crypto_target.stop'))->default(150)->help('150代表本金的150%，超過100就是全部');
 
         $form->embeds('strategy', __('field.crypto_target.strategy'), function ($form) {
             $form->embeds('leverage', '槓桿', function ($form) {
-                $form->text('0', '一倉')->rules('required')->default(5)->help('[成交量]最小限制');
-                $form->text('1', '二倉')->rules('required')->default(5)->help('[成交量]最小限制');
-                $form->text('2', '三倉')->rules('required')->default(5)->help('[成交量]最小限制');
-                $form->text('3', '四倉')->rules('required')->default(5)->help('[成交量]最小限制');
-                $form->text('4', '五倉')->rules('required')->default(5)->help('[成交量]最小限制');
+                $form->text('0', '一倉')->rules('required')->default(5)->help('[第一倉]槓桿');
+                $form->text('1', '二倉')->rules('required')->default(5)->help('[第二倉]槓桿');
+                $form->text('2', '三倉')->rules('required')->default(5)->help('[第三倉]槓桿');
+                $form->text('3', '四倉')->rules('required')->default(5)->help('[第四倉]槓桿');
+                $form->text('4', '五倉')->rules('required')->default(5)->help('[第五倉]槓桿');
             });
         });
 
