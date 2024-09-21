@@ -76,25 +76,32 @@ class LaravelAdmin04MenuSeeder extends Seeder
                 ['id' => '303', 'parent_id' => '300', 'order' => '303', 'title' => '區域管理', 'icon' => 'fa-map-pin', 'uri' => 'website/area', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '304', 'parent_id' => '300', 'order' => '304', 'title' => '城市區域', 'icon' => 'fa-map-o', 'uri' => 'website/city_area', 'created_at' => $now_date, 'updated_at' => $now_date],
 
-            // 加密貨幣-幣安
-            ['id' => '350', 'parent_id' => '0', 'order' => '350', 'title' => '加密貨幣-幣安', 'icon' => 'fa-bitcoin', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
+            // 加密貨幣-幣安-策略二
+            ['id' => '350', 'parent_id' => '0', 'order' => '350', 'title' => '加密貨幣-策略二', 'icon' => 'fa-bitcoin', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '351', 'parent_id' => '350', 'order' => '351', 'title' => '任務設定', 'icon' => 'fa-gg', 'uri' => 'crypto/binance/one/cron', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '352', 'parent_id' => '350', 'order' => '352', 'title' => '檢測紀錄', 'icon' => 'fa-list', 'uri' => 'crypto/binance/one/log', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '353', 'parent_id' => '350', 'order' => '353', 'title' => '策略紀錄一', 'icon' => 'fa-list', 'uri' => 'crypto/binance/one/onelogs', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '354', 'parent_id' => '350', 'order' => '354', 'title' => '策略紀錄二', 'icon' => 'fa-list', 'uri' => 'crypto/binance/one/twologs', 'created_at' => $now_date, 'updated_at' => $now_date],
                 ['id' => '355', 'parent_id' => '350', 'order' => '355', 'title' => '策略紀錄三', 'icon' => 'fa-list', 'uri' => 'crypto/binance/one/threelogs', 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '356', 'parent_id' => '350', 'order' => '356', 'title' => '(二)任務設定', 'icon' => 'fa-gg', 'uri' => 'crypto/binance/two/cron', 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '357', 'parent_id' => '350', 'order' => '357', 'title' => '(二)檢測紀錄', 'icon' => 'fa-list', 'uri' => 'crypto/binance/two/log', 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '358', 'parent_id' => '350', 'order' => '358', 'title' => '監控插針', 'icon' => 'fa-bullhorn', 'uri' => 'crypto/binance/one/supervision/cron', 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '359', 'parent_id' => '350', 'order' => '359', 'title' => '監控紀錄一', 'icon' => 'fa-list', 'uri' => 'crypto/binance/one/supervision/onelog', 'created_at' => $now_date, 'updated_at' => $now_date],
 
-            ['id' => '400', 'parent_id' => '0', 'order' => '400', 'title' => '加密貨幣-滾倉', 'icon' => 'fa-bitcoin', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '401', 'parent_id' => '400', 'order' => '401', 'title' => '滾倉設定', 'icon' => 'fa-bullhorn', 'uri' => 'crypto/binance/one/scroll/target', 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '402', 'parent_id' => '400', 'order' => '402', 'title' => '滾倉紀錄一', 'icon' => 'fa-list', 'uri' => 'crypto/binance/one/scroll/logs', 'created_at' => $now_date, 'updated_at' => $now_date],
+            // 加密貨幣-幣安-插針
+            ['id' => '400', 'parent_id' => '0', 'order' => '400', 'title' => '加密貨幣-插針', 'icon' => 'fa-bitcoin', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '401', 'parent_id' => '400', 'order' => '401', 'title' => '插針設定', 'icon' => 'fa-bullhorn', 'uri' => 'crypto/binance/supervision/one/cron', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '402', 'parent_id' => '400', 'order' => '402', 'title' => '插針紀錄一', 'icon' => 'fa-list', 'uri' => 'crypto/binance/supervision/one/logs', 'created_at' => $now_date, 'updated_at' => $now_date],
 
-            // GCS檔案
-            ['id' => '650', 'parent_id' => '0', 'order' => '650', 'title' => '圖表', 'icon' => 'fa-line-chart', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
-                ['id' => '651', 'parent_id' => '650', 'order' => '651', 'title' => 'K線', 'icon' => 'fa-line-chart', 'uri' => 'chart/crypto/kline', 'created_at' => $now_date, 'updated_at' => $now_date],
+            // 加密貨幣-幣安-滾倉
+            ['id' => '450', 'parent_id' => '0', 'order' => '450', 'title' => '加密貨幣-滾倉', 'icon' => 'fa-bitcoin', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '451', 'parent_id' => '450', 'order' => '451', 'title' => '滾倉設定', 'icon' => 'fa-bullhorn', 'uri' => 'crypto/binance/scroll/one/target', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '452', 'parent_id' => '450', 'order' => '452', 'title' => '滾倉紀錄一', 'icon' => 'fa-list', 'uri' => 'crypto/binance/scroll/one/logs', 'created_at' => $now_date, 'updated_at' => $now_date],
+
+            // 加密貨幣-幣安-布林通道
+            ['id' => '500', 'parent_id' => '0', 'order' => '500', 'title' => '加密貨幣-布林通道', 'icon' => 'fa-bitcoin', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '501', 'parent_id' => '500', 'order' => '501', 'title' => '布林設定', 'icon' => 'fa-gg', 'uri' => 'crypto/binance/two/cron', 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '502', 'parent_id' => '500', 'order' => '502', 'title' => '布林紀錄一', 'icon' => 'fa-list', 'uri' => 'crypto/binance/two/log', 'created_at' => $now_date, 'updated_at' => $now_date],
+
+            // 加密貨幣-幣安-圖表
+            ['id' => '550', 'parent_id' => '0', 'order' => '550', 'title' => '圖表', 'icon' => 'fa-line-chart', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],
+                ['id' => '551', 'parent_id' => '550', 'order' => '551', 'title' => 'K線', 'icon' => 'fa-line-chart', 'uri' => 'chart/crypto/kline', 'created_at' => $now_date, 'updated_at' => $now_date],
                 
             // GCS檔案
             ['id' => '700', 'parent_id' => '0', 'order' => '700', 'title' => 'GoogleCloud', 'icon' => 'fa-google', 'uri' => NULL, 'created_at' => $now_date, 'updated_at' => $now_date],

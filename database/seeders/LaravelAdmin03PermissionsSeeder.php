@@ -39,27 +39,34 @@ class LaravelAdmin03PermissionsSeeder extends Seeder
             ['id' => '106', 'name' => '紙飛機-劇本台詞', 'slug' => 'telegram.drama.messages', 'http_method' => '', 'http_path' => "/telegram/drama/messages\r\n/telegram/drama/messages/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             // 加密貨幣-幣安
             ['id' => '351', 'name' => '加密貨幣-幣安-任務設定-讀', 'slug' => 'crypto.binance.one.cron.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/one/cron", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '352', 'name' => '加密貨幣-幣安-任務設定-寫', 'slug' => 'crypto.binance.one.cron.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/cron\r\n/crypto/binance/one/cron/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '352', 'name' => '加密貨幣-幣安-任務設定-寫', 'slug' => 'crypto.binance.one.cron.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/cron/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '353', 'name' => '加密貨幣-幣安-檢測紀錄-讀', 'slug' => 'crypto.binance.one.log.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/one/log", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '354', 'name' => '加密貨幣-幣安-檢測紀錄-寫', 'slug' => 'crypto.binance.one.log.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/log\r\n/crypto/binance/one/log/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '354', 'name' => '加密貨幣-幣安-檢測紀錄-寫', 'slug' => 'crypto.binance.one.log.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/log/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '355', 'name' => '加密貨幣-幣安-策略一紀錄-讀', 'slug' => 'crypto.binance.one.onelog.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/one/onelogs", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '356', 'name' => '加密貨幣-幣安-策略一紀錄-寫', 'slug' => 'crypto.binance.one.onelog.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/onelogs\r\n/crypto/binance/one/onelogs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '356', 'name' => '加密貨幣-幣安-策略一紀錄-寫', 'slug' => 'crypto.binance.one.onelog.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/onelogs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '357', 'name' => '加密貨幣-幣安-策略二紀錄-讀', 'slug' => 'crypto.binance.one.twolog.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/one/twologs", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '358', 'name' => '加密貨幣-幣安-策略二紀錄-寫', 'slug' => 'crypto.binance.one.twolog.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/twologs\r\n/crypto/binance/one/twologs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '358', 'name' => '加密貨幣-幣安-策略二紀錄-寫', 'slug' => 'crypto.binance.one.twolog.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/twologs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             ['id' => '359', 'name' => '加密貨幣-幣安-策略三紀錄-讀', 'slug' => 'crypto.binance.one.threelog.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/one/threelogs", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '360', 'name' => '加密貨幣-幣安-策略三紀錄-寫', 'slug' => 'crypto.binance.one.threelog.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/threelogs\r\n/crypto/binance/one/threelogs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
-            // 加密貨幣-幣安
-            ['id' => '361', 'name' => '加密貨幣-幣安-(二)任務設定-讀', 'slug' => 'crypto.binance.two.cron.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/two/cron", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '362', 'name' => '加密貨幣-幣安-(二)任務設定-寫', 'slug' => 'crypto.binance.two.cron.s', 'http_method' => '', 'http_path' => "/crypto/binance/two/cron\r\n/crypto/binance/two/cron/*", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '363', 'name' => '加密貨幣-幣安-(二)檢測紀錄-讀', 'slug' => 'crypto.binance.two.log.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/two/log", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '364', 'name' => '加密貨幣-幣安-(二)檢測紀錄-寫', 'slug' => 'crypto.binance.two.log.s', 'http_method' => '', 'http_path' => "/crypto/binance/two/log\r\n/crypto/binance/two/log/*", 'created_at' => $now_date, 'updated_at' => $now_date],
-            // 加密貨幣-插針用
-            ['id' => '365', 'name' => '加密貨幣-幣安-插針監控-讀', 'slug' => 'crypto.binance.one.supervision.cron.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/one/supervision/cron", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '366', 'name' => '加密貨幣-幣安-插針監控-寫', 'slug' => 'crypto.binance.one.supervision.cron.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/supervision/cron\r\n/crypto/binance/one/supervision/cron/*", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '367', 'name' => '加密貨幣-幣安-插針監控一紀錄-讀', 'slug' => 'crypto.binance.one.supervision.onelog.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/one/supervision/onelog", 'created_at' => $now_date, 'updated_at' => $now_date],
-            ['id' => '368', 'name' => '加密貨幣-幣安-插針監控一紀錄-寫', 'slug' => 'crypto.binance.one.supervision.onelog.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/supervision/onelog\r\n/crypto/binance/one/supervision/onelog/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '360', 'name' => '加密貨幣-幣安-策略三紀錄-寫', 'slug' => 'crypto.binance.one.threelog.s', 'http_method' => '', 'http_path' => "/crypto/binance/one/threelogs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            // 加密貨幣-幣安-插針用
+            ['id' => '361', 'name' => '加密貨幣-幣安-插針設定-讀', 'slug' => 'crypto.binance.supervision.one.cron.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/supervision/one/cron", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '362', 'name' => '加密貨幣-幣安-插針設定-寫', 'slug' => 'crypto.binance.supervision.one.cron.s', 'http_method' => '', 'http_path' => "/crypto/binance/supervision/one/cron/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '363', 'name' => '加密貨幣-幣安-插針紀錄一-讀', 'slug' => 'crypto.binance.supervision.one.logs.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/supervision/one/logs", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '364', 'name' => '加密貨幣-幣安-插針紀錄一-寫', 'slug' => 'crypto.binance.supervision.one.logs.s', 'http_method' => '', 'http_path' => "/crypto/binance/supervision/one/logs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            // 加密貨幣-幣安-滾倉
+            ['id' => '365', 'name' => '加密貨幣-幣安-滾倉設定-讀', 'slug' => 'crypto.binance.scroll.one.target.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/scroll/one/target", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '366', 'name' => '加密貨幣-幣安-滾倉設定-寫', 'slug' => 'crypto.binance.scroll.one.target.s', 'http_method' => '', 'http_path' => "/crypto/binance/scroll/one/target/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '367', 'name' => '加密貨幣-幣安-滾倉紀錄一-讀', 'slug' => 'crypto.binance.scroll.one.logs.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/scroll/one/logs", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '368', 'name' => '加密貨幣-幣安-滾倉紀錄一-寫', 'slug' => 'crypto.binance.scroll.one.logs.s', 'http_method' => '', 'http_path' => "/crypto/binance/scroll/one/logs/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            // 加密貨幣-幣安-布林通道
+            ['id' => '369', 'name' => '加密貨幣-幣安-布林設定-讀', 'slug' => 'crypto.binance.two.cron.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/two/cron", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '370', 'name' => '加密貨幣-幣安-布林設定-寫', 'slug' => 'crypto.binance.two.cron.s', 'http_method' => '', 'http_path' => "/crypto/binance/two/cron/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '371', 'name' => '加密貨幣-幣安-布林紀錄一-讀', 'slug' => 'crypto.binance.two.log.l', 'http_method' => 'GET', 'http_path' => "/crypto/binance/two/log", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '372', 'name' => '加密貨幣-幣安-布林紀錄一-寫', 'slug' => 'crypto.binance.two.log.s', 'http_method' => '', 'http_path' => "/crypto/binance/two/log/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            // 圖表
+            ['id' => '701', 'name' => '加密貨幣-圖表', 'slug' => 'chart.crypto.kline', 'http_method' => '', 'http_path' => "/chart/crypto/kline\r\n/chart/crypto/kline/*", 'created_at' => $now_date, 'updated_at' => $now_date],
             // GCS檔案
-            ['id' => '701', 'name' => 'GoogleCloud-GCS-檔案', 'slug' => 'google.cloud.gcs.files', 'http_method' => '', 'http_path' => "/google/gcs/files\r\n/google/gcs/files/*", 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['id' => '702', 'name' => 'GoogleCloud-GCS-檔案', 'slug' => 'google.cloud.gcs.files', 'http_method' => '', 'http_path' => "/google/gcs/files\r\n/google/gcs/files/*", 'created_at' => $now_date, 'updated_at' => $now_date],
         ]);
     }
 }
