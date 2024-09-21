@@ -121,6 +121,10 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         $grid = new Grid(new CryptoSupervisionTargetOneLog());
         $grid->model()->orderBy('id', 'desc');
 
+        // 搜尋
+        $grid->quickSearch('symbol');
+
+        // 快選
         $grid->selector(function (Grid\Tools\Selector $selector) {
             $selector->select('side', '方向', $this->parameter_arr['side']);
             $selector->select('contract', '合約', $this->parameter_arr['contract']);
