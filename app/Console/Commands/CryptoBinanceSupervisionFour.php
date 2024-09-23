@@ -1,0 +1,260 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Illuminate\Console\Command;
+// 紙飛機
+use NotificationChannels\Telegram\TelegramMessage;
+// Model
+use App\Models\Crypto\CryptoSupervisionOne;
+// Redis
+// use Illuminate\Support\Facades\Cache;
+// Log
+use Illuminate\Support\Facades\Log;
+// 時間
+use Carbon\Carbon;
+// 自訂幣安api
+use App\Libraries\Binance\SupervisionUSDTStrategy;
+
+class CryptoBinanceSupervisionFour extends Command
+{
+    /**
+     * The name and signature of the console command.
+     * 指令: php artisan crypto-binance:supervision-four
+     *
+     * @var string
+     */
+    protected $signature = 'crypto-binance:supervision-four';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = '加密貨幣-幣安:監控插針-Four';
+
+    protected $strategy = '
+    1.取設定要運行幣種<br/>
+    2.查幣安K棒資料(Lib整理資料)<br/>
+    3.計算收盤比例(收盤價/1000*設定值)<br/>
+    4-1.插針點數比對<br/>
+    4-1-1.BUY走勢且BUY震盪大於插針點數,TG插針通知,有機會做BUY/SELL合約<br/>
+    4-1-2.SELL走勢且SELL震盪大於插針點數,TG插針通知,有機會做BUY/SELL合約<br/>
+    4-2.收盤比例比對<br/>
+    4-2-1.BUY走勢且BUY震盪大於收盤比例,TG插針通知,有機會做BUY/SELL合約<br/>
+    4-2-2.SELL走勢且SELL震盪大於收盤比例,TG插針通知,有機會做BUY/SELL合約<br/>
+    5.Lib:建立有機會做(主體建議方向)合約紀錄<br/>
+    6.Lib:15分鐘內插針監控次數第1次開10X合約單做順勢,止盈15％止損25％<br/>';
+
+    /**
+     * Execute the console command.
+     */
+    public function handle(): void
+    {
+        Log::info($this->description);
+        $this->message($this->description . ':開始', 'alert');
+
+        // 變數整理
+        $debug = env('BINANCE_DEBUG', true);// 除錯
+        if ( $debug ) {
+            // 測試TG資料
+            $Token = '6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU';// 黑iphone - ZORRO SERVICE BOT @zorro_service_bot:
+            $ChatId = '-1002248657408';// 黑iphone - 測試頻
+        } else {
+            // 正式TG資料
+            $Token = '6333965395:AAFPclkbu8lNqauGT6e7LHWs7jrox38HXbU';// 黑iphone - ZORRO SERVICE BOT @zorro_service_bot:
+            $ChatId = '-1002245012592';// 黑iphone - 插針頻
+        }
+        $CountWhere = 1;// 目標插針數
+
+        $SUS = new SupervisionUSDTStrategy();// Lib創建
+
+        // 查要監控幣種
+        // $Supervisions = CryptoSupervisionOne::where('status' , '=', true)->get();
+        $Supervisions = $SUS->QueryModelSupervision();
+        if ( $Supervisions->isNotEmpty() ) {
+            $this->message('監控任務：有', 'question');
+
+            $telegram = TelegramMessage::create();
+            $telegram->telegram->setToken($Token);// 切換Token
+            $telegram->to($ChatId);
+
+            foreach ( $Supervisions as $Skey=>$Supervision ) {
+                // break;// 完全跳出
+                // continue;// 只跳出一個回合
+                $this->message(sprintf('[%s]監控插針是否大於%s％', $Supervision->symbol, $Supervision->scale));
+                // print_r($Supervision);
+
+                // 訊息
+                $MsgArray = [
+                    ['message' => $this->description],
+                    ['message' => $this->strategy],
+                ];
+
+                // 24h平均,先簡單算24最高最低除2,後面可以考慮用1HK去算平均
+                $symbol24hour = $SUS->queryUsdtSymbol24Hour($Supervision->symbol);
+                print_r($symbol24hour);
+                $average = ( $symbol24hour['day_high'] + $symbol24hour['day_low'] ) / 2;
+                print_r($average);
+                exit();
+                // 取K線資料
+                $kline = $SUS->GetSwitchReferKlineData($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
+                // print_r($kline);
+
+                // 沒資料防呆
+                if ( empty($kline['status']) ) {
+                    // 沒資料跳過這回合
+                    $this->message('沒資料跳出該回合', 'error');
+                    continue;
+                }
+
+                // 幣種用比例換算插針價值(防呆計算)
+                if ( !empty($kline['price']) && !empty($Supervision->scale)) {
+                    $PinPrice = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
+                } else {
+                    $PinPrice = 99999;
+                }
+
+                $DebugMsg = sprintf("『除錯訊息』\n(%s)%s，收盤價%s走勢%s，設定插針值%s，估%s％插針值%s，\n多頭%s分鍾📈震盪%s，\n空投%s分鍾📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side'], $Supervision->point, $Supervision->scale / 10, $PinPrice, $Supervision->k_target, $kline['buy_shock'], $Supervision->k_target, $kline['sell_shock']);
+                $this->message($DebugMsg, 'line');
+                $MsgArray[] = ['message' => $DebugMsg];
+
+                if ( $Supervision->goal == 'POINT' ) {
+                    // 指定點數
+                    $GoalMsg = sprintf("『比對規則』指定點數數值，(%s)%s\n收盤價%s走勢%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side']);
+                    $this->message($GoalMsg);
+                    $MsgArray[] = ['message' => $GoalMsg];
+
+                    if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $Supervision->point ) {
+                        // 開單趨勢
+                        if ( $Supervision->trend == true ) {
+                            $openSide = 'BUY';// 順勢
+                        } else {
+                            $openSide = 'SELL';// 逆勢
+                        }
+
+                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock'], $openSide);
+                        $this->message($message, 'warn');
+                        $MsgArray[] = ['message' => $message];
+
+                        // 發TG訊息
+                        $telegram->content($message);
+                        $telegram->send();
+
+                        // 建立model跟合約訂單
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
+                    } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point ) {
+                        // 開單趨勢
+                        if ( $Supervision->trend == true ) {
+                            $openSide = 'SELL';// 順勢
+                        } else {
+                            $openSide = 'BUY';// 逆勢
+                        }
+
+                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock'], $openSide);
+                        $this->message($message, 'warn');
+                        $MsgArray[] = ['message' => $message];
+
+                        // 發TG訊息
+                        $telegram->content($message);
+                        $telegram->send();
+
+                        // 建立model跟合約訂單
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
+                    } else {
+                        $message = sprintf("『插針通知』未達到%s通知震盪幅度", $Supervision->point);
+                        $this->message($message, 'warn');
+                    }
+                } else if ( $Supervision->goal == 'SCALE' ) {
+                    // 收盤價換算
+                    $GoalMsg = sprintf("『比對規則』收盤價比例換算數值，(%s)%s\n收盤價%s走勢%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side']);
+                    $this->message($GoalMsg);
+                    $MsgArray[] = ['message' => $GoalMsg];
+
+                    // $PinPrice = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
+
+                    if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $PinPrice ) {
+                        // 開單趨勢
+                        if ( $Supervision->trend == true ) {
+                            $openSide = 'BUY';// 順勢
+                        } else {
+                            $openSide = 'SELL';// 逆勢
+                        }
+
+                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinPrice, $Supervision->k_target, $kline['buy_shock'], $openSide);
+                        $this->message($message, 'warn');
+                        $MsgArray[] = ['message' => $message];
+
+                        // 發TG訊息
+                        $telegram->content($message);
+                        $telegram->send();
+
+                        // 建立model跟合約訂單
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
+                    } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $PinPrice ) {
+                        // 開單趨勢
+                        if ( $Supervision->trend == true ) {
+                            $openSide = 'SELL';// 順勢
+                        } else {
+                            $openSide = 'BUY';// 逆勢
+                        }
+
+                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinPrice, $Supervision->k_target, $kline['sell_shock'], $openSide);
+                        $this->message($message, 'warn');
+                        $MsgArray[] = ['message' => $message];
+
+                        // 發TG訊息
+                        $telegram->content($message);
+                        $telegram->send();
+
+                        // 建立model跟合約訂單
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
+                    } else {
+                        $message = sprintf("『插針通知』未達到%s收盤價比例換算數值通知震盪幅度", $PinPrice);
+                        $this->message($message, 'warn');
+                    }
+                } else {
+                    // 其他,理論上不會到這
+                    $this->message('『比對規則』其他(待開發)', 'error');
+                }
+                unset($Supervision);
+            }
+        } else {
+            $this->message('監控任務：無', 'error');
+        }
+
+        $this->message('', 'newLine');
+        $this->message($this->description . ':結束', 'alert');
+    }
+
+    // 自訂輸出,為了在Controller跑時不用刪除輸出
+    protected function message($message, $ty = 'info')
+    {
+        $string = sprintf('[UTC:%s]%s', date('Y-m-d H:i:s'), $message);
+        switch ( $ty ) {
+            case 'newLine':
+                $this->newLine($count = 1);// 空一行
+                break;
+            case 'alert':
+                $this->alert($string, $verbosity = null);// 圖文字
+                break;
+            case 'warn':
+                $this->warn($string, $verbosity = null);// 黃字
+                break;
+            case 'error':
+                $this->error($string, $verbosity = null);// 紅底白字
+                break;
+            case 'question':
+                $this->question($string, $verbosity = null);// 藍底黑字
+                break;
+            case 'comment':
+                $this->comment($string, $verbosity = null);// 黃字
+                break;
+            case 'line':
+                $this->line($string, $style = null, $verbosity = null);// 亮綠字
+                break;
+            default:
+                $this->info($string, $verbosity = null);// 深綠字
+        }
+    }
+}
