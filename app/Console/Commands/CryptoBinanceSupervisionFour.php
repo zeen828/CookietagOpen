@@ -37,6 +37,10 @@ class CryptoBinanceSupervisionFour extends Command
     1.取設定要運行幣種<br/>
     2.查幣安K棒資料(Lib整理資料)<br/>
     3.計算收盤比例(收盤價/1000*設定值)<br/>
+
+    4.查幣安24H資料求平均值(Lib整理資料)<br/>
+    5.計算開單目標方向
+
     4-1.插針點數比對<br/>
     4-1-1.BUY走勢且BUY震盪大於插針點數,TG插針通知,有機會做BUY/SELL合約<br/>
     4-1-2.SELL走勢且SELL震盪大於插針點數,TG插針通知,有機會做BUY/SELL合約<br/>
@@ -69,12 +73,13 @@ class CryptoBinanceSupervisionFour extends Command
 
         $SUS = new SupervisionUSDTStrategy();// Lib創建
 
-        // 查要監控幣種
+        // 1.查要監控幣種
         // $Supervisions = CryptoSupervisionOne::where('status' , '=', true)->get();
         $Supervisions = $SUS->QueryModelSupervision();
         if ( $Supervisions->isNotEmpty() ) {
             $this->message('監控任務：有', 'question');
 
+            // 紙飛機前導
             $telegram = TelegramMessage::create();
             $telegram->telegram->setToken($Token);// 切換Token
             $telegram->to($ChatId);
@@ -91,30 +96,46 @@ class CryptoBinanceSupervisionFour extends Command
                     ['message' => $this->strategy],
                 ];
 
-                // 24h平均,先簡單算24最高最低除2,後面可以考慮用1HK去算平均
-                $symbol24hour = $SUS->queryUsdtSymbol24Hour($Supervision->symbol);
-                print_r($symbol24hour);
-                $average = ( $symbol24hour['day_high'] + $symbol24hour['day_low'] ) / 2;
-                print_r($average);
-                exit();
-                // 取K線資料
+                // 2.取K線資料
                 $kline = $SUS->GetSwitchReferKlineData($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
-                // print_r($kline);
-
+                print_r($kline);
                 // 沒資料防呆
                 if ( empty($kline['status']) ) {
                     // 沒資料跳過這回合
-                    $this->message('沒資料跳出該回合', 'error');
+                    $this->message('2.K線沒資料跳出該回合', 'error');
                     continue;
                 }
 
-                // 幣種用比例換算插針價值(防呆計算)
+                // 3.幣種用比例換算插針價值(防呆計算)
                 if ( !empty($kline['price']) && !empty($Supervision->scale)) {
                     $PinPrice = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
                 } else {
                     $PinPrice = 99999;
                 }
 
+                // 4.24h平均,先簡單算24最高最低除2,後面可以考慮用1HK去算平均
+                // $symbol24hour = $SUS->queryUsdtSymbol24Hour($Supervision->symbol);
+                $symbol24hour = $SUS->GetSwitchReferKlineAverageData('5m', $Supervision->symbol, 3);
+                print_r($symbol24hour);
+                exit();
+                // 沒資料防呆
+                if ( empty($symbol24hour['price']) || empty($symbol24hour['average']) ) {
+                    // 沒資料跳過這回合
+                    $this->message('3.資料不完整跳出該回合', 'error');
+                    continue;
+                }
+
+
+                // 5.計算目標開單方向
+                // if ( $symbol24hour['price'] >= $symbol24hour['average'] ) {
+                //     $targetSide = 'SELL';
+                //     $CountWhere = 1;
+                // } else {
+                //     $targetSide = 'BUY';
+                //     $CountWhere = 2;
+                // }
+
+                // 做資料記錄
                 $DebugMsg = sprintf("『除錯訊息』\n(%s)%s，收盤價%s走勢%s，設定插針值%s，估%s％插針值%s，\n多頭%s分鍾📈震盪%s，\n空投%s分鍾📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side'], $Supervision->point, $Supervision->scale / 10, $PinPrice, $Supervision->k_target, $kline['buy_shock'], $Supervision->k_target, $kline['sell_shock']);
                 $this->message($DebugMsg, 'line');
                 $MsgArray[] = ['message' => $DebugMsg];
@@ -141,6 +162,9 @@ class CryptoBinanceSupervisionFour extends Command
                         $telegram->content($message);
                         $telegram->send();
 
+                        if ( $openSide == $targetSide ) {
+                            
+                        }
                         // 建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point ) {
