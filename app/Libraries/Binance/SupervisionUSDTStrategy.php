@@ -173,7 +173,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             'way' => 1,// 策略編號
             'round' => $count,
             'leverage' => 10,
-            'value' => 15,
+            'value' => $supervision->value,
             'price' => 0,
             'profit' => $supervision->profit,
             'stop' => $supervision->stop,
