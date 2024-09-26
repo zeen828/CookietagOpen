@@ -26,8 +26,8 @@ class Kernel extends ConsoleKernel
 
         $ServiceName = env('APP_NAME', 'TEST');
         Log::info('服務器名稱' . $ServiceName);
-        // switch ($strategyNo) {
-            // case 'OpenAi-0519':
+        switch ($ServiceName) {
+            case 'OpenAi-0519':
                 // 插針通知/下單
                 // $schedule->command('crypto-binance:supervision-one')->everyMinute();// 第二次插針做回彈訂單
                 // $schedule->command('crypto-binance:supervision-two')->everyMinute();// 第一次插針做順勢訂單
@@ -36,12 +36,21 @@ class Kernel extends ConsoleKernel
                 $schedule->command('crypto-binance:supervision-update-status-one')->everyMinute();
                 // 插針補止盈止損漏單
                 $schedule->command('crypto-binance:supervision-profit-stop-one')->everyMinute();
-        //         break;
-        //     case 'Crypto-0519':
-        //         break;
-        //     default:
-        //         break;
-        // }
+                break;
+            case 'Crypto-0519':
+                // 插針通知/下單
+                // $schedule->command('crypto-binance:supervision-one')->everyMinute();// 第二次插針做回彈訂單
+                // $schedule->command('crypto-binance:supervision-two')->everyMinute();// 第一次插針做順勢訂單
+                // $schedule->command('crypto-binance:supervision-three')->everyMinute();// 第一次插針做逆勢訂單
+                $schedule->command('crypto-binance:supervision-four')->everyMinute();// 四象限版本
+                // 插針更新
+                $schedule->command('crypto-binance:supervision-update-status-one')->everyMinute();
+                // 插針補止盈止損漏單
+                $schedule->command('crypto-binance:supervision-profit-stop-one')->everyMinute();
+                break;
+            default:
+                break;
+        }
 
         $strategyNo = env('APP_RUN_STRATEGY_NO', 0);
         Log::info('運行策略編號：' . $strategyNo);
