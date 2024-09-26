@@ -61,7 +61,7 @@ class CryptoSupervisionTargetOneLog extends Model
         'way' => 1,
         'round' => 1,
         'leverage' => 10,
-        'value' => 100,
+        'value' => 10,
         'profit' => 15,
         'stop' => 25,
         'contract' => false,
