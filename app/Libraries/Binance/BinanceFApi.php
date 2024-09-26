@@ -403,15 +403,18 @@ class BinanceFApi extends BinanceApi
         $fData['high_k'] = 0;
         $fData['low'] = 0;
         $fData['low_k'] = 0;
+        $fData['average'] = 0;
         $fData['close'] = 0;
         $fData['closeDate'] = '';
         $fData['cdr'] = 0;
         $fData['count'] = count($datas);
         if ( $fData['count'] >=1 ) {
-            $fData['openDate'] = date('Y-m-d H:i:s', $datas[0][0] / 1000);
+            // 開盤第一筆資料
             $fData['open'] = $datas[0][1];
+            $fData['openDate'] = date('Y-m-d H:i:s', $datas[0][0] / 1000);
+            // 用第一筆當比較初始值
             $fData['high'] = $datas[0][2];
-            $fData['low'] = $datas[0][3];    
+            $fData['low'] = $datas[0][3];
             foreach ( $datas as $k=>$kline ) {
                 // echo date('Y-m-d H:i:s', $kline[0] / 1000) . "\n";
                 // $kline['openDate'] = date('Y-m-d H:i:s', $kline[0] / 1000);
@@ -419,18 +422,24 @@ class BinanceFApi extends BinanceApi
                 // $kline['high'] = $kline[2];
                 // $kline['low'] = $kline[3];
                 // print_r($kline);
+                // 最高
                 if ( $kline[2] > $fData['high'] ){
                     $fData['high'] = $kline[2];
                     $fData['high_k'] = $k + 1;
                 }
-                    
+                // 最低
                 if ( $kline[3] < $fData['low'] ){
                     $fData['low'] = $kline[3];
                     $fData['low_k'] = $k + 1;
                 }
+                // 算平均加總(最高最低加總除筆數)
+                $fData['average'] = $fData['average'] + $kline[2] + $kline[3];
+                // 收盤最後一筆資料
                 $fData['close'] = $kline[4];
                 $fData['closeDate'] = date('Y-m-d H:i:s', $kline[6] / 1000);
             }
+            // 平均
+            $fData['average'] = $fData['average'] / ( $fData['count'] * 2 );
             // 2024-05-14 J的公式 CDR = (收盤 - 開盤) / 開盤
             $fData['cdr'] = ($fData['close'] - $fData['open']) / $fData['open'] * 100;
             // // CDR = (High - Low) / Open
