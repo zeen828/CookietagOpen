@@ -25,6 +25,7 @@ class CryptoSupervisionOneSeeder extends Seeder
         $k_r = '1m';
         $k_t = 5;
         $side = 'ALL';
+        $value = 10;
         $profit = 25;
         $stop = 15;
         $status = true;
@@ -68,6 +69,7 @@ class CryptoSupervisionOneSeeder extends Seeder
                 'k_refer' => $k_r,
                 'k_target' => $k_t,
                 'side' => $side,
+                'value' => $value,
                 'profit' => $profit,
                 'stop' => $stop,
                 'status' => $status,

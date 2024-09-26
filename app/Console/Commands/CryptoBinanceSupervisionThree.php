@@ -127,7 +127,7 @@ class CryptoBinanceSupervisionThree extends Command
                             $openSide = 'SELL';// 逆勢
                         }
 
-                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock'], $openSide);
+                        $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock'], $openSide);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -145,7 +145,7 @@ class CryptoBinanceSupervisionThree extends Command
                             $openSide = 'BUY';// 逆勢
                         }
 
-                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock'], $openSide);
+                        $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock'], $openSide);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -175,7 +175,7 @@ class CryptoBinanceSupervisionThree extends Command
                             $openSide = 'SELL';// 逆勢
                         }
 
-                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['buy_shock'], $openSide);
+                        $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['buy_shock'], $openSide);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -193,7 +193,7 @@ class CryptoBinanceSupervisionThree extends Command
                             $openSide = 'BUY';// 逆勢
                         }
 
-                        $message = sprintf("『插針通知』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['sell_shock'], $openSide);
+                        $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['sell_shock'], $openSide);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
