@@ -209,6 +209,10 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
                 $SUS = new SupervisionUSDTStrategy();
 
                 $order = json_decode($model->order_response, true);
+
+                if ( empty($order['time']) || empty($order['origQty']) || empty($order['cumQuote']) ) {
+                    return '發生錯誤或缺資料！！';
+                }
                 // print_r($order);
                 $profit = json_decode($model->profit_response, true);
                 // print_r($profit);
