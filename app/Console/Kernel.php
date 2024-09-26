@@ -24,8 +24,8 @@ class Kernel extends ConsoleKernel
 
         // $schedule->command('crypto:eth-1h-cron')->hourlyAt(3);// ETH十字星
 
-        // $ServiceName = env('APP_NAME', 'TEST');
-        // Log::info('服務器名稱' . $ServiceName);
+        $ServiceName = env('APP_NAME', 'TEST');
+        Log::info('服務器名稱' . $ServiceName);
         // switch ($strategyNo) {
             // case 'OpenAi-0519':
                 // 插針通知/下單
