@@ -38,8 +38,9 @@ class CryptoBinanceSupervisionFour extends Command
     2.查幣安3H資料求平均值(Lib整理資料)<br/>
     3.查幣安15M資料cdr(Lib整理資料)<br/>
     4.查幣安K棒資料(Lib整理資料)<br/>
-    5.算象限開單目標方向跟針數<br/>
+    5-1.算象限開單目標方向跟針數<br/>
     (象限1-做空-第2針,象限2-做空-第1針,象限3-做多-第1針,象限4-做多-第2針)<br/>
+    5-2.逆勢設定反向開單<br/>
     6.計算收盤比例(收盤價/1000*設定值)<br/>
     7-1.插針點數比對<br/>
     7-1-1.震盪大於插針點數,TG插針通知,有機會做合約<br/>
@@ -122,7 +123,7 @@ class CryptoBinanceSupervisionFour extends Command
                     continue;
                 }
 
-                // 5.象限判斷,做單目標跟做單針數
+                // 5-1.象限判斷,做單目標跟做單針數
                 $targetSide = 'NOT';// 預設不開單
                 if ( $kline['price'] > $symbol_3h['average'] ) {
                     if ( $symbol_15m['cdr'] > 0 ) {
@@ -155,7 +156,16 @@ class CryptoBinanceSupervisionFour extends Command
                 }
                 $this->message($QuadrantMsg, 'line');
                 $MsgArray[] = ['message' => $QuadrantMsg];
-
+                // 5-2.開單趨勢(逆勢)
+                if ( $Supervision->trend == false ) {
+                    if ( $targetSide == 'BUY' ) {
+                        $targetSide = 'SELL';
+                    }
+                    if ( $targetSide == 'SELL' ) {
+                        $targetSide = 'BUY';
+                    }
+                    $MsgArray[] = ['message' => sprintf("『逆勢』改成%s", $targetSide)];
+                }
 
                 // 6.幣種用比例換算插針價值(防呆計算)
                 if ( !empty($kline['price']) && !empty($Supervision->scale)) {
