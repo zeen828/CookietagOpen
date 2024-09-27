@@ -69,6 +69,10 @@ class CryptoBinanceSupervisionFour extends Command
             $ChatId = '-1002245012592';// 黑iphone - 插針頻
         }
         $CountWhere = 1;// 目標插針數
+        $TrendSide = [// 反向用
+            'BUY' => 'SELL',
+            'SELL' => 'BUY',
+        ];
 
         $SUS = new SupervisionUSDTStrategy();// Lib創建
 
@@ -124,7 +128,7 @@ class CryptoBinanceSupervisionFour extends Command
                 }
 
                 // 5-1.象限判斷,做單目標跟做單針數
-                $targetSide = 'NOT';// 預設不開單
+                $targetSide = 'SELL';// 預設開空單
                 if ( $kline['price'] > $symbol_3h['average'] ) {
                     if ( $symbol_15m['cdr'] > 0 ) {
                         // echo '象限1-做空-第2針';
@@ -158,12 +162,14 @@ class CryptoBinanceSupervisionFour extends Command
                 $MsgArray[] = ['message' => $QuadrantMsg];
                 // 5-2.開單趨勢(逆勢)
                 if ( $Supervision->trend == false ) {
-                    if ( $targetSide == 'BUY' ) {
-                        $targetSide = 'SELL';
-                    }
-                    if ( $targetSide == 'SELL' ) {
-                        $targetSide = 'BUY';
-                    }
+                    // ai教學反向做法,參考上面變數
+                    $targetSide = $TrendSide[$targetSide];
+                    // if ( $targetSide == 'BUY' ) {
+                    //     $targetSide = 'SELL';
+                    // }
+                    // if ( $targetSide == 'SELL' ) {
+                    //     $targetSide = 'BUY';
+                    // }
                     $MsgArray[] = ['message' => sprintf("『逆勢』改成%s", $targetSide)];
                 }
 
