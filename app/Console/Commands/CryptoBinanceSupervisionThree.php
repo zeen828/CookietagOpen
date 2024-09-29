@@ -66,6 +66,10 @@ class CryptoBinanceSupervisionThree extends Command
             $ChatId = '-1002245012592';// 黑iphone - 插針頻
         }
         $CountWhere = 1;// 目標插針數
+        $TrendSide = [// 反向用
+            'BUY' => 'SELL',
+            'SELL' => 'BUY',
+        ];
 
         $SUS = new SupervisionUSDTStrategy();// Lib創建
 
@@ -78,6 +82,19 @@ class CryptoBinanceSupervisionThree extends Command
             $telegram = TelegramMessage::create();
             $telegram->telegram->setToken($Token);// 切換Token
             $telegram->to($ChatId);
+
+            // 查比特幣24H波動
+            $btc_24h = $SUS->GetSwitchReferKlineFormatData('1h', 'BTCUSDT', 24);
+            // print_r($btc_24h);
+            // BTC有沒有大於1000震盪,沒有的話反向操單
+            if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= 1000) {
+                // 有達到1000,正常開單
+                $btc_trend = false;
+            } else {
+                // 未達1000,反向操單
+                $btc_trend = true;
+                $MsgArray[] = ['message' => sprintf("「BTC震盪」24小時內(%s - %s)未達1000", $btc_24h['high'], $btc_24h['low'])];
+            }
 
             foreach ( $Supervisions as $Skey=>$Supervision ) {
                 // break;// 完全跳出
@@ -127,6 +144,13 @@ class CryptoBinanceSupervisionThree extends Command
                             $openSide = 'SELL';// 逆勢
                         }
 
+                        // BTC反向操單
+                        if ( $btc_trend == true ) {
+                            // ai教學反向做法,參考上面變數
+                            $openSide = $TrendSide[$openSide];
+                            $MsgArray[] = ['message' => "「BTC震盪」24小時內未達1000,反向操單"];
+                        }
+
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock'], $openSide);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
@@ -143,6 +167,13 @@ class CryptoBinanceSupervisionThree extends Command
                             $openSide = 'SELL';// 順勢
                         } else {
                             $openSide = 'BUY';// 逆勢
+                        }
+
+                        // BTC反向操單
+                        if ( $btc_trend == true ) {
+                            // ai教學反向做法,參考上面變數
+                            $openSide = $TrendSide[$openSide];
+                            $MsgArray[] = ['message' => "「BTC震盪」24小時內未達1000,反向操單"];
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock'], $openSide);
@@ -175,6 +206,13 @@ class CryptoBinanceSupervisionThree extends Command
                             $openSide = 'SELL';// 逆勢
                         }
 
+                        // BTC反向操單
+                        if ( $btc_trend == true ) {
+                            // ai教學反向做法,參考上面變數
+                            $openSide = $TrendSide[$openSide];
+                            $MsgArray[] = ['message' => "「BTC震盪」24小時內未達1000,反向操單"];
+                        }
+
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['buy_shock'], $openSide);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
@@ -191,6 +229,13 @@ class CryptoBinanceSupervisionThree extends Command
                             $openSide = 'SELL';// 順勢
                         } else {
                             $openSide = 'BUY';// 逆勢
+                        }
+
+                        // BTC反向操單
+                        if ( $btc_trend == true ) {
+                            // ai教學反向做法,參考上面變數
+                            $openSide = $TrendSide[$openSide];
+                            $MsgArray[] = ['message' => "「BTC震盪」24小時內未達1000,反向操單"];
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['sell_shock'], $openSide);

@@ -86,10 +86,11 @@ class SupervisionUSDTStrategy extends BinanceFApi
         return $data;
     }
 
-    // 取得交易對Ｋ線資料,整理
-    public function GetSwitchReferKlineAverageData($refer, $symbol, $target)
+    // 取得24小時比特幣頗動
+    public function GetSwitchReferKlineFormatData($refer, $symbol, $target)
     {
         $data = [
+            'symbol' => $symbol,
             'status' => false,
         ];
 
@@ -120,7 +121,51 @@ class SupervisionUSDTStrategy extends BinanceFApi
 
         // 整理資料
         if ( count($klines) > 0) {
-            $data = $this->formatKlinesDatas($klines);
+            $fdata = $this->formatKlinesDatas($klines);
+            $data = array_merge($data, $fdata);
+            $data['status'] = true;
+        }
+
+        return $data;
+    }    
+
+    // 取得交易對Ｋ線資料,整理
+    public function GetSwitchReferKlineAverageFormatData($refer, $symbol, $target)
+    {
+        $data = [
+            'symbol' => $symbol,
+            'status' => false,
+        ];
+
+        // 幣種K線查詢
+        switch ( $refer ) {
+            case '1d':
+                // 使用一日K資料
+                $klines = $this->queryUsdtSymbol1DayKlines($symbol, $target);
+                break;
+            case '1h':
+                // 使用一小時K資料
+                $klines = $this->queryUsdtSymbol1HourKlines($symbol, $target);
+                break;
+            case '10m':
+                // 使用三十分鐘K資料
+                $klines = $this->queryUsdtSymbol30MinuteKlines($symbol, $target);
+                break;
+            case '5m':
+                // 使用五分鐘K資料
+                $klines = $this->queryUsdtSymbol5MinuteKlines($symbol, $target);
+                break;
+            case '1m':
+            default:
+                // 使用一分鐘K資料
+                $klines = $this->queryUsdtSymbol1MinuteKlines($symbol, $target);
+                break;
+        }
+
+        // 整理資料
+        if ( count($klines) > 0) {
+            $fdata = $this->formatKlinesDatas($klines);
+            $data = array_merge($data, $fdata);
             $data['status'] = true;
         }
 
@@ -128,9 +173,10 @@ class SupervisionUSDTStrategy extends BinanceFApi
     }
 
     // 取得交易對Ｋ線資料,整理
-    public function GetSwitchReferKlineCDRData($refer, $symbol, $target)
+    public function GetSwitchReferKlineCDRFormatData($refer, $symbol, $target)
     {
         $data = [
+            'symbol' => $symbol,
             'status' => false,
         ];
 
@@ -161,7 +207,8 @@ class SupervisionUSDTStrategy extends BinanceFApi
 
         // 整理資料
         if ( count($klines) > 0) {
-            $data = $this->formatKlinesDatas($klines);
+            $fdata = $this->formatKlinesDatas($klines);
+            $data = array_merge($data, $fdata);
             $data['status'] = true;
         }
 

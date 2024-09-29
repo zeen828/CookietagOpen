@@ -87,6 +87,19 @@ class CryptoBinanceSupervisionFour extends Command
             $telegram->telegram->setToken($Token);// 切換Token
             $telegram->to($ChatId);
 
+            // 查比特幣24H波動
+            $btc_24h = $SUS->GetSwitchReferKlineFormatData('1h', 'BTCUSDT', 24);
+            // print_r($btc_24h);
+            // BTC有沒有大於1000震盪,沒有的話反向操單
+            if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= 1000) {
+                // 有達到1000,正常開單
+                $btc_trend = false;
+            } else {
+                // 未達1000,反向操單
+                $btc_trend = true;
+                $MsgArray[] = ['message' => sprintf("「BTC震盪」24小時內(%s - %s)未達1000", $btc_24h['high'], $btc_24h['low'])];
+            }
+
             foreach ( $Supervisions as $Skey=>$Supervision ) {
                 // break;// 完全跳出
                 // continue;// 只跳出一個回合
@@ -100,7 +113,7 @@ class CryptoBinanceSupervisionFour extends Command
                 ];
 
                 // 2.3h平均,後面可以考慮用1HK去算平均
-                $symbol_3h = $SUS->GetSwitchReferKlineAverageData('5m', $Supervision->symbol, 36);
+                $symbol_3h = $SUS->GetSwitchReferKlineAverageFormatData('5m', $Supervision->symbol, 36);
                 // print_r($symbol_3h);
                 if ( empty($symbol_3h['status']) ) {
                     // 沒資料跳過這回合
@@ -109,7 +122,7 @@ class CryptoBinanceSupervisionFour extends Command
                 }
 
                 // 3.計算目標開單方向
-                $symbol_15m = $SUS->GetSwitchReferKlineCDRData('5m', $Supervision->symbol, 3);
+                $symbol_15m = $SUS->GetSwitchReferKlineCDRFormatData('5m', $Supervision->symbol, 3);
                 // print_r($symbol_15m);
                 if ( empty($symbol_15m['status']) ) {
                     // 沒資料跳過這回合
@@ -171,6 +184,13 @@ class CryptoBinanceSupervisionFour extends Command
                     //     $targetSide = 'BUY';
                     // }
                     $MsgArray[] = ['message' => sprintf("『逆勢』改成%s", $targetSide)];
+                }
+
+                // BTC反向操單
+                if ( $btc_trend == true ) {
+                    // ai教學反向做法,參考上面變數
+                    $targetSide = $TrendSide[$targetSide];
+                    $MsgArray[] = ['message' => "「BTC震盪」24小時內未達1000,反向操單"];
                 }
 
                 // 6.幣種用比例換算插針價值(防呆計算)
