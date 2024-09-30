@@ -191,7 +191,7 @@ class CryptoBinanceSupervisionFour extends Command
                 }
 
                 // 7.BTC反向操單
-                if ( $btc_trend == true && false ) {
+                if ( $btc_trend == true ) {
                     // ai教學反向做法,參考上面變數
                     $targetSide = $TrendSide[$targetSide];
                     $MsgArray[] = ['message' => sprintf("『BTC震盪』24小時內未達1000,反向(%s)操單", $targetSide)];
