@@ -111,6 +111,7 @@ class LaravelAdmin02RoleSeeder extends Seeder
             ['role_id' => '4', 'permission_id' => '357', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'permission_id' => '359', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'permission_id' => '361', 'created_at' => $now_date, 'updated_at' => $now_date],
+            ['role_id' => '4', 'permission_id' => '362', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'permission_id' => '363', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'permission_id' => '365', 'created_at' => $now_date, 'updated_at' => $now_date],
             ['role_id' => '4', 'permission_id' => '366', 'created_at' => $now_date, 'updated_at' => $now_date],
