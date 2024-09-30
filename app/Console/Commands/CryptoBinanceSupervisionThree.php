@@ -35,16 +35,18 @@ class CryptoBinanceSupervisionThree extends Command
 
     protected $strategy = '
     1.取設定要運行幣種<br/>
-    2.查幣安K棒資料(Lib整理資料)<br/>
-    3.計算收盤比例(收盤價/1000*設定值)<br/>
-    4-1.插針點數比對<br/>
-    4-1-1.BUY走勢且BUY震盪大於插針點數,TG插針通知,有機會做BUY/SELL合約<br/>
-    4-1-2.SELL走勢且SELL震盪大於插針點數,TG插針通知,有機會做BUY/SELL合約<br/>
-    4-2.收盤比例比對<br/>
-    4-2-1.BUY走勢且BUY震盪大於收盤比例,TG插針通知,有機會做BUY/SELL合約<br/>
-    4-2-2.SELL走勢且SELL震盪大於收盤比例,TG插針通知,有機會做BUY/SELL合約<br/>
-    5.Lib:建立有機會做(主體建議方向)合約紀錄<br/>
-    6.Lib:15分鐘內插針監控次數第1次開10X合約單做順勢,止盈15％止損25％<br/>';
+    2.查BTC震盪24小時走勢有無1000<br/>
+    3.查幣安K棒資料(Lib整理資料)<br/>
+    4.計算收盤比例(收盤價/1000*設定值)<br/>
+    5-1.插針點數比對<br/>
+    5-1-1.BUY走勢且BUY震盪大於插針點數,TG插針通知,有機會做BUY/SELL合約<br/>
+    5-1-2.SELL走勢且SELL震盪大於插針點數,TG插針通知,有機會做BUY/SELL合約<br/>
+    5-2.收盤比例比對<br/>
+    5-2-1.BUY走勢且BUY震盪大於收盤比例,TG插針通知,有機會做BUY/SELL合約<br/>
+    5-2-2.SELL走勢且SELL震盪大於收盤比例,TG插針通知,有機會做BUY/SELL合約<br/>
+    6.BTC震盪小於1000反向操單(在2那邊做判定)<br/>
+    7.Lib:建立有機會做(主體建議方向)合約紀錄<br/>
+    8.Lib:15分鐘內插針監控次數第1次開10X合約單做順勢,止盈15％止損25％(Lib整理資料)<br/>';
 
     /**
      * Execute the console command.
@@ -73,7 +75,7 @@ class CryptoBinanceSupervisionThree extends Command
 
         $SUS = new SupervisionUSDTStrategy();// Lib創建
 
-        // 查要監控幣種
+        // 1.查要監控幣種
         // $Supervisions = CryptoSupervisionOne::where('status' , '=', true)->get();
         $Supervisions = $SUS->QueryModelSupervision();
         if ( $Supervisions->isNotEmpty() ) {
@@ -83,7 +85,7 @@ class CryptoBinanceSupervisionThree extends Command
             $telegram->telegram->setToken($Token);// 切換Token
             $telegram->to($ChatId);
 
-            // 查比特幣24H波動
+            // 2.查比特幣24H波動
             $btc_24h = $SUS->GetSwitchReferKlineFormatData('1h', 'BTCUSDT', 24);
             // print_r($btc_24h);
             // BTC有沒有大於1000震盪,沒有的話反向操單
@@ -110,10 +112,9 @@ class CryptoBinanceSupervisionThree extends Command
                     ['message' => $btc_msg],
                 ];
 
-                // 取K線資料
+                // 3.取K線資料
                 $kline = $SUS->GetSwitchReferKlineData($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
                 // print_r($kline);
-
                 // 沒資料防呆
                 if ( empty($kline['status']) ) {
                     // 沒資料跳過這回合
@@ -121,7 +122,7 @@ class CryptoBinanceSupervisionThree extends Command
                     continue;
                 }
 
-                // 幣種用比例換算插針價值(防呆計算)
+                // 4.幣種用比例換算插針價值(防呆計算)
                 if ( !empty($kline['price']) && !empty($Supervision->scale)) {
                     $price1 = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
                 } else {
@@ -133,7 +134,7 @@ class CryptoBinanceSupervisionThree extends Command
                 $MsgArray[] = ['message' => $DebugMsg];
 
                 if ( $Supervision->goal == 'POINT' ) {
-                    // 指定點數
+                    // 5-1.指定點數
                     $GoalMsg = sprintf("『比對規則』指定點數數值，(%s)%s\n收盤價%s走勢%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side']);
                     $this->message($GoalMsg);
                     $MsgArray[] = ['message' => $GoalMsg];
@@ -154,14 +155,14 @@ class CryptoBinanceSupervisionThree extends Command
                         $telegram->content($message);
                         $telegram->send();
 
-                        // BTC反向操單
+                        // 6.BTC反向操單
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
                             $MsgArray[] = ['message' => sprintf("「BTC震盪」24小時內未達1000,反向(%s)操單", openSide)];
                         }
 
-                        // 建立model跟合約訂單
+                        // 7.建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point ) {
                         // 開單趨勢
@@ -179,21 +180,21 @@ class CryptoBinanceSupervisionThree extends Command
                         $telegram->content($message);
                         $telegram->send();
 
-                        // BTC反向操單
+                        // 6.BTC反向操單
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
                             $MsgArray[] = ['message' => sprintf("「BTC震盪」24小時內未達1000,反向(%s)操單", openSide)];
                         }
 
-                        // 建立model跟合約訂單
+                        // 7.建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
                     } else {
                         $message = sprintf("『插針通知』未達到%s通知震盪幅度", $Supervision->point);
                         $this->message($message, 'warn');
                     }
                 } else if ( $Supervision->goal == 'SCALE' ) {
-                    // 收盤價換算
+                    // 5-2.收盤價換算
                     $GoalMsg = sprintf("『比對規則』收盤價比例換算數值，(%s)%s\n收盤價%s走勢%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side']);
                     $this->message($GoalMsg);
                     $MsgArray[] = ['message' => $GoalMsg];
@@ -216,14 +217,14 @@ class CryptoBinanceSupervisionThree extends Command
                         $telegram->content($message);
                         $telegram->send();
 
-                        // BTC反向操單
+                        // 6.BTC反向操單
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
                             $MsgArray[] = ['message' => sprintf("「BTC震盪」24小時內未達1000,反向(%s)操單", openSide)];
                         }
 
-                        // 建立model跟合約訂單
+                        // 7.建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $price1 ) {
                         // 開單趨勢
@@ -241,14 +242,14 @@ class CryptoBinanceSupervisionThree extends Command
                         $telegram->content($message);
                         $telegram->send();
 
-                        // BTC反向操單
+                        // 6.BTC反向操單
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
                             $MsgArray[] = ['message' => sprintf("「BTC震盪」24小時內未達1000,反向(%s)操單", openSide)];
                         }
 
-                        // 建立model跟合約訂單
+                        // 7.建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
                     } else {
                         $message = sprintf("『插針通知』未達到%s收盤價比例換算數值通知震盪幅度", $price1);
