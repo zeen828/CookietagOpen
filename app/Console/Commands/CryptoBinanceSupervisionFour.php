@@ -96,11 +96,11 @@ class CryptoBinanceSupervisionFour extends Command
             if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= 1000) {
                 // 有達到1000,正常開單
                 $btc_trend = false;
-                $btc_msg = sprintf("『BTC震盪』24小時內(%s - %s)達1000", $btc_24h['high'], $btc_24h['low']);
+                $MsgBTC = sprintf("『BTC震盪』24小時內(%s - %s)達1000", $btc_24h['high'], $btc_24h['low']);
             } else {
                 // 未達1000,反向操單
                 $btc_trend = true;
-                $btc_msg = sprintf("『BTC震盪』24小時內(%s - %s)未達1000", $btc_24h['high'], $btc_24h['low']);
+                $MsgBTC = sprintf("『BTC震盪』24小時內(%s - %s)未達1000", $btc_24h['high'], $btc_24h['low']);
             }
 
             foreach ( $Supervisions as $Skey=>$Supervision ) {
@@ -113,7 +113,7 @@ class CryptoBinanceSupervisionFour extends Command
                 $MsgArray = [
                     ['message' => $this->description],
                     ['message' => $this->strategy],
-                    ['message' => $btc_msg],
+                    ['message' => $MsgBTC],
                 ];
 
                 // 3.3h平均,後面可以考慮用1HK去算平均
@@ -191,7 +191,7 @@ class CryptoBinanceSupervisionFour extends Command
                 }
 
                 // 7.BTC反向操單
-                if ( $btc_trend == true ) {
+                if ( $btc_trend == true && false ) {
                     // ai教學反向做法,參考上面變數
                     $targetSide = $TrendSide[$targetSide];
                     $MsgArray[] = ['message' => sprintf("『BTC震盪』24小時內未達1000,反向(%s)操單", $targetSide)];

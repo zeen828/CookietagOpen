@@ -92,11 +92,11 @@ class CryptoBinanceSupervisionThree extends Command
             if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= 1000) {
                 // 有達到1000,正常開單
                 $btc_trend = false;
-                $btc_msg = sprintf("『BTC震盪』24小時內(%s - %s)達1000", $btc_24h['high'], $btc_24h['low']);
+                $MsgBTC = sprintf("『BTC震盪』24小時內(%s - %s)達1000", $btc_24h['high'], $btc_24h['low']);
             } else {
                 // 未達1000,反向操單
                 $btc_trend = true;
-                $btc_msg = sprintf("『BTC震盪』24小時內(%s - %s)未達1000", $btc_24h['high'], $btc_24h['low']);
+                $MsgBTC = sprintf("『BTC震盪』24小時內(%s - %s)未達1000", $btc_24h['high'], $btc_24h['low']);
             }
 
             foreach ( $Supervisions as $Skey=>$Supervision ) {
@@ -109,7 +109,7 @@ class CryptoBinanceSupervisionThree extends Command
                 $MsgArray = [
                     ['message' => $this->description],
                     ['message' => $this->strategy],
-                    ['message' => $btc_msg],
+                    ['message' => $MsgBTC],
                 ];
 
                 // 3.取K線資料
