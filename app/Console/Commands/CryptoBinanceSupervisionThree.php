@@ -93,11 +93,11 @@ class CryptoBinanceSupervisionThree extends Command
             if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= 1000) {
                 // 有達到1000,正常開單
                 $btc_trend = false;
-                $MsgBTC = sprintf("『BTC震盪』12小時內(%s - %s)達1000", $btc_24h['high'], $btc_24h['low']);
+                $MsgBTC = sprintf("『BTC震盪』12小時內(%s - %s)<span class=\"label-success\">達1000</span>", $btc_24h['high'], $btc_24h['low']);
             } else {
                 // 未達1000,反向操單
                 $btc_trend = true;
-                $MsgBTC = sprintf("『BTC震盪』12小時內(%s - %s)未達1000", $btc_24h['high'], $btc_24h['low']);
+                $MsgBTC = sprintf("『BTC震盪』12小時內(%s - %s)<span class=\"label-danger\">未達1000</span>", $btc_24h['high'], $btc_24h['low']);
             }
 
             foreach ( $Supervisions as $Skey=>$Supervision ) {
