@@ -168,7 +168,7 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
 
             return $box;
         });
-        $grid->column('trend', __('Trend'))->using([true => '順勢', false => '逆勢']);
+        $grid->column('trend', __('Trend'))->using([true => '<span class="label-success">順勢</span>', false => '<span class="label-danger">逆勢</span>']);
         $grid->column('side', __('field.crypto_target_log.side'))->using($this->parameter_arr['side'])->label($this->parameter_arr['side_color']);
         // $grid->column('way', __('Way'));
         $grid->column('round', __('Round'));

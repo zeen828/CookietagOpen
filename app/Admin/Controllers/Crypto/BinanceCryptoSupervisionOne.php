@@ -28,7 +28,7 @@ class BinanceCryptoSupervisionOne extends AdminController
 
         $grid->column('id', __('Id'));
         $grid->column('symbol', __('Symbol'));
-        $grid->column('trend', __('Trend'))->using([true => '順勢', false => '逆勢']);
+        $grid->column('trend', __('Trend'))->using([true => '<span class="label-success">順勢</span>', false => '<span class="label-danger">逆勢</span>']);
         $grid->column('goal', __('Goal'))->using(['POINT' => '點數', 'SCALE' => '比例']);
         $grid->column('point', __('Point'));
         $grid->column('scale', __('Scale'))->display(function ($scale) {
