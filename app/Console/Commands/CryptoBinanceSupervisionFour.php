@@ -35,14 +35,14 @@ class CryptoBinanceSupervisionFour extends Command
 
     protected $strategy = '
     1.取設定要運行幣種<br/>
-    2.查BTC震盪12小時走勢有無1000<br/>
+    2.查BTC震盪1小時走勢有無500<br/>
     3.查幣安3H資料求平均值(Lib整理資料)<br/>
     4.查幣安15M資料cdr(Lib整理資料)<br/>
     5.查幣安K棒資料(Lib整理資料)<br/>
     6-1.算象限開單目標方向跟針數<br/>
     (象限1-做空-第2針,象限2-做空-第1針,象限3-做多-第1針,象限4-做多-第2針)<br/>
     6-2.逆向開單,設定逆向開單<br/>
-    7.BTC震盪小於1000反向操單(在2那邊做判定)<br/>
+    7.BTC震盪1小時小於500反向操單(在2那邊做判定)<br/>
     8.計算收盤比例(收盤價/1000*設定值)<br/>
     9-1.插針點數比對<br/>
     9-1-1.震盪大於插針點數,TG插針通知,有機會做合約<br/>
@@ -72,6 +72,7 @@ class CryptoBinanceSupervisionFour extends Command
         }
         $CountWhere = 1;// 目標插針數
         $TrendSide = [// 反向用
+            'NOT' => 'NOT',
             'BUY' => 'SELL',
             'SELL' => 'BUY',
         ];
@@ -91,17 +92,17 @@ class CryptoBinanceSupervisionFour extends Command
 
             // 2.查比特幣24H波動
             // $btc_24h = $SUS->GetSwitchReferKlineFormatData('1h', 'BTCUSDT', 24);
-            $btc_24h = $SUS->GetSwitchReferKlineFormatData('30m', 'BTCUSDT', 24);
+            $btc_24h = $SUS->GetSwitchReferKlineFormatData('5m', 'BTCUSDT', 12);
             // print_r($btc_24h);
             // BTC有沒有大於1000震盪,沒有的話反向操單
-            if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= 1000) {
+            if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= 500) {
                 // 有達到1000,正常開單
                 $btc_trend = false;
-                $MsgBTC = sprintf("『BTC震盪』12小時內(%s - %s)<span class=\"label-success\">達1000</span>", $btc_24h['high'], $btc_24h['low']);
+                $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-success\">達500</span>", $btc_24h['high'], $btc_24h['low']);
             } else {
                 // 未達1000,反向操單
                 $btc_trend = true;
-                $MsgBTC = sprintf("『BTC震盪』12小時內(%s - %s)<span class=\"label-danger\">未達1000</span>", $btc_24h['high'], $btc_24h['low']);
+                $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-danger\">未達500</span>", $btc_24h['high'], $btc_24h['low']);
             }
 
             foreach ( $Supervisions as $Skey=>$Supervision ) {
@@ -146,34 +147,38 @@ class CryptoBinanceSupervisionFour extends Command
                 }
 
                 // 6-1.象限判斷,做單目標跟做單針數
-                $targetSide = 'SELL';// 預設開空單
+                $targetSide = 'NOT';// 預設開空單
                 if ( $kline['price'] > $symbol_3h['average'] ) {
                     if ( $symbol_15m['cdr'] > 0 ) {
                         // echo '象限1-做空-第2針';
                         $quadrant = 1;// 象限
-                        $targetSide = 'SELL';
+                        $targetSide = 'BUY';
                         $CountWhere = 2;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),目標做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
                     } else {
                         // echo '象限2-做空-第1針';
                         $quadrant = 2;// 象限
-                        $targetSide = 'SELL';
+                        $targetSide = 'NOT';
                         $CountWhere = 1;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),目標做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
+                        $this->message($QuadrantMsg, 'line');
+                        continue;
                     }
                 } else {
                     if ( $symbol_15m['cdr'] > 0 ) {
                         // echo '象限4-做多-第2針';
                         $quadrant = 4;// 象限
-                        $targetSide = 'BUY';
+                        $targetSide = 'SELL';
                         $CountWhere = 2;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),目標做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
                     } else {
                         // echo '象限3-做多-第1針';
                         $quadrant = 3;// 象限
-                        $targetSide = 'BUY';
+                        $targetSide = 'NOT';
                         $CountWhere = 1;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),目標做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
+                        $this->message($QuadrantMsg, 'line');
+                        continue;
                     }
                 }
                 $this->message($QuadrantMsg, 'line');
@@ -189,17 +194,15 @@ class CryptoBinanceSupervisionFour extends Command
                 if ( $btc_trend == true ) {
                     // ai教學反向做法,參考上面變數
                     $targetSide = $TrendSide[$targetSide];
-                    $MsgArray[] = ['message' => sprintf("『BTC震盪』12小時內未達1000,反向(%s)操單", $targetSide)];
+                    $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達500,反向(%s)操單", $targetSide)];
                 }
 
                 // 8.幣種用比例換算插針價值(防呆計算)
                 if ( !empty($kline['price']) && !empty($Supervision->scale)) {
-                    $PinPrice = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
                     // 分開買跟賣
                     $PinBuy = ( $kline['price'] / 1000 ) * $Supervision->scale_buy;// 收盤價(現價) / 100 * 3 = 3%
                     $PinSell = ( $kline['price'] / 1000 ) * $Supervision->scale_sell;// 收盤價(現價) / 100 * 3 = 3%
                 } else {
-                    $PinPrice = 99999;
                     // 分開買跟賣
                     $PinBuy = 99999;
                     $PinSell = 99999;

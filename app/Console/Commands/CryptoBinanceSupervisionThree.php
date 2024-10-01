@@ -70,6 +70,7 @@ class CryptoBinanceSupervisionThree extends Command
         }
         $CountWhere = 1;// 目標插針數
         $TrendSide = [// 反向用
+            'NOT' => 'NOT',
             'BUY' => 'SELL',
             'SELL' => 'BUY',
         ];
