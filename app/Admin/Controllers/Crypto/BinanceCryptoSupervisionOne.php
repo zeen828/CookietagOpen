@@ -34,6 +34,12 @@ class BinanceCryptoSupervisionOne extends AdminController
         $grid->column('scale', __('Scale'))->display(function ($scale) {
             return sprintf("%2.1f％", $scale / 10);
         });
+        $grid->column('scale_buy', __('Scale Buy'))->display(function ($scale_buy) {
+            return sprintf("%2.1f％", $scale_buy / 10);
+        });
+        $grid->column('scale_sell', __('Scale Sell'))->display(function ($scale_sell) {
+            return sprintf("%2.1f％", $scale_sell / 10);
+        });
         // $grid->column('k_refer', __('K refer'));
         // $grid->column('k_target', __('K target'));
         $grid->column('side', __('Side'));
@@ -67,6 +73,8 @@ class BinanceCryptoSupervisionOne extends AdminController
         $show->field('goal', __('Goal'));
         $show->field('point', __('Point'));
         $show->field('scale', __('Scale'));
+        $show->field('scale_buy', __('Scale Buy'));
+        $show->field('scale_sell', __('Scale Sell'));
         $show->field('k_refer', __('K refer'));
         $show->field('k_target', __('K target'));
         $show->field('side', __('Side'));
@@ -96,7 +104,9 @@ class BinanceCryptoSupervisionOne extends AdminController
             $form->text('point', __('Point'))->default(0)->help('最高最低價差大於point及通知');
         })
         ->when('SCALE', function (Form $form) { 
-            $form->number('scale', __('Scale'))->default(3)->help('最高最低大於收盤價指定%數及通知,10代表收盤價的10%');
+            $form->number('scale', __('Scale'))->default(30)->help('最高最低大於收盤價指定%數及通知,10代表收盤價的10%');
+            $form->number('scale_buy', __('Scale Buy'))->default(20)->help('最高最低大於收盤價指定%數及通知,10代表收盤價的10%');
+            $form->number('scale_sell', __('Scale Sell'))->default(20)->help('最高最低大於收盤價指定%數及通知,10代表收盤價的10%');
         });
         $form->radio('k_refer', __('K refer'))->options(['1m'=>'一分鐘K','5m'=>'五分鐘K','30m'=>'三十分鐘K','1h'=>'一小時K','1d'=>'一日K'])->default('1m')->help('參考K線資料');
         $form->number('k_target', __('K target'))->default(5)->help('參考K線資料筆數');
