@@ -41,9 +41,9 @@ class CryptoBinanceSupervisionFour extends Command
     5.查幣安K棒資料(Lib整理資料)<br/>
     6-1.算象限開單目標方向跟針數<br/>
     <del>(象限1-做空-第2針,象限2-做空-第1針,象限3-做多-第1針,象限4-做多-第2針)</del><br/>
-    (10/01電話討論改:象限1-做多-第1針,象限2-不做,象限3-不做,象限4-做空-第2針)<br/>
+    (10/01電話討論改:象限1-做多-第1針,象限2-不做,象限3-不做,象限4-做空-第1針)<br/>
     6-2.逆向開單,設定逆向開單<br/>
-    7.BTC震盪1小時小於500反向操單(在2那邊做判定)<br/>
+    7.BTC震盪1小時小於500反向操單-第2針(在2那邊做判定)<br/>
     8.計算收盤比例(收盤價/1000*設定值)<br/>
     9-1.插針點數比對<br/>
     9-1-1.震盪大於插針點數,TG插針通知,有機會做合約<br/>
@@ -170,7 +170,7 @@ class CryptoBinanceSupervisionFour extends Command
                         // echo '象限4-做多-第2針';
                         $quadrant = 4;// 象限
                         $targetSide = 'SELL';
-                        $CountWhere = 2;
+                        $CountWhere = 1;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),目標做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
                     } else {
                         // echo '象限3-做多-第1針';
@@ -195,7 +195,8 @@ class CryptoBinanceSupervisionFour extends Command
                 if ( $btc_trend == true ) {
                     // ai教學反向做法,參考上面變數
                     $targetSide = $TrendSide[$targetSide];
-                    $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達500,反向(%s)操單", $targetSide)];
+                    $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達500,反向(%s)操單,第2針", $targetSide)];
+                    $CountWhere = 2;
                 }
 
                 // 8.幣種用比例換算插針價值(防呆計算)
