@@ -93,11 +93,11 @@ class CryptoBinanceSupervisionThree extends Command
             if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= 1000) {
                 // 有達到1000,正常開單
                 $btc_trend = false;
-                $MsgBTC = sprintf("『BTC震盪』24小時內(%s - %s)達1000", $btc_24h['high'], $btc_24h['low']);
+                $MsgBTC = sprintf("『BTC震盪』12小時內(%s - %s)達1000", $btc_24h['high'], $btc_24h['low']);
             } else {
                 // 未達1000,反向操單
                 $btc_trend = true;
-                $MsgBTC = sprintf("『BTC震盪』24小時內(%s - %s)未達1000", $btc_24h['high'], $btc_24h['low']);
+                $MsgBTC = sprintf("『BTC震盪』12小時內(%s - %s)未達1000", $btc_24h['high'], $btc_24h['low']);
             }
 
             foreach ( $Supervisions as $Skey=>$Supervision ) {
@@ -160,7 +160,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』24小時內未達1000,反向(%s)操單", openSide)];
+                            $MsgArray[] = ['message' => sprintf("『BTC震盪』12小時內未達1000,反向(%s)操單", openSide)];
                         }
 
                         // 7.建立model跟合約訂單
@@ -185,7 +185,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』24小時內未達1000,反向(%s)操單", openSide)];
+                            $MsgArray[] = ['message' => sprintf("『BTC震盪』12小時內未達1000,反向(%s)操單", openSide)];
                         }
 
                         // 7.建立model跟合約訂單
@@ -222,7 +222,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』24小時內未達1000,反向(%s)操單", openSide)];
+                            $MsgArray[] = ['message' => sprintf("『BTC震盪』12小時內未達1000,反向(%s)操單", openSide)];
                         }
 
                         // 7.建立model跟合約訂單
@@ -247,7 +247,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』24小時內未達1000,反向(%s)操單", openSide)];
+                            $MsgArray[] = ['message' => sprintf("『BTC震盪』12小時內未達1000,反向(%s)操單", openSide)];
                         }
 
                         // 7.建立model跟合約訂單
