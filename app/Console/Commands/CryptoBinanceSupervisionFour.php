@@ -206,7 +206,7 @@ class CryptoBinanceSupervisionFour extends Command
                 }
 
                 // 做資料記錄
-                $DebugMsg = sprintf("『除錯訊息』\n(%s)%s，收盤價%s走勢%s，設定插針值%s，估%s％插針值%s，\n多頭%s分鍾📈震盪%s，\n空投%s分鍾📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side'], $Supervision->point, $Supervision->scale / 10, $PinPrice, $Supervision->k_target, $kline['buy_shock'], $Supervision->k_target, $kline['sell_shock']);
+                $DebugMsg = sprintf("『除錯訊息』\n(%s)%s，收盤價%s走勢%s，設定插針值%s，\n多頭%s％插針值%s，多頭%s分鍾📈震盪%s，\n空頭%s％插針值%s，空頭%s分鍾📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side'], $Supervision->point, $Supervision->scale_buy / 10, $PinBuy, $Supervision->k_target, $kline['buy_shock'], $Supervision->scale_sell / 10, $PinSell, $Supervision->k_target, $kline['sell_shock']);
                 $this->message($DebugMsg, 'line');
                 $MsgArray[] = ['message' => $DebugMsg];
 
@@ -237,11 +237,8 @@ class CryptoBinanceSupervisionFour extends Command
                     $this->message($GoalMsg);
                     $MsgArray[] = ['message' => $GoalMsg];
 
-                    // $PinPrice = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
-
-                    // if ( $kline['buy_shock'] > $PinPrice || $kline['sell_shock'] > $PinPrice ) {
-                    if ( $kline['buy_shock'] > $PinPrice || $kline['sell_shock'] > $PinPrice ) {
-                        $message = sprintf("『插針通知-V4』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinPrice, $Supervision->k_target, $kline['buy_shock'], $targetSide);
+                    if ( $kline['buy_shock'] > $PinBuy || $kline['sell_shock'] > $PinSell ) {
+                        $message = sprintf("『插針通知-V4』(%s)%s現價%s，\n估%s％插針值%s，\n多頭%s分📈震盪%s，\n估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale_buy / 10, $PinBuy, $Supervision->k_target, $kline['buy_shock'], $Supervision->scale_sell / 10, $PinSell, $Supervision->k_target, $kline['buy_shock'], $targetSide);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
 
@@ -252,7 +249,7 @@ class CryptoBinanceSupervisionFour extends Command
                         // 10.建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $targetSide, $CountWhere, $MsgArray);
                     } else {
-                        $message = sprintf("『插針通知』未達到%s收盤價比例換算數值通知震盪幅度", $PinPrice);
+                        $message = sprintf("『插針通知』未達到(多%s,空%s)收盤價比例換算數值通知震盪幅度", $PinBuy, $PinSell);
                         $this->message($message, 'warn');
                     }
                 } else {
