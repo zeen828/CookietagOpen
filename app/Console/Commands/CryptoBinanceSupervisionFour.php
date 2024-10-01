@@ -169,13 +169,13 @@ class CryptoBinanceSupervisionFour extends Command
                     if ( $symbol_15m['cdr'] > 0 ) {
                         // echo '象限4-做多-第2針';
                         $quadrant = 4;// 象限
-                        $targetSide = 'SELL';
+                        $targetSide = 'NOT';
                         $CountWhere = 1;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),目標做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
                     } else {
                         // echo '象限3-做多-第1針';
                         $quadrant = 3;// 象限
-                        $targetSide = 'NOT';
+                        $targetSide = 'SELL';
                         $CountWhere = 1;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),目標做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
                         $this->message($QuadrantMsg, 'line');
