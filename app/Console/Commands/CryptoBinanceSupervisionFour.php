@@ -35,7 +35,7 @@ class CryptoBinanceSupervisionFour extends Command
 
     protected $strategy = '
     1.取設定要運行幣種<br/>
-    2.查BTC震盪24小時走勢有無1000<br/>
+    2.查BTC震盪12小時走勢有無1000<br/>
     3.查幣安3H資料求平均值(Lib整理資料)<br/>
     4.查幣安15M資料cdr(Lib整理資料)<br/>
     5.查幣安K棒資料(Lib整理資料)<br/>
@@ -90,7 +90,8 @@ class CryptoBinanceSupervisionFour extends Command
             $telegram->to($ChatId);
 
             // 2.查比特幣24H波動
-            $btc_24h = $SUS->GetSwitchReferKlineFormatData('1h', 'BTCUSDT', 24);
+            // $btc_24h = $SUS->GetSwitchReferKlineFormatData('1h', 'BTCUSDT', 24);
+            $btc_24h = $SUS->GetSwitchReferKlineFormatData('30m', 'BTCUSDT', 24);
             // print_r($btc_24h);
             // BTC有沒有大於1000震盪,沒有的話反向操單
             if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= 1000) {

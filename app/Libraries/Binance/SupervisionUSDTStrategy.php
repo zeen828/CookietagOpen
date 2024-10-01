@@ -104,9 +104,13 @@ class SupervisionUSDTStrategy extends BinanceFApi
                 // 使用一小時K資料
                 $klines = $this->queryUsdtSymbol1HourKlines($symbol, $target);
                 break;
-            case '10m':
+            case '30m':
                 // 使用三十分鐘K資料
                 $klines = $this->queryUsdtSymbol30MinuteKlines($symbol, $target);
+                break;
+            case '10m':
+                // 使用五分鐘K資料
+                $klines = $this->queryUsdtSymbol5MinuteKlines($symbol, $target * 2);
                 break;
             case '5m':
                 // 使用五分鐘K資料

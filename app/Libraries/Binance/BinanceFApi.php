@@ -593,6 +593,33 @@ class BinanceFApi extends BinanceApi
     }
 
     /**
+     * 查詢U本位交易對10分鐘K線(代調整)
+     */
+    public function queryUsdtSymbol10MinuteKlines($symbol, $limit = 20, $startTime = NULL)
+    {
+        // https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=20
+
+        $method = 'GET';
+        $uri = '/fapi/v1/klines';
+        $params = [
+            'symbol' => $symbol,
+            'interval' => '10m',
+            'limit' => $limit,
+        ];
+
+        if ( !empty($startTime) ) {
+            $params['startTime'] = $startTime;
+        }
+
+        $data = $this->SendGetRestFApi($method, $uri, $params);
+        if ( isset($data['code']) ) {
+            return $data;
+        }
+
+        return $data;
+    }
+
+    /**
      * 查詢U本位交易對30分鐘K線
      */
     public function queryUsdtSymbol30MinuteKlines($symbol, $limit = 20, $startTime = NULL)
