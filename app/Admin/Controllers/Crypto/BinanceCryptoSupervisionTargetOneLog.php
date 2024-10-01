@@ -168,7 +168,7 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
 
             return $box;
         });
-        $grid->column('trend', __('Trend'))->using([true => '<span class="label-success">順勢</span>', false => '<span class="label-danger">逆勢</span>']);
+        $grid->column('trend', __('Trend'))->using([true => '<span class="label-success">順向</span>', false => '<span class="label-danger">逆向</span>']);
         $grid->column('side', __('field.crypto_target_log.side'))->using($this->parameter_arr['side'])->label($this->parameter_arr['side_color']);
         // $grid->column('way', __('Way'));
         $grid->column('round', __('Round'));
@@ -437,7 +437,7 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
 
         $form->number('target_id', __('Target id'));
         $form->text('symbol', __('Symbol'));
-        $form->radio('trend', __('Trend'))->options([true => '順勢開單', false => '逆勢開單']);
+        $form->radio('trend', __('Trend'))->options([true => '順向開單', false => '逆向開單']);
         $form->text('side', __('Side'))->default('PAUSE');
         $form->switch('way', __('Way'))->default(1);
         $form->switch('round', __('Round'))->default(1);

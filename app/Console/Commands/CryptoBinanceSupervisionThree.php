@@ -44,7 +44,8 @@ class CryptoBinanceSupervisionThree extends Command
     5-2.收盤比例比對<br/>
     5-2-1.BUY走勢且BUY震盪大於收盤比例,TG插針通知,有機會做BUY/SELL合約<br/>
     5-2-2.SELL走勢且SELL震盪大於收盤比例,TG插針通知,有機會做BUY/SELL合約<br/>
-    6.BTC震盪小於1000反向操單(在2那邊做判定)<br/>
+    6-1.逆向開單,設定逆向開單<br/>
+    6-2.BTC震盪小於1000反向操單(在2那邊做判定)<br/>
     7.Lib:建立有機會做(主體建議方向)合約紀錄<br/>
     8.Lib:15分鐘內插針監控次數第1次開10X合約單做順勢,止盈15％止損25％(Lib整理資料)<br/>';
 
@@ -126,8 +127,14 @@ class CryptoBinanceSupervisionThree extends Command
                 // 4.幣種用比例換算插針價值(防呆計算)
                 if ( !empty($kline['price']) && !empty($Supervision->scale)) {
                     $price1 = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
+                    // 分開買跟賣
+                    $PinBuy = ( $kline['price'] / 1000 ) * $Supervision->scale_buy;// 收盤價(現價) / 100 * 3 = 3%
+                    $PinSell = ( $kline['price'] / 1000 ) * $Supervision->scale_sell;// 收盤價(現價) / 100 * 3 = 3%
                 } else {
                     $price1 = 99999;
+                    // 分開買跟賣
+                    $PinBuy = 99999;
+                    $PinSell = 99999;
                 }
 
                 $DebugMsg = sprintf("『除錯訊息』\n(%s)%s，收盤價%s走勢%s，設定插針值%s，估%s％插針值%s，\n多頭%s分鍾📈震盪%s，\n空投%s分鍾📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side'], $Supervision->point, $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['buy_shock'], $Supervision->k_target, $kline['sell_shock']);
@@ -141,11 +148,13 @@ class CryptoBinanceSupervisionThree extends Command
                     $MsgArray[] = ['message' => $GoalMsg];
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $Supervision->point ) {
-                        // 開單趨勢
-                        if ( $Supervision->trend == true ) {
-                            $openSide = 'BUY';// 順勢
-                        } else {
-                            $openSide = 'SELL';// 逆勢
+                        $openSide = 'BUY';
+
+                        // 6-1.開單趨勢(逆向開單)
+                        if ( $Supervision->trend == false ) {
+                            // ai教學反向做法,參考上面變數
+                            $openSide = $TrendSide[$openSide];
+                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $openSide)];
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock'], $openSide);
@@ -156,7 +165,7 @@ class CryptoBinanceSupervisionThree extends Command
                         $telegram->content($message);
                         $telegram->send();
 
-                        // 6.BTC反向操單
+                        // 6-2.BTC反向操單
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
@@ -166,11 +175,13 @@ class CryptoBinanceSupervisionThree extends Command
                         // 7.建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point ) {
-                        // 開單趨勢
-                        if ( $Supervision->trend == true ) {
-                            $openSide = 'SELL';// 順勢
-                        } else {
-                            $openSide = 'BUY';// 逆勢
+                        $openSide = 'SELL';
+
+                        // 6-1.開單趨勢(逆向開單)
+                        if ( $Supervision->trend == false ) {
+                            // ai教學反向做法,參考上面變數
+                            $openSide = $TrendSide[$openSide];
+                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $openSide)];
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock'], $openSide);
@@ -181,7 +192,7 @@ class CryptoBinanceSupervisionThree extends Command
                         $telegram->content($message);
                         $telegram->send();
 
-                        // 6.BTC反向操單
+                        // 6-2.BTC反向操單
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
@@ -203,11 +214,13 @@ class CryptoBinanceSupervisionThree extends Command
                     // $price1 = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $price1 ) {
-                        // 開單趨勢
-                        if ( $Supervision->trend == true ) {
-                            $openSide = 'BUY';// 順勢
-                        } else {
-                            $openSide = 'SELL';// 逆勢
+                        $openSide = 'BUY';
+
+                        // 6-1.開單趨勢(逆向開單)
+                        if ( $Supervision->trend == false ) {
+                            // ai教學反向做法,參考上面變數
+                            $openSide = $TrendSide[$openSide];
+                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $openSide)];
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['buy_shock'], $openSide);
@@ -218,7 +231,7 @@ class CryptoBinanceSupervisionThree extends Command
                         $telegram->content($message);
                         $telegram->send();
 
-                        // 6.BTC反向操單
+                        // 6-2.BTC反向操單
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
@@ -228,11 +241,13 @@ class CryptoBinanceSupervisionThree extends Command
                         // 7.建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $price1 ) {
-                        // 開單趨勢
-                        if ( $Supervision->trend == true ) {
-                            $openSide = 'SELL';// 順勢
-                        } else {
-                            $openSide = 'BUY';// 逆勢
+                        $openSide = 'SELL';
+
+                        // 6-1.開單趨勢(逆向開單)
+                        if ( $Supervision->trend == false ) {
+                            // ai教學反向做法,參考上面變數
+                            $openSide = $TrendSide[$openSide];
+                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $openSide)];
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $price1, $Supervision->k_target, $kline['sell_shock'], $openSide);
@@ -243,7 +258,7 @@ class CryptoBinanceSupervisionThree extends Command
                         $telegram->content($message);
                         $telegram->send();
 
-                        // 6.BTC反向操單
+                        // 6-2.BTC反向操單
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];

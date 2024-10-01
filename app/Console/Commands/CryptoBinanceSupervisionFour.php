@@ -41,7 +41,7 @@ class CryptoBinanceSupervisionFour extends Command
     5.查幣安K棒資料(Lib整理資料)<br/>
     6-1.算象限開單目標方向跟針數<br/>
     (象限1-做空-第2針,象限2-做空-第1針,象限3-做多-第1針,象限4-做多-第2針)<br/>
-    6-2.逆勢設定反向開單<br/>
+    6-2.逆向開單,設定逆向開單<br/>
     7.BTC震盪小於1000反向操單(在2那邊做判定)<br/>
     8.計算收盤比例(收盤價/1000*設定值)<br/>
     9-1.插針點數比對<br/>
@@ -178,17 +178,11 @@ class CryptoBinanceSupervisionFour extends Command
                 }
                 $this->message($QuadrantMsg, 'line');
                 $MsgArray[] = ['message' => $QuadrantMsg];
-                // 6-2.開單趨勢(逆勢)
+                // 6-2.開單趨勢(逆向開單)
                 if ( $Supervision->trend == false ) {
                     // ai教學反向做法,參考上面變數
                     $targetSide = $TrendSide[$targetSide];
-                    // if ( $targetSide == 'BUY' ) {
-                    //     $targetSide = 'SELL';
-                    // }
-                    // if ( $targetSide == 'SELL' ) {
-                    //     $targetSide = 'BUY';
-                    // }
-                    $MsgArray[] = ['message' => sprintf("『逆勢』改成%s", $targetSide)];
+                    $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $targetSide)];
                 }
 
                 // 7.BTC反向操單
@@ -201,8 +195,14 @@ class CryptoBinanceSupervisionFour extends Command
                 // 8.幣種用比例換算插針價值(防呆計算)
                 if ( !empty($kline['price']) && !empty($Supervision->scale)) {
                     $PinPrice = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
+                    // 分開買跟賣
+                    $PinBuy = ( $kline['price'] / 1000 ) * $Supervision->scale_buy;// 收盤價(現價) / 100 * 3 = 3%
+                    $PinSell = ( $kline['price'] / 1000 ) * $Supervision->scale_sell;// 收盤價(現價) / 100 * 3 = 3%
                 } else {
                     $PinPrice = 99999;
+                    // 分開買跟賣
+                    $PinBuy = 99999;
+                    $PinSell = 99999;
                 }
 
                 // 做資料記錄
@@ -239,6 +239,7 @@ class CryptoBinanceSupervisionFour extends Command
 
                     // $PinPrice = ( $kline['price'] / 1000 ) * $Supervision->scale;// 收盤價(現價) / 100 * 3 = 3%
 
+                    // if ( $kline['buy_shock'] > $PinPrice || $kline['sell_shock'] > $PinPrice ) {
                     if ( $kline['buy_shock'] > $PinPrice || $kline['sell_shock'] > $PinPrice ) {
                         $message = sprintf("『插針通知-V4』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinPrice, $Supervision->k_target, $kline['buy_shock'], $targetSide);
                         $this->message($message, 'warn');

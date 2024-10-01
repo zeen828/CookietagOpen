@@ -69,6 +69,9 @@ SELECT @@global.time_zone as globalTimezone, @@session.time_zone as sessionTimez
 ```bash
 # mac上使用建議env設定Nginx網站8801、44301
 
+docker-compose exec workspace bash
+docker-compose exec workspace-82 bash
+
 #停止所有運行中的容器
 docker stop $(docker ps -aq)
 # 刪除所有容器
