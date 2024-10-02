@@ -155,12 +155,14 @@ class CryptoBinanceSupervisionFour extends Command
                     if ( $symbol_15m['cdr'] > 0 ) {
                         // echo '象限1';
                         $quadrant = 1;// 象限
+                        $remarkMsg = '象限1';
                         $targetSide = 'BUY';
                         $CountWhere = 1;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
                     } else {
                         // echo '象限2';
                         $quadrant = 2;// 象限
+                        $remarkMsg = '象限2';
                         $targetSide = 'NOT';
                         $CountWhere = 1;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
@@ -171,6 +173,7 @@ class CryptoBinanceSupervisionFour extends Command
                     if ( $symbol_15m['cdr'] > 0 ) {
                         // echo '象限4';
                         $quadrant = 4;// 象限
+                        $remarkMsg = '象限4';
                         $targetSide = 'NOT';
                         $CountWhere = 1;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
@@ -179,6 +182,7 @@ class CryptoBinanceSupervisionFour extends Command
                     } else {
                         // echo '象限3';
                         $quadrant = 3;// 象限
+                        $remarkMsg = '象限3';
                         $targetSide = 'SELL';
                         $CountWhere = 1;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
