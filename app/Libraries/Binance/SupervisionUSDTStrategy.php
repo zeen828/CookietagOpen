@@ -263,6 +263,17 @@ class SupervisionUSDTStrategy extends BinanceFApi
         ];
         $ModelTarget = CryptoSupervisionTargetOneLog::create($data);
 
+        // 不開單
+        if ( $side != 'BUY' && $side != 'SELL') {
+            $remark['remark'] = '不開單';
+            $remark['msg'][] = ['message' => sprintf('Lib:%s不是開單方向不開單', $side)];
+            $ModelTarget->remark = json_encode($remark);
+            $ModelTarget->save();
+            // continue;
+            return false;
+        }
+
+        // 記錄有無開單
         $modelLog = CryptoSupervisionTargetOneLog::where('symbol', '=', $supervision->symbol)->where('contract', '=', true)->where('order_status', '!=', 'READY')->orderBy('id', 'desc');
         $logExecuted = $modelLog->exists();//->toSql();
         // $logExecuted = true;

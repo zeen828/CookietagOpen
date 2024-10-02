@@ -165,9 +165,9 @@ class CryptoBinanceSupervisionFour extends Command
                         $remarkMsg = '象限2';
                         $targetSide = 'NOT';
                         $CountWhere = 1;
-                        $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
-                        $this->message($QuadrantMsg, 'line');
-                        continue;
+                        $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>%s不開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide);
+                        // $this->message($QuadrantMsg, 'line');
+                        // continue;
                     }
                 } else {
                     if ( $symbol_15m['cdr'] > 0 ) {
@@ -176,9 +176,9 @@ class CryptoBinanceSupervisionFour extends Command
                         $remarkMsg = '象限4';
                         $targetSide = 'NOT';
                         $CountWhere = 1;
-                        $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide, $CountWhere);
-                        $this->message($QuadrantMsg, 'line');
-                        continue;
+                        $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>%s不開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide);
+                        // $this->message($QuadrantMsg, 'line');
+                        // continue;
                     } else {
                         // echo '象限3';
                         $quadrant = 3;// 象限
