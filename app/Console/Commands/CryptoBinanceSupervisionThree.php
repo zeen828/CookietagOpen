@@ -71,7 +71,7 @@ class CryptoBinanceSupervisionThree extends Command
         }
         $CountWhere = 1;// 目標插針數
         $TrendSide = [// 反向用
-            'NOT' => 'NOT',
+            'PAUSE' => 'PAUSE',
             'BUY' => 'SELL',
             'SELL' => 'BUY',
         ];
@@ -92,6 +92,8 @@ class CryptoBinanceSupervisionThree extends Command
             // $btc_24h = $SUS->GetSwitchReferKlineFormatData('1h', 'BTCUSDT', 24);
             $btc_24h = $SUS->GetSwitchReferKlineFormatData('5m', 'BTCUSDT', 12);
             // print_r($btc_24h);
+            // $btc_24h['high'] = 60500;
+            // $btc_24h['low'] = 60000;
             // BTC有沒有大於1000震盪,沒有的話反向操單
             $btc_where = 800;
             if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= $btc_where) {
@@ -103,6 +105,7 @@ class CryptoBinanceSupervisionThree extends Command
                 $btc_trend = true;
                 $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-danger\">未達%s</span>", $btc_24h['high'], $btc_24h['low'], $btc_where);
             }
+            $this->message($MsgBTC);
 
             foreach ( $Supervisions as $Skey=>$Supervision ) {
                 // break;// 完全跳出
@@ -116,7 +119,7 @@ class CryptoBinanceSupervisionThree extends Command
                     ['message' => $this->strategy],
                     ['message' => $MsgBTC],
                 ];
-                $remarkMsg = '幣種順向';
+                $remarkTitle = '幣種順向';
 
                 // 3.取K線資料
                 $kline = $SUS->GetSwitchReferKlineData($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
@@ -139,27 +142,29 @@ class CryptoBinanceSupervisionThree extends Command
                     $PinSell = 99999;
                 }
 
-                $DebugMsg = sprintf("『除錯訊息』\n(%s)%s，收盤價%s走勢%s，設定插針值%s，\n多頭%s％插針值%s，多頭%s分鍾📈震盪%s，\n空頭%s％插針值%s，空頭%s分鍾📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side'], $Supervision->point, $Supervision->scale_buy / 10, $PinBuy, $Supervision->k_target, $kline['buy_shock'], $Supervision->scale_sell / 10, $PinSell, $Supervision->k_target, $kline['sell_shock']);
-                $this->message($DebugMsg, 'line');
-                $MsgArray[] = ['message' => $DebugMsg];
+                $MsgDebug = sprintf("『除錯訊息』\n(%s)%s，收盤價%s走勢%s，設定插針值%s，\n多頭%s％插針值%s，多頭%s分鍾📈震盪%s，\n空頭%s％插針值%s，空頭%s分鍾📉震盪%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side'], $Supervision->point, $Supervision->scale_buy / 10, $PinBuy, $Supervision->k_target, $kline['buy_shock'], $Supervision->scale_sell / 10, $PinSell, $Supervision->k_target, $kline['sell_shock']);
+                $this->message($MsgDebug, 'line');
+                $MsgArray[] = ['message' => $MsgDebug];
 
                 if ( $Supervision->goal == 'POINT' ) {
                     // 5-1.指定點數
-                    $GoalMsg = sprintf("『比對規則』指定點數數值，(%s)%s\n收盤價%s走勢%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side']);
-                    $this->message($GoalMsg);
-                    $MsgArray[] = ['message' => $GoalMsg];
+                    $MsgGoal = sprintf("『比對規則』指定點數數值，(%s)%s\n收盤價%s走勢%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side']);
+                    $this->message($MsgGoal);
+                    $MsgArray[] = ['message' => $MsgGoal];
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $Supervision->point ) {
                         $openSide = 'BUY';
                         $CountWhere = 1;
-                        $MsgArray[] = ['message' => sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide)];
+                        $MsgRoute = sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide);
+                        $this->message($MsgRoute);
+                        $MsgArray[] = ['message' => $MsgRoute];
 
                         // 6-1.開單趨勢(逆向開單)
                         if ( $Supervision->trend == false ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定<span class=\"label-warning\">逆向</span>開單(%s)", $openSide)];
-                            $remarkMsg = '幣種逆向';
+                            $MsgArray[] = ['message' => sprintf("『幣種設定』<span class=\"label-warning\">逆向</span>開單(%s)", $openSide)];
+                            $remarkTitle = '幣種逆向';
                         }
 
                         // 6-2.BTC不做單
@@ -167,12 +172,13 @@ class CryptoBinanceSupervisionThree extends Command
                             // ai教學反向做法,參考上面變數
                             // $openSide = $TrendSide[$openSide];
                             // $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s)", $btc_where, $openSide)];
-                            // $remarkMsg = 'BTC反向';
+                            // $remarkTitle = 'BTC反向';
                             // $CountWhere = 2;
 
-                            $openSide = 'NOT';
+                            $openSide = 'PAUSE';
                             $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
-                            $remarkMsg = 'BTC不做';
+                            $remarkTitle = 'BTC不做';
+                            $this->message($remarkTitle);
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock'], $openSide);
@@ -184,25 +190,28 @@ class CryptoBinanceSupervisionThree extends Command
                         $telegram->send();
 
                         // 7.建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkTitle);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point ) {
                         $openSide = 'SELL';
                         $CountWhere = 1;
-                        $MsgArray[] = ['message' => sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide)];
+                        $MsgRoute = sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide);
+                        $this->message($MsgRoute);
+                        $MsgArray[] = ['message' => $MsgRoute];
 
                         // 6-1.開單趨勢(逆向開單)
                         if ( $Supervision->trend == false ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定<span class=\"label-warning\">逆向</span>開單(%s)", $openSide)];
-                            $remarkMsg = '幣種逆向';
+                            $MsgArray[] = ['message' => sprintf("『幣種設定』<span class=\"label-warning\">逆向</span>開單(%s)", $openSide)];
+                            $remarkTitle = '幣種逆向';
                         }
 
                         // 6-2.BTC不做單
                         if ( $btc_trend == true ) {
-                            $openSide = 'NOT';
+                            $openSide = 'PAUSE';
                             $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
-                            $remarkMsg = 'BTC不做';
+                            $remarkTitle = 'BTC不做';
+                            $this->message($remarkTitle);
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock'], $openSide);
@@ -214,35 +223,38 @@ class CryptoBinanceSupervisionThree extends Command
                         $telegram->send();
 
                         // 7.建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkTitle);
                     } else {
-                        $message = sprintf("『插針通知』未達到%s通知震盪幅度", $Supervision->point);
-                        $this->message($message, 'warn');
+                        $MsgRoute = sprintf("『插針走勢』未達到%s通知震盪幅度", $Supervision->point);
+                        $this->message($$MsgRoute, 'warn');
                     }
                 } else if ( $Supervision->goal == 'SCALE' ) {
                     // 5-2.收盤價換算
-                    $GoalMsg = sprintf("『比對規則』收盤價比例換算數值，(%s)%s\n收盤價%s走勢%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side']);
-                    $this->message($GoalMsg);
-                    $MsgArray[] = ['message' => $GoalMsg];
+                    $MsgGoal = sprintf("『比對規則』收盤價比例換算數值，(%s)%s\n收盤價%s走勢%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side']);
+                    $this->message($MsgGoal);
+                    $MsgArray[] = ['message' => $MsgGoal];
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $PinBuy ) {
                         $openSide = 'BUY';
                         $CountWhere = 1;
-                        $MsgArray[] = ['message' => sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide)];
+                        $MsgRoute = sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide);
+                        $this->message($MsgRoute);
+                        $MsgArray[] = ['message' => $MsgRoute];
 
                         // 6-1.開單趨勢(逆向開單)
                         if ( $Supervision->trend == false ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定<span class=\"label-warning\">逆向</span>開單(%s)", $openSide)];
-                            $remarkMsg = '幣種逆向';
+                            $MsgArray[] = ['message' => sprintf("『幣種設定』<span class=\"label-warning\">逆向</span>開單(%s)", $openSide)];
+                            $remarkTitle = '幣種逆向';
                         }
 
                         // 6-2.BTC不做單
                         if ( $btc_trend == true ) {
-                            $openSide = 'NOT';
+                            $openSide = 'PAUSE';
                             $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
-                            $remarkMsg = 'BTC不做';
+                            $remarkTitle = 'BTC不做';
+                            $this->message($remarkTitle);
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinBuy, $Supervision->k_target, $kline['buy_shock'], $openSide);
@@ -254,25 +266,28 @@ class CryptoBinanceSupervisionThree extends Command
                         $telegram->send();
 
                         // 7.建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkTitle);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $PinSell ) {
                         $openSide = 'SELL';
                         $CountWhere = 1;
-                        $MsgArray[] = ['message' => sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide)];
+                        $MsgRoute = sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide);
+                        $this->message($MsgRoute);
+                        $MsgArray[] = ['message' => $MsgRoute];
 
                         // 6-1.開單趨勢(逆向開單)
                         if ( $Supervision->trend == false ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定<span class=\"label-warning\">逆向</span>開單(%s)", $openSide)];
-                            $remarkMsg = '幣種逆向';
+                            $MsgArray[] = ['message' => sprintf("『幣種設定』<span class=\"label-warning\">逆向</span>開單(%s)", $openSide)];
+                            $remarkTitle = '幣種逆向';
                         }
 
                         // 6-2.BTC不做單
                         if ( $btc_trend == true ) {
-                            $openSide = 'NOT';
+                            $openSide = 'PAUSE';
                             $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
-                            $remarkMsg = 'BTC不做';
+                            $remarkTitle = 'BTC不做';
+                            $this->message($remarkTitle);
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinSell, $Supervision->k_target, $kline['sell_shock'], $openSide);
@@ -284,10 +299,10 @@ class CryptoBinanceSupervisionThree extends Command
                         $telegram->send();
 
                         // 7.建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkTitle);
                     } else {
-                        $message = sprintf("『插針通知』未達到(多%s,空%s)收盤價比例換算數值通知震盪幅度", $PinBuy, $PinSell);
-                        $this->message($message, 'warn');
+                        $MsgRoute = sprintf("『插針走勢』未達到(多%s,空%s)收盤價比例換算數值通知震盪幅度", $PinBuy, $PinSell);
+                        $this->message($MsgRoute, 'warn');
                     }
                 } else {
                     // 其他,理論上不會到這

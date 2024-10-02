@@ -74,7 +74,7 @@ class CryptoBinanceSupervisionFour extends Command
         }
         $CountWhere = 1;// 目標插針數
         $TrendSide = [// 反向用
-            'NOT' => 'NOT',
+            'PAUSE' => 'PAUSE',
             'BUY' => 'SELL',
             'SELL' => 'BUY',
         ];
@@ -151,7 +151,7 @@ class CryptoBinanceSupervisionFour extends Command
                 }
 
                 // 6-1.象限判斷,做單目標跟做單針數
-                $targetSide = 'NOT';// 預設開空單
+                $targetSide = 'PAUSE';// 預設開空單
                 if ( $kline['price'] > $symbol_3h['average'] ) {
                     if ( $symbol_15m['cdr'] > 0 ) {
                         // echo '象限1';
@@ -164,7 +164,7 @@ class CryptoBinanceSupervisionFour extends Command
                         // echo '象限2';
                         $quadrant = 2;// 象限
                         $remarkMsg = '象限2';
-                        $targetSide = 'NOT';
+                        $targetSide = 'PAUSE';
                         $CountWhere = 1;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>%s不開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide);
                         // $this->message($QuadrantMsg, 'line');
@@ -175,7 +175,7 @@ class CryptoBinanceSupervisionFour extends Command
                         // echo '象限4';
                         $quadrant = 4;// 象限
                         $remarkMsg = '象限4';
-                        $targetSide = 'NOT';
+                        $targetSide = 'PAUSE';
                         $CountWhere = 1;
                         $QuadrantMsg = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>%s不開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $targetSide);
                         // $this->message($QuadrantMsg, 'line');
@@ -207,7 +207,7 @@ class CryptoBinanceSupervisionFour extends Command
                     // $remarkMsg = 'BTC反向';
                     // $CountWhere = 2;
 
-                    $targetSide = 'NOT';
+                    $targetSide = 'PAUSE';
                     $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $targetSide)];
                     $remarkMsg = 'BTC不做';
                 }
