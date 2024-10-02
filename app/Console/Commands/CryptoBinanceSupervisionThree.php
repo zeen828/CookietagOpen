@@ -155,7 +155,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $Supervision->trend == false ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $openSide)];
+                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定<span class=\"label-warning\">逆向</span>開單(%s)", $openSide)];
                             $remarkMsg = '幣種逆向';
                         }
 
@@ -171,7 +171,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單", $btc_where, $openSide)];
+                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s)", $btc_where, $openSide)];
                             $remarkMsg = 'BTC反向';
                         }
 
@@ -184,7 +184,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $Supervision->trend == false ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $openSide)];
+                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定<span class=\"label-warning\">逆向</span>開單(%s)", $openSide)];
                             $remarkMsg = '幣種逆向';
                         }
 
@@ -200,7 +200,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單", $btc_where, $openSide)];
+                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s)", $btc_where, $openSide)];
                             $remarkMsg = 'BTC反向';
                         }
 
@@ -223,7 +223,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $Supervision->trend == false ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $openSide)];
+                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定<span class=\"label-warning\">逆向</span>開單(%s)", $openSide)];
                             $remarkMsg = '幣種逆向';
                         }
 
@@ -239,7 +239,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單", $btc_where, $openSide)];
+                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s)", $btc_where, $openSide)];
                             $remarkMsg = 'BTC反向';
                         }
 
@@ -252,7 +252,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $Supervision->trend == false ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $openSide)];
+                            $MsgArray[] = ['message' => sprintf("『逆向』幣種設定<span class=\"label-warning\">逆向</span>開單(%s)", $openSide)];
                             $remarkMsg = '幣種逆向';
                         }
 
@@ -268,7 +268,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單", $btc_where, $openSide)];
+                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s)", $btc_where, $openSide)];
                             $remarkMsg = 'BTC反向';
                         }
 
