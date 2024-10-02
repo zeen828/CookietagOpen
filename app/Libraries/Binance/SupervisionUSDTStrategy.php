@@ -219,7 +219,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
         return $data;
     }
 
-    public function CreateModelUsdtOrderOne($supervision, $side, $countWhere=2, $msgArray=array(), $remarkMsg='建Model')
+    public function CreateModelUsdtOrderOne($supervision, $side, $countWhere=2, $msgArray=array(), $remarkTitle='建Model')
     {
         $debug = env('BINANCE_DEBUG', true);// 除錯
 
@@ -237,7 +237,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
 
         // 訊息處理
         $remark = [
-            'remark' => $remarkMsg,
+            'remark' => $remarkTitle,
             'msg' => $msgArray,
         ];
 
@@ -265,7 +265,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
 
         // 不開單
         if ( $side != 'BUY' && $side != 'SELL') {
-            $remark['remark'] = '不開單';
+            // $remark['remark'] = '不開單';
             $remark['msg'][] = ['message' => sprintf('Lib:%s不是開單方向不開單', $side)];
             $ModelTarget->remark = json_encode($remark);
             $ModelTarget->save();
