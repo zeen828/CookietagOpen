@@ -133,7 +133,7 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         });
 
         $grid->column('id', __('field.id'));
-        $grid->column('target_id', __('field.crypto_target_log.target_id'));
+        // $grid->column('target_id', __('field.crypto_target_log.target_id'));
         $grid->column('symbol', __('field.crypto_target_log.symbol'))->expand(function ($model) {
             $html = '';
             if (!empty($model->order_data)) {
