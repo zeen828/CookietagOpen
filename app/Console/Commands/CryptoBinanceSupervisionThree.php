@@ -115,6 +115,7 @@ class CryptoBinanceSupervisionThree extends Command
                     ['message' => $this->strategy],
                     ['message' => $MsgBTC],
                 ];
+                $remarkMsg = '幣種順向';
 
                 // 3.取K線資料
                 $kline = $SUS->GetSwitchReferKlineData($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
@@ -155,6 +156,7 @@ class CryptoBinanceSupervisionThree extends Command
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
                             $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $openSide)];
+                            $remarkMsg = '幣種逆向';
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock'], $openSide);
@@ -170,10 +172,11 @@ class CryptoBinanceSupervisionThree extends Command
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
                             $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單", $btc_where, $openSide)];
+                            $remarkMsg = 'BTC反向';
                         }
 
                         // 7.建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point ) {
                         $openSide = 'SELL';
 
@@ -182,6 +185,7 @@ class CryptoBinanceSupervisionThree extends Command
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
                             $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $openSide)];
+                            $remarkMsg = '幣種逆向';
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock'], $openSide);
@@ -197,10 +201,11 @@ class CryptoBinanceSupervisionThree extends Command
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
                             $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單", $btc_where, $openSide)];
+                            $remarkMsg = 'BTC反向';
                         }
 
                         // 7.建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
                     } else {
                         $message = sprintf("『插針通知』未達到%s通知震盪幅度", $Supervision->point);
                         $this->message($message, 'warn');
@@ -219,6 +224,7 @@ class CryptoBinanceSupervisionThree extends Command
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
                             $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $openSide)];
+                            $remarkMsg = '幣種逆向';
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinBuy, $Supervision->k_target, $kline['buy_shock'], $openSide);
@@ -234,10 +240,11 @@ class CryptoBinanceSupervisionThree extends Command
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
                             $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單", $btc_where, $openSide)];
+                            $remarkMsg = 'BTC反向';
                         }
 
                         // 7.建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $PinSell ) {
                         $openSide = 'SELL';
 
@@ -246,6 +253,7 @@ class CryptoBinanceSupervisionThree extends Command
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
                             $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $openSide)];
+                            $remarkMsg = '幣種逆向';
                         }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinSell, $Supervision->k_target, $kline['sell_shock'], $openSide);
@@ -261,10 +269,11 @@ class CryptoBinanceSupervisionThree extends Command
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
                             $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單", $btc_where, $openSide)];
+                            $remarkMsg = 'BTC反向';
                         }
 
                         // 7.建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
                     } else {
                         $message = sprintf("『插針通知』未達到(多%s,空%s)收盤價比例換算數值通知震盪幅度", $PinBuy, $PinSell);
                         $this->message($message, 'warn');

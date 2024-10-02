@@ -119,6 +119,7 @@ class CryptoBinanceSupervisionFour extends Command
                     ['message' => $this->strategy],
                     ['message' => $MsgBTC],
                 ];
+                $remarkMsg = '幣種順向';
 
                 // 3.3h平均,後面可以考慮用1HK去算平均
                 $symbol_3h = $SUS->GetSwitchReferKlineAverageFormatData('5m', $Supervision->symbol, 36);
@@ -190,6 +191,7 @@ class CryptoBinanceSupervisionFour extends Command
                     // ai教學反向做法,參考上面變數
                     $targetSide = $TrendSide[$targetSide];
                     $MsgArray[] = ['message' => sprintf("『逆向』幣種設定逆向開單改成%s", $targetSide)];
+                    $remarkMsg = '幣種逆向';
                 }
 
                 // 7.BTC反向操單
@@ -197,6 +199,7 @@ class CryptoBinanceSupervisionFour extends Command
                     // ai教學反向做法,參考上面變數
                     $targetSide = $TrendSide[$targetSide];
                     $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單,第2針", $btc_where, $targetSide)];
+                    $remarkMsg = 'BTC反向';
                     $CountWhere = 2;
                 }
 
@@ -232,7 +235,7 @@ class CryptoBinanceSupervisionFour extends Command
                         $telegram->send();
 
                         // 10.建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $targetSide, $CountWhere, $MsgArray);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $targetSide, $CountWhere, $MsgArray, $remarkMsg);
                     } else {
                         $message = sprintf("『插針通知』未達到%s通知震盪幅度", $Supervision->point);
                         $this->message($message, 'warn');
@@ -253,7 +256,7 @@ class CryptoBinanceSupervisionFour extends Command
                         $telegram->send();
 
                         // 10.建立model跟合約訂單
-                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $targetSide, $CountWhere, $MsgArray);
+                        $data = $SUS->CreateModelUsdtOrderOne($Supervision, $targetSide, $CountWhere, $MsgArray, $remarkMsg);
                     } else {
                         $message = sprintf("『插針通知』未達到(多%s,空%s)收盤價比例換算數值通知震盪幅度", $PinBuy, $PinSell);
                         $this->message($message, 'warn');

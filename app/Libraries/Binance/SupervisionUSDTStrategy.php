@@ -219,7 +219,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
         return $data;
     }
 
-    public function CreateModelUsdtOrderOne($supervision, $side, $countWhere=2, $msgArray=array())
+    public function CreateModelUsdtOrderOne($supervision, $side, $countWhere=2, $msgArray=array(), $remarkMsg='建Model')
     {
         $debug = env('BINANCE_DEBUG', true);// 除錯
 
@@ -237,7 +237,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
 
         // 訊息處理
         $remark = [
-            'remark' => '建Model',
+            'remark' => $remarkMsg,
             'msg' => $msgArray,
         ];
 
