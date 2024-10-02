@@ -159,14 +159,6 @@ class CryptoBinanceSupervisionThree extends Command
                             $remarkMsg = '幣種逆向';
                         }
 
-                        $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock'], $openSide);
-                        $this->message($message, 'warn');
-                        $MsgArray[] = ['message' => $message];
-
-                        // 發TG訊息
-                        $telegram->content($message);
-                        $telegram->send();
-
                         // 6-2.BTC反向操單
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
@@ -174,6 +166,14 @@ class CryptoBinanceSupervisionThree extends Command
                             $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s)", $btc_where, $openSide)];
                             $remarkMsg = 'BTC反向';
                         }
+
+                        $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock'], $openSide);
+                        $this->message($message, 'warn');
+                        $MsgArray[] = ['message' => $message];
+
+                        // 發TG訊息
+                        $telegram->content($message);
+                        $telegram->send();
 
                         // 7.建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
@@ -188,14 +188,6 @@ class CryptoBinanceSupervisionThree extends Command
                             $remarkMsg = '幣種逆向';
                         }
 
-                        $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock'], $openSide);
-                        $this->message($message, 'warn');
-                        $MsgArray[] = ['message' => $message];
-
-                        // 發TG訊息
-                        $telegram->content($message);
-                        $telegram->send();
-
                         // 6-2.BTC反向操單
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
@@ -203,6 +195,14 @@ class CryptoBinanceSupervisionThree extends Command
                             $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s)", $btc_where, $openSide)];
                             $remarkMsg = 'BTC反向';
                         }
+
+                        $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock'], $openSide);
+                        $this->message($message, 'warn');
+                        $MsgArray[] = ['message' => $message];
+
+                        // 發TG訊息
+                        $telegram->content($message);
+                        $telegram->send();
 
                         // 7.建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
@@ -227,14 +227,6 @@ class CryptoBinanceSupervisionThree extends Command
                             $remarkMsg = '幣種逆向';
                         }
 
-                        $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinBuy, $Supervision->k_target, $kline['buy_shock'], $openSide);
-                        $this->message($message, 'warn');
-                        $MsgArray[] = ['message' => $message];
-
-                        // 發TG訊息
-                        $telegram->content($message);
-                        $telegram->send();
-
                         // 6-2.BTC反向操單
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
@@ -242,6 +234,14 @@ class CryptoBinanceSupervisionThree extends Command
                             $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s)", $btc_where, $openSide)];
                             $remarkMsg = 'BTC反向';
                         }
+
+                        $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinBuy, $Supervision->k_target, $kline['buy_shock'], $openSide);
+                        $this->message($message, 'warn');
+                        $MsgArray[] = ['message' => $message];
+
+                        // 發TG訊息
+                        $telegram->content($message);
+                        $telegram->send();
 
                         // 7.建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
@@ -256,14 +256,6 @@ class CryptoBinanceSupervisionThree extends Command
                             $remarkMsg = '幣種逆向';
                         }
 
-                        $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinSell, $Supervision->k_target, $kline['sell_shock'], $openSide);
-                        $this->message($message, 'warn');
-                        $MsgArray[] = ['message' => $message];
-
-                        // 發TG訊息
-                        $telegram->content($message);
-                        $telegram->send();
-
                         // 6-2.BTC反向操單
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
@@ -271,6 +263,14 @@ class CryptoBinanceSupervisionThree extends Command
                             $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s)", $btc_where, $openSide)];
                             $remarkMsg = 'BTC反向';
                         }
+
+                        $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinSell, $Supervision->k_target, $kline['sell_shock'], $openSide);
+                        $this->message($message, 'warn');
+                        $MsgArray[] = ['message' => $message];
+
+                        // 發TG訊息
+                        $telegram->content($message);
+                        $telegram->send();
 
                         // 7.建立model跟合約訂單
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
