@@ -8,6 +8,11 @@ use Encore\Admin\Form;
 use Encore\Admin\Grid;
 use Encore\Admin\Show;
 
+// 表格
+use Encore\Admin\Widgets\InfoBox;
+// 自訂幣安api
+use App\Libraries\Binance\JustinUSDTStrategy;
+
 class BinanceCryptoSupervisionOne extends AdminController
 {
     /**
@@ -25,6 +30,17 @@ class BinanceCryptoSupervisionOne extends AdminController
     protected function grid()
     {
         $grid = new Grid(new CryptoSupervisionOne());
+
+        $grid->header(function ($query) {
+            // lib
+            $JS = new JustinUSDTStrategy();// Lib創建
+
+            // 抓餘額
+            $data = $JS->getUsdtUserBalance();
+
+            $infoBox = new InfoBox('餘額', 'bitcoin', 'aqua', '/admin/crypto/binance/supervision/one/logs', $data['asset'] . ':' . $data['balance']);
+            return $infoBox->render();
+        });
 
         $grid->column('id', __('Id'));
         $grid->column('symbol', __('Symbol'));
