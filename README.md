@@ -480,6 +480,8 @@ php artisan make:command CryptoBinanceSupervisionProfitStopOne
 
 php artisan make:command CryptoBinanceScrollOne
 
+php artisan make:command CryptoBybitTest
+
 php artisan make:command TestCron
 ```
 
