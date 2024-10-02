@@ -159,14 +159,14 @@ class CryptoBinanceSupervisionFour extends Command
                     if ( $symbol_15m['cdr'] > 0 ) {
                         // echo '象限1';
                         $quadrant = 1;// 象限
-                        $remarkTitle = '象限1';
+                        $remarkTitle = '象限1多';
                         $openSide = 'BUY';
                         $CountWhere = 1;
                         $MsgQuadrant = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $openSide, $CountWhere);
                     } else {
                         // echo '象限2';
                         $quadrant = 2;// 象限
-                        $remarkTitle = '象限2';
+                        $remarkTitle = '象限2不做';
                         $openSide = 'PAUSE';
                         $CountWhere = 1;
                         $MsgQuadrant = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>%s不開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $openSide);
@@ -175,14 +175,14 @@ class CryptoBinanceSupervisionFour extends Command
                     if ( $symbol_15m['cdr'] > 0 ) {
                         // echo '象限4';
                         $quadrant = 4;// 象限
-                        $remarkTitle = '象限4';
+                        $remarkTitle = '象限4不做';
                         $openSide = 'PAUSE';
                         $CountWhere = 1;
                         $MsgQuadrant = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>%s不開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $openSide);
                     } else {
                         // echo '象限3';
                         $quadrant = 3;// 象限
-                        $remarkTitle = '象限3';
+                        $remarkTitle = '象限3空';
                         $openSide = 'SELL';
                         $CountWhere = 1;
                         $MsgQuadrant = sprintf("『象限%s』現價(%s),3小時平均值(%s),15分鐘CDR(%s),<span class=\"label-warning\">目標</span>做%s,在第%s針開單", $quadrant, $kline['price'], $symbol_3h['average'], $symbol_15m['cdr'], $openSide, $CountWhere);
