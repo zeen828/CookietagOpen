@@ -230,7 +230,7 @@ class CryptoBinanceSupervisionThree extends Command
                     }
                 } else if ( $Supervision->goal == 'SCALE' ) {
                     // 5-2.收盤價換算
-                    $MsgGoal = sprintf("『比對規則』收盤價比例換算數值，(%s)%s\n收盤價%s走勢%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side']);
+                    $MsgGoal = sprintf("『比對規則』收盤價比例換算數值，(%s)%s\n收盤價%s走勢%s，多插%s針值%s，空插%s針值%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side'], $Supervision->scale_buy, $PinBuy, $Supervision->scale_sell, $PinSell);
                     $this->message($MsgGoal);
                     $MsgArray[] = ['message' => $MsgGoal];
 
