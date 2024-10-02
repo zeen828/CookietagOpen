@@ -150,6 +150,7 @@ class CryptoBinanceSupervisionThree extends Command
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $Supervision->point ) {
                         $openSide = 'BUY';
+                        $MsgArray[] = ['message' => sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide)];
 
                         // 6-1.開單趨勢(逆向開單)
                         if ( $Supervision->trend == false ) {
@@ -179,6 +180,7 @@ class CryptoBinanceSupervisionThree extends Command
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point ) {
                         $openSide = 'SELL';
+                        $MsgArray[] = ['message' => sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide)];
 
                         // 6-1.開單趨勢(逆向開單)
                         if ( $Supervision->trend == false ) {
@@ -218,6 +220,7 @@ class CryptoBinanceSupervisionThree extends Command
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $PinBuy ) {
                         $openSide = 'BUY';
+                        $MsgArray[] = ['message' => sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide)];
 
                         // 6-1.開單趨勢(逆向開單)
                         if ( $Supervision->trend == false ) {
@@ -247,6 +250,7 @@ class CryptoBinanceSupervisionThree extends Command
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkMsg);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $PinSell ) {
                         $openSide = 'SELL';
+                        $MsgArray[] = ['message' => sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide)];
 
                         // 6-1.開單趨勢(逆向開單)
                         if ( $Supervision->trend == false ) {
