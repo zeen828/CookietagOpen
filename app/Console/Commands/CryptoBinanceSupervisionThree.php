@@ -35,7 +35,7 @@ class CryptoBinanceSupervisionThree extends Command
 
     protected $strategy = '
     1.取設定要運行幣種<br/>
-    2.查BTC震盪1小時走勢有無500<br/>
+    2.查BTC震盪1小時走勢有無800<br/>
     3.查幣安K棒資料(Lib整理資料)<br/>
     4.計算收盤比例(收盤價/1000*設定值)<br/>
     5-1.插針點數比對<br/>
@@ -45,7 +45,7 @@ class CryptoBinanceSupervisionThree extends Command
     5-2-1.BUY走勢且BUY震盪大於收盤比例,TG插針通知,有機會做BUY/SELL合約<br/>
     5-2-2.SELL走勢且SELL震盪大於收盤比例,TG插針通知,有機會做BUY/SELL合約<br/>
     6-1.逆向開單,設定逆向開單<br/>
-    6-2.BTC震盪1小時小於500反向操單(在2那邊做判定)<br/>
+    6-2.BTC震盪1小時小於800反向操單(在2那邊做判定)<br/>
     7.Lib:建立有機會做(主體建議方向)合約紀錄<br/>
     8.Lib:15分鐘內插針監控次數第1次開10X合約單做順勢,止盈15％止損25％(Lib整理資料)<br/>';
 
@@ -92,14 +92,15 @@ class CryptoBinanceSupervisionThree extends Command
             $btc_24h = $SUS->GetSwitchReferKlineFormatData('5m', 'BTCUSDT', 12);
             // print_r($btc_24h);
             // BTC有沒有大於1000震盪,沒有的話反向操單
-            if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= 500) {
+            $btc_where = 800;
+            if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= $btc_where) {
                 // 有達到1000,正常開單
                 $btc_trend = false;
-                $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-success\">達500</span>", $btc_24h['high'], $btc_24h['low']);
+                $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-success\">達%s</span>", $btc_24h['high'], $btc_24h['low'], $btc_where);
             } else {
                 // 未達1000,反向操單
                 $btc_trend = true;
-                $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-danger\">未達500</span>", $btc_24h['high'], $btc_24h['low']);
+                $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-danger\">未達%s</span>", $btc_24h['high'], $btc_24h['low'], $btc_where);
             }
 
             foreach ( $Supervisions as $Skey=>$Supervision ) {
@@ -168,7 +169,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達500,反向(%s)操單", $openSide)];
+                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單", $btc_where, $openSide)];
                         }
 
                         // 7.建立model跟合約訂單
@@ -195,7 +196,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達500,反向(%s)操單", $openSide)];
+                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單", $btc_where, $openSide)];
                         }
 
                         // 7.建立model跟合約訂單
@@ -232,7 +233,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達500,反向(%s)操單", $openSide)];
+                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單", $btc_where, $openSide)];
                         }
 
                         // 7.建立model跟合約訂單
@@ -259,7 +260,7 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $btc_trend == true ) {
                             // ai教學反向做法,參考上面變數
                             $openSide = $TrendSide[$openSide];
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達500,反向(%s)操單", $openSide)];
+                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,反向(%s)操單", $btc_where, $openSide)];
                         }
 
                         // 7.建立model跟合約訂單
