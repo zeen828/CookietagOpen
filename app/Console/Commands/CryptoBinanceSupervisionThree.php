@@ -31,7 +31,7 @@ class CryptoBinanceSupervisionThree extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安:監控插針-Three';
+    protected $description = '加密貨幣-幣安:監控插針-Three(3)';
 
     protected $strategy = '
     1.取設定要運行幣種<br/>
@@ -146,6 +146,7 @@ class CryptoBinanceSupervisionThree extends Command
                 $this->message($MsgDebug, 'line');
                 $MsgArray[] = ['message' => $MsgDebug];
 
+                $openSide = 'PAUSE';// 預設不開單
                 if ( $Supervision->goal == 'POINT' ) {
                     // 5-1.指定點數
                     $MsgGoal = sprintf("『比對規則』指定點數數值，(%s)%s\n收盤價%s走勢%s", $Supervision->id, $Supervision->symbol, $kline['price'], $kline['side']);

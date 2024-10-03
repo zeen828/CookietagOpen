@@ -31,7 +31,7 @@ class CryptoBinanceSupervisionFour extends Command
      *
      * @var string
      */
-    protected $description = '加密貨幣-幣安:監控插針-Four';
+    protected $description = '加密貨幣-幣安:監控插針-Four(4)';
 
     protected $strategy = '
     1.取設定要運行幣種<br/>

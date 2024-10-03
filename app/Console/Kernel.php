@@ -42,7 +42,8 @@ class Kernel extends ConsoleKernel
                 // $schedule->command('crypto-binance:supervision-one')->everyMinute();// 第二次插針做回彈訂單
                 // $schedule->command('crypto-binance:supervision-two')->everyMinute();// 第一次插針做順勢訂單
                 // $schedule->command('crypto-binance:supervision-three')->everyMinute();// 第一次插針做逆勢訂單
-                $schedule->command('crypto-binance:supervision-four')->everyMinute();// 四象限版本
+                // $schedule->command('crypto-binance:supervision-four')->everyMinute();// 四象限版本
+                $schedule->command('crypto-binance:supervision-five')->everyMinute();// 插針平均價
                 // 插針更新
                 $schedule->command('crypto-binance:supervision-update-status-one')->everyMinute();
                 // 插針補止盈止損漏單
