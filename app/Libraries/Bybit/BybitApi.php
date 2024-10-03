@@ -33,9 +33,9 @@ class BybitApi extends BybitConfig
     {
         parent::__construct();
         // $this->ApiConf = config('binance');
-        $this->ApiBaseUrl = env('BINANCE_API_BASE_URL', 'https://api.binance.com');
-        $this->ApiKey = env('BINANCE_ORDER_API_KEY', '');
-        $this->ApiSecretKey = env('BINANCE_ORDER_SECRET_KEY', '');
+        $this->ApiBaseUrl = env('BYBIT_API_BASE_URL', 'https://api.bybit.com');
+        $this->ApiKey = env('BYBIT_API_KEY', '');
+        $this->ApiSecretKey = env('BYBIT_SECRET_KEY', '');
         $this->ApiClient = new Client(['base_uri' => $this->ApiBaseUrl]);
         $this->RedisKey = $this->Conf['redisKey'];
     }

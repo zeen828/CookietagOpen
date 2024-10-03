@@ -86,6 +86,70 @@ class SupervisionUSDTStrategy extends BinanceFApi
         return $data;
     }
 
+    public function GetSwitchReferKlineDataTwo($refer, $symbol, $target)
+    {
+        $data = [
+            'status' => false,
+            'side' => 'SELL',// 走勢
+            'price' => 0,// 收盤價當作現價
+            'buy_shock' => 0,// 多震盪
+            'sell_shock' => 0,// 空震盪
+            // 延伸
+            'shock' => 0,// 最高最低震盪
+            'k_side' => 'SELL',// K棒最高最低位置看走勢
+            'oc_side' => 'SELL',// 開盤收盤看走勢
+        ];
+
+        // 幣種K線查詢
+        switch ( $refer ) {
+            case '1d':
+                // 使用一日K資料
+                $klines = $this->queryUsdtSymbol1DayKlines($symbol, $target);
+                break;
+            case '1h':
+                // 使用一小時K資料
+                $klines = $this->queryUsdtSymbol1HourKlines($symbol, $target);
+                break;
+            case '10m':
+                // 使用三十分鐘K資料
+                $klines = $this->queryUsdtSymbol30MinuteKlines($symbol, $target);
+                break;
+            case '5m':
+                // 使用五分鐘K資料
+                $klines = $this->queryUsdtSymbol5MinuteKlines($symbol, $target);
+                break;
+            case '1m':
+            default:
+                // 使用一分鐘K資料
+                $klines = $this->queryUsdtSymbol1MinuteKlines($symbol, $target);
+                break;
+        }
+
+        // 整理資料
+        if ( count($klines) > 0) {
+            // print_r($klines);
+            $fdata = $this->formatKlinesDatas($klines);
+            // print_r($fdata);
+            // 取得第一筆資料(最高/最低)
+            $firstK = reset($klines);
+            // 取得最後一筆資料(最低/最高｜收盤)
+            $lastK = end($klines);
+
+            $data['status'] = true;
+            $data['side'] = ( $firstK[1] > $lastK[1] )? 'SELL' : 'BUY';// 走勢 開始開盤價 結束開盤價 比高低
+            $data['price'] = $lastK[4];// 收盤價(現價)
+            $data['buy_shock'] = $lastK[2] - $firstK[3];// 結束最高 - 開始最低
+            $data['sell_shock'] = $firstK[2] - $lastK[3];// 開始最高 - 結束最低
+
+            // 延伸
+            $data['shock'] = $fdata['high'] - $fdata['low'];// 過程最高最低
+            $data['k_side'] = ( $fdata['high_k'] > $fdata['low_k'] ) ? 'BUY' : 'SELL';
+            $data['oc_side'] = ( $fdata['open'] < $fdata['close'] ) ? 'BUY' : 'SELL';
+        }
+
+        return $data;
+    }
+
     // 取得24小時比特幣頗動
     public function GetSwitchReferKlineFormatData($refer, $symbol, $target)
     {
