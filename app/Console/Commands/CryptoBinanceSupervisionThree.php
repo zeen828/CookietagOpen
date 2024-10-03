@@ -35,7 +35,7 @@ class CryptoBinanceSupervisionThree extends Command
 
     protected $strategy = '
     1.取設定要運行幣種<br/>
-    2.查BTC震盪1小時走勢有無800<br/>
+    <del>2.查BTC震盪1小時走勢有無800(10/02電話討論移除)</del><br/>
     3.查幣安K棒資料(Lib整理資料)<br/>
     4.計算收盤比例(收盤價/1000*設定值)<br/>
     5-1.插針點數比對<br/>
@@ -46,7 +46,7 @@ class CryptoBinanceSupervisionThree extends Command
     5-2-2.SELL走勢且SELL震盪大於收盤比例,TG插針通知,有機會做BUY/SELL合約<br/>
     6-1.逆向開單,設定逆向開單<br/>
     <del>6-2.BTC震盪1小時小於800反向操單(在2那邊做判定)</del><br/>
-    6-2.BTC震盪1小時小於800不開單(在2那邊做判定)(10/02電話討論改)<br/>
+    <del>6-2.BTC震盪1小時小於800不開單(在2那邊做判定)(10/02電話討論改)</del><br/>
     7.Lib:建立有機會做(主體建議方向)合約紀錄<br/>
     8.Lib:15分鐘內插針監控次數第1次開10X合約單做順勢,止盈15％止損25％(Lib整理資料)<br/>';
 
@@ -90,22 +90,22 @@ class CryptoBinanceSupervisionThree extends Command
 
             // 2.查比特幣24H波動
             // $btc_24h = $SUS->GetSwitchReferKlineFormatData('1h', 'BTCUSDT', 24);
-            $btc_24h = $SUS->GetSwitchReferKlineFormatData('5m', 'BTCUSDT', 12);
+            // $btc_24h = $SUS->GetSwitchReferKlineFormatData('5m', 'BTCUSDT', 12);
             // print_r($btc_24h);
             // $btc_24h['high'] = 60500;
             // $btc_24h['low'] = 60000;
             // BTC有沒有大於1000震盪,沒有的話反向操單
-            $btc_where = 800;
-            if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= $btc_where) {
-                // 有達到1000,正常開單
-                $btc_trend = false;
-                $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-success\">達%s</span>", $btc_24h['high'], $btc_24h['low'], $btc_where);
-            } else {
-                // 未達1000,反向操單
-                $btc_trend = true;
-                $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-danger\">未達%s</span>", $btc_24h['high'], $btc_24h['low'], $btc_where);
-            }
-            $this->message($MsgBTC);
+            // $btc_where = 800;
+            // if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= $btc_where) {
+            //     // 有達到1000,正常開單
+            //     $btc_trend = false;
+            //     $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-success\">達%s</span>", $btc_24h['high'], $btc_24h['low'], $btc_where);
+            // } else {
+            //     // 未達1000,反向操單
+            //     $btc_trend = true;
+            //     $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-danger\">未達%s</span>", $btc_24h['high'], $btc_24h['low'], $btc_where);
+            // }
+            // $this->message($MsgBTC);
 
             foreach ( $Supervisions as $Skey=>$Supervision ) {
                 // break;// 完全跳出
@@ -117,7 +117,7 @@ class CryptoBinanceSupervisionThree extends Command
                 $MsgArray = [
                     ['message' => $this->description],
                     ['message' => $this->strategy],
-                    ['message' => $MsgBTC],
+                    // ['message' => $MsgBTC],
                 ];
                 $remarkTitle = '幣種順向';
 
@@ -168,18 +168,18 @@ class CryptoBinanceSupervisionThree extends Command
                         }
 
                         // 6-2.BTC不做單
-                        if ( $btc_trend == true ) {
-                            // ai教學反向做法,參考上面變數
-                            // $openSide = $TrendSide[$openSide];
-                            // $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s)", $btc_where, $openSide)];
-                            // $remarkTitle = 'BTC反向';
-                            // $CountWhere = 2;
+                        // if ( $btc_trend == true ) {
+                        //     // ai教學反向做法,參考上面變數
+                        //     // $openSide = $TrendSide[$openSide];
+                        //     // $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s)", $btc_where, $openSide)];
+                        //     // $remarkTitle = 'BTC反向';
+                        //     // $CountWhere = 2;
 
-                            $openSide = 'PAUSE';
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
-                            $remarkTitle = 'BTC不做';
-                            $this->message($remarkTitle);
-                        }
+                        //     $openSide = 'PAUSE';
+                        //     $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
+                        //     $remarkTitle = 'BTC不做';
+                        //     $this->message($remarkTitle);
+                        // }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock'], $openSide);
                         $this->message($message, 'warn');
@@ -207,12 +207,12 @@ class CryptoBinanceSupervisionThree extends Command
                         }
 
                         // 6-2.BTC不做單
-                        if ( $btc_trend == true ) {
-                            $openSide = 'PAUSE';
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
-                            $remarkTitle = 'BTC不做';
-                            $this->message($remarkTitle);
-                        }
+                        // if ( $btc_trend == true ) {
+                        //     $openSide = 'PAUSE';
+                        //     $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
+                        //     $remarkTitle = 'BTC不做';
+                        //     $this->message($remarkTitle);
+                        // }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock'], $openSide);
                         $this->message($message, 'warn');
@@ -250,12 +250,12 @@ class CryptoBinanceSupervisionThree extends Command
                         }
 
                         // 6-2.BTC不做單
-                        if ( $btc_trend == true ) {
-                            $openSide = 'PAUSE';
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
-                            $remarkTitle = 'BTC不做';
-                            $this->message($remarkTitle);
-                        }
+                        // if ( $btc_trend == true ) {
+                        //     $openSide = 'PAUSE';
+                        //     $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
+                        //     $remarkTitle = 'BTC不做';
+                        //     $this->message($remarkTitle);
+                        // }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinBuy, $Supervision->k_target, $kline['buy_shock'], $openSide);
                         $this->message($message, 'warn');
@@ -283,12 +283,12 @@ class CryptoBinanceSupervisionThree extends Command
                         }
 
                         // 6-2.BTC不做單
-                        if ( $btc_trend == true ) {
-                            $openSide = 'PAUSE';
-                            $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
-                            $remarkTitle = 'BTC不做';
-                            $this->message($remarkTitle);
-                        }
+                        // if ( $btc_trend == true ) {
+                        //     $openSide = 'PAUSE';
+                        //     $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
+                        //     $remarkTitle = 'BTC不做';
+                        //     $this->message($remarkTitle);
+                        // }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinSell, $Supervision->k_target, $kline['sell_shock'], $openSide);
                         $this->message($message, 'warn');

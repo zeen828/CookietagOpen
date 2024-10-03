@@ -35,7 +35,7 @@ class CryptoBinanceSupervisionFour extends Command
 
     protected $strategy = '
     1.取設定要運行幣種<br/>
-    2.查BTC震盪1小時走勢有無800<br/>
+    <del>2.查BTC震盪1小時走勢有無800(10/02電話討論移除)</del><br/>
     3.查幣安3H資料求平均值(Lib整理資料)<br/>
     4.查幣安15M資料cdr(Lib整理資料)<br/>
     5.查幣安K棒資料(Lib整理資料)<br/>
@@ -44,7 +44,7 @@ class CryptoBinanceSupervisionFour extends Command
     (象限1-做多-第1針,象限2-不做,象限3-做空-第1針,象限4-不做)(10/01電話討論改)<br/>
     6-2.逆向開單,設定逆向開單<br/>
     <del>7.BTC震盪1小時小於800反向操單-第2針(在2那邊做判定)</del><br/>
-    7.BTC震盪1小時小於800不開單(在2那邊做判定)(10/02電話討論改)<br/>
+    <del>7.BTC震盪1小時小於800不開單(在2那邊做判定)(10/02電話討論改)</del><br/>
     8.計算收盤比例(收盤價/1000*設定值)<br/>
     9-1.插針點數比對<br/>
     9-1-1.震盪大於插針點數,TG插針通知,有機會做合約<br/>
@@ -94,22 +94,22 @@ class CryptoBinanceSupervisionFour extends Command
 
             // 2.查比特幣24H波動
             // $btc_24h = $SUS->GetSwitchReferKlineFormatData('1h', 'BTCUSDT', 24);
-            $btc_24h = $SUS->GetSwitchReferKlineFormatData('5m', 'BTCUSDT', 12);
+            // $btc_24h = $SUS->GetSwitchReferKlineFormatData('5m', 'BTCUSDT', 12);
             // print_r($btc_24h);
             // $btc_24h['high'] = 60500;
             // $btc_24h['low'] = 60000;
             // BTC有沒有大於1000震盪,沒有的話反向操單
-            $btc_where = 800;
-            if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= $btc_where) {
-                // 有達到1000,正常開單
-                $btc_trend = false;
-                $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-success\">達%s</span>", $btc_24h['high'], $btc_24h['low'], $btc_where);
-            } else {
-                // 未達1000,反向操單
-                $btc_trend = true;
-                $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-danger\">未達%s</span>", $btc_24h['high'], $btc_24h['low'], $btc_where);
-            }
-            $this->message($MsgBTC);
+            // $btc_where = 800;
+            // if ( ( $btc_24h['high'] - $btc_24h['low'] ) >= $btc_where) {
+            //     // 有達到1000,正常開單
+            //     $btc_trend = false;
+            //     $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-success\">達%s</span>", $btc_24h['high'], $btc_24h['low'], $btc_where);
+            // } else {
+            //     // 未達1000,反向操單
+            //     $btc_trend = true;
+            //     $MsgBTC = sprintf("『BTC震盪』1小時內(%s - %s)<span class=\"label-danger\">未達%s</span>", $btc_24h['high'], $btc_24h['low'], $btc_where);
+            // }
+            // $this->message($MsgBTC);
 
             foreach ( $Supervisions as $Skey=>$Supervision ) {
                 // break;// 完全跳出
@@ -121,7 +121,7 @@ class CryptoBinanceSupervisionFour extends Command
                 $MsgArray = [
                     ['message' => $this->description],
                     ['message' => $this->strategy],
-                    ['message' => $MsgBTC],
+                    // ['message' => $MsgBTC],
                 ];
                 $remarkTitle = '幣種順向';
 
@@ -200,17 +200,17 @@ class CryptoBinanceSupervisionFour extends Command
                 }
 
                 // 7.BTC不做單
-                if ( $btc_trend == true ) {
-                    // ai教學反向做法,參考上面變數
-                    // $openSide = $TrendSide[$openSide];
-                    // $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s),第2針", $btc_where, $openSide)];
-                    // $remarkTitle = 'BTC反向';
-                    // $CountWhere = 2;
+                // if ( $btc_trend == true ) {
+                //     // ai教學反向做法,參考上面變數
+                //     // $openSide = $TrendSide[$openSide];
+                //     // $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">反向</span>操單(%s),第2針", $btc_where, $openSide)];
+                //     // $remarkTitle = 'BTC反向';
+                //     // $CountWhere = 2;
 
-                    $openSide = 'PAUSE';
-                    $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
-                    $remarkTitle = 'BTC不做';
-                }
+                //     $openSide = 'PAUSE';
+                //     $MsgArray[] = ['message' => sprintf("『BTC震盪』1小時內未達%s,<span class=\"label-warning\">不做</span>單(%s)", $btc_where, $openSide)];
+                //     $remarkTitle = 'BTC不做';
+                // }
 
                 // 8.幣種用比例換算插針價值(防呆計算)
                 if ( !empty($kline['price']) && !empty($Supervision->scale)) {
