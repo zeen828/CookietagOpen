@@ -121,7 +121,8 @@ class CryptoBinanceSupervisionFive extends Command
                 }
 
                 // 5.取K線資料
-                $kline = $SUS->GetSwitchReferKlineData($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
+                // $kline = $SUS->GetSwitchReferKlineData($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
+                $kline = $SUS->GetSwitchReferKlineDataTwo($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
                 // print_r($kline);
                 // 沒資料防呆
                 if ( empty($kline['status']) ) {
@@ -129,6 +130,9 @@ class CryptoBinanceSupervisionFive extends Command
                     $this->message('2.K線沒資料跳出該回合', 'error');
                     continue;
                 }
+                $MsgKline = sprintf("『k棒走勢』原走勢(%s),最高最低走勢(%s),開盤收盤走勢(%s)", $kline['side'], $kline['k_side'], $kline['oc_side']);
+                $this->message($MsgKline);
+                $MsgArray[] = ['message' => $MsgKline];
 
                 // 8.幣種用比例換算插針價值(防呆計算)
                 if ( !empty($kline['price']) && !empty($Supervision->scale)) {
