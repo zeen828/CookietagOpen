@@ -357,9 +357,9 @@ class SupervisionUSDTStrategy extends BinanceFApi
             }
         };
 
-        // 達到提件次數才買合約
-        if ( $count == $countWhere ) {
-            $remark['msg'][] = ['message' => sprintf("Lib:插針次數%s,第%s次做單!\n", $count, $countWhere)];
+        // 達到提醒次數才買合約(0為沒限制能買都買)
+        if ( $count == $countWhere || $countWhere == 0 ) {
+            $remark['msg'][] = ['message' => sprintf("Lib:插針次數%s,第%s次做單!(0為沒限制能買都買)\n", $count, $countWhere)];
             // 測試阻擋
             if ( $debug ) {
                 echo "除錯模式:不購買合約!\n";
