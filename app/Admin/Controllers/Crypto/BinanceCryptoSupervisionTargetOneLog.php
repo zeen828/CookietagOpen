@@ -221,7 +221,9 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
                 $price_open = (isset($order['avgPrice']))? $order['avgPrice'] : $model->price;// 平均開倉價
                 $price_profit = (isset($profit['price']))? $profit['price'] : $model->price;// 平均開倉價
                 $price_stop = (isset($stop['price']))? $stop['price'] : $model->price;// 平均開倉價
-                $time_query = $order['time'] - 2040000;// 查詢K線時間
+                // print_r($order['time']);echo "<br/>\n";
+                // $time_query = $order['time'] - 2040000;// 查詢K線時間(提前34恩)
+                $time_query = $order['time'] - 600000;// 查詢K線時間(提前10分)
                 $time_open = $order['time'] / 1000;// 開倉時間
                 $date_open = date('m-d H:i', ($order['time'] / 1000));
                 $qty = $order['origQty'];// 單位
@@ -289,18 +291,19 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
 
                 // 曲線圖
                 // 交易對比對Ｋ線
-                $Comparisons = $SUS->TwoSymboUSDTKlinesComparison('BTCUSDT', $model->symbol, $time_query, $price_open, $price_profit, $price_stop);
+                // $Comparisons = $SUS->TwoSymboUSDTKlinesComparison('BTCUSDT', $model->symbol, $time_query, $price_open, $price_profit, $price_stop);
+                $Comparisons = $SUS->ThreeSymboUSDTKlinesComparison('BTCUSDT', $model->symbol, $time_query, $price_open, $price_profit, $price_stop);
                 // print_r($Comparisons);
                 $xData = $Comparisons['date'];
                 $bollingerMain = [
                     'label' => 'BTCUSDT',
-                    'data' => $Comparisons['main_close'],
+                    'data' => $Comparisons['main'],
                     'color' => 'rgba(255, 206, 86, 1)',// 黃
                 ];
 
                 $bollingerSub = [
                     'label' => $model->symbol,
-                    'data' => $Comparisons['sub_close'],
+                    'data' => $Comparisons['sub'],
                     'color' => 'rgba(255, 206, 86, 1)',// 黃
                 ];
                 $bollingerSubH = [
@@ -329,7 +332,7 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
                     'data' => $Comparisons['stop'],
                     'color' => 'rgba(255, 20, 147, 1)',// 紅, 255 20 147
                 ];
-                $html .= view('chart.klinebtcsymbol', compact('id', 'xData', 'bollingerMain', 'bollingerSub', 'bollingerSubH', 'bollingerSubL', 'bollingerOpen', 'bollingerProfit', 'bollingerStop'));
+                $html .= view('chart.klineCandlestickLine', compact('id', 'xData', 'bollingerMain', 'bollingerSub', 'bollingerSubH', 'bollingerSubL', 'bollingerOpen', 'bollingerProfit', 'bollingerStop'));
 
                 // 表格
                 $html .= ( $model->side == 'BUY' )? '<h3><span class="label-success">做多＊</span>12H推演</h3>' : '<h3><span class="label-success">做多</span>12H推演</h3>';

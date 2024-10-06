@@ -551,6 +551,9 @@ class SupervisionUSDTStrategy extends BinanceFApi
             'open' => [],// 開倉
             'profit' => [],// 止盈
             'stop' => [],// 止損
+
+            'main' => [],
+            'sub' => [],
         ];
         // 主要交易對
         // $dataMain = $this->queryUsdtSymbol30MinuteKlines($main, $limit, $startTime);
@@ -564,6 +567,15 @@ class SupervisionUSDTStrategy extends BinanceFApi
                 $data['main_high'][$km] = $klineMain[2];
                 $data['main_low'][$km] = $klineMain[3];
                 $data['main_close'][$km] = $klineMain[4];
+
+                $data['main'][] = [
+                    // {x: 1728285147000, o: 31.94, h: 32.82, l: 30.31, c: 41.4},
+                    'x' => $klineMain[0],
+                    'o' => $klineMain[1],
+                    'h' => $klineMain[2],
+                    'l' => $klineMain[3],
+                    'c' => $klineMain[4],
+                ];
             }
         }
         // 次要交易對
@@ -577,9 +589,33 @@ class SupervisionUSDTStrategy extends BinanceFApi
                 $data['sub_low'][$ks] = $klineSub[3];
                 $data['sub_close'][$ks] = $klineSub[4];
 
-                $data['open'][$ks] = $openPrice;
-                $data['profit'][$ks] = $profitPrice;
-                $data['stop'][$ks] = $stopPrice;
+                $data['sub'][] = [
+                    // {x: 1728285147000, o: 31.94, h: 32.82, l: 30.31, c: 41.4},
+                    'x' => $klineSub[0],
+                    'o' => $klineSub[1],
+                    'h' => $klineSub[2],
+                    'l' => $klineSub[3],
+                    'c' => $klineSub[4],
+                ];
+
+                // $data['open'][$ks] = $openPrice;
+                // $data['profit'][$ks] = $profitPrice;
+                // $data['stop'][$ks] = $stopPrice;
+
+                $data['open'][] = [
+                    'x' => $klineSub[0],
+                    'y' => $openPrice,
+                ];
+
+                $data['profit'][] = [
+                    'x' => $klineSub[0],
+                    'y' => $profitPrice,
+                ];
+
+                $data['stop'][] = [
+                    'x' => $klineSub[0],
+                    'y' => $stopPrice,
+                ];
             }
         }
 
