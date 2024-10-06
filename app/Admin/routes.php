@@ -57,6 +57,9 @@ Route::group([
     // 圖表
     $router->get('chart/crypto/kline', Charts\ChartCryptoController::class . '@klineMenu');
     $router->get('chart/crypto/{symbol}/kline', Charts\ChartCryptoController::class . '@kline');
+    // 側視圖表
+    $router->get('chart/test/bar', Charts\ChartCryptoController::class . '@TestBar');
+    $router->get('chart/test/candlestick', Charts\ChartCryptoController::class . '@TestCandlestick');
 
     // GCS檔案
     $router->resource('google/gcs/files', GoogleCloud\GcsFilesController::class);

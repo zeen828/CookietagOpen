@@ -86,4 +86,24 @@ class ChartCryptoController extends Controller
             //     });
             // });
     }
+
+    public function TestBar(Content $content)
+    {
+        $id = 1;
+        return $content
+            ->title('[測試]柱狀圖')
+            ->description('[測試]柱狀圖')
+            // ->row(Dashboard::title())
+            ->row(view('chart.TestBar', compact('id')));
+    }
+
+    public function TestCandlestick(Content $content)
+    {
+        $id = 1;
+        return $content
+            ->title('[測試]K線圖')
+            ->description('[測試]K線圖')
+            // ->row(Dashboard::title())
+            ->row(view('chart.TestCandlestick', compact('id')));
+    }
 }
