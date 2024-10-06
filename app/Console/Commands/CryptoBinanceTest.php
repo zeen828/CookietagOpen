@@ -461,6 +461,30 @@ LOGO;
                 print_r($data);
                 break;
 
+            case 'DELETE_USDT_SYMBOL_MAIN_ORDER':
+                // php artisan crypto-binance:test DELETE_USDT_SYMBOL_MAIN_ORDER VIDTUSDT 247523880
+                $this->message('執行[' . $no . ']:3-2:刪除[Ｕ本位合約]-指定交易對訂單');
+                if ( empty($symbol) || empty($orderId) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    break;
+                }
+                $data = $JUS->closeUsdtMainOrder($symbol, $orderId);
+                print_r($data);
+                break;
+    
+            case 'DELETE_TMP_USDT_SYMBOL_ORDER':
+                // php artisan crypto-binance:test DELETE_USDT_SYMBOL_ORDER BTCUSDT 436065469020
+                $this->message('執行[' . $no . ']:3-2:刪除[Ｕ本位合約]-指定交易對"委託"訂單');
+                if ( empty($symbol) || empty($orderId) ){
+                    $this->message('未設定選項: symbol', 'warn');
+                    $this->message('未設定選項: orderId', 'warn');
+                    break;
+                }
+                $data = $JUS->deleteUsdtOrder($symbol, $orderId);
+                print_r($data);
+                break;
+
             case 'QUERY_USDT_ALL_SYMBOL_OPEN_ORDER':
                 // php artisan crypto-binance:test QUERY_USDT_ALL_SYMBOL_OPEN_ORDER
                 $this->message('執行[' . $no . ']:4-1:查詢[Ｕ本位合約]-全部-委託訂單');

@@ -1370,6 +1370,36 @@ class BinanceFApi extends BinanceApi
         return $order;
     }
 
+    // 取消主合約
+    public function closeUsdtMainOrder($symbol, $orderId)
+    {
+        if ( empty($symbol) || empty($orderId) ) {
+            return false;
+        }
+
+        $order = $this->queryUsdtOrder($symbol, $orderId);
+        if ( isset($order['status']) && $order['status'] == 'FILLED' ) {
+            // https://fapi.binance.com/fapi/v1/order
+            $method = 'POST';
+            $uri = '/fapi/v1/order';
+            $params = [
+                'symbol' => $order['symbol'],
+                'side' => ( $order['side'] == 'BUY' )? 'SELL' : 'BUY',
+                'type' => 'MARKET',
+                'quantity' => $order['executedQty'],
+                'timestamp' => round(microtime(true) * 1000),
+            ];
+
+            unset($order);
+            
+            $closeOrder = $this->SendRestFApi($method, $uri, $params);
+
+            return $closeOrder;
+        }
+
+        return $order;
+    }
+
     /**
      * 刪除「合約訂單」
      */
