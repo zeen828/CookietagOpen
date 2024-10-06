@@ -200,7 +200,7 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
 
             $cacheKey = sprintf('KLINES:PROFIT:STOP:%d', $model->id);
             $cacheTime = 60 * 25;
-            // Cache::pull($cacheKey);// 清除
+            Cache::pull($cacheKey);// 清除
             if ( Cache::has($cacheKey) ) {
                 // echo '取緩存';
                 $html = Cache::get($cacheKey);
@@ -226,15 +226,16 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
                 $date_open = date('m-d H:i', ($order['time'] / 1000));
                 $qty = $order['origQty'];// 單位
                 $valux = $order['cumQuote'];// 價值
-    
+
                 // $limit = ceil( abs($time_now - $time_open) / 1800 );// 算時間相聚幾個30分鐘
                 // $limit = ( $limit >= 48 )? 48 : $limit;
                 // $html .= '預估24H的';
-                $limit = 48 * 6;
-                // $klines = $SUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit, $time_query);
-                $klines = $SUS->queryUsdtSymbol5MinuteKlines($model->symbol, $limit, $time_query);
+                $limit = 12 * 2;
+                $klines = $SUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit, $time_query);
+                // $klines = $SUS->queryUsdtSymbol10MinuteKlines($model->symbol, $limit, $time_query);// 沒用
+                // $klines = $SUS->queryUsdtSymbol5MinuteKlines($model->symbol, $limit, $time_query);
                 foreach ( $klines as $kk=>$kline ) {
-                    if ($kk == 48 * 6) {
+                    if ($kk == $limit) {
                         // continue;
                         break;
                     }
