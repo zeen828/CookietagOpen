@@ -96,6 +96,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             'sell_shock' => 0,// 空震盪
             // 延伸
             'shock' => 0,// 最高最低震盪
+            'old_side' => 'SELL',// 舊走勢
             'k_side' => 'SELL',// K棒最高最低位置看走勢
             'oc_side' => 'SELL',// 開盤收盤看走勢
         ];
@@ -136,15 +137,17 @@ class SupervisionUSDTStrategy extends BinanceFApi
             $lastK = end($klines);
 
             $data['status'] = true;
-            $data['side'] = ( $firstK[1] > $lastK[1] )? 'SELL' : 'BUY';// 走勢 開始開盤價 結束開盤價 比高低
+            // $data['side'] = ( $firstK[1] > $lastK[1] )? 'SELL' : 'BUY';// 走勢 開始開盤價 結束開盤價 比高低
+            $data['side'] = ( $fdata['open'] < $fdata['close'] ) ? 'BUY' : 'SELL';// t3走勢 開盤收盤看大走勢
             $data['price'] = $lastK[4];// 收盤價(現價)
             $data['buy_shock'] = $lastK[2] - $firstK[3];// 結束最高 - 開始最低
             $data['sell_shock'] = $firstK[2] - $lastK[3];// 開始最高 - 結束最低
 
             // 延伸
             $data['shock'] = $fdata['high'] - $fdata['low'];// 過程最高最低
-            $data['k_side'] = ( $fdata['high_k'] > $fdata['low_k'] ) ? 'BUY' : 'SELL';
-            $data['oc_side'] = ( $fdata['open'] < $fdata['close'] ) ? 'BUY' : 'SELL';
+            $data['old_side'] = ( $firstK[1] > $lastK[1] )? 'SELL' : 'BUY';// v1走勢 開始開盤價 結束開盤價 比高低
+            $data['k_side'] = ( $fdata['high_k'] > $fdata['low_k'] ) ? 'BUY' : 'SELL';// t2走勢 最高最低價Ｋ棒位置判斷
+            $data['oc_side'] = ( $fdata['open'] < $fdata['close'] ) ? 'BUY' : 'SELL';// t3走勢 開盤收盤看大走勢
         }
 
         return $data;

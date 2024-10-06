@@ -131,7 +131,7 @@ class CryptoBinanceSupervisionThree extends Command
                     $this->message('沒資料跳出該回合', 'error');
                     continue;
                 }
-                $MsgKline = sprintf("『k棒走勢』原走勢(%s),最高最低走勢(%s),開盤收盤走勢(%s)", $kline['side'], $kline['k_side'], $kline['oc_side']);
+                $MsgKline = sprintf("『k棒走勢』使用走勢(%s),舊v1走勢(%s),t2最高最低走勢(%s),t3開盤收盤走勢(%s)", $kline['side'], $kline['old_side'], $kline['k_side'], $kline['oc_side']);
                 $this->message($MsgKline);
                 $MsgArray[] = ['message' => $MsgKline];
 
