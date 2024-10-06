@@ -187,7 +187,7 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
         // $grid->column('order_response', __('Order response'));
         // $grid->column('order_id', __('Order id'));
         // $grid->column('order_status', __('field.crypto_target_log.order_status'));
-        $grid->column('order_status', __('field.crypto_target_log.order_status'))->modal('獲利24H推演', function ($model) {
+        $grid->column('order_status', __('field.crypto_target_log.order_status'))->modal('獲利12H推演', function ($model) {
             if ( empty($model->order_response) ) {
                 return '無資料';
             }
@@ -230,10 +230,11 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
                 // $limit = ceil( abs($time_now - $time_open) / 1800 );// 算時間相聚幾個30分鐘
                 // $limit = ( $limit >= 48 )? 48 : $limit;
                 // $html .= '預估24H的';
-                $limit = 48;
-                $klines = $SUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit, $time_query);
+                $limit = 48 * 6;
+                // $klines = $SUS->queryUsdtSymbol30MinuteKlines($model->symbol, $limit, $time_query);
+                $klines = $SUS->queryUsdtSymbol5MinuteKlines($model->symbol, $limit, $time_query);
                 foreach ( $klines as $kk=>$kline ) {
-                    if ($kk == 48) {
+                    if ($kk == 48 * 6) {
                         // continue;
                         break;
                     }
@@ -330,9 +331,9 @@ class BinanceCryptoSupervisionTargetOneLog extends AdminController
                 $html .= view('chart.klinebtcsymbol', compact('id', 'xData', 'bollingerMain', 'bollingerSub', 'bollingerSubH', 'bollingerSubL', 'bollingerOpen', 'bollingerProfit', 'bollingerStop'));
 
                 // 表格
-                $html .= ( $model->side == 'BUY' )? '<h3><span class="label-success">做多＊</span>24H推演</h3>' : '<h3><span class="label-success">做多</span>24H推演</h3>';
+                $html .= ( $model->side == 'BUY' )? '<h3><span class="label-success">做多＊</span>12H推演</h3>' : '<h3><span class="label-success">做多</span>12H推演</h3>';
                 $html .= new Table(['時間', '最高', '最低', '收盤成長比', '止盈', '止盈比', '止損', '止損比'], $buy);
-                $html .= ( $model->side == 'SELL' )? '<h3><span class="label-danger">做空＊</span>24H推演</h3>' : '<h3><span class="label-danger">做空</span>24H推演</h3>';
+                $html .= ( $model->side == 'SELL' )? '<h3><span class="label-danger">做空＊</span>12H推演</h3>' : '<h3><span class="label-danger">做空</span>12H推演</h3>';
                 $html .= new Table(['時間', '最高', '最低', '收盤成長比', '止盈', '止盈比', '止損', '止損比'], $sell);
 
                 Cache::put($cacheKey, $html, $cacheTime);// 更新緩存

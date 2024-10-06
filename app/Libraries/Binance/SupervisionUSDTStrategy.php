@@ -476,7 +476,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
      */
     public function TwoSymboUSDTKlinesComparison($main, $sub, $startTime, $openPrice = 0, $profitPrice = 0, $stopPrice = 0)
     {
-        $limit = 48;
+        $limit = 12 * 6;
         $data = [
             'date' => [],// 時間,X軸
             'main_open' => [],// 主交易對資料,開盤
@@ -492,7 +492,8 @@ class SupervisionUSDTStrategy extends BinanceFApi
             'stop' => [],// 止損
         ];
         // 主要交易對
-        $dataMain = $this->queryUsdtSymbol30MinuteKlines($main, $limit, $startTime);
+        // $dataMain = $this->queryUsdtSymbol30MinuteKlines($main, $limit, $startTime);
+        $dataMain = $this->queryUsdtSymbol5MinuteKlines($main, $limit, $startTime);
         if ( count($dataMain) > 0 ) {
             foreach ( $dataMain as $km=>$klineMain) {
                 $data['date'][$km] = date('H:i:s', $klineMain[0] / 1000);
@@ -504,7 +505,8 @@ class SupervisionUSDTStrategy extends BinanceFApi
             }
         }
         // 次要交易對
-        $dataSub = $this->queryUsdtSymbol30MinuteKlines($sub, $limit, $startTime);
+        // $dataSub = $this->queryUsdtSymbol30MinuteKlines($sub, $limit, $startTime);
+        $dataSub = $this->queryUsdtSymbol5MinuteKlines($sub, $limit, $startTime);
         if ( count($dataSub) > 0 ) {
             foreach ( $dataSub as $ks=>$klineSub) {
                 $data['sub_open'][$ks] = $klineSub[1];

@@ -33,6 +33,9 @@
                 }
             ]
         },
+        options: {
+            indexAxis: 'x',
+        }
     };
     const myChart{{ $id }}Main = new Chart(ctx{{ $id }}Main, config{{ $id }}Main);
 
@@ -92,6 +95,9 @@
                 }
             ]
         },
+        options: {
+            indexAxis: 'x',
+        }
     };
     const myChart{{ $id }}Sub = new Chart(ctx{{ $id }}Sub, config{{ $id }}Sub);
 </script>
