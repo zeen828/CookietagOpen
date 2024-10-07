@@ -159,7 +159,8 @@ class CryptoBinanceSupervisionThree extends Command
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $Supervision->point ) {
                         $openSide = 'BUY';
-                        $CountWhere = 1;
+                        // $CountWhere = 1;
+                        $CountWhere = 0;
                         $MsgRoute = sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide);
                         $this->message($MsgRoute);
                         $MsgArray[] = ['message' => $MsgRoute];
@@ -198,7 +199,8 @@ class CryptoBinanceSupervisionThree extends Command
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkTitle);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point ) {
                         $openSide = 'SELL';
-                        $CountWhere = 1;
+                        // $CountWhere = 1;
+                        $CountWhere = 0;
                         $MsgRoute = sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide);
                         $this->message($MsgRoute);
                         $MsgArray[] = ['message' => $MsgRoute];
@@ -241,7 +243,8 @@ class CryptoBinanceSupervisionThree extends Command
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $PinBuy ) {
                         $openSide = 'BUY';
-                        $CountWhere = 1;
+                        // $CountWhere = 1;
+                        $CountWhere = 0;
                         $MsgRoute = sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide);
                         $this->message($MsgRoute);
                         $MsgArray[] = ['message' => $MsgRoute];
@@ -274,7 +277,8 @@ class CryptoBinanceSupervisionThree extends Command
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkTitle);
                     } elseif ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $PinSell ) {
                         $openSide = 'SELL';
-                        $CountWhere = 1;
+                        // $CountWhere = 1;
+                        $CountWhere = 0;
                         $MsgRoute = sprintf("『插針走勢』<span class=\"label-warning\">目標</span>做(%s)", $openSide);
                         $this->message($MsgRoute);
                         $MsgArray[] = ['message' => $MsgRoute];

@@ -159,7 +159,8 @@ class CryptoBinanceSupervisionFive extends Command
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $Supervision->point && $kline['price'] > $symbol_3h['average'] ) {
                         $openSide = 'BUY';
-                        $CountWhere = 1;
+                        // $CountWhere = 1;
+                        $CountWhere = 0;
                         $MsgRoute = sprintf("『插針走勢』現在走勢%s,現價%s 大於 平均價%s<span class=\"label-warning\">目標</span>做(%s)", $kline['side'], $kline['price'], $symbol_3h['average'], $openSide);
                         $this->message($MsgRoute);
                         $MsgArray[] = ['message' => $MsgRoute];
@@ -184,7 +185,8 @@ class CryptoBinanceSupervisionFive extends Command
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkTitle);
                     } else if ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $Supervision->point && $kline['price'] < $symbol_3h['average'] ) {
                         $openSide = 'SELL';
-                        $CountWhere = 1;
+                        // $CountWhere = 1;
+                        $CountWhere = 0;
                         $MsgRoute = sprintf("『插針走勢』現在走勢%s,現價%s 小於 平均價%s<span class=\"label-warning\">目標</span>做(%s)", $kline['side'], $kline['price'], $symbol_3h['average'], $openSide);
                         $this->message($MsgRoute);
                         $MsgArray[] = ['message' => $MsgRoute];
@@ -219,7 +221,8 @@ class CryptoBinanceSupervisionFive extends Command
 
                     if ( $kline['side'] == 'BUY' && $kline['buy_shock'] > $PinBuy && $kline['price'] > $symbol_3h['average'] ) {
                         $openSide = 'BUY';
-                        $CountWhere = 1;
+                        // $CountWhere = 1;
+                        $CountWhere = 0;
                         $MsgRoute = sprintf("『插針走勢』現在走勢%s,現價%s 大於 平均價%s<span class=\"label-warning\">目標</span>做(%s)", $kline['side'], $kline['price'], $symbol_3h['average'], $openSide);
                         $this->message($MsgRoute);
                         $MsgArray[] = ['message' => $MsgRoute];
@@ -244,7 +247,8 @@ class CryptoBinanceSupervisionFive extends Command
                         $data = $SUS->CreateModelUsdtOrderOne($Supervision, $openSide, $CountWhere, $MsgArray, $remarkTitle);
                     } else if ( $kline['side'] == 'SELL' && $kline['sell_shock'] > $PinSell && $kline['price'] < $symbol_3h['average'] ) {
                         $openSide = 'SELL';
-                        $CountWhere = 1;
+                        // $CountWhere = 1;
+                        $CountWhere = 0;
                         $MsgRoute = sprintf("『插針走勢』現在走勢%s,現價%s 小於 平均價%s<span class=\"label-warning\">目標</span>做(%s)", $kline['side'], $kline['price'], $symbol_3h['average'], $openSide);
                         $this->message($MsgRoute);
                         $MsgArray[] = ['message' => $MsgRoute];
