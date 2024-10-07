@@ -134,6 +134,7 @@ class CryptoBinanceSupervisionThree extends Command
                 $MsgKline = sprintf("『k棒走勢』使用走勢(%s),舊v1走勢(%s),t2最高最低走勢(%s),t3開盤收盤走勢(%s)", $kline['side'], $kline['old_side'], $kline['k_side'], $kline['oc_side']);
                 $this->message($MsgKline);
                 $MsgArray[] = ['message' => $MsgKline];
+                $MsgArray[] = ['message' => json_encode($kline)];
 
                 // 4.幣種用比例換算插針價值(防呆計算)
                 if ( !empty($kline['price']) && !empty($Supervision->scale)) {
