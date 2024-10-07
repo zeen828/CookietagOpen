@@ -57,6 +57,7 @@ Route::group([
     // 圖表
     $router->get('chart/crypto/kline', Charts\ChartCryptoController::class . '@klineMenu');
     $router->get('chart/crypto/{symbol}/kline', Charts\ChartCryptoController::class . '@kline');
+    $router->get('chart/crypto/{symbol}/candlestick', Charts\ChartCryptoController::class . '@candlestick');
     // 側視圖表
     $router->get('chart/test/bar', Charts\ChartCryptoController::class . '@TestBar');
     $router->get('chart/test/candlestick', Charts\ChartCryptoController::class . '@TestCandlestick');
