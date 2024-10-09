@@ -330,7 +330,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
         ];
         $ModelTarget = CryptoSupervisionTargetOneLog::create($data);
 
-        // 不開單
+        // 錯誤做單方向不開單
         if ( $side != 'BUY' && $side != 'SELL') {
             // $remark['remark'] = '不開單';
             $remark['msg'][] = ['message' => sprintf('Lib:%s不是開單方向不開單', $side)];
@@ -347,10 +347,23 @@ class SupervisionUSDTStrategy extends BinanceFApi
         if ( $logExecuted ) {
             $remark['msg'][] = ['message' => 'Lib:紀錄上該交易對查到有記錄'];
 
+            // 取得交易對最後一筆紀錄來做判斷
             $targetStatus = $modelLog->first();
             // print_r($targetStatus);
+            // 線上有單
             if ( $targetStatus->profit_status == 'NEW' || $targetStatus->stop_status == 'NEW') {
-                // 線上有單
+
+                // 開單方向和前訂單相反 且 價錢比現價還(buy)低/(sell)高即取消合約
+                if ( $side != $targetStatus->profit_status ) {
+                    $remark['remark'] = 'T反走勢';
+                    $remark['msg'][] = ['message' => 'Lib:[測試]現在方向與持單方向相反:<span class="label-warning">取消持單</span>'];
+                    $ModelTarget->remark = json_encode($remark);
+                    $ModelTarget->save();
+                    // continue;
+                    return false;    
+                }
+
+                // 已持單
                 $remark['remark'] = '已持單';
                 $remark['msg'][] = ['message' => 'Lib:紀錄上該交易對查到有合約:<span class="label-warning">不開單</span>'];
                 $ModelTarget->remark = json_encode($remark);
