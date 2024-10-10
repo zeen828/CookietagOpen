@@ -354,7 +354,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             if ( $targetStatus->profit_status == 'NEW' || $targetStatus->stop_status == 'NEW') {
 
                 // 開單方向和前訂單相反 且 價錢比現價還(buy)低/(sell)高即取消合約
-                if ( $side != $targetStatus->profit_status && $count >= 2 ) {
+                if ( $side != $targetStatus->profit_status ) {
                     if ( $count >= 2 ) {
                         // 反向抖二次以上
                         $remark['remark'] = '持單反2';
