@@ -354,13 +354,22 @@ class SupervisionUSDTStrategy extends BinanceFApi
             if ( $targetStatus->profit_status == 'NEW' || $targetStatus->stop_status == 'NEW') {
 
                 // 開單方向和前訂單相反 且 價錢比現價還(buy)低/(sell)高即取消合約
-                if ( $side != $targetStatus->profit_status ) {
-                    $remark['remark'] = 'T反走勢';
-                    $remark['msg'][] = ['message' => 'Lib:[測試]現在方向與持單方向相反:<span class="label-warning">取消持單</span>'];
+                if ( $side != $targetStatus->profit_status && $count >= 2 ) {
+                    if ( $count >= 2 ) {
+                        // 反向抖二次以上
+                        $remark['remark'] = '持單反2';
+                        $remark['msg'][] = ['message' => 'Lib:[測試]現在插針方向與持單方向相反二次以上:<span class="label-warning">取消持單</span>'];
+                        // 取消訂單
+                        $this->closeUsdtOrder($targetStatus->symbol, $targetStatus->order_id, $targetStatus->profit_id, $targetStatus->stop_id);
+                    } else {
+                        // 反向抖一次觀察
+                        $remark['remark'] = '持單反1';
+                        $remark['msg'][] = ['message' => 'Lib:[測試]現在插針方向與持單方向相反一次:<span class="label-warning">可觀察</span>'];
+                    }
                     $ModelTarget->remark = json_encode($remark);
                     $ModelTarget->save();
                     // continue;
-                    return false;    
+                    return false;
                 }
 
                 // 已持單
