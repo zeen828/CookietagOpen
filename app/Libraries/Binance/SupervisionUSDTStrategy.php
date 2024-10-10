@@ -369,7 +369,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
                         $remarkOrder = json_decode($OldTargetOrder->remark, true);
                         $remarkOrder['remark'] = ( isset($remarkOrder['remark']) )? sprintf('「※」%s', $remarkOrder['remark']) : '「強平」';
                         $remarkOrder['msg'][] = ['message' => sprintf('Lib:[測試]%s插針判斷二次反向強平:<span class="label-warning">取消持單</span>', $ModelTarget->id)];
-                        $OldTargetOrder->remark
+                        $OldTargetOrder->remark = json_encode($remarkOrder);
                         $OldTargetOrder->save();
                     } else {
                         // 反向抖一次觀察
