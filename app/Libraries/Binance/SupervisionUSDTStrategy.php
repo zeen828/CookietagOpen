@@ -353,6 +353,8 @@ class SupervisionUSDTStrategy extends BinanceFApi
             // 線上有單
             if ( $targetStatus->profit_status == 'NEW' || $targetStatus->stop_status == 'NEW') {
 
+                $remark['msg'][] = ['message' => 'Lib:[持單增加判定說明]有持單,做方向判定插針與開單反向,[持單反2]第一針可能抖動觀察,[持單反1]二針以上大機率走勢變了強平出場止損止盈,[已持單]順向'];
+
                 // 開單方向和前訂單相反 且 價錢比現價還(buy)低/(sell)高即取消合約
                 if ( $side != $targetStatus->profit_status ) {
                     if ( $count >= 2 ) {
