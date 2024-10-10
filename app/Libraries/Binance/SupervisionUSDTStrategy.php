@@ -348,21 +348,29 @@ class SupervisionUSDTStrategy extends BinanceFApi
             $remark['msg'][] = ['message' => 'Lib:紀錄上該交易對查到有記錄'];
 
             // 取得交易對最後一筆紀錄來做判斷
-            $targetStatus = $modelLog->first();
-            // print_r($targetStatus);
+            $OldTargetOrder = $modelLog->first();
+            // print_r($OldTargetOrder);
             // 線上有單
-            if ( $targetStatus->profit_status == 'NEW' || $targetStatus->stop_status == 'NEW') {
+            if ( $OldTargetOrder->profit_status == 'NEW' || $OldTargetOrder->stop_status == 'NEW') {
 
                 $remark['msg'][] = ['message' => 'Lib:[持單增加判定說明]有持單,做方向判定插針與開單反向,[持單反2]第一針可能抖動觀察,[持單反1]二針以上大機率走勢變了強平出場止損止盈,[已持單]順向'];
 
                 // 開單方向和前訂單相反 且 價錢比現價還(buy)低/(sell)高即取消合約
-                if ( $side != $targetStatus->side ) {
+                if ( $side != $OldTargetOrder->side ) {
                     if ( $count >= 2 ) {
                         // 反向抖二次以上
                         $remark['remark'] = '持單反2';
                         $remark['msg'][] = ['message' => 'Lib:[測試]現在插針方向與持單方向相反二次以上:<span class="label-warning">取消持單</span>'];
+
                         // 取消訂單
-                        $this->closeUsdtOrder($targetStatus->symbol, $targetStatus->order_id, $targetStatus->profit_id, $targetStatus->stop_id);
+                        $this->closeUsdtOrder($OldTargetOrder->symbol, $OldTargetOrder->order_id, $OldTargetOrder->profit_id, $OldTargetOrder->stop_id);
+
+                        // 持單紀錄做調整
+                        $remarkOrder = json_decode($OldTargetOrder->remark, true);
+                        $remarkOrder['remark'] = ( isset($remarkOrder['remark']) )? sprintf('「※」%s', $remarkOrder['remark']) : '「強平」';
+                        $remarkOrder['msg'][] = ['message' => sprintf('Lib:[測試]%s插針判斷二次反向強平:<span class="label-warning">取消持單</span>', $ModelTarget->id)];
+                        $OldTargetOrder->remark
+                        $OldTargetOrder->save();
                     } else {
                         // 反向抖一次觀察
                         $remark['remark'] = '持單反1';
