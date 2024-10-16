@@ -357,10 +357,10 @@ class SupervisionUSDTStrategy extends BinanceFApi
 
                 // 開單方向和前訂單相反 且 價錢比現價還(buy)低/(sell)高即取消合約
                 if ( $side != $OldTargetOrder->side ) {
-                    if ( $count >= 2 ) {
+                    if ( $count == 1 ) {
                         // 反向抖二次以上
-                        $remark['remark'] = '持單反2';
-                        $remark['msg'][] = ['message' => 'Lib:[測試]現在插針方向與持單方向相反二次以上:<span class="label-warning">取消持單</span>'];
+                        $remark['remark'] = '持單反1';
+                        $remark['msg'][] = ['message' => 'Lib:[測試]現在插針方向與持單方向相反一次:<span class="label-warning">取消持單</span>'];
 
                         // 取消訂單
                         $this->closeUsdtOrder($OldTargetOrder->symbol, $OldTargetOrder->order_id, $OldTargetOrder->profit_id, $OldTargetOrder->stop_id);
@@ -368,13 +368,13 @@ class SupervisionUSDTStrategy extends BinanceFApi
                         // 持單紀錄做調整
                         $remarkOrder = json_decode($OldTargetOrder->remark, true);
                         $remarkOrder['remark'] = ( isset($remarkOrder['remark']) )? sprintf('「※」%s', $remarkOrder['remark']) : '「強平」';
-                        $remarkOrder['msg'][] = ['message' => sprintf('Lib:[測試]%s插針判斷二次反向強平:<span class="label-warning">取消持單</span>', $ModelTarget->id)];
+                        $remarkOrder['msg'][] = ['message' => sprintf('Lib:[測試]%s插針判斷一次反向強平:<span class="label-warning">取消持單</span>', $ModelTarget->id)];
                         $OldTargetOrder->remark = json_encode($remarkOrder);
                         $OldTargetOrder->save();
                     } else {
                         // 反向抖一次觀察
-                        $remark['remark'] = '持單反1';
-                        $remark['msg'][] = ['message' => 'Lib:[測試]現在插針方向與持單方向相反一次:<span class="label-warning">可觀察</span>'];
+                        $remark['remark'] = '持單反n';
+                        $remark['msg'][] = ['message' => 'Lib:[測試]現在插針方向與持單方向相反一次以上:<span class="label-warning">可觀察</span>'];
                     }
                     $ModelTarget->remark = json_encode($remark);
                     $ModelTarget->save();
