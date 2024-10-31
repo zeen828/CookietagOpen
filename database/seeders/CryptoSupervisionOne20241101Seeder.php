@@ -18,15 +18,18 @@ class CryptoSupervisionOne20241101Seeder extends Seeder
     {
         $now_date = date('Y-m-d h:i:s');
 
-        $trend = false;
+        $trend = true;
         $goal = 'SCALE';
         $point = 0;
         $scale = 20;// 3%,公式用/1000去算
+        $scale_buy = 20;
+        $scale_sell = 20;
         $k_r = '1m';
         $k_t = 5;
         $side = 'ALL';
-        $value = 10;
-        $profit = 25;
+        $leverage = 10;
+        $value = 40;
+        $profit = 15;
         $stop = 15;
         $status = true;
 
@@ -65,9 +68,12 @@ class CryptoSupervisionOne20241101Seeder extends Seeder
                 'goal' => $goal,
                 'point' => $point,
                 'scale' => $scale,
+                'scale_buy' => $scale_buy,
+                'scale_sell' => $scale_sell,
                 'k_refer' => $k_r,
                 'k_target' => $k_t,
                 'side' => $side,
+                'leverage' => $leverage,
                 'value' => $value,
                 'profit' => $profit,
                 'stop' => $stop,
