@@ -417,6 +417,7 @@ php artisan make:seeder TelegramBotSetSeeder
 php artisan make:seeder TelegramBotSeeder
 # 加密貨幣
 php artisan make:seeder CryptoSupervisionOneSeeder
+php artisan make:seeder CryptoSupervisionOne20241101Seeder
 php artisan make:seeder DemoCryptoTargetSeeder
 php artisan make:seeder DemoCryptoTargetHourSeeder
 php artisan make:seeder JustinCryptoTargetSeeder

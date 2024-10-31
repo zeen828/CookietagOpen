@@ -78,7 +78,7 @@ class CryptoSupervisionOneSeeder extends Seeder
             ];
         }
 
-        CryptoSupervisionOne::truncate();
+        CryptoSupervisionOne::truncate();// 清除
         CryptoSupervisionOne::insert($insArr);
     }
 }
