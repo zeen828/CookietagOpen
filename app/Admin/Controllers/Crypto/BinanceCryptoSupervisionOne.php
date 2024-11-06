@@ -22,6 +22,13 @@ class BinanceCryptoSupervisionOne extends AdminController
      */
     protected $title = 'CryptoSupervisionOne';
 
+    protected $parameter_arr = [
+        'status' => [
+            0 => '關閉',
+            1 => '開啟',
+        ],
+    ];
+
     /**
      * Make a grid builder.
      *
@@ -41,6 +48,11 @@ class BinanceCryptoSupervisionOne extends AdminController
             $infoBox = new InfoBox('餘額', 'bitcoin', 'aqua', '/admin/crypto/binance/supervision/one/logs', $data['asset'] . ':' . $data['balance']);
             return $infoBox->render();
         });
+
+        // 快選
+        // $grid->selector(function (Grid\Tools\Selector $selector) {
+        //     $selector->select('status', '狀態', $this->parameter_arr['status']);
+        // });
 
         $grid->column('id', __('Id'));
         $grid->column('symbol', __('Symbol'));
