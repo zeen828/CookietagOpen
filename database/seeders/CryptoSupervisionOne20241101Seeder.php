@@ -31,7 +31,8 @@ class CryptoSupervisionOne20241101Seeder extends Seeder
         $value = 40;
         $profit = 15;
         $stop = 15;
-        $status = true;
+        // $status = true;
+        $status = false;
 
         $symbolArr = [
             'MASKUSDT', 'NEIROUSDT', 'MOODENGUSDT', 'TIAUSDT', 'GOATUSDT',
@@ -86,6 +87,6 @@ class CryptoSupervisionOne20241101Seeder extends Seeder
         // CryptoSupervisionOne::truncate();// 清除
         CryptoSupervisionOne::insert($insArr);
 
-        CryptoSupervisionOne::query()->whereIn('id', [5, 6, 10, 11, 15, 19, 20, 22, 23, 24, 25, 26, 27, 28, 30])->update(['status' => false]);
+        // CryptoSupervisionOne::query()->whereIn('id', [5, 6, 10, 11, 15, 19, 20, 22, 23, 24, 25, 26, 27, 28, 30])->update(['status' => false]);
     }
 }
