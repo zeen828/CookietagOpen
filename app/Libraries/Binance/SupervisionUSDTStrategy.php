@@ -99,6 +99,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             'old_side' => 'SELL',// 舊走勢
             'k_side' => 'SELL',// K棒最高最低位置看走勢
             'oc_side' => 'SELL',// 開盤收盤看走勢
+            'm1_side' => 'SELL',// 開盤收盤看走勢
         ];
 
         // 幣種K線查詢
@@ -133,8 +134,10 @@ class SupervisionUSDTStrategy extends BinanceFApi
             // print_r($fdata);
             // 取得第一筆資料(最高/最低)
             $firstK = reset($klines);
+            // print_r($firstK);
             // 取得最後一筆資料(最低/最高｜收盤)
             $lastK = end($klines);
+            // print_r($lastK);
 
             $data['status'] = true;
             // $data['side'] = ( $firstK[1] > $lastK[1] )? 'SELL' : 'BUY';// 走勢 開始開盤價 結束開盤價 比高低
@@ -148,6 +151,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             $data['old_side'] = ( $firstK[1] > $lastK[1] )? 'SELL' : 'BUY';// v1走勢 開始開盤價 結束開盤價 比高低
             $data['k_side'] = ( $fdata['high_k'] > $fdata['low_k'] ) ? 'BUY' : 'SELL';// t2走勢 最高最低價Ｋ棒位置判斷
             $data['oc_side'] = ( $fdata['open'] < $fdata['close'] ) ? 'BUY' : 'SELL';// t3走勢 開盤收盤看大走勢
+            $data['m1_side'] = ( $lastK['1'] < $lastK['4'] ) ? 'BUY' : 'SELL';// t4走勢 最近1M走勢
         }
 
         return $data;

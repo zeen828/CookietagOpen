@@ -125,6 +125,7 @@ class CryptoBinanceSupervisionThree extends Command
                 // $kline = $SUS->GetSwitchReferKlineData($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
                 $kline = $SUS->GetSwitchReferKlineDataTwo($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);
                 // print_r($kline);
+                // exit();
                 // 沒資料防呆
                 if ( empty($kline['status']) ) {
                     // 沒資料跳過這回合
