@@ -92,6 +92,7 @@ class SupervisionUSDTStrategy extends BinanceFApi
             'status' => false,
             'side' => 'SELL',// 走勢
             'price' => 0,// 收盤價當作現價
+            '1h_cdr' => 0,
             'buy_shock' => 0,// 多震盪
             'sell_shock' => 0,// 空震盪
             // 延伸
@@ -101,6 +102,14 @@ class SupervisionUSDTStrategy extends BinanceFApi
             'oc_side' => 'SELL',// 開盤收盤看走勢
             'm1_side' => 'SELL',// 開盤收盤看走勢
         ];
+
+        $hklines = $this->queryUsdtSymbol1HourKlines($symbol, 1);
+        // print_r($hklines);
+        $hdata = $this->formatKlinesDatas($hklines);
+        // print_r($hdata);
+        if ( count($hklines) > 0) {
+            $data['1h_cdr'] = $hdata['cdr'];
+        }
 
         // 幣種K線查詢
         switch ( $refer ) {
