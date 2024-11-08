@@ -189,6 +189,19 @@ class CryptoBinanceSupervisionThree extends Command
                         //     $this->message($remarkTitle);
                         // }
 
+                        // 幣種CDR反向
+                        // 作多 1H-CDR正不變負反向
+                        // 做空 1H-CDR正反向負不變
+                        if ( $openSide == 'BUY' && $kline['1h_cdr'] < 0 ) {
+                            $openSide = 'SELL';
+                            $MsgArray[] = ['message' => sprintf("『1H-CDR反向』BUY但1H-CDR(%s)負反向SELL", $kline['1h_cdr'])];
+                        } else if ( $openSide == 'SELL' && $kline['1h_cdr'] > 0 ) {
+                            $openSide = 'BUY';
+                            $MsgArray[] = ['message' => sprintf("『1H-CDR反向』SELL但1H-CDR(%s)正反向SELL", $kline['1h_cdr'])];
+                        } else {
+                            $MsgArray[] = ['message' => sprintf("『1H-CDR不變』不滿足%s反向條件1H-CDR(%s)", $openSide, $kline['1h_cdr'])];
+                        }
+
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n設定插針數值%s，\n多頭%s分鍾📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['buy_shock'], $openSide);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
@@ -222,6 +235,19 @@ class CryptoBinanceSupervisionThree extends Command
                         //     $remarkTitle = 'BTC不做';
                         //     $this->message($remarkTitle);
                         // }
+
+                        // 幣種CDR反向
+                        // 作多 1H-CDR正不變負反向
+                        // 做空 1H-CDR正反向負不變
+                        if ( $openSide == 'BUY' && $kline['1h_cdr'] < 0 ) {
+                            $openSide = 'SELL';
+                            $MsgArray[] = ['message' => sprintf("『1H-CDR反向』BUY但1H-CDR(%s)負反向SELL", $kline['1h_cdr'])];
+                        } else if ( $openSide == 'SELL' && $kline['1h_cdr'] > 0 ) {
+                            $openSide = 'BUY';
+                            $MsgArray[] = ['message' => sprintf("『1H-CDR反向』SELL但1H-CDR(%s)正反向SELL", $kline['1h_cdr'])];
+                        } else {
+                            $MsgArray[] = ['message' => sprintf("『1H-CDR不變』不滿足%s反向條件1H-CDR(%s)", $openSide, $kline['1h_cdr'])];
+                        }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,設定插針數值%s，\n空投%s分鍾📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->point, $Supervision->k_target, $kline['sell_shock'], $openSide);
                         $this->message($message, 'warn');
@@ -267,6 +293,19 @@ class CryptoBinanceSupervisionThree extends Command
                         //     $this->message($remarkTitle);
                         // }
 
+                        // 幣種CDR反向
+                        // 作多 1H-CDR正不變負反向
+                        // 做空 1H-CDR正反向負不變
+                        if ( $openSide == 'BUY' && $kline['1h_cdr'] < 0 ) {
+                            $openSide = 'SELL';
+                            $MsgArray[] = ['message' => sprintf("『1H-CDR反向』BUY但1H-CDR(%s)負反向SELL", $kline['1h_cdr'])];
+                        } else if ( $openSide == 'SELL' && $kline['1h_cdr'] > 0 ) {
+                            $openSide = 'BUY';
+                            $MsgArray[] = ['message' => sprintf("『1H-CDR反向』SELL但1H-CDR(%s)正反向SELL", $kline['1h_cdr'])];
+                        } else {
+                            $MsgArray[] = ['message' => sprintf("『1H-CDR不變』不滿足%s反向條件1H-CDR(%s)", $openSide, $kline['1h_cdr'])];
+                        }
+
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n,估%s％插針值%s，\n多頭%s分📈震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinBuy, $Supervision->k_target, $kline['buy_shock'], $openSide);
                         $this->message($message, 'warn');
                         $MsgArray[] = ['message' => $message];
@@ -300,6 +339,19 @@ class CryptoBinanceSupervisionThree extends Command
                         //     $remarkTitle = 'BTC不做';
                         //     $this->message($remarkTitle);
                         // }
+
+                        // 幣種CDR反向
+                        // 作多 1H-CDR正不變負反向
+                        // 做空 1H-CDR正反向負不變
+                        if ( $openSide == 'BUY' && $kline['1h_cdr'] < 0 ) {
+                            $openSide = 'SELL';
+                            $MsgArray[] = ['message' => sprintf("『1H-CDR反向』BUY但1H-CDR(%s)負反向SELL", $kline['1h_cdr'])];
+                        } else if ( $openSide == 'SELL' && $kline['1h_cdr'] > 0 ) {
+                            $openSide = 'BUY';
+                            $MsgArray[] = ['message' => sprintf("『1H-CDR反向』SELL但1H-CDR(%s)正反向SELL", $kline['1h_cdr'])];
+                        } else {
+                            $MsgArray[] = ['message' => sprintf("『1H-CDR不變』不滿足%s反向條件1H-CDR(%s)", $openSide, $kline['1h_cdr'])];
+                        }
 
                         $message = sprintf("『插針通知-V3』(%s)%s，\n現價%s，\n估%s％插針值%s，\n空投%s分📉震盪%s，\n可考慮做%s單", $Supervision->id, $Supervision->symbol, $kline['price'], $Supervision->scale / 10, $PinSell, $Supervision->k_target, $kline['sell_shock'], $openSide);
                         $this->message($message, 'warn');
