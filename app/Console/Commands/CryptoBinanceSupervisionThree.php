@@ -195,9 +195,11 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $openSide == 'BUY' && $kline['1h_cdr'] < 0 ) {
                             $openSide = 'SELL';
                             $MsgArray[] = ['message' => sprintf("『1H-CDR反向』BUY但1H-CDR(%s)負反向SELL", $kline['1h_cdr'])];
+                            $remarkTitle = 'CDR反向';
                         } else if ( $openSide == 'SELL' && $kline['1h_cdr'] > 0 ) {
                             $openSide = 'BUY';
                             $MsgArray[] = ['message' => sprintf("『1H-CDR反向』SELL但1H-CDR(%s)正反向BUY", $kline['1h_cdr'])];
+                            $remarkTitle = 'CDR反向';
                         } else {
                             $MsgArray[] = ['message' => sprintf("『1H-CDR不變』不滿足%s反向條件1H-CDR(%s)", $openSide, $kline['1h_cdr'])];
                         }
@@ -242,9 +244,11 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $openSide == 'BUY' && $kline['1h_cdr'] < 0 ) {
                             $openSide = 'SELL';
                             $MsgArray[] = ['message' => sprintf("『1H-CDR反向』BUY但1H-CDR(%s)負反向SELL", $kline['1h_cdr'])];
+                            $remarkTitle = 'CDR反向';
                         } else if ( $openSide == 'SELL' && $kline['1h_cdr'] > 0 ) {
                             $openSide = 'BUY';
                             $MsgArray[] = ['message' => sprintf("『1H-CDR反向』SELL但1H-CDR(%s)正反向BUY", $kline['1h_cdr'])];
+                            $remarkTitle = 'CDR反向';
                         } else {
                             $MsgArray[] = ['message' => sprintf("『1H-CDR不變』不滿足%s反向條件1H-CDR(%s)", $openSide, $kline['1h_cdr'])];
                         }
@@ -299,9 +303,11 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $openSide == 'BUY' && $kline['1h_cdr'] < 0 ) {
                             $openSide = 'SELL';
                             $MsgArray[] = ['message' => sprintf("『1H-CDR反向』BUY但1H-CDR(%s)負反向SELL", $kline['1h_cdr'])];
+                            $remarkTitle = 'CDR反向';
                         } else if ( $openSide == 'SELL' && $kline['1h_cdr'] > 0 ) {
                             $openSide = 'BUY';
                             $MsgArray[] = ['message' => sprintf("『1H-CDR反向』SELL但1H-CDR(%s)正反向BUY", $kline['1h_cdr'])];
+                            $remarkTitle = 'CDR反向';
                         } else {
                             $MsgArray[] = ['message' => sprintf("『1H-CDR不變』不滿足%s反向條件1H-CDR(%s)", $openSide, $kline['1h_cdr'])];
                         }
@@ -346,9 +352,11 @@ class CryptoBinanceSupervisionThree extends Command
                         if ( $openSide == 'BUY' && $kline['1h_cdr'] < 0 ) {
                             $openSide = 'SELL';
                             $MsgArray[] = ['message' => sprintf("『1H-CDR反向』BUY但1H-CDR(%s)負反向SELL", $kline['1h_cdr'])];
+                            $remarkTitle = 'CDR反向';
                         } else if ( $openSide == 'SELL' && $kline['1h_cdr'] > 0 ) {
                             $openSide = 'BUY';
                             $MsgArray[] = ['message' => sprintf("『1H-CDR反向』SELL但1H-CDR(%s)正反向BUY", $kline['1h_cdr'])];
+                            $remarkTitle = 'CDR反向';
                         } else {
                             $MsgArray[] = ['message' => sprintf("『1H-CDR不變』不滿足%s反向條件1H-CDR(%s)", $openSide, $kline['1h_cdr'])];
                         }
