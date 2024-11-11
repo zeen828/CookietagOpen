@@ -119,7 +119,7 @@ class CryptoBinanceSupervisionThree extends Command
                     ['message' => $this->strategy],
                     // ['message' => $MsgBTC],
                 ];
-                $remarkTitle = '1M幣種順向';
+                $remarkTitle = '5M開盤幣種順向';
 
                 // 3.取K線資料
                 // $kline = $SUS->GetSwitchReferKlineData($Supervision->k_refer, $Supervision->symbol, $Supervision->k_target);

@@ -149,9 +149,9 @@ class SupervisionUSDTStrategy extends BinanceFApi
             // print_r($lastK);
 
             $data['status'] = true;
-            // $data['side'] = ( $firstK[1] > $lastK[1] )? 'SELL' : 'BUY';// 走勢 開始開盤價 結束開盤價 比高低
+            $data['side'] = ( $firstK[1] > $lastK[1] )? 'SELL' : 'BUY';// 走勢 開始開盤價 結束開盤價 比高低
             // $data['side'] = ( $fdata['open'] < $fdata['close'] ) ? 'BUY' : 'SELL';// t3走勢 開盤收盤看大走勢
-            $data['side'] = ( $lastK['1'] < $lastK['4'] ) ? 'BUY' : 'SELL';// t4走勢 最近1M走勢
+            // $data['side'] = ( $lastK['1'] < $lastK['4'] ) ? 'BUY' : 'SELL';// t4走勢 最近1M走勢
             $data['price'] = $lastK[4];// 收盤價(現價)
             $data['buy_shock'] = $lastK[2] - $firstK[3];// 結束最高 - 開始最低
             $data['sell_shock'] = $firstK[2] - $lastK[3];// 開始最高 - 結束最低
