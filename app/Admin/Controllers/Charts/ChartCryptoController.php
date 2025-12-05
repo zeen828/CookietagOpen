@@ -19,7 +19,7 @@ class ChartCryptoController extends Controller
         $html = '';
         if ( count($symbolsInfo) > 0 ) {
             foreach ( $symbolsInfo as $k=>$info ) {
-                $html .= sprintf('<a href="%s">%s</a><br>', url('admin/chart/crypto/' . $info['symbol'] . '/kline'), $info['symbol']);
+                $html .= sprintf('<a href="%s">%s</a>,<a href="%s">%s</a><br>', url('admin/chart/crypto/' . $info['symbol'] . '/kline'), $info['symbol'], url('admin/chart/crypto/' . $info['symbol'] . '/candlestick'), $info['symbol']);
             }
         }
 
@@ -85,6 +85,45 @@ class ChartCryptoController extends Controller
             //         $column->append(Dashboard::dependencies());
             //     });
             // });
+    }
+
+    public function candlestick(Content $content, $symbol='TRBUSDT')
+    {
+        // lib
+        $WS = new WillUSDTStrategy();// Lib創建
+
+        // $symbol = 'SOLUSDT';
+        // $symbol = 'TRBUSDT';
+        $bollData = $WS->getUsdtSymbolBollingerData($symbol);
+        $xData = $bollData['date'];
+
+        // $xData = ['一月份', '二月份', '三月份','四月份', '五月份', '六月份', '七月份'];
+        $bollingerUp = [
+            'label' => '布林上',
+            // 'data' => [265, 259, 280, 281, 256, 255, 240],
+            'data' => $bollData['boll_up'],
+        ];
+        $bollinger = [
+            'label' => '布林SMA',
+            // 'data' => [165, 159, 180, 181, 156, 155, 140],
+            'data' => $bollData['boll_sma'],
+        ];
+        $bollingerDo = [
+            'label' => '布林下',
+            // 'data' => [65, 59, 80, 81, 56, 55, 40],
+            'data' => $bollData['boll_lo'],
+        ];
+        $ma = [
+            'label' => 'SMA',
+            // 'data' => [615, 519, 810, 811, 516, 515, 410],
+            'data' => $bollData['sma'],
+        ];
+
+        return $content
+            ->title(__('menu.dashboard.title'))
+            ->description(sprintf('[%s]布林通道、五單位MA', $symbol))
+            // ->row(Dashboard::title())
+            ->row(view('chart.candlestick', compact('xData', 'bollingerUp', 'bollinger', 'bollingerDo', 'ma')));
     }
 
     public function TestBar(Content $content)
